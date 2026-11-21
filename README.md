@@ -1,18 +1,19 @@
-# Bearingworld.io
+# Ringworld
 
-[![CI](https://github.com/aguillensp-sudo/RinWorld.io/actions/workflows/ci.yml/badge.svg?branch=mvp/bootstrap)](https://github.com/aguillensp-sudo/RinWorld.io/actions/workflows/ci.yml)
+**Red privada B2B entre dos o más empresas que se compran y se venden a diario.** Inventario
+compartido entre socios de confianza, consultas, ofertas y pedidos, con cifrado de extremo a
+extremo para precio, transporte y plazo, e integrable con el ERP y los agentes de IA de cada
+empresa (API y MCP). Mercado: España.
 
-**Plataforma B2B para distribuidores de rodamientos industriales.** Búsqueda conversacional
-sobre un catálogo común y negociación entre organizaciones con cifrado de extremo a extremo
-para precio, cantidad y plazo.
+> **Spin-off de Bearingworld.io** (20-nov-2026), nacido de su commit `1752bc1`. El documento
+> fundacional es [`docs/ADR-003_Capa_de_integracion.md`](docs/ADR-003_Capa_de_integracion.md) y
+> el encargo del PO, [`instrucciones_iniciales.md`](instrucciones_iniciales.md).
+>
+> ⛔ Ringworld **todavía no tiene infraestructura propia**. Lee el aviso de cabecera de
+> [`CLAUDE.md`](CLAUDE.md) antes de ejecutar nada: los identificadores de Bearingworld que
+> aparecen en la documentación heredada **no se usan desde aquí**.
 
-*English, in one line: a B2B platform where bearing distributors search a shared catalogue
-through a conversational agent and negotiate prices over end-to-end encrypted threads.*
-
-**Demo:** <https://rin-world-io.vercel.app> (datos de ejemplo, no hay clientes reales).
-
-> El repositorio se llama `RinWorld.io` por herencia del primer prototipo; el producto es
-> Bearingworld.io.
+Lo que sigue describe la base heredada de Bearingworld.io, que Ringworld conserva entera.
 
 ## Qué hace
 

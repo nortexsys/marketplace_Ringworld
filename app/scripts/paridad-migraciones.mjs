@@ -31,8 +31,8 @@ const repo = join(here, '..', '..');
 
 /** Los refs no son secretos: están en CLAUDE.md §10.2 y en `entornos.md`. */
 const BASES = {
-  produccion: 'troxminloxkjwihwfevs',
-  e2e: 'ogdhyzgjjbbikjbkhxmu',
+  produccion: 'RINGWORLD_REF_PROD_PENDIENTE',
+  e2e: 'RINGWORLD_REF_E2E_PENDIENTE',
 };
 
 const API = 'https://api.supabase.com/v1/projects';

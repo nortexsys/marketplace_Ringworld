@@ -1,4 +1,23 @@
-# Bearingworld.io — Reglas de proyecto (V1)
+# Ringworld — Reglas de proyecto (base heredada de Bearingworld.io V1)
+
+> ⛔ **SPIN-OFF DEL 20-NOV-2026. LEE ESTO ANTES QUE NADA.** Este repositorio es **Ringworld**
+> (`nortexsys/marketplace_Ringworld`), nacido de Bearingworld.io en el commit `1752bc1`. El resto
+> de este fichero se hereda tal cual, y **todo lo que diga de infraestructura es de Bearingworld**:
+> los proyectos de Supabase `troxminloxkjwihwfevs` y `ogdhyzgjjbbikjbkhxmu`, la ruta
+> `C:\Users\admin\proyectos\Bearing.io\BearingWorld.io\app\.env`, el proyecto de Vercel
+> `rin-world-io` y sus secretos. **Nada de eso se usa desde aquí: ni lectura, ni SQL por el MCP,
+> ni despliegue, ni `demo:reset`, ni e2e.** Escribir ahí es escribir en la producción de otro
+> producto con clientes reales, y no tiene vuelta atrás.
+>
+> Ringworld **todavía no tiene infraestructura propia**. Hasta que el PO la cree y la anote aquí,
+> los refs del código son marcadores (`RINGWORLD_REF_PROD_PENDIENTE`, `RINGWORLD_REF_E2E_PENDIENTE`)
+> y la CI no ejecuta ni la paridad de migraciones, ni el e2e, ni los despliegues: los bloquea la
+> variable de repositorio `RINGWORLD_INFRA` mientras no valga `lista`. **Antes de cualquier
+> operación contra una base o un despliegue, comprueba que el destino es de Ringworld. Si no lo
+> es, para.**
+>
+> Documento fundacional: `docs/ADR-003_Capa_de_integracion.md`. Estado del día:
+> `openspec/v1/ESTADO-V1.md`. Encargo del PO: `instrucciones_iniciales.md`.
 
 Plataforma B2B de distribución de rodamientos industriales. Búsqueda conversacional
 (**VERA**, Claude Sonnet 5) sobre arquitectura **zero-knowledge** E2EE para precio,
@@ -191,6 +210,10 @@ Se leen **cuando la tarea toca el tema**, no al arrancar:
 ---
 
 ## 10. Supabase — dónde está todo, antes de tocar nada
+
+> ⛔ **En Ringworld esta sección describe la infraestructura de Bearingworld y NO se aplica** (aviso
+> de cabecera). Se conserva como referencia de método hasta que el PO cree la de Ringworld y se
+> reescriba.
 
 > **Esta sección existe porque el mismo problema se repitió ~30 veces:** cada sesión nueva
 > se ponía a buscar credenciales, a adivinar nombres de columna o a intentarlo por la CLI,

@@ -45,7 +45,7 @@
 #
 # ── LO QUE FALTA, Y ES UNA SOLA ORDEN DEL PO ────────────────────────────────
 #
-#   npx supabase link --project-ref troxminloxkjwihwfevs
+#   npx supabase link --project-ref RINGWORLD_REF_PROD_PENDIENTE
 #
 # Pide la contraseña de la base, que no está aquí ni puede estarlo (`CLAUDE.md`
 # §1). Después de eso, `npx supabase db push --dry-run` tiene que decir que **no
@@ -62,13 +62,13 @@
 # entere — que es de lo que iba F-054.
 # =============================================================================
 
-project_id = "troxminloxkjwihwfevs"
+project_id = "RINGWORLD_REF_PROD_PENDIENTE"
 
 [db]
 # La versión mayor del Postgres del proyecto. Tiene que coincidir con la del
 # remoto: si no, `db push` avisa y con razón — un `generated always as identity`
 # o un `MERGE` se comportan distinto entre mayores.
-# Corregido el 12-ago: ponía 16 y el remoto es **17** (`db.troxminloxkjwihwfevs`,
+# Corregido el 12-ago: ponía 16 y el remoto es **17** (`db.RINGWORLD_REF_PROD_PENDIENTE`,
 # 17.6.1.155, consultado). El 16 se escribió por analogía con el
 # `postgres:16-alpine` de la suite de esquema, que es otra base y no tiene por
 # qué coincidir.

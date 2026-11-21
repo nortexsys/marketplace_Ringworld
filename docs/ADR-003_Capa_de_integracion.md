@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | **ACEPTADA** — 17-nov-2026, decisiones del §10 firmadas por el PO. Alcance reducido a Ringworld el 20-nov-2026 (§12). **v2.1, 21-nov-2026: D-9 reescrita con la especificación de pedidos del PO, D-12 nueva (adjuntos) y tres decisiones pendientes (§10.2)** |
+| **Estado** | **ACEPTADA** — 17-nov-2026, decisiones del §10 firmadas por el PO. Alcance reducido a Ringworld el 20-nov-2026 (§12). v2.1, 21-nov-2026: D-9 reescrita con la especificación de pedidos del PO y D-12 nueva (adjuntos). **v2.2, 21-nov-2026: P-1 cerrada (números en claro) y estados del pedido En curso, Entregado y Devuelto (§10.2)** |
 | **Decide** | Álvaro (PO) |
 | **Prepara** | Dirección Técnica |
 | **Ámbito** | **Ringworld.** Bearingworld no lo aplica (PO, 20-nov-2026: «de momento no lo voy a aplicar») |
@@ -83,7 +83,8 @@ reintenta; un reintento no puede crear dos pedidos.
 ### D-2 · Eventos y webhooks, solo con metadatos
 
 Los eventos del bus (Capa 4) se exponen como webhooks firmados: consulta recibida,
-oferta recibida, acuerdo, pedido creado, pedido enviado, ingesta completada o fallida.
+oferta recibida, acuerdo, pedido creado, pedido entregado, pedido devuelto, ingesta
+completada o fallida.
 
 **El cuerpo del webhook contiene únicamente el plano de metadatos de ADR-002 D-2** y
 el identificador del elemento. Nunca precio, transporte, divisa ni texto. Quien
@@ -95,8 +96,8 @@ quiera el contenido lo descarga cifrado y lo descifra con su clave.
 
 | Plano | Dónde corre | Qué expone |
 |---|---|---|
-| **MCP remoto** | Nuestra infraestructura | Lo que el servidor ya ve: buscar referencia, directorio, estado de mis consultas, ofertas y pedidos, lanzar una consulta, subir inventario |
-| **MCP local** | Puente del cliente (D-4) | Lo confidencial: leer el precio de una oferta o de un pedido, ofertar, contraofertar, aceptar, marcar un pedido como enviado, adjuntar documentos |
+| **MCP remoto** | Nuestra infraestructura | Lo que el servidor ya ve: buscar referencia, directorio, estado de mis consultas, ofertas y pedidos, buscar por número de pedido, lanzar una consulta, subir inventario, marcar un pedido como entregado o devuelto |
+| **MCP local** | Puente del cliente (D-4) | Lo confidencial: leer el precio de una oferta o de un pedido, ofertar, contraofertar, aceptar, adjuntar y descargar documentos |
 
 **La definición de herramientas es única.** VERA, el MCP remoto y el MCP local usan
 el mismo catálogo; cambia dónde se ejecuta cada una. Se construye sobre la revisión
@@ -159,8 +160,8 @@ su propio contrato y su propio acuerdo de tratamiento, y aun así toda extracci�
 IA exige confirmación humana antes de enviarse (principio 2).
 
 **Aplicado a VERA y los pedidos** (encargo del PO, §4.5): VERA asiste en compras y
-ventas **con el plano de metadatos**: estado, contraparte, referencia, cantidad y, si
-se aprueba P-1, los números de pedido y de envío. **Nunca con precio, transporte,
+ventas **con el plano de metadatos**: estado, contraparte, referencia, cantidad y los
+números de pedido y de envío (P-1). **Nunca con precio, transporte,
 plazo ni adjuntos**, igual que hoy en consultas y ofertas (ADR-002 D-6). VERA puede
 decir «tienes tres pedidos en curso con Rodamientos García»; no puede decir cuánto
 suman.
@@ -198,7 +199,7 @@ La alternativa siempre disponible es aceptar en la web.
 
 ---
 
-### D-9 · Pedidos: de la aceptación al envío (especificación del PO, 20-nov-2026)
+### D-9 · Pedidos: de la aceptación a la entrega (especificación del PO, 20 y 21-nov-2026)
 
 **Origen.** Cuando el cliente acepta la oferta del proveedor, el sistema crea
 **automáticamente** la transacción. La oferta queda como **Aceptada** y se le vincula
@@ -214,8 +215,8 @@ perspectivas, no dos registros: dos copias del mismo hecho acaban divergiendo.
 |---|---|---|---|
 | Referencia, marca, cantidad | El sistema, desde la oferta aceptada | Ambos | En claro (como hoy) |
 | Precio, transporte, plazo | El sistema, desde la oferta aceptada | Ambos | **Cifrado** |
-| **Nº de pedido** del cliente | El cliente; se notifica al proveedor | Ambos | **Pendiente: P-1** |
-| **Envío número** (pedido de venta, albarán o factura) | El proveedor | Ambos | **Pendiente: P-1** |
+| **Nº de pedido** del cliente | El cliente; se notifica al proveedor | Ambos | **En claro** (P-1, PO 21-nov-2026) |
+| **Envío número** (pedido de venta, albarán o factura) | El proveedor | Ambos | **En claro** (P-1, PO 21-nov-2026) |
 | Adjunto del cliente (orden de compra) | El cliente | Ambos | **Cifrado** (D-12) |
 | Adjunto del proveedor (albarán o factura) | El proveedor | Ambos | **Cifrado** (D-12) |
 | Estado | El sistema y el proveedor | Ambos | En claro |
@@ -223,15 +224,23 @@ perspectivas, no dos registros: dos copias del mismo hecho acaban divergiendo.
 El código valida, antes de crear el pedido, que referencia, cantidad y precio
 coinciden con la oferta aceptada. Nadie los teclea.
 
-**Estados.** Dos, y ninguno más:
+> ⚠ **Se declara lo que esto ensancha (P-1).** Los dos números pasan a metadato en
+> claro: los ve **nuestro servidor y los ve VERA**, como ya ocurre con la referencia y
+> la cantidad (ADR-002 D-3). Son identificadores, no importes, y hacen falta para
+> buscar por número, avisar al proveedor y cruzar el pedido con el ERP de cada parte.
+> Es una ampliación consciente de la superficie en claro, no un efecto colateral.
+
+**Estados** (PO, 21-nov-2026). Tres, y ninguno más:
 
 | Estado | Cuándo | Quién |
 |---|---|---|
 | **En curso** | Al crearse el pedido | El sistema |
-| **Enviado** | Cuando el proveedor indica que ha emitido el albarán o la factura | El proveedor, desde la app o desde su sistema (API o puente) |
+| **Entregado** | Cuando el proveedor indica que ha emitido el albarán o la factura de la entrega | El proveedor, desde la app o desde su sistema (API o puente) |
+| **Devuelto** | Si hay devolución | **Pendiente: P-2b** |
 
-**Para la plataforma, el flujo termina en Enviado.** No hay estados posteriores.
-Ver P-2 sobre el caso que no llega a Enviado.
+**Para la plataforma, el flujo termina en Entregado, o en Devuelto si hay
+devolución.** No hay más estados. Sustituye al «Enviado» de la especificación del
+20-nov.
 
 **Pantalla Pedidos.** Entrada nueva del menú entre Vendiendo e Inventario, con las
 pestañas **Soy cliente** y **Soy proveedor**. Buscador estándar arriba (empresa,
@@ -375,10 +384,10 @@ cuestionario del piloto dirá cuáles, y eso ordena el catálogo.
 | Credenciales de API | Credenciales por principal, con alcance y revocación |
 | Idempotencia | Registro de claves de idempotencia por principal y operación (D-1) |
 | Webhooks | Suscripciones por organización y cola de salida sobre pgmq (D-2) |
-| **Pedidos** | Un objeto por oferta aceptada, con contenido cifrado (precio, transporte, plazo), metadatos en claro (referencia, marca, cantidad, estado) y los dos números según P-1 (D-9) |
+| **Pedidos** | Un objeto por oferta aceptada, con contenido cifrado (precio, transporte, plazo) y metadatos en claro (referencia, marca, cantidad, estado y los dos números, P-1). Estados En curso, Entregado y Devuelto (D-9) |
 | **Adjuntos** | Objeto cifrado en almacenamiento, con su clave envuelta por destinatario, vinculado al pedido y a quién lo subió (D-12) |
 | Registro de auditoría | Toda acción de un principal técnico, con el mandato que la autorizó |
-| Hilos sin leer (`0082`) | Decidir si un principal técnico «lee»: un puente que procesa un elemento no debería marcarlo como leído para las personas. Y si un pedido nuevo o un cambio a Enviado cuenta como «sin leer» |
+| Hilos sin leer (`0082`) | Decidir si un principal técnico «lee»: un puente que procesa un elemento no debería marcarlo como leído para las personas. Y si un pedido nuevo o un cambio a Entregado o Devuelto cuenta como «sin leer» |
 
 **No cambia:** la jerarquía de claves, las primitivas de ADR-001, el hilo por pareja
 de organizaciones ni ningún invariante de ADR-001 o ADR-002.
@@ -479,13 +488,14 @@ revisión humana. El generador barato no los toca.
 | **4** | Backend propio | **Se activa con el bloque posterior**, no en la fundación |
 | **5** | Auditoría que cubra el puente | **Sí**, presupuestada |
 
-### 10.2 · Pendientes (21-nov-2026)
+### 10.2 · Planteadas el 21-nov-2026
 
-| # | Cuestión | Recomendación |
+| # | Cuestión | Estado |
 |---|---|---|
-| **P-1** | ¿El **Nº de pedido** del cliente y el **Envío número** del proveedor van en claro o cifrados? | **En claro**, declarado como ADR-002 D-3 declaró la cantidad. Motivos: el buscador por número de pedido, los avisos al proveedor y, sobre todo, el cruce con el ERP de cada parte (webhooks y puente) necesitan leerlos sin descifrar. Lo que se expone es un identificador, no un precio. Si se cifran, todo eso pasa a hacerse en el navegador o en el puente |
-| **P-2** | El flujo termina en Enviado. ¿Qué pasa con un pedido que **nunca se envía** (rotura de stock, anulación de mutuo acuerdo)? | Sin otro estado, se queda **En curso para siempre** y ensucia la tabla y el Panel. Recomiendo un estado **Anulado**, que puede marcar cualquiera de las dos partes y que también es final. Si se prefiere no tenerlo, debe decirse que la anulación se gestiona fuera de la plataforma |
-| **P-3** | «Cualquier usuario puede comprar y vender». ¿Cada usuario ve **todos** los pedidos de su empresa o solo los suyos? | Que el pedido **herede el ámbito de la oferta de la que nace** (ADR-002): por defecto, toda la empresa lo ve; si la organización activó el ámbito por usuario, cada editor ve los suyos y el administrador los metadatos. Es lo coherente con lo construido y no exige nada nuevo |
+| **P-1** | ¿El **Nº de pedido** del cliente y el **Envío número** del proveedor van en claro o cifrados? | **CERRADA, 21-nov-2026, PO: en claro.** Se declara en D-9 lo que ensancha |
+| **P-2** | ¿Qué estados tiene el pedido? | **CERRADA, 21-nov-2026, PO: En curso, Entregado y, si hay devolución, Devuelto.** No hay estado Anulado: la recomendación de añadirlo no se adopta |
+| **P-2b** | Detalle de **Devuelto**: quién lo marca; si cabe la devolución parcial; y qué pasa con un pedido que **nunca llega a entregarse** (rotura de stock, anulación de mutuo acuerdo), que sin estado propio se queda En curso | **PENDIENTE.** Propuesta: lo marca el proveedor al recibir la mercancía, solo desde Entregado, con su número y su adjunto (albarán de devolución o factura rectificativa); solo devolución total en la primera versión; y el pedido que nunca se entrega, decidirlo de forma explícita |
+| **P-3** | «Cualquier usuario puede comprar y vender». ¿Cada usuario ve **todos** los pedidos de su empresa o solo los suyos? | **PENDIENTE.** Recomendación: que el pedido **herede el ámbito de la oferta de la que nace** (ADR-002): por defecto lo ve toda la empresa; si la organización activó el ámbito por usuario, cada editor ve los suyos y el administrador, los metadatos |
 
 ---
 
@@ -571,7 +581,8 @@ paquete y de la base exige una cesión o licencia escrita entre sociedades.
 - Sage 100 / X3: <https://innfactory.ai/en/services/companygpt/integrations/sage/>
 - Panorama de servidores MCP de ERP: <https://dev.to/grove_chatforest/erp-business-management-mcp-servers-odoo-dynamics-365-netsuite-sap-and-more-5f41>
 
-*ADR-003 · v2.1 ACEPTADA, 17-nov-2026 · alcance reducido a Ringworld el 20-nov-2026 ·
-D-9 con la especificación de pedidos del PO y D-12 nueva el 21-nov-2026 · base:
+*ADR-003 · v2.2 ACEPTADA, 17-nov-2026 · alcance reducido a Ringworld el 20-nov-2026 ·
+D-9 con la especificación de pedidos del PO y D-12 nueva el 21-nov-2026 · P-1 y P-2
+cerradas por el PO el 21-nov-2026 · base:
 Bearingworld `1752bc1` / `0083` · §6 no verificado contra la base, bloqueante antes de
 la primera migración · Dirección Técnica, Nortex Systems*

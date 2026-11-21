@@ -55,9 +55,10 @@ y el encargo del PO en el repositorio. **No se ha tocado producto.** Encargo: `i
 0. **Push del arranque (PO).** Desde tu equipo, en la carpeta del proyecto:
    `git push -u origin mvp/bootstrap`. Después, en GitHub, poner `mvp/bootstrap` como rama por defecto.
    El entorno de Claude no tiene credenciales para `nortexsys`.
-1. **Decisiones del PO (ADR-003 §10.2):**
-   - **P-1** · Nº de pedido y Envío número, ¿en claro o cifrados? Recomendación: en claro.
-   - **P-2** · ¿Estado **Anulado** para el pedido que nunca se envía? Recomendación: sí.
+1. **Decisiones del PO (ADR-003 §10.2).** Cerradas el 21-nov: **P-1** (los dos números, en claro) y
+   **P-2** (estados En curso, Entregado y Devuelto; sin Anulado). Pendientes:
+   - **P-2b** · Devuelto: quién lo marca, si cabe la devolución parcial y qué pasa con el pedido que
+     nunca llega a entregarse.
    - **P-3** · ¿El pedido hereda el ámbito de visibilidad de su oferta? Recomendación: sí.
 2. **Infraestructura propia (PO crea, agentes preparan).** Lista y coste mensual verificado de: dos
    proyectos de Supabase (producción y e2e, región UE), proyecto de Vercel, secretos de GitHub, clave de
@@ -80,8 +81,8 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 - **El zero-knowledge es innegociable.** Todo lo que toca un campo comercial ocurre en el navegador o en el
   puente del cliente (ADR-003 §1). Los adjuntos se cifran en el navegador (D-12).
 - **VERA en pedidos: solo metadatos**, nunca precio, transporte, plazo ni adjuntos (ADR-003 D-6).
-- **Un pedido es un objeto con dos vistas** (Compra y Venta), creado al aceptar la oferta, con dos estados:
-  En curso y Enviado (ADR-003 D-9).
+- **Un pedido es un objeto con dos vistas** (Compra y Venta), creado al aceptar la oferta, con tres
+  estados: En curso, Entregado y Devuelto. Nº de pedido y Envío número, en claro (ADR-003 D-9, PO 21-nov).
 - **Bearingworld no aplica ADR-003** (PO, 20-nov-2026). Toda corrección de seguridad en el cifrado se
   comunica al PO mientras existan dos copias del núcleo (ADR-003 §12.3).
 - **Metodología de pruebas y desarrollo: la de la base**, sin cambios (encargo §3.4). Commits por el agente
@@ -93,7 +94,7 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 |---|---|---|
 | 🔴 | **Sin infraestructura propia**: no se puede ejecutar nada contra una base, ni e2e, ni desplegar | PO (§3.2) |
 | 🟠 | **Push del arranque** pendiente | PO (§3.0) |
-| 🟠 | **P-1, P-2, P-3** sin decidir: bloquean el diseño del esquema de pedidos | PO (§3.1) |
+| 🟠 | **P-2b y P-3** sin decidir: bloquean el diseño del esquema de pedidos | PO (§3.1) |
 | 🟡 | Forma jurídica de la spin-off y cesión del código de la base | PO, con asesor legal |
 
 ## 6 · Lo que este fichero NO sabe

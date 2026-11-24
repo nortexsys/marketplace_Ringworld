@@ -16,7 +16,9 @@
 > operación contra una base o un despliegue, comprueba que el destino es de Ringworld. Si no lo
 > es, para.**
 >
-> Documento fundacional: `docs/ADR-003_Capa_de_integracion.md`. Estado del día:
+> **Documento rector: `openspec/Portal de socios habituales sobre BearingWorld.md`. Manda sobre
+> todo lo demás, ADR-003 incluido** (PO, 24-nov-2026). Documento fundacional, enmendado por él en su
+> §13: `docs/ADR-003_Capa_de_integracion.md`. Estado del día:
 > `openspec/v1/ESTADO-V1.md`. Encargo del PO: `instrucciones_iniciales.md`.
 
 Plataforma B2B de distribución de rodamientos industriales. Búsqueda conversacional

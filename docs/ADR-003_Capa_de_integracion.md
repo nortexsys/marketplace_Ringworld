@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | **ACEPTADA** — 17-nov-2026, decisiones del §10 firmadas por el PO. Alcance reducido a Ringworld el 20-nov-2026 (§12). v2.1, 21-nov-2026: D-9 reescrita con la especificación de pedidos del PO y D-12 nueva (adjuntos). **v2.2, 21-nov-2026: P-1 cerrada (números en claro) y estados del pedido En curso, Entregado y Devuelto (§10.2)** |
+| **Estado** | **ACEPTADA** — 17-nov-2026, decisiones del §10 firmadas por el PO. Alcance reducido a Ringworld el 20-nov-2026 (§12). v2.1, 21-nov-2026: D-9 reescrita con la especificación de pedidos del PO y D-12 nueva (adjuntos). **v2.2, 21-nov-2026: P-1 cerrada (números en claro) y estados del pedido En curso, Entregado y Devuelto (§10.2)**. **v2.3, 24-nov-2026: subordinado al «Portal de socios habituales» (PO). Lo que choca con él está enmendado en el §13, que manda sobre el resto de este documento** |
 | **Decide** | Álvaro (PO) |
 | **Prepara** | Dirección Técnica |
 | **Ámbito** | **Ringworld.** Bearingworld no lo aplica (PO, 20-nov-2026: «de momento no lo voy a aplicar») |
@@ -11,6 +11,10 @@
 | **Relación con ADR-001** | No lo modifica. El puente local y los adjuntos usan su jerarquía de claves |
 | **Relación con ADR-002** | No lo modifica. El puente es un destinatario más del reparto de claves por elemento (D-4); los pedidos heredan el ámbito de la oferta de la que nacen (D-9) |
 
+> **Precedencia (PO, 24-nov-2026).** El documento `openspec/Portal de socios habituales
+> sobre BearingWorld.md` es imperativo y manda sobre este ADR. **Lee el §13 antes que
+> cualquier decisión de este fichero**: dice qué queda enmendado y qué sigue abierto.
+>
 > **Regla de este fichero.** Las **decisiones** están aceptadas. El **§6 no está
 > verificado contra las migraciones de la base**. Desde que se escribió entraron
 > `0080`–`0083`, que tocan los elementos del hilo (etiqueta de referencia, hilos sin
@@ -569,6 +573,53 @@ por ejemplo `ringworld-prod` y `ringworld-e2e`, nunca «rin-world».
 
 **Pendiente legal.** Si la spin-off se constituye como sociedad distinta, el uso del
 paquete y de la base exige una cesión o licencia escrita entre sociedades.
+
+---
+
+## 13 · Enmienda del 24-nov-2026: el «Portal de socios» manda
+
+**Decidida por el PO el 24-nov-2026:** *«El documento Portal de socios habituales es
+imperativo y manda sobre el resto».* El documento
+(`openspec/Portal de socios habituales sobre BearingWorld.md`, 23-nov-2026) se
+escribió sobre el repositorio de Bearingworld y **declara que no cruzó este ADR**.
+Este apartado hace ese cruce. Donde choquen, gana el Portal; lo que no toca, sigue en
+vigor. Decisiones del 23-nov que recoge: `DECISIONES-V1.md`, fila del 24-nov.
+
+### 13.1 · Lo que queda enmendado
+
+| Punto de este ADR | Qué decía | Qué manda ahora (Portal) |
+|---|---|---|
+| D-9, **Origen** | El pedido nace solo al aceptar una oferta | Además, **pedido directo** dentro de un círculo: dos socios con condiciones pactadas vigentes emiten un pedido sin consulta ni oferta. El resto de D-9 (un objeto con dos vistas, campos, estados, números en claro, pantalla, Panel) no cambia |
+| **I-6** | Ningún pedido existe sin una oferta aceptada que coincida | Ningún pedido existe sin **una oferta aceptada que coincida, o unas condiciones pactadas vigentes en un círculo activo** entre las dos empresas. La prueba cubre los dos orígenes |
+| §6, **«No cambia: el hilo por pareja de organizaciones»** | El hilo único por par (`0003`) se mantiene | Quien sale de un círculo pierde las conversaciones de ese círculo: cada hilo o elemento se marca con su círculo (o sin círculo, mercado) y RLS lo oculta al salir. Afecta a `threads`, `thread_items`, el estado del hilo, sin leer y la etiqueta |
+| §6, **objetos nuevos** | Principales técnicos, mandatos, credenciales, idempotencia, webhooks, pedidos, adjuntos, auditoría | Se añaden `circles`, `circle_members`, `circle_admissions` con sus votos (unanimidad), la invitación de terceros sobre `registration_requests` (`0028`, `0040`) con el círculo de origen, la suscripción por empresa y círculo (`billing_accounts`, `0034`), el tipo de empresa con permiso de mercado, y `app.partner_org_ids()` como embudo de visibilidad junto a `app.visible_inventory_owner_ids()` |
+| §1, **precio del inventario** | No lo trataba; en la base, ninguna pantalla descifra el precio del inventario para otra empresa (`unit_price_ciphertext`, `0002`) | Dentro del círculo se ve el precio que cada empresa cargó. Requiere una **clave por círculo** envuelta para cada miembro y recifrar al entrar o salir uno. Es política del paquete compartido (§12.3 ya nombra «círculos» como destinatarios) y **lleva ADR propio** antes de cualquier migración. El servidor sigue sin ver el precio: el zero-knowledge no se enmienda |
+| §1, **qué es Ringworld** | «Círculos privados de dos o más empresas», sin decir qué pasa con el mercado abierto | El círculo **convive con el mercado abierto**: la empresa con Círculos conserva el mercado entero. Los no distribuidores, solo en círculos salvo autorización del administrador |
+| §5 y §9, **alta y cobro** | Alta por cuestionario técnico; no fijaba cómo nace un círculo ni cómo se cobra | Círculo sin empresa ancla, nace del acuerdo de dos o más y crece por unanimidad; complemento de pago por círculo; cada empresa paga su parte y la que no paga queda suspendida en ese círculo |
+
+### 13.2 · Lo que sigue abierto
+
+- **Dónde se construye.** El Portal recomienda Círculos como modo dentro de la misma
+  app y la misma base que el mercado (su opción C) y descarta el fork (opción A). El
+  fork existe: es este repositorio (§12.1). **Pendiente del PO** si Ringworld es ese
+  producto, mercado más Círculos en una sola base, o si el trabajo vuelve a
+  Bearingworld. Hasta que lo diga, nada se migra.
+- **`add-trade-circles`**, la propuesta que según el Portal detalla el pedido directo,
+  **no está en este repositorio**. Sin ella no hay definición de «condiciones pactadas
+  vigentes» (qué se pacta, quién lo firma, cuándo caduca).
+- **Pedido directo y zero-knowledge.** Si las condiciones pactadas llevan precio, son
+  contenido comercial cifrado, y la comprobación de I-6 que hace el servidor solo
+  puede cubrir los metadatos (D-7, mismo límite que los mandatos).
+- **Qué pasa con un hilo cuando la relación termina** en el mercado, y quién aprueba a
+  la empresa invitada: el Portal fija la aprobación del operador más el voto del
+  círculo; el resto de su apartado «Decisiones de producto que el código no resuelve»
+  queda contestado por las decisiones del 23-nov.
+
+### 13.3 · Lo que no cambia
+
+D-1 a D-8 salvo lo dicho, D-10 a D-12, los invariantes I-1 a I-5, I-7 e I-8, la
+jerarquía de claves de ADR-001, ADR-002 y el orden de §9 (fundación primero), con el
+modelo de Círculos dentro de la fundación.
 
 ---
 

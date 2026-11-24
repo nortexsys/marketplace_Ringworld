@@ -41,3 +41,18 @@ para los pedidos de compra tenían spec, y pidió poner orden y actualizarlo tod
   rumbo sobre Círculos.
 - No se tocó código, ni specs, ni el documento «Portal de socios» (es del PO: se versiona o se retira
   según lo que decida).
+
+## Segunda parte: el Portal manda
+
+El PO, tras leer el estudio: *«El documento Portal de socios habituales es imperativo y manda sobre el
+resto»*. En consecuencia:
+
+- Se registran en `DECISIONES-V1.md` la precedencia y las siete decisiones de Círculos del 23-nov.
+- ADR-003 pasa a v2.3 con un §13 que cruza el Portal con el ADR, cosa que el Portal no había hecho:
+  queda enmendado D-9 (pedido directo), I-6 (el pedido puede nacer de condiciones pactadas), «un hilo
+  por par» del §6 (hilos marcados por círculo), el esquema (objetos de círculo) y el precio del
+  inventario (clave por círculo, con ADR propio). El zero-knowledge no se enmienda.
+- `CLAUDE.md` nombra el Portal como documento rector.
+- El Portal se versiona tal cual, sin tocar su texto.
+- Queda una contradicción que solo puede cerrar el PO: el Portal descarta el fork, y el fork es este
+  repositorio. Y falta `add-trade-circles`, que el Portal cita y no está.

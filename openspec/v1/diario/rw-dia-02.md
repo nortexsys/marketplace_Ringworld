@@ -74,3 +74,11 @@ resto. Comprobado en el código que la mitad «sin precio» ya es así: la impor
 la tabla de resultados. La mitad «con precio» es nueva. Se registra la decisión y se dejan en ADR-003
 §13.2 los cuatro casos que faltan: un precio o uno por círculo, stock solo para el círculo, línea sin
 precio y salida de un socio.
+
+## Quinta parte: los cuatro casos, cerrados
+
+El PO cierra los casos de una línea con dos audiencias: precio por círculo desde la primera versión
+(no acepta la recomendación de un único precio), stock solo para socios, sin precio no hay pedido
+directo, y recifrado automático desde el navegador del siguiente socio que entre cuando sale uno.
+ADR-003 §13.3. Para el design del change quedan dos detalles de forma: cómo se teclean varios precios
+y si «solo socios» apunta a círculos concretos.

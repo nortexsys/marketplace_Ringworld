@@ -608,18 +608,11 @@ vigor. Decisiones del 23-nov que recoge: `DECISIONES-V1.md`, fila del 24-nov.
   **no existe** (ni aquí ni en ninguna sesión). Se escribe de nuevo como change de
   OpenSpec de Ringworld. Las «condiciones pactadas» quedan definidas (PO, 24-nov): el
   precio del inventario.
-- **Casos de «una línea, dos audiencias» sin decidir** (PO, 24-nov):
-  1. Empresa en **varios círculos**: ¿un único precio por línea para todos sus
-     círculos, o un precio distinto por círculo? El esquema guarda un cifrado por
-     círculo en cualquier caso; la pregunta es si el usuario teclea uno o varios.
-  2. **Stock solo para el círculo**: ¿puede una línea no verse en el mercado y sí en
-     el círculo? Hoy toda línea `PUBLISHED` va al mercado, salvo las exclusiones de
-     INV-07.
-  3. **Línea sin precio** dentro del círculo: se ve sin precio y no admite pedido
-     directo; se negocia por consulta y oferta, como hoy. Propuesta, no decidida.
-  4. **Salida de un socio**: la clave del círculo se cambia y los precios se vuelven
-     a cifrar desde el navegador de un miembro que siga. Hay que decidir quién lo
-     dispara y qué ve el círculo mientras tanto.
+- ~~**Casos de «una línea, dos audiencias»**~~ **CERRADOS, 24-nov-2026, PO** (§13.3).
+  Quedan para el design del change dos detalles de forma, no de fondo: cómo se
+  teclean varios precios (una columna por círculo en la importación, o precio base
+  más excepciones por círculo) y si «solo socios» puede apuntar a círculos concretos
+  o vale para todos los del proveedor.
 - **Pedido directo y zero-knowledge.** Si las condiciones pactadas llevan precio, son
   contenido comercial cifrado, y la comprobación de I-6 que hace el servidor solo
   puede cubrir los metadatos (D-7, mismo límite que los mandatos).
@@ -628,7 +621,16 @@ vigor. Decisiones del 23-nov que recoge: `DECISIONES-V1.md`, fila del 24-nov.
   círculo; el resto de su apartado «Decisiones de producto que el código no resuelve»
   queda contestado por las decisiones del 23-nov.
 
-### 13.3 · Lo que no cambia
+### 13.3 · Una línea, dos audiencias (PO, 24-nov-2026)
+
+| Caso | Decisión |
+|---|---|
+| Empresa en varios círculos | **Un precio por círculo desde la primera versión.** Cada línea guarda un cifrado por círculo, con la clave de ese círculo; cada socio solo descifra el de los círculos que comparte con el proveedor |
+| Stock solo para socios | **Sí.** Interruptor por línea: la línea no sale en el mercado (ni en la búsqueda, ni en VERA para quien no es socio) y sí en los círculos del proveedor. Se aplica en `app.visible_inventory_owner_ids()` / RLS de `inventory_lines`, no solo en pantalla |
+| Línea sin precio en un círculo | Se ve sin precio y **no admite pedido directo**: se negocia por consulta y oferta |
+| Sale un socio | Se cambia la clave del círculo y los precios se recifran **automáticamente desde el navegador del siguiente socio que entre**. Mientras tanto, esos precios se ven como «pendientes» y no admiten pedido directo |
+
+### 13.4 · Lo que no cambia
 
 D-1 a D-8 salvo lo dicho, D-10 a D-12, los invariantes I-1 a I-5, I-7 e I-8, la
 jerarquía de claves de ADR-001, ADR-002 y el orden de §9 (fundación primero), con el

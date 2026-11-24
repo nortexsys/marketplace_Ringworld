@@ -15,10 +15,9 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 0 de Ringworld · 21-nov-2026.** Spin-off de Bearingworld.io decidido por el PO el 20-nov-2026:
-proyecto independiente que nace de la base en el commit `1752bc1` (942 commits de historia, migración
-`0083`). Se ha clonado la base, se ha desconectado su infraestructura y se han dejado el ADR fundacional
-y el encargo del PO en el repositorio. **No se ha tocado producto.** Encargo: `instrucciones_iniciales.md`.
+**Día 2 de Ringworld · 24-nov-2026.** Estudio de situación a petición del PO. **No se ha tocado producto
+desde el arranque (21-nov).** Lo único posterior: instalar y desinstalar el plugin EGM (23 y 24-nov, sin
+usarlo). Historia del estudio: `diario/rw-dia-02.md`.
 
 ---
 
@@ -26,87 +25,102 @@ y el encargo del PO en el repositorio. **No se ha tocado producto.** Encargo: `i
 
 | Afirmación | Verificado contra | Resultado |
 |---|---|---|
-| La base se clonó entera y en su punto | `git rev-parse HEAD`, `git ls-files`, `git rev-list --count HEAD` | `1752bc1`, 1.557 ficheros versionados, 942 commits; solo la rama `mvp/bootstrap` |
-| Ningún secreto viajó con la copia | `ls` de `.env`, `app/.env`, `app/.env.local` en el destino | No existen. Los `.env` de la base no están versionados (`.gitignore`) |
-| Ningún secreto en la historia | `git log --all -G` con patrones de claves de Anthropic, AWS, GitHub, claves privadas y JWT | Cero coincidencias, en `HEAD` y en toda la historia |
-| La infraestructura de Bearingworld no se ejecuta desde aquí | `git grep` de sus refs en `.github`, `app/scripts`, `supabase/config.toml`, `.env.example` | Solo quedan en comentarios y en un test con valores fijos; nada ejecutable |
-| La CI no corre contra ninguna base | `yaml.safe_load` de `ci.yml` | `migraciones` y `e2e` llevan `vars.RINGWORLD_INFRA == 'lista'`; los despliegues dependen de los dos |
-| Los scripts tocados siguen siendo válidos | `node --check` | `paridad-migraciones.mjs` y `set-e2e-operator-password.mjs`, sin errores |
-| **La CI de Ringworld** | — | **Sin comprobar**: no hay push todavía |
+| El arranque está empujado y `mvp/bootstrap` es la rama por defecto | `gh repo view`, `git branch -vv` | Sí. Local y `origin` en `d24008c`. Repositorio privado |
+| **La CI de Ringworld sale verde** en lo que corre | `gh run view 45445936464` (24-nov, 17:12 UTC) | App, esquema, arnés y filtro de documentación: verde. Paridad, e2e y los dos despliegues: `skipped` (falta `RINGWORLD_INFRA`) |
+| **No existe nada de Pedidos en el código** | `AppShell.tsx` (menú), `supabase/migrations/` (último `0083`), `grep` de `Pedidos`/`orders` en `app/src` | Menú: Panel, Vendiendo, Comprando, Hilos, Inventario, Empresas, Foros, Contacto. Ninguna tabla, pantalla ni ruta de pedidos |
+| **No existe spec de Pedidos ni de ADR-003** | `npx openspec list`, `ls openspec/changes` | Ningún change de Ringworld. Lo que hay es herencia de la base (§2) |
+| Lo último de frontend son los **Hilos** con pestañas, y **sí tienen spec** | `openspec/changes/archive/2026-11-20-amend-msg-hilos-pestanas-y-etiqueta`, `openspec/specs/messaging-and-negotiation/spec.md` l. 313 | Archivado en la spec el 20-nov (base, día 53). Es el patrón que copia Pedidos (ADR-003 D-9) |
+| El documento «Portal de socios» no está versionado ni registrado | `git status`, `grep` de círculo/socios en `DECISIONES-V1.md` | Sin seguimiento en git. Ninguna de sus decisiones del 23-nov está en `DECISIONES-V1.md` |
 
 ## 2 · Dónde estamos
 
-- **Base heredada, válida por completo** (relevo de la base del 20-nov): ADR-001 completo en producción,
-  ADR-002, hilos con pestañas, etiqueta de referencia y sin leer (`0080`–`0083`), VERA (Sonnet 5, memoria
-  de 20 intercambios, cupo de 150 llamadas por usuario y hora), matriz de 210 escenarios con 141 cubiertos
-  y 0 sin prueba, banco SQL, e2e con dos cuentas.
-- **Infraestructura de Ringworld: NO EXISTE.** Ni Supabase, ni Vercel, ni secretos de GitHub, ni clave de
-  modelo, ni correo entrante. Los refs del código son marcadores (`RINGWORLD_REF_PROD_PENDIENTE`,
-  `RINGWORLD_REF_E2E_PENDIENTE`, `RINGWORLD_VERCEL_*_PENDIENTE`).
-- **CI:** correrán esquema, app y arnés. Paridad de migraciones, e2e y despliegues, bloqueados hasta que la
-  variable de repositorio `RINGWORLD_INFRA` valga `lista`.
-- **Documento fundacional:** `docs/ADR-003_Capa_de_integracion.md`, v2.1 (pedidos según el encargo del PO,
-  adjuntos cifrados, tres decisiones pendientes en su §10.2).
-- **Producto nuevo** (encargo §4): pedidos de compra y venta, pantalla Pedidos, bloque del Panel, VERA en
-  compras y ventas. **Sin empezar.**
+- **Base heredada, válida por completo** (relevo de la base del 20-nov): ADR-001 completo, ADR-002, hilos con
+  pestañas, etiqueta de referencia y sin leer (`0080`–`0083`), VERA (Sonnet 5), matriz de 210 escenarios
+  con 141 cubiertos, banco SQL, e2e con dos cuentas. **Nada de eso se ha ejecutado contra una base de
+  Ringworld**: no hay base.
+- **Infraestructura de Ringworld: NO EXISTE.** Refs del código = marcadores (`RINGWORLD_REF_*_PENDIENTE`).
+- **Arquitectura:** `docs/ADR-003_Capa_de_integracion.md` v2.2, ACEPTADA. **Sin traducir a OpenSpec**: ni
+  capability, ni change, ni escenarios (su §11.6 lo deja pendiente). Su §6 (esquema) sigue **sin verificar
+  contra `0083`**, y es bloqueante antes de la primera migración.
+- **Pedidos (encargo §3, ADR-003 D-9):** especificación funcional del PO cerrada salvo P-2b y P-3.
+  **Sin spec OpenSpec, sin diseño de pantalla aprobado, sin esquema, sin código.**
+- **Hay dos líneas de arquitectura que no se han cruzado** (el punto que más confunde hoy):
+  - **Ringworld = spin-off** (ADR-003, 20–21-nov): repositorio y base propios.
+  - **«Portal de socios habituales sobre BearingWorld»** (`openspec/Portal de socios…md`, sin versionar,
+    23-nov, también en un artifact de claude.ai): recomienda lo contrario, **Círculos como modo dentro de
+    Bearingworld**, misma app y misma base, y descarta el fork. Lo escribió leyendo el repo de Bearingworld y
+    dice expresamente que no cruzó ADR-003. Trae cuatro decisiones «del 23-nov» que **enmiendan ADR-003 D-9**
+    (pedido directo sin consulta ni oferta) y dos que chocan con lo construido: hilo por par de empresas
+    (`0003`) y precio del inventario visible para el círculo (cifrado E2EE, pide ADR propio). Cita una
+    propuesta `add-trade-circles` que no está en este repositorio.
+  - **Hueco que ese documento destapa en ADR-003:** Ringworld se define como «círculos privados de dos o más
+    empresas», pero el §6 de ADR-003 no tiene objeto círculo ni relación. No está escrito si un despliegue de
+    Ringworld es un círculo o aloja varios.
+- **Higiene de OpenSpec heredada:** los 9 changes `add-*` del MVP siguen en `changes/` y su `spec.md` ya no
+  coincide con `specs/` (son copias viejas); `amend-e2ee-key-verifier` aceptado por el PO el 18-oct y sin
+  archivar; `amend-srch01-busqueda-en-dos-fases` en 30/31 (falta 6.1, unitarios).
 
 ## 3 · Qué toca, en este orden
 
-0. **Push del arranque (PO).** Desde tu equipo, en la carpeta del proyecto:
-   `git push -u origin mvp/bootstrap`. Después, en GitHub, poner `mvp/bootstrap` como rama por defecto.
-   El entorno de Claude no tiene credenciales para `nortexsys`.
-1. **Decisiones del PO (ADR-003 §10.2).** Cerradas el 21-nov: **P-1** (los dos números, en claro) y
-   **P-2** (estados En curso, Entregado y Devuelto; sin Anulado). Pendientes:
-   - **P-2b** · Devuelto: quién lo marca, si cabe la devolución parcial y qué pasa con el pedido que
-     nunca llega a entregarse.
-   - **P-3** · ¿El pedido hereda el ámbito de visibilidad de su oferta? Recomendación: sí.
-2. **Infraestructura propia (PO crea, agentes preparan).** Lista y coste mensual verificado de: dos
-   proyectos de Supabase (producción y e2e, región UE), proyecto de Vercel, secretos de GitHub, clave de
-   modelo, correo entrante de `INV-04` (SES + S3). Nombres sin confusión: `ringworld-prod`,
-   `ringworld-e2e`, **nunca «rin-world»**, que ya es Bearingworld.
-3. **Residencia de datos de VERA en Ringworld:** decisión abierta del PO, no se hereda en silencio.
-4. **ADR del paquete criptográfico compartido** (ADR-003 §12.3): mecanismo frente a política, incluido el
-   cifrado de ficheros de D-12.
-5. **Verificar ADR-003 §6 contra la base hasta `0083`** y reestimar la fundación.
-6. **PRD de Ringworld v0.1**: diferencia sobre el PRD de Bearingworld v1.1, con el encargo §4 dentro.
-7. **Cuestionario de alta del piloto** (ADR-003 §5) y **comprobación de marca y dominios** «Ringworld».
-8. **Lista previa a empujar y reglas de trabajo:** las de la base (`CLAUDE.md` §11), sin cambios.
+1. **Decisión de rumbo del PO: Círculos y Ringworld.** Una de tres, por escrito en `DECISIONES-V1.md`:
+   (a) el modelo de Círculos pasa a Ringworld y sus decisiones del 23-nov se registran como de Ringworld;
+   (b) Círculos es de Bearingworld y Ringworld sigue solo con ADR-003; (c) se aparca. Sin esto, la spec de
+   Pedidos no sabe si existe el pedido directo ni qué empresas se ven entre sí.
+2. **Decisiones pendientes de ADR-003 §10.2:** **P-2b** (Devuelto: quién lo marca, parcial o no, y el pedido
+   que nunca se entrega) y **P-3** (ámbito: recomendación, heredar el de la oferta). Y la posición en el menú:
+   el encargo dice «entre Vendiendo e Inventario», y entre ellos están Comprando y Hilos.
+3. **Verificar ADR-003 §6 contra la base hasta `0083`** (se hace sin EGM, PO 24-nov). Añadir el objeto
+   círculo si la decisión 1 lo trae.
+4. **Change de OpenSpec `add-purchase-orders`** (proposal, design, tasks y capability nueva con escenarios
+   GIVEN/WHEN/THEN): creación al aceptar, un objeto con dos vistas, estados, números en claro, adjuntos
+   cifrados (D-12), pantalla Pedidos, bloque del Panel y VERA solo con metadatos. Más filas en
+   `trazabilidad.csv`. Después, diseño HTML de la pantalla para el arnés.
+5. **Infraestructura propia** (PO crea, agentes preparan): `ringworld-prod` y `ringworld-e2e` en Supabase
+   (UE), Vercel, secretos, clave de modelo, correo de `INV-04`. **Nunca «rin-world»**. Sin esto no corre
+   ninguna migración, ni e2e, ni despliegue.
+6. **ADR del paquete criptográfico compartido** (ADR-003 §12.3), con el cifrado de ficheros de D-12.
+7. **PRD de Ringworld v0.1**, plan con la fundación reestimada, residencia de datos de VERA, cuestionario
+   del piloto y comprobación de marca y dominios.
+8. **Higiene de OpenSpec** (§2): retirar los `add-*` del MVP, archivar `amend-e2ee-key-verifier`, cerrar o
+   pasar a backlog la 6.1 de `amend-srch01`. Con visto bueno del PO, porque archivar toca `specs/`.
 
 ## 4 · Decisiones vivas
 
 Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
-- **La infraestructura de Bearingworld no se toca desde aquí** (aviso de cabecera de `CLAUDE.md`). Antes de
-  cualquier operación contra una base o un despliegue, se comprueba que el destino es de Ringworld.
+- **La infraestructura de Bearingworld no se toca desde aquí** (aviso de cabecera de `CLAUDE.md`).
 - **El zero-knowledge es innegociable.** Todo lo que toca un campo comercial ocurre en el navegador o en el
   puente del cliente (ADR-003 §1). Los adjuntos se cifran en el navegador (D-12).
 - **VERA en pedidos: solo metadatos**, nunca precio, transporte, plazo ni adjuntos (ADR-003 D-6).
 - **Un pedido es un objeto con dos vistas** (Compra y Venta), creado al aceptar la oferta, con tres
   estados: En curso, Entregado y Devuelto. Nº de pedido y Envío número, en claro (ADR-003 D-9, PO 21-nov).
-- **Bearingworld no aplica ADR-003** (PO, 20-nov-2026). Toda corrección de seguridad en el cifrado se
-  comunica al PO mientras existan dos copias del núcleo (ADR-003 §12.3).
-- **Metodología de pruebas y desarrollo: la de la base**, sin cambios (encargo §3.4). Commits por el agente
-  `git-ops` (Haiku), nunca por el hilo principal.
+- **Bearingworld no aplica ADR-003** (PO, 20-nov-2026).
+- **EGM desinstalado** (PO, 24-nov). La metodología es la de la base, sin cambios. Commits por `git-ops`.
 
 ## 5 · Bloqueos y deuda abierta
 
 | | Qué | Quién lo quita |
 |---|---|---|
-| 🔴 | **Sin infraestructura propia**: no se puede ejecutar nada contra una base, ni e2e, ni desplegar | PO (§3.2) |
-| 🟠 | **Push del arranque** pendiente | PO (§3.0) |
-| 🟠 | **P-2b y P-3** sin decidir: bloquean el diseño del esquema de pedidos | PO (§3.1) |
+| 🔴 | **Rumbo Círculos / Ringworld sin decidir**: dos documentos dicen cosas opuestas sobre lo mismo | PO (§3.1) |
+| 🔴 | **Sin infraestructura propia**: no se puede ejecutar nada contra una base, ni e2e, ni desplegar | PO (§3.5) |
+| 🟠 | **P-2b y P-3** sin decidir: bloquean el esquema y la spec de pedidos | PO (§3.2) |
+| 🟠 | **ADR-003 §6 sin verificar** contra `0083`: bloquea la primera migración | Agente (§3.3) |
+| 🟡 | Documento «Portal de socios» sin versionar en la raíz de `openspec/` | PO: versionarlo o retirarlo según §3.1 |
+| 🟡 | Higiene de OpenSpec heredada (§2) | Agente, con visto bueno del PO |
 | 🟡 | Forma jurídica de la spin-off y cesión del código de la base | PO, con asesor legal |
 
 ## 6 · Lo que este fichero NO sabe
 
-- **Si la CI de Ringworld sale verde** en los trabajos que sí corren (esquema, app, arnés): no hay push.
-- **Si algún test depende de los refs de Bearingworld** que se cambiaron por marcadores: se verá en la CI.
-- **Cómo choca el ADR-003 con lo construido**: su §6 no está verificado contra `0080`–`0083`.
-- **Si «Ringworld» está libre como marca** en EUIPO y OEPM (clases 9, 35 y 42) y como dominio.
+- **Si las decisiones del 23-nov del «Portal de socios» son de Ringworld o de Bearingworld.** El documento
+  dice «sobre BearingWorld»; el modelo de círculos encaja con lo que Ringworld quiere ser.
+- **Qué contiene `add-trade-circles`**: el documento la cita y no está en este repositorio.
+- **Si algún test depende de los refs de Bearingworld** cambiados por marcadores: solo se verá con el e2e.
+- **Cómo choca ADR-003 §6 con lo construido** hasta `0083`.
+- **Si «Ringworld» está libre como marca** (EUIPO, OEPM, clases 9, 35 y 42) y como dominio.
 - **Qué ERP usan las empresas del primer círculo piloto**, ni cuál es ese círculo.
 - **Si las pantallas de la base** (en inglés y español) están listas para un mercado solo español.
 
 ---
 
-*Día 0 de Ringworld · 21-nov-2026 · comprobado contra el repositorio clonado el mismo día · Dirección
-Técnica, Nortex Systems*
+*Día 2 de Ringworld · 24-nov-2026 · comprobado contra el repositorio, `openspec list` y la CI de GitHub
+el mismo día · Dirección Técnica, Nortex Systems*

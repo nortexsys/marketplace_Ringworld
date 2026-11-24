@@ -50,34 +50,34 @@ usarlo). Historia del estudio: `diario/rw-dia-02.md`.
   directo dentro del círculo (D-9 e I-6), hilos marcados por círculo (rompe «un hilo por par», `0003`),
   objetos de círculo en el esquema y precio del inventario visible en el círculo (clave por círculo, ADR
   propio).
-  - **Una contradicción que solo puede cerrar el PO:** el Portal recomienda Círculos como modo dentro de la
-    misma app y base que el mercado (opción C) y descarta el fork; el fork es este repositorio (ADR-003 §12.1).
-  - **Falta `add-trade-circles`**, que según el Portal detalla el pedido directo: no está en el repositorio.
+  - **Se construye aquí** (PO, 24-nov): Ringworld es independiente y hereda todo; Bearingworld deja de ser
+    asunto de este proyecto. Los Círculos son un modo dentro de la única app y base de Ringworld, junto al
+    mercado heredado.
+  - **`add-trade-circles` no existe**: el Portal la cita, pero nunca se escribió. Se escribe aquí.
+- **Specs de pedidos y devoluciones: NO EXISTEN.** Solo hay la especificación funcional (encargo §3, ADR-003
+  D-9 y §13.1). Las devoluciones ni siquiera están definidas (P-2b).
 - **Higiene de OpenSpec heredada:** los 9 changes `add-*` del MVP siguen en `changes/` y su `spec.md` ya no
   coincide con `specs/` (son copias viejas); `amend-e2ee-key-verifier` aceptado por el PO el 18-oct y sin
   archivar; `amend-srch01-busqueda-en-dos-fases` en 30/31 (falta 6.1, unitarios).
 
 ## 3 · Qué toca, en este orden
 
-1. **PO: dónde se construye** (ADR-003 §13.2). ¿Ringworld es el producto «mercado más Círculos» en una sola
-   base, o el trabajo vuelve a Bearingworld? Hasta que lo diga, nada se migra.
-2. **PO: recuperar `add-trade-circles`** y traerla al repositorio, o dar por bueno que se escriba de nuevo
-   (qué se pacta, quién lo firma, cuándo caduca).
-3. **PO: P-2b y P-3** de ADR-003 §10.2, y la posición de Pedidos en el menú (el encargo dice «entre
-   Vendiendo e Inventario», y entre ellos están Comprando y Hilos).
-4. **Dos ADR antes de cualquier change**, como pide el Portal: hilos y elementos marcados por círculo, y
+1. **PO: P-2b** (devoluciones), **P-3** (qué pedidos ve cada usuario) y la posición de Pedidos en el menú
+   (el encargo dice «entre Vendiendo e Inventario», y entre ellos están Comprando y Hilos). Bloquean la spec.
+2. **PO: qué son las «condiciones pactadas»** del pedido directo, para escribir `add-trade-circles`.
+3. **Dos ADR antes de cualquier change**, como pide el Portal: hilos y elementos marcados por círculo, y
    clave por círculo para el precio del inventario (criptografía; cabe en el ADR del paquete compartido).
-5. **Verificar ADR-003 §6 + §13.1 contra la base hasta `0083`** (sin EGM, PO 24-nov) y reestimar.
-6. **Changes de OpenSpec**, en el orden del Portal: primero `add-trade-circles` (círculos, admisión,
+4. **Verificar ADR-003 §6 + §13.1 contra la base hasta `0083`** (sin EGM, PO 24-nov) y reestimar.
+5. **Changes de OpenSpec**, en el orden del Portal: primero `add-trade-circles` (círculos, admisión,
    guardias en los seis puntos, pantalla de socios), después `add-purchase-orders` (D-9 con el pedido
    directo, adjuntos D-12, pantalla Pedidos, Panel, VERA solo con metadatos). Escenarios GIVEN/WHEN/THEN y
    filas en `trazabilidad.csv`. Después, diseño HTML de las pantallas para el arnés.
-7. **Infraestructura propia** (PO crea, agentes preparan; depende del punto 1): `ringworld-prod` y `ringworld-e2e` en Supabase
+6. **Infraestructura propia** (PO crea, agentes preparan): `ringworld-prod` y `ringworld-e2e` en Supabase
    (UE), Vercel, secretos, clave de modelo, correo de `INV-04`. **Nunca «rin-world»**. Sin esto no corre
    ninguna migración, ni e2e, ni despliegue.
-8. **PRD de Ringworld v0.1**, plan con la fundación reestimada, residencia de datos de VERA, cuestionario
+7. **PRD de Ringworld v0.1**, plan con la fundación reestimada, residencia de datos de VERA, cuestionario
    del piloto y comprobación de marca y dominios.
-9. **Higiene de OpenSpec** (§2): retirar los `add-*` del MVP, archivar `amend-e2ee-key-verifier`, cerrar o
+8. **Higiene de OpenSpec** (§2): retirar los `add-*` del MVP, archivar `amend-e2ee-key-verifier`, cerrar o
    pasar a backlog la 6.1 de `amend-srch01`. Con visto bueno del PO, porque archivar toca `specs/`.
 
 ## 4 · Decisiones vivas
@@ -100,18 +100,16 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 | | Qué | Quién lo quita |
 |---|---|---|
-| 🔴 | **Dónde se construye** (Ringworld o Bearingworld): el Portal descarta el fork que ya existe | PO (§3.1) |
-| 🔴 | **Sin infraestructura propia**: no se puede ejecutar nada contra una base, ni e2e, ni desplegar | PO (§3.7) |
-| 🟠 | **`add-trade-circles` no está**: sin ella no hay definición del pedido directo | PO (§3.2) |
-| 🟠 | **P-2b y P-3** sin decidir: bloquean el esquema y la spec de pedidos | PO (§3.3) |
-| 🟠 | **Dos ADR pendientes** (hilos por círculo, clave por círculo) y §6 + §13.1 sin verificar | Agente (§3.4, §3.5) |
+| 🔴 | **Sin infraestructura propia**: no se puede ejecutar nada contra una base, ni e2e, ni desplegar | PO (§3.6) |
+| 🔴 | **P-2b y P-3** sin decidir: bloquean el esquema y la spec de pedidos y devoluciones | PO (§3.1) |
+| 🟠 | **«Condiciones pactadas» sin definir**: sin ellas no hay spec del pedido directo | PO (§3.2) |
+| 🟠 | **Dos ADR pendientes** (hilos por círculo, clave por círculo) y §6 + §13.1 sin verificar | Agente (§3.3, §3.4) |
 | 🟡 | Higiene de OpenSpec heredada (§2) | Agente, con visto bueno del PO |
 | 🟡 | Forma jurídica de la spin-off y cesión del código de la base | PO, con asesor legal |
 
 ## 6 · Lo que este fichero NO sabe
 
-- **Si Ringworld se queda como repositorio propio** o el Portal, que manda, lo devuelve a Bearingworld.
-- **Qué contiene `add-trade-circles`**: el Portal la cita y no está en este repositorio.
+- **Qué son exactamente las «condiciones pactadas»** del pedido directo (precio fijo, tarifa, plazo, vigencia).
 - **Cuánto cuesta marcar hilos por círculo** sobre `0080`–`0083` (etiqueta, sin leer): sin medir.
 - **Si algún test depende de los refs de Bearingworld** cambiados por marcadores: solo se verá con el e2e.
 - **Cómo choca ADR-003 §6 con lo construido** hasta `0083`.

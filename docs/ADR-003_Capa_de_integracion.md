@@ -599,14 +599,15 @@ vigor. Decisiones del 23-nov que recoge: `DECISIONES-V1.md`, fila del 24-nov.
 
 ### 13.2 · Lo que sigue abierto
 
-- **Dónde se construye.** El Portal recomienda Círculos como modo dentro de la misma
-  app y la misma base que el mercado (su opción C) y descarta el fork (opción A). El
-  fork existe: es este repositorio (§12.1). **Pendiente del PO** si Ringworld es ese
-  producto, mercado más Círculos en una sola base, o si el trabajo vuelve a
-  Bearingworld. Hasta que lo diga, nada se migra.
+- ~~**Dónde se construye.**~~ **CERRADA, 24-nov-2026, PO: en Ringworld**, proyecto
+  independiente que hereda todo de la base; Bearingworld deja de ser asunto de este
+  proyecto. La opción C del Portal (Círculos como modo dentro de la misma app y la
+  misma base que el mercado) se aplica **dentro de Ringworld**: una sola app y una sola
+  base con el mercado heredado y los Círculos.
 - **`add-trade-circles`**, la propuesta que según el Portal detalla el pedido directo,
-  **no está en este repositorio**. Sin ella no hay definición de «condiciones pactadas
-  vigentes» (qué se pacta, quién lo firma, cuándo caduca).
+  **no existe** (ni aquí ni en ninguna sesión). Se escribe de nuevo como change de
+  OpenSpec de Ringworld, con la definición de «condiciones pactadas vigentes» (qué se
+  pacta, quién lo firma, cuándo caduca).
 - **Pedido directo y zero-knowledge.** Si las condiciones pactadas llevan precio, son
   contenido comercial cifrado, y la comprobación de I-6 que hace el servidor solo
   puede cubrir los metadatos (D-7, mismo límite que los mandatos).

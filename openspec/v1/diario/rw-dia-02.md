@@ -56,3 +56,11 @@ resto»*. En consecuencia:
 - El Portal se versiona tal cual, sin tocar su texto.
 - Queda una contradicción que solo puede cerrar el PO: el Portal descarta el fork, y el fork es este
   repositorio. Y falta `add-trade-circles`, que el Portal cita y no está.
+
+## Tercera parte: se construye en Ringworld
+
+El PO: *«Esta carpeta y este repositorio heredan todo, a partir de ahora son proyectos INDEPENDIENTES.
+Nosotros nos centramos en RingWorld y nos olvidamos de BearingWorld»*. Cierra el primer punto de
+ADR-003 §13.2: los Círculos se construyen aquí, como modo dentro de la única app y base de Ringworld.
+`add-trade-circles` no existe en ninguna parte y se escribe aquí. El PO confirma lo que encontró el
+estudio: no hay specs de pedidos ni de devoluciones.

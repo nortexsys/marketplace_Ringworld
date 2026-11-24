@@ -64,7 +64,9 @@ usarlo). Historia del estudio: `diario/rw-dia-02.md`.
 
 1. **PO: P-2b** (devoluciones), **P-3** (qué pedidos ve cada usuario) y la posición de Pedidos en el menú
    (el encargo dice «entre Vendiendo e Inventario», y entre ellos están Comprando y Hilos). Bloquean la spec.
-2. **PO: qué son las «condiciones pactadas»** del pedido directo, para escribir `add-trade-circles`.
+2. **PO: los casos de «una línea, dos audiencias»** (ADR-003 §13.2): un precio o uno por círculo, stock solo
+   para el círculo, línea sin precio y salida de un socio. Las «condiciones pactadas» ya están: el precio del
+   inventario (PO, 24-nov).
 3. **Dos ADR antes de cualquier change**, como pide el Portal: hilos y elementos marcados por círculo, y
    clave por círculo para el precio del inventario (criptografía; cabe en el ADR del paquete compartido).
 4. **Verificar ADR-003 §6 + §13.1 contra la base hasta `0083`** (sin EGM, PO 24-nov) y reestimar.
@@ -102,14 +104,14 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 |---|---|---|
 | 🔴 | **Sin infraestructura propia**: no se puede ejecutar nada contra una base, ni e2e, ni desplegar | PO (§3.6) |
 | 🔴 | **P-2b y P-3** sin decidir: bloquean el esquema y la spec de pedidos y devoluciones | PO (§3.1) |
-| 🟠 | **«Condiciones pactadas» sin definir**: sin ellas no hay spec del pedido directo | PO (§3.2) |
+| 🟠 | **Casos de «una línea, dos audiencias»** sin decidir: bloquean `add-trade-circles` | PO (§3.2) |
 | 🟠 | **Dos ADR pendientes** (hilos por círculo, clave por círculo) y §6 + §13.1 sin verificar | Agente (§3.3, §3.4) |
 | 🟡 | Higiene de OpenSpec heredada (§2) | Agente, con visto bueno del PO |
 | 🟡 | Forma jurídica de la spin-off y cesión del código de la base | PO, con asesor legal |
 
 ## 6 · Lo que este fichero NO sabe
 
-- **Qué son exactamente las «condiciones pactadas»** del pedido directo (precio fijo, tarifa, plazo, vigencia).
+- **Si a los socios les basta un único precio por línea** o necesitan tarifas distintas por círculo.
 - **Cuánto cuesta marcar hilos por círculo** sobre `0080`–`0083` (etiqueta, sin leer): sin medir.
 - **Si algún test depende de los refs de Bearingworld** cambiados por marcadores: solo se verá con el e2e.
 - **Cómo choca ADR-003 §6 con lo construido** hasta `0083`.

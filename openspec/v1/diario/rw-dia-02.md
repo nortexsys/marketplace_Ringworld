@@ -64,3 +64,13 @@ Nosotros nos centramos en RingWorld y nos olvidamos de BearingWorld»*. Cierra e
 ADR-003 §13.2: los Círculos se construyen aquí, como modo dentro de la única app y base de Ringworld.
 `add-trade-circles` no existe en ninguna parte y se escribe aquí. El PO confirma lo que encontró el
 estudio: no hay specs de pedidos ni de devoluciones.
+
+## Cuarta parte: condiciones pactadas y una línea con dos audiencias
+
+El PO elige la opción a: el pedido directo se hace al precio del inventario. Y señala un caso que no
+estaba contemplado: el mismo inventario se publica con precio para el círculo y sin precio para el
+resto. Comprobado en el código que la mitad «sin precio» ya es así: la importación no acepta precio
+(`0044`), `unit_price_ciphertext` está siempre vacío (`0002`) y un test prohíbe la columna de precio en
+la tabla de resultados. La mitad «con precio» es nueva. Se registra la decisión y se dejan en ADR-003
+§13.2 los cuatro casos que faltan: un precio o uno por círculo, stock solo para el círculo, línea sin
+precio y salida de un socio.

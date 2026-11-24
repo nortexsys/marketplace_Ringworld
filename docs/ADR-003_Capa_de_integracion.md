@@ -589,11 +589,11 @@ vigor. Decisiones del 23-nov que recoge: `DECISIONES-V1.md`, fila del 24-nov.
 
 | Punto de este ADR | Qué decía | Qué manda ahora (Portal) |
 |---|---|---|
-| D-9, **Origen** | El pedido nace solo al aceptar una oferta | Además, **pedido directo** dentro de un círculo: dos socios con condiciones pactadas vigentes emiten un pedido sin consulta ni oferta. El resto de D-9 (un objeto con dos vistas, campos, estados, números en claro, pantalla, Panel) no cambia |
+| D-9, **Origen** | El pedido nace solo al aceptar una oferta | Además, **pedido directo** dentro de un círculo: un socio pide una línea **al precio que el proveedor cargó en su inventario** (las «condiciones pactadas», PO 24-nov, opción a), sin consulta ni oferta. El pedido guarda su propia copia cifrada del precio en el momento de pedir: si el inventario cambia después, el pedido no. El resto de D-9 (un objeto con dos vistas, campos, estados, números en claro, pantalla, Panel) no cambia |
 | **I-6** | Ningún pedido existe sin una oferta aceptada que coincida | Ningún pedido existe sin **una oferta aceptada que coincida, o unas condiciones pactadas vigentes en un círculo activo** entre las dos empresas. La prueba cubre los dos orígenes |
 | §6, **«No cambia: el hilo por pareja de organizaciones»** | El hilo único por par (`0003`) se mantiene | Quien sale de un círculo pierde las conversaciones de ese círculo: cada hilo o elemento se marca con su círculo (o sin círculo, mercado) y RLS lo oculta al salir. Afecta a `threads`, `thread_items`, el estado del hilo, sin leer y la etiqueta |
 | §6, **objetos nuevos** | Principales técnicos, mandatos, credenciales, idempotencia, webhooks, pedidos, adjuntos, auditoría | Se añaden `circles`, `circle_members`, `circle_admissions` con sus votos (unanimidad), la invitación de terceros sobre `registration_requests` (`0028`, `0040`) con el círculo de origen, la suscripción por empresa y círculo (`billing_accounts`, `0034`), el tipo de empresa con permiso de mercado, y `app.partner_org_ids()` como embudo de visibilidad junto a `app.visible_inventory_owner_ids()` |
-| §1, **precio del inventario** | No lo trataba; en la base, ninguna pantalla descifra el precio del inventario para otra empresa (`unit_price_ciphertext`, `0002`) | Dentro del círculo se ve el precio que cada empresa cargó. Requiere una **clave por círculo** envuelta para cada miembro y recifrar al entrar o salir uno. Es política del paquete compartido (§12.3 ya nombra «círculos» como destinatarios) y **lleva ADR propio** antes de cualquier migración. El servidor sigue sin ver el precio: el zero-knowledge no se enmienda |
+| §1, **precio del inventario** | No lo trataba; en la base, ninguna pantalla descifra el precio del inventario para otra empresa (`unit_price_ciphertext`, `0002`) | Dentro del círculo se ve el precio que cada empresa cargó. Requiere una **clave por círculo** envuelta para cada miembro y recifrar al entrar o salir uno. Es política del paquete compartido (§12.3 ya nombra «círculos» como destinatarios) y **lleva ADR propio** antes de cualquier migración. El servidor sigue sin ver el precio: el zero-knowledge no se enmienda. **Una línea, dos audiencias** (PO, 24-nov): la misma línea de inventario se ve con precio para los socios de los círculos del proveedor y sin precio para el resto de la comunidad. Es una sola línea, no dos copias; quien no tiene la clave del círculo simplemente no puede descifrar el precio. La importación y la pantalla de Inventario pasan a aceptar precio, que se cifra en el navegador para cada círculo |
 | §1, **qué es Ringworld** | «Círculos privados de dos o más empresas», sin decir qué pasa con el mercado abierto | El círculo **convive con el mercado abierto**: la empresa con Círculos conserva el mercado entero. Los no distribuidores, solo en círculos salvo autorización del administrador |
 | §5 y §9, **alta y cobro** | Alta por cuestionario técnico; no fijaba cómo nace un círculo ni cómo se cobra | Círculo sin empresa ancla, nace del acuerdo de dos o más y crece por unanimidad; complemento de pago por círculo; cada empresa paga su parte y la que no paga queda suspendida en ese círculo |
 
@@ -606,8 +606,20 @@ vigor. Decisiones del 23-nov que recoge: `DECISIONES-V1.md`, fila del 24-nov.
   base con el mercado heredado y los Círculos.
 - **`add-trade-circles`**, la propuesta que según el Portal detalla el pedido directo,
   **no existe** (ni aquí ni en ninguna sesión). Se escribe de nuevo como change de
-  OpenSpec de Ringworld, con la definición de «condiciones pactadas vigentes» (qué se
-  pacta, quién lo firma, cuándo caduca).
+  OpenSpec de Ringworld. Las «condiciones pactadas» quedan definidas (PO, 24-nov): el
+  precio del inventario.
+- **Casos de «una línea, dos audiencias» sin decidir** (PO, 24-nov):
+  1. Empresa en **varios círculos**: ¿un único precio por línea para todos sus
+     círculos, o un precio distinto por círculo? El esquema guarda un cifrado por
+     círculo en cualquier caso; la pregunta es si el usuario teclea uno o varios.
+  2. **Stock solo para el círculo**: ¿puede una línea no verse en el mercado y sí en
+     el círculo? Hoy toda línea `PUBLISHED` va al mercado, salvo las exclusiones de
+     INV-07.
+  3. **Línea sin precio** dentro del círculo: se ve sin precio y no admite pedido
+     directo; se negocia por consulta y oferta, como hoy. Propuesta, no decidida.
+  4. **Salida de un socio**: la clave del círculo se cambia y los precios se vuelven
+     a cifrar desde el navegador de un miembro que siga. Hay que decidir quién lo
+     dispara y qué ve el círculo mientras tanto.
 - **Pedido directo y zero-knowledge.** Si las condiciones pactadas llevan precio, son
   contenido comercial cifrado, y la comprobación de I-6 que hace el servidor solo
   puede cubrir los metadatos (D-7, mismo límite que los mandatos).

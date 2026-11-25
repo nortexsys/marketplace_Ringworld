@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | **ACEPTADA** — 17-nov-2026, decisiones del §10 firmadas por el PO. Alcance reducido a Ringworld el 20-nov-2026 (§12). v2.1, 21-nov-2026: D-9 reescrita con la especificación de pedidos del PO y D-12 nueva (adjuntos). **v2.2, 21-nov-2026: P-1 cerrada (números en claro) y estados del pedido En curso, Entregado y Devuelto (§10.2)**. **v2.3, 24-nov-2026: subordinado al «Portal de socios habituales» (PO). Lo que choca con él está enmendado en el §13, que manda sobre el resto de este documento** |
+| **Estado** | **ACEPTADA** — 17-nov-2026, decisiones del §10 firmadas por el PO. Alcance reducido a Ringworld el 20-nov-2026 (§12). v2.1, 21-nov-2026: D-9 reescrita con la especificación de pedidos del PO y D-12 nueva (adjuntos). **v2.2, 21-nov-2026: P-1 cerrada (números en claro) y estados del pedido En curso, Entregado y Devuelto (§10.2)**. **v2.3, 24-nov-2026: subordinado al «Portal de socios habituales» (PO). Lo que choca con él está enmendado en el §13, que manda sobre el resto de este documento**. **v2.4, 25-nov-2026: P-2b y P-3 cerradas, estado Cancelado y Pedidos entre Hilos e Inventario (D-9, §10.2); queda P-2c** |
 | **Decide** | Álvaro (PO) |
 | **Prepara** | Dirección Técnica |
 | **Ámbito** | **Ringworld.** Bearingworld no lo aplica (PO, 20-nov-2026: «de momento no lo voy a aplicar») |
@@ -234,19 +234,22 @@ coinciden con la oferta aceptada. Nadie los teclea.
 > buscar por número, avisar al proveedor y cruzar el pedido con el ERP de cada parte.
 > Es una ampliación consciente de la superficie en claro, no un efecto colateral.
 
-**Estados** (PO, 21-nov-2026). Tres, y ninguno más:
+**Estados** (PO, 21-nov-2026; **Cancelado** añadido el 25-nov-2026, P-2b). Cuatro, y
+ninguno más:
 
 | Estado | Cuándo | Quién |
 |---|---|---|
 | **En curso** | Al crearse el pedido | El sistema |
 | **Entregado** | Cuando el proveedor indica que ha emitido el albarán o la factura de la entrega | El proveedor, desde la app o desde su sistema (API o puente) |
-| **Devuelto** | Si hay devolución | **Pendiente: P-2b** |
+| **Cancelado** | **Solo desde En curso**, antes de la entrega (rotura de stock, error, acuerdo entre las partes) | **A instancias del cliente o del proveedor** (PO, 25-nov). Si basta con que lo marque uno o hace falta la conformidad del otro: **pendiente, P-2c** |
+| **Devuelto** | Cuando el proveedor **recibe la mercancía devuelta**. **Solo desde Entregado.** Devolución **total**: la parcial no entra en la primera versión. Lleva **número de devolución** (en claro, como los de P-1) y **adjunto cifrado** (albarán de devolución o factura rectificativa, D-12) | **El proveedor** (P-2b, PO 25-nov) |
 
-**Para la plataforma, el flujo termina en Entregado, o en Devuelto si hay
-devolución.** No hay más estados. Sustituye al «Enviado» de la especificación del
-20-nov.
+**Para la plataforma, el flujo termina en Entregado, Cancelado o Devuelto.** No hay
+más estados. Sustituye al «Enviado» de la especificación del 20-nov. Un pedido
+Entregado no se cancela: se devuelve. Un pedido directo (§13.1) sigue las mismas reglas.
 
-**Pantalla Pedidos.** Entrada nueva del menú entre Vendiendo e Inventario, con las
+**Pantalla Pedidos.** Entrada nueva del menú **entre Hilos e Inventario** (PO,
+25-nov-2026): Panel, Vendiendo, Comprando, Hilos, **Pedidos**, Inventario. Con las
 pestañas **Soy cliente** y **Soy proveedor**. Buscador estándar arriba (empresa,
 referencia o número de pedido) y tabla abajo con filtros y ordenación al estilo de las
 de Hilos, y acceso al adjunto para descargarlo.
@@ -262,7 +265,8 @@ del mes en el resumen. **Los recuentos por estado los da el servidor** (son
 metadatos); **los importes del mes se suman en el navegador** a partir de lo
 descifrado, por el mismo motivo.
 
-**Usuarios.** Cualquier usuario puede comprar y vender, sin perfiles nuevos. Ver P-3
+**Usuarios.** Cualquier usuario puede comprar y vender, sin perfiles nuevos. Quién ve
+cada pedido: P-3, cerrada el 25-nov-2026
 sobre qué pedidos ve cada uno.
 
 **Lo que Ringworld no hace.** No emite facturas ni albaranes: guarda, cifrado, el
@@ -388,10 +392,10 @@ cuestionario del piloto dirá cuáles, y eso ordena el catálogo.
 | Credenciales de API | Credenciales por principal, con alcance y revocación |
 | Idempotencia | Registro de claves de idempotencia por principal y operación (D-1) |
 | Webhooks | Suscripciones por organización y cola de salida sobre pgmq (D-2) |
-| **Pedidos** | Un objeto por oferta aceptada, con contenido cifrado (precio, transporte, plazo) y metadatos en claro (referencia, marca, cantidad, estado y los dos números, P-1). Estados En curso, Entregado y Devuelto (D-9) |
+| **Pedidos** | Un objeto por oferta aceptada, con contenido cifrado (precio, transporte, plazo) y metadatos en claro (referencia, marca, cantidad, estado y los dos números, P-1). Estados En curso, Entregado, Cancelado y Devuelto (D-9) |
 | **Adjuntos** | Objeto cifrado en almacenamiento, con su clave envuelta por destinatario, vinculado al pedido y a quién lo subió (D-12) |
 | Registro de auditoría | Toda acción de un principal técnico, con el mandato que la autorizó |
-| Hilos sin leer (`0082`) | Decidir si un principal técnico «lee»: un puente que procesa un elemento no debería marcarlo como leído para las personas. Y si un pedido nuevo o un cambio a Entregado o Devuelto cuenta como «sin leer» |
+| Hilos sin leer (`0082`) | Decidir si un principal técnico «lee»: un puente que procesa un elemento no debería marcarlo como leído para las personas. Y si un pedido nuevo o un cambio a Entregado, Cancelado o Devuelto cuenta como «sin leer» |
 
 **No cambia:** la jerarquía de claves, las primitivas de ADR-001, el hilo por pareja
 de organizaciones ni ningún invariante de ADR-001 o ADR-002.
@@ -497,9 +501,10 @@ revisión humana. El generador barato no los toca.
 | # | Cuestión | Estado |
 |---|---|---|
 | **P-1** | ¿El **Nº de pedido** del cliente y el **Envío número** del proveedor van en claro o cifrados? | **CERRADA, 21-nov-2026, PO: en claro.** Se declara en D-9 lo que ensancha |
-| **P-2** | ¿Qué estados tiene el pedido? | **CERRADA, 21-nov-2026, PO: En curso, Entregado y, si hay devolución, Devuelto.** No hay estado Anulado: la recomendación de añadirlo no se adopta |
-| **P-2b** | Detalle de **Devuelto**: quién lo marca; si cabe la devolución parcial; y qué pasa con un pedido que **nunca llega a entregarse** (rotura de stock, anulación de mutuo acuerdo), que sin estado propio se queda En curso | **PENDIENTE.** Propuesta: lo marca el proveedor al recibir la mercancía, solo desde Entregado, con su número y su adjunto (albarán de devolución o factura rectificativa); solo devolución total en la primera versión; y el pedido que nunca se entrega, decidirlo de forma explícita |
-| **P-3** | «Cualquier usuario puede comprar y vender». ¿Cada usuario ve **todos** los pedidos de su empresa o solo los suyos? | **PENDIENTE.** Recomendación: que el pedido **herede el ámbito de la oferta de la que nace** (ADR-002): por defecto lo ve toda la empresa; si la organización activó el ámbito por usuario, cada editor ve los suyos y el administrador, los metadatos |
+| **P-2** | ¿Qué estados tiene el pedido? | **CERRADA, 21-nov-2026, PO: En curso, Entregado y, si hay devolución, Devuelto.** No hay estado Anulado: la recomendación de añadirlo no se adopta. **Enmendada el 25-nov-2026 por P-2b: se añade Cancelado** |
+| **P-2b** | Detalle de **Devuelto**: quién lo marca; si cabe la devolución parcial; y qué pasa con un pedido que **nunca llega a entregarse** (rotura de stock, anulación de mutuo acuerdo), que sin estado propio se queda En curso | **CERRADA, 25-nov-2026, PO.** Devuelto lo marca el proveedor al recibir la mercancía, solo desde Entregado, con número de devolución y adjunto cifrado; solo devolución total en la primera versión. **El pedido que no llega a entregarse pasa a Cancelado**, a instancias del cliente o del proveedor, solo desde En curso (D-9) |
+| **P-2c** | ¿**Cancelado** lo marca una sola parte, o una lo pide y la otra tiene que dar su conformidad? | **PENDIENTE.** Nace de P-2b el 25-nov-2026 |
+| **P-3** | «Cualquier usuario puede comprar y vender». ¿Cada usuario ve **todos** los pedidos de su empresa o solo los suyos? | **CERRADA, 25-nov-2026, PO.** El pedido **hereda el ámbito de la oferta de la que nace** (ADR-002): por defecto lo ve toda la empresa; si la organización activó el ámbito por usuario, cada editor ve los suyos y el administrador, los metadatos. Pedido directo (§13.1) con el ámbito encendido: en el lado del cliente, quien lo hace y el administrador; en el lado del proveedor, lo que diga ADR-002 Q-1 para lo que entra en una organización. ⚠ **El interruptor existe en la base** (`organizations.visibility_scope_enabled`, `0019`, apagado por defecto, lo enciende el administrador y es irreversible hacia atrás, ADR-002 D-7 y D-9), **pero ninguna pantalla lo ofrece**: hoy ninguna empresa puede activarlo sin SQL |
 
 ---
 
@@ -647,8 +652,9 @@ modelo de Círculos dentro de la fundación.
 - Sage 100 / X3: <https://innfactory.ai/en/services/companygpt/integrations/sage/>
 - Panorama de servidores MCP de ERP: <https://dev.to/grove_chatforest/erp-business-management-mcp-servers-odoo-dynamics-365-netsuite-sap-and-more-5f41>
 
-*ADR-003 · v2.2 ACEPTADA, 17-nov-2026 · alcance reducido a Ringworld el 20-nov-2026 ·
+*ADR-003 · v2.4 ACEPTADA, 17-nov-2026 · alcance reducido a Ringworld el 20-nov-2026 ·
 D-9 con la especificación de pedidos del PO y D-12 nueva el 21-nov-2026 · P-1 y P-2
-cerradas por el PO el 21-nov-2026 · base:
+cerradas por el PO el 21-nov-2026 · v2.3 el 24-nov-2026 (§13) · v2.4 el 25-nov-2026: P-2b y P-3
+cerradas, Cancelado (D-9) · base:
 Bearingworld `1752bc1` / `0083` · §6 no verificado contra la base, bloqueante antes de
 la primera migración · Dirección Técnica, Nortex Systems*

@@ -138,7 +138,7 @@ coste registrado dejaría de ser el de Opus 5.5.
 ## Variables de entorno
 
 `DEEPSEEK_API_KEY` es obligatoria. `DS_PRICE_IN_HIT` · `DS_PRICE_IN_MISS` · `DS_PRICE_OUT`
-tienen valor por defecto de agosto de 2026 y **el arnés no arranca si alguna está a cero**
+tienen valor por defecto de la tarifa verificada el 25-nov-2026 (F-286) y **el arnés no arranca si alguna está a cero**
 (F-010). Ninguna clave en ningún fichero, nunca (`CLAUDE.md` §1.1).
 
 ---

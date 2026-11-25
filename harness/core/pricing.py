@@ -26,18 +26,25 @@ import datetime
 import os
 import sys
 
-# Precio por millon de tokens (USD) — deepseek-v4-flash, hora punta.
-# Valle (no usado por defecto: es la cifra optimista): 0.007 / 0.22 / 0.66.
-# Punta es la conservadora y la que se usa como defecto porque el arnes no sabe
-# a que hora se ejecutara.
-PRICE_IN_HIT = float(os.environ.get("DS_PRICE_IN_HIT", "0.014"))
-PRICE_IN_MISS = float(os.environ.get("DS_PRICE_IN_MISS", "0.44"))
-PRICE_OUT = float(os.environ.get("DS_PRICE_OUT", "1.32"))
+# Precio por millon de tokens (USD) — Flash, hora punta. Verificado el 25-nov
+# contra api-docs.deepseek.com/quick_start/pricing, columna `deepseek-flash`.
+# Valle (no usado por defecto: es la cifra optimista): 0.003 / 0.15 / 0.60.
+# Punta (01-04 y 06-10 UTC, lunes a viernes) es la conservadora y la que se usa
+# como defecto porque el arnes no sabe a que hora se ejecutara.
+#
+# ⚠ Hasta el 25-nov aqui ponia 0.014 / 0.44 / 1.32 (tabla del 25-ago). Las filas
+# historicas del CSV conservan el coste con el que se registraron: «el CSV
+# historico no se recalcula» (25-ago). Y el nombre `deepseek-v4-flash` ya no
+# es un modelo: la pagina dice que esta retirado y que sus peticiones las sirve
+# `DeepSeek-V4.1-Flash-1017` al precio de Flash (F-286).
+PRICE_IN_HIT = float(os.environ.get("DS_PRICE_IN_HIT", "0.006"))
+PRICE_IN_MISS = float(os.environ.get("DS_PRICE_IN_MISS", "0.30"))
+PRICE_OUT = float(os.environ.get("DS_PRICE_OUT", "1.20"))
 
 # Fecha en que se verifico esta tabla contra la tarifa publicada. No hay forma
 # de que el codigo sepa si deepseek la ha cambiado desde entonces — solo de
 # avisar cuando lleva mucho sin mirarse (ver F-010 arriba).
-PRICE_TABLE_DATE = os.environ.get("HARNESS_PRICE_TABLE_DATE", "2026-08-25")
+PRICE_TABLE_DATE = os.environ.get("HARNESS_PRICE_TABLE_DATE", "2026-11-25")
 STALE_AFTER_DAYS = 90
 
 # De donde sale la tabla cuando NO es la tarifa publicada del modelo que corre

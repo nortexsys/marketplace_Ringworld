@@ -41,3 +41,15 @@ Se pregunta al PO si Cancelado lo marca una parte sola o una lo pide y la otra d
 recomendación era la conformidad, para que un cliente no pueda cancelar a espaldas de un proveedor que ya ha
 enviado. El PO: *«Basta una parte»*. Se registra con esa consecuencia declarada. La especificación funcional
 de Pedidos queda cerrada; lo siguiente son los dos ADR de Círculos.
+
+## Tercera parte: audio de visión del proyecto
+
+A petición del PO, un audio de unos 16 minutos (voz sintética de Windows, Helena es-ES) que explica
+Ringworld de punta a punta: origen y tesis, ADR-001, ADR-002, Círculos según el Portal, ADR-003, Pedidos,
+método (OpenSpec, arnés, reparto de modelos), estado del día 3 y perspectivas de venta. El guion sale solo de
+los documentos leídos ese día (Portal, ADR-001 a 003, relevo, encargo inicial); en ventas dice lo decidido
+(mercado gratuito, Círculos como complemento por círculo pagado por cada empresa, venta directa) y declara
+lo que no se sabe (precio, piloto, ERP, marca, forma jurídica). No se inventa ninguna cifra.
+
+Audio y guion se entregaron fuera del repositorio; no se versionan. Sin cambios de producto, decisiones,
+hallazgos ni métricas: el relevo del día 3 sigue siendo cierto y no se reescribe.

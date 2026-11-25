@@ -1,7 +1,7 @@
 # Plan hasta el lanzamiento de Ringworld
 
-**Redactado el 25-nov-2026 (día 3), sobre `ESTADO-V1.md` del mismo día.** Propuesta de la Dirección Técnica
-para el PO: **no está aprobada** hasta que el PO lo diga y quede en `DECISIONES-V1.md`.
+**Redactado el 25-nov-2026 (día 3), sobre `ESTADO-V1.md` del mismo día. APROBADO por el PO el 25-nov-2026**
+(«lo dejamos ya aprobado»), con el reparto de modelos de §0.4. Anotado en `DECISIONES-V1.md`.
 
 Qué añade respecto al §3 del relevo: ordena lo que falta en fases con su puerta de salida, y mete dos fases
 que no existían — **pruebas de estrés** y **revisión profunda de ciberseguridad** — como condición de
@@ -21,18 +21,20 @@ Sin fechas: no hay infraestructura ni base medida, y una fecha hoy sería invent
    ver el resultado no vale.
 3. **Nada contra infraestructura de Bearingworld.** Todo ensayo de carga o ataque va contra `ringworld-e2e`
    (o un `ringworld-stress` desechable), nunca contra producción y nunca sin comprobar el ref.
-4. **Reparto de modelos** (`CLAUDE.md` §3 y `DECISIONES-V1.md`, 25-nov), sin cambios salvo la propuesta
-   marcada:
+4. **Reparto de modelos** (`CLAUDE.md` §3 y `DECISIONES-V1.md`, 25-nov):
 
    | Trabajo | Modelo | Fuente |
    |---|---|---|
-   | **Coder y Test-runner del arnés** (pantallas de la fase 3) | **DeepSeek** (`deepseek-v4-flash`) | D-A desestimada: «prefiero seguir con DeepSeek antes que Sonnet 5.5 como Coder» (PO, 25-nov). Ojo, `F-286`: ese nombre ya lo sirve `DeepSeek-V4.1-Flash`; falta la decisión del PO sobre el nombre |
+   | **Coder del arnés** (pantallas de la fase 3) | **DeepSeek-V4.1-Flash** | PO, 25-nov, al aprobar el plan. Cierra el punto 1 de `F-286`; sigue D-A («prefiero seguir con DeepSeek») |
+   | **Tests que evalúan al Coder** (contrato en rojo antes del artefacto: Vitest, Playwright, banco SQL) | **Sonnet 5.5** | PO, 25-nov, decisión nueva. Refuerza la regla de que el Coder nunca escribe sus tests |
+   | Test-runner del arnés | Sin LLM: ejecuta procesos y lee códigos de salida (`harness/graph/nodes/test_runner.py`) | Sin cambios |
    | Reviewer del arnés | Opus 5.5 | D-B (PO, 25-nov), construido en `93ab462`, apagado por defecto |
-   | ADR, esquema, RLS, E2EE, VERA | Opus 5.5 en el hilo principal, `high`; `xhigh` en criptografía y RLS | D-E (PO, 25-nov) |
+   | **Ciberseguridad**: toda la fase 6 interna (6.1–6.6), el modelo de amenazas 1.5 y la revisión del ADR-005 | **Claude Fable 5.2** | PO, 25-nov. El modelo más capaz de Anthropic, al doble de precio que Opus 5.5 ($8/$40 frente a $4/$20 por millón de tokens); poco volumen y el coste del fallo más alto del proyecto |
+   | ADR, esquema, RLS, E2EE, VERA (construcción) | Opus 5.5 en el hilo principal, `high`; `xhigh` en criptografía y RLS | D-E (PO, 25-nov) |
    | Changes, escenarios, revisión a mano | Opus 5.5 o Sonnet 5.5, `high` | D-E |
    | Commit y push | `git-ops` (Haiku) | D-E |
-   | **Propuesta, sin aprobar:** revisión de seguridad de la fase 6 (6.1, 6.2, 6.4) y revisión del ADR-005 | **Claude Fable 5.2**, el modelo más capaz de Anthropic, al doble de precio que Opus 5.5 ($8/$40 frente a $4/$20 por millón de tokens). Es poco volumen y el coste del fallo es el más alto del proyecto, que es el criterio de D-E | Pendiente del PO |
 
+   Quien construye no se revisa a sí mismo: Opus 5.5 escribe RLS y criptografía, Fable 5.2 los audita.
    **El Coder nunca escribe los tests que lo evalúan** (`CLAUDE.md` §3).
 
 **Glosario mínimo.** **RLS** (*Row Level Security*, seguridad a nivel de fila): reglas de PostgreSQL que la
@@ -96,7 +98,8 @@ alta con al menos un escenario.
 | 3.2 | Marcado por círculo de hilos (ADR-004) y RLS; banco SQL con casos de ex-socio | L |
 | 3.3 | Criptografía de círculo (ADR-005) en el cliente; tests de envoltura, recifrado y revocación | L |
 | 3.4 | Pedidos: esquema, máquina de estados en la base (no solo en el cliente), adjuntos cifrados | L |
-| 3.5 | Pantallas por el arnés con el Coder DeepSeek (Socios, Pedidos, Panel), Reviewer Opus 5.5 y revisión a mano y commits separados Coder/mano (`CLAUDE.md` §1.6) | L |
+| 3.0 | Pasar el arnés a DeepSeek-V4.1-Flash (`harness/core/llm.py`, nombre de API `deepseek-flash` según `F-286`) y comprobar en `model_served` que contesta ese modelo | S |
+| 3.5 | Pantallas por el arnés (Socios, Pedidos, Panel): tests de contrato por Sonnet 5.5, Coder DeepSeek-V4.1-Flash, Reviewer Opus 5.5, revisión a mano y commits separados Coder/mano (`CLAUDE.md` §1.6) | L |
 | 3.6 | VERA: herramientas de pedidos solo con metadatos; registro de auditoría (`F-257`) **antes** de la primera herramienta que escriba | M |
 | 3.7 | RPC `search_catalog` con índice parcial (backlog, `F-253`/`F-274`): se activa si la fase 5 lo confirma | M |
 
@@ -260,13 +263,14 @@ Fase 1 ─► Fase 2 ─► Fase 3 ─► Fase 4 ─► Fase 5 ─┐
 6.5 (CI de seguridad) y 6.3 (cabeceras) pueden empezar ya, sin infraestructura.
 ```
 
-## Lo que el PO tiene que decidir
+## Lo que queda por decidir (PO)
 
-1. Aprobar este plan (o enmendarlo) y anotarlo en `DECISIONES-V1.md`.
+*Resueltos el 25-nov:* aprobación del plan, Fable 5.2 para ciberseguridad, Coder DeepSeek-V4.1-Flash, tests
+por Sonnet 5.5.
+
+1. Cómo se leen las medidas del arnés antes y después del cambio a V4.1 (`F-286`, punto 2).
 2. Crear la infraestructura de la fase 0 y su plan de pago.
 3. Si la pantalla del ámbito por usuario entra en v1 (2.6).
 4. Presupuesto y proveedor del pentest externo (6.7).
 5. Si el lanzamiento a terceros es el «arranque» que dispara `F-269` §2.
 6. Visto bueno a la higiene de OpenSpec (2.5).
-7. Si la revisión de seguridad de la fase 6 se hace con Claude Fable 5.2 (§0.4).
-8. El nombre del modelo del Coder tras `F-286`.

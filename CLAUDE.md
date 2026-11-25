@@ -94,8 +94,10 @@ Se reparte por el coste del fallo, no por la dificultad (`DECISIONES-V1.md`, D-E
 | Changes de OpenSpec, escenarios, revisión a mano de pantallas | Opus 5.5 o Sonnet 5.5, esfuerzo `high` |
 | Exploración amplia del código | subagente `Explore` |
 | Commit, push y PR | `git-ops` (Haiku) |
-| Coder y Test-runner del arnés | `deepseek-v4-flash` (`DEEPSEEK_API_KEY`). Elegido por coste (`F-001`); el PO lo mantiene frente a Sonnet 5.5 (D-A, 25-nov) |
-| Reviewer del arnés | Opus 5.5 (D-B, 25-nov; por construir). Lee diff, HTML aprobado y checks antes de escalar a humano; no escribe código ni tests |
+| Coder del arnés | **DeepSeek-V4.1-Flash** (`DEEPSEEK_API_KEY`; PO, 25-nov, `F-286`). Elegido por coste (`F-001`); el PO lo mantiene frente a Sonnet 5.5 (D-A, 25-nov) |
+| Tests que evalúan al Coder (contrato en rojo: Vitest, Playwright, banco SQL) | **Sonnet 5.5** (PO, 25-nov). El Test-runner del arnés no lleva LLM: ejecuta y lee códigos de salida |
+| Reviewer del arnés | Opus 5.5 (D-B, 25-nov; construido en `93ab462`, apagado por defecto). Lee diff, HTML aprobado y checks antes de escalar a humano; no escribe código ni tests |
+| Ciberseguridad: modelo de amenazas, auditoría de RLS, E2EE, Edge Functions y VERA, revisión de ADR criptográficos | **Claude Fable 5.2** (PO, 25-nov; `PLAN-LANZAMIENTO-RINGWORLD.md` fase 6). Audita lo que construye Opus 5.5 |
 | VERA en producción | Claude Sonnet 5 (`claude-sonnet-5`, PO, 14-oct). Va por `api.anthropic.com`; el paso a la UE está en stand-by (PO, 22-oct) y no se propone ni se pregunta. No cambia por decisiones de testing o caching |
 
 **El Coder nunca escribe los tests que lo evalúan.** El test es el contrato entre quien lo

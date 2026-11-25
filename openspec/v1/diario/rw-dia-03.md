@@ -34,3 +34,10 @@ siguiente.
   nueva.
 - `DECISIONES-V1.md`: fila nueva, y el «no hay estado Anulado» del 21-nov tachado.
 - Relevo reescrito como día 3.
+
+## Segunda parte: P-2c
+
+Se pregunta al PO si Cancelado lo marca una parte sola o una lo pide y la otra da su conformidad. La
+recomendación era la conformidad, para que un cliente no pueda cancelar a espaldas de un proveedor que ya ha
+enviado. El PO: *«Basta una parte»*. Se registra con esa consecuencia declarada. La especificación funcional
+de Pedidos queda cerrada; lo siguiente son los dos ADR de Círculos.

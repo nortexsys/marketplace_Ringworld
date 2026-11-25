@@ -15,8 +15,8 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 3 de Ringworld · 25-nov-2026.** El PO cierra P-2b, P-3 y la posición de Pedidos en el menú, y añade
-el estado **Cancelado**. Queda una pregunta suya (P-2c). **Sigue sin tocarse producto**: todo el trabajo
+**Día 3 de Ringworld · 25-nov-2026.** El PO cierra P-2b, P-2c, P-3 y la posición de Pedidos en el menú, y
+añade el estado **Cancelado**. **La especificación funcional de Pedidos queda cerrada.** **Sigue sin tocarse producto**: todo el trabajo
 desde el arranque es de documentos. Historia: `diario/rw-dia-02.md` y `diario/rw-dia-03.md`.
 
 ---
@@ -42,10 +42,10 @@ desde el arranque es de documentos. Historia: `diario/rw-dia-02.md` y `diario/rw
   Ringworld, junto al mercado heredado. `add-trade-circles` no existe: se escribe aquí.
 - **Arquitectura:** `docs/ADR-003_Capa_de_integracion.md` **v2.4**, ACEPTADA, subordinado al Portal (su §13
   dice qué queda enmendado). **Sin traducir a OpenSpec.** Su §6 sigue **sin verificar contra `0083`**.
-- **Pedidos: especificación funcional cerrada salvo P-2c** (ADR-003 D-9, §10.2 y §13.1):
+- **Pedidos: especificación funcional cerrada** (ADR-003 D-9, §10.2 y §13.1):
   - Origen: oferta aceptada, o **pedido directo** dentro de un círculo al precio del inventario.
-  - Estados: **En curso, Entregado, Cancelado y Devuelto**. Cancelado solo desde En curso, a instancias de
-    cliente o proveedor. Devuelto solo desde Entregado, lo marca el proveedor, devolución total, con número
+  - Estados: **En curso, Entregado, Cancelado y Devuelto**. Cancelado solo desde En curso, lo marca el
+    cliente o el proveedor **sin conformidad del otro** (P-2c). Devuelto solo desde Entregado, lo marca el proveedor, devolución total, con número
     y adjunto cifrado.
   - Visibilidad: hereda el ámbito de la oferta (ADR-002).
   - Menú: Panel, Vendiendo, Comprando, Hilos, **Pedidos**, Inventario.
@@ -58,8 +58,7 @@ desde el arranque es de documentos. Historia: `diario/rw-dia-02.md` y `diario/rw
 
 ## 3 · Qué toca, en este orden
 
-1. **PO: P-2c**: ¿Cancelado lo marca una parte sola, o una lo pide y la otra da su conformidad?
-   (ADR-003 §10.2). Es lo único que falta para escribir la máquina de estados del pedido.
+1. *Cerrado el 25-nov:* P-2b, P-2c, P-3 y menú (ADR-003 D-9 y §10.2). Pedidos ya no bloquea en el PO.
 2. **Dos ADR antes de cualquier change**, como pide el Portal: hilos y elementos marcados por círculo, y
    clave por círculo con **un precio cifrado por línea y círculo** y su recifrado al salir un socio
    (criptografía; cabe en el ADR del paquete compartido).
@@ -97,7 +96,6 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | | Qué | Quién lo quita |
 |---|---|---|
 | 🔴 | **Sin infraestructura propia**: no se puede ejecutar nada contra una base, ni e2e, ni desplegar | PO (§3.5) |
-| 🟠 | **P-2c** sin decidir: bloquea la máquina de estados del pedido | PO (§3.1) |
 | 🟠 | **Dos ADR pendientes** (hilos por círculo, clave por círculo) y §6 + §13.1 sin verificar | Agente (§3.2, §3.3) |
 | 🟡 | **El ámbito por usuario no tiene pantalla** (`0019` sin interfaz): P-3 depende de él para las empresas que lo quieran | PO decide si entra en Ringworld v1 |
 | 🟡 | Higiene de OpenSpec heredada (§2) | Agente, con visto bueno del PO |

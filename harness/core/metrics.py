@@ -55,8 +55,23 @@ COLUMNS = [
     "tokens_in", "tokens_out", "coste_usd",
     "intentos", "minutos", "ficheros",
     "cache_hit_pct", "escalado_a_humano", "checks_inejecutables",
-    "corrida", "primer_intento_limpio", "resultado",
+    "corrida", "primer_intento_limpio", "reviewer", "resultado",
 ]
+
+# ⚠ `reviewer`, la quinta por la misma puerta (D-B, PO 25-nov-2026). Dice que
+# papel tuvo el nodo Reviewer en la fila, para que el efecto del Reviewer se
+# pueda medir sin leer texto libre:
+#
+#   apagado        corrida con la bandera apagada: el grafo de dos nodos de siempre
+#   encendido      intento del Coder en una corrida con el Reviewer encendido,
+#                  ANTES de que el Reviewer actuara (intentos 1..MAX_ATTEMPTS)
+#   revision       la llamada del propio Reviewer (Opus 5.5). No es un intento
+#                  del Coder: `intentos` dice A QUE intento reviso
+#   tras-revision  el intento extra del Coder con las causas del Reviewer como
+#                  feedback. Mide Coder + Reviewer, no al Coder solo
+#
+# Las filas historicas llevan `-`, mismo criterio que `corrida` (F-129).
+REVIEWER_ROLES = ("apagado", "encendido", "revision", "tras-revision")
 
 # F-033 · los tres estados de un check. `rojo` e `inejecutable` se registraban
 # igual y no son lo mismo: uno miro el artefacto y dijo que no, el otro no llego a
@@ -121,9 +136,57 @@ def build_record(*, task_id, screen, model, attempt, acc, seconds, finish_reason
     return rec
 
 
+def build_review_record(*, task_id, screen, model, attempt, acc, seconds,
+                        stop_reason, cost_usd, cost_usd_cold, price_table,
+                        revision, resultado) -> dict:
+    """El JSON de una llamada del Reviewer (D-B). Mismas claves que el de un
+    intento del Coder alli donde el CSV las lee, para que la fila se derive
+    igual (F-010), y las suyas propias aparte.
+
+    `attempt` es el intento del Coder QUE SE REVISO, no un intento nuevo: el
+    fichero se llama `reviewer_tras_intento_N.json` y no pisa `attempt_N.json`.
+    El coste llega ya calculado con la tarifa de Anthropic: la de `pricing.py`
+    es la de DeepSeek y aplicarla aqui seria F-010 otra vez."""
+    tin, tout = acc["tokens_in"], acc["tokens_out"]
+    return {
+        "rol": "reviewer",
+        "attempt": attempt,
+        "task": task_id,
+        "screen": screen,
+        "model": model,
+        "stop_reason": stop_reason,
+        "api_calls": acc.get("calls", 1),
+        "tokens_in": tin,
+        "tokens_out": tout,
+        # Mismos nombres que el Coder: `cache_hit` lo leido de cache y
+        # `cache_miss` lo no cacheado. La escritura de cache va aparte porque
+        # Anthropic la factura distinto (1,25x).
+        "cache_hit": acc["cache_read"],
+        "cache_miss": acc["uncached"],
+        "cache_write": acc["cache_write"],
+        "cache_hit_pct": pricing.cache_hit_pct(acc["cache_read"], tin),   # F-011
+        "seconds": seconds,
+        "cost_usd": round(cost_usd, 6),
+        "cost_usd_cold_equivalent": round(cost_usd_cold, 6),               # F-011
+        "price_table": price_table,
+        "files": [],
+        "sources": {},
+        "checks": [],
+        "escalated_to_human": False,
+        "revision": revision,
+        "resultado": resultado,
+    }
+
+
+def record_filename(rec: dict) -> str:
+    if rec.get("rol") == "reviewer":
+        return f"reviewer_tras_intento_{rec['attempt']}.json"
+    return f"attempt_{rec['attempt']}.json"
+
+
 def write_record(metrics_dir: pathlib.Path, rec: dict) -> pathlib.Path:
     metrics_dir.mkdir(parents=True, exist_ok=True)
-    path = metrics_dir / f"attempt_{rec['attempt']}.json"
+    path = metrics_dir / record_filename(rec)
     path.write_text(json.dumps(rec, indent=2, ensure_ascii=False), encoding="utf-8")
     return path
 
@@ -161,6 +224,7 @@ def csv_row(rec: dict, resultado: str, fecha: str = None) -> list:
         # podria divergir del artefacto que la corrida dejo en disco.
         rec.get("corrida") or "-",
         _primer_intento_limpio(rec, resultado),
+        rec.get("reviewer") or "-",
         resultado,
     ]
 

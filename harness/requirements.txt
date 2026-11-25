@@ -1,5 +1,5 @@
-# Dependencia real del arnes: la unica cosa de terceros que se importa en todo
-# harness/ es `langgraph.graph` (run.py). Todo lo demas —llm.py incluido— es
+# Dependencias reales del arnes. Hasta el 25-nov la unica cosa de terceros que se importaba en todo
+# harness/ era `langgraph.graph` (run.py). Todo lo demas —llm.py incluido— es
 # stdlib a proposito (ver docstring de core/llm.py).
 #
 # Fijada a la version EXACTA instalada el 25-ago-2026, no a un rango: como nota
@@ -7,3 +7,9 @@
 # el estado entre nodos, y eso es precisamente el tipo de detalle interno que
 # cambia entre versiones sin avisar en el changelog.
 langgraph==1.2.6
+
+# D-B (25-nov-2026) · el SDK de Anthropic para el nodo Reviewer (Opus 5.5). Solo se
+# importa si la bandera `--reviewer` esta encendida y la llamada es de verdad:
+# los tests y la corrida en seco sustituyen al cliente y no lo necesitan. Fijada a
+# la version exacta instalada el 25-nov-2026, por el mismo motivo que langgraph.
+anthropic==2.14.0

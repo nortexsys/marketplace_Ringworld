@@ -2031,6 +2031,208 @@ def test_el_e2e_no_se_cruza_entre_arboles():
           f"{tr._ruta_cerrojo_e2e()} vs {esperado}")
 
 
+def test_reviewer_d_b():
+    """D-B (PO 25-nov-2026) · el nodo Reviewer, con la llamada a Opus 5.5
+    simulada (`CLAUDE.md` §5). Ni red ni clave: este job de la CI no la tiene."""
+    print("\nD-B · nodo Reviewer (Opus 5.5), con el cliente simulado")
+    import types
+    from ..core import reviewer_llm
+    from ..graph import run as runner
+    from ..graph.nodes import reviewer as rv
+    from ..graph.state import MAX_ATTEMPTS
+    from .dry_run import TAREA, coder_falso, reviewer_falso, test_runner_seco
+
+    # -- 1. Con la bandera apagada, el grafo de dos nodos y ni una arista mas.
+    sin = runner.build_graph(coder=coder_falso([True]), test_runner=test_runner_seco)
+    con = runner.build_graph(coder=coder_falso([True]), test_runner=test_runner_seco,
+                             reviewer=rv.make_reviewer_node(complete=reviewer_falso()))
+    check("bandera apagada: el grafo no tiene nodo reviewer",
+          "reviewer" not in sin.get_graph().nodes, list(sin.get_graph().nodes))
+    check("y encendida, si", "reviewer" in con.get_graph().nodes)
+    check("el Reviewer arranca apagado por defecto (main)",
+          "default=os.environ.get(\"HARNESS_REVIEWER\", \"\") == \"1\""
+          in inspect_source(runner.main))
+
+    # -- 2. El prompt: bloque estatico primero, con cache; lo variable, al final.
+    tarea_html = dict(TAREA, inputs={"approved_html": "x.html", "tokens": "t.css"})
+    leer = {"x.html": '<img src="data:image/png;base64,' + "A" * 500 + '">',
+            "t.css": ":root{--bw-deep-steel:#000}"}.get
+    files = {"app/src/a.tsx": "export const a = 1;", "app/src/b.css": ".x{}"}
+    checks_ = [{"id": "C1", "ok": True, "estado": "verde", "detail": ""},
+               {"id": "C3", "ok": False, "estado": "rojo", "detail": "#6B7A99"}]
+    base = {"app/src/a.tsx": "export const a = 0;\n"}.get
+    system, user = rv.build_request(tarea_html, files, checks_, 3, base, leer)
+    otro_system, _ = rv.build_request(dict(tarea_html, task_id="OTRA"), files,
+                                      checks_, 1, base, leer)
+    check("dos bloques de sistema, los dos con cache_control (CLAUDE.md §5)",
+          len(system) == 2 and all(b.get("cache_control") for b in system))
+    check("⚠ el primero es estatico: identico entre tareas e intentos",
+          system[0]["text"] == otro_system[0]["text"] == rv.INSTRUCCIONES)
+    check("el HTML aprobado va en el contexto de la tarea, sin el base64",
+          "data:(imagen base64 omitida)" in system[1]["text"]
+          and "A" * 300 not in system[1]["text"])
+    check("los tokens de diseño tambien", "--bw-deep-steel" in system[1]["text"])
+    check("el diff de un fichero cambiado sale como diff",
+          "-export const a = 0;" in user and "+export const a = 1;" in user)
+    check("y el de uno nuevo, contra /dev/null", "--- /dev/null" in user)
+    check("la salida cruda de los checks, verdes incluidos",
+          "### C3 ROJO\n#6B7A99" in user and "### C1 VERDE" in user)
+    check("nada variable en el system: ni el diff ni los checks",
+          "#6B7A99" not in system[0]["text"] + system[1]["text"])
+    sin_html = rv.build_request(TAREA, files, checks_, 3, base, leer)[0][1]["text"]
+    check("sin HTML aprobado se dice, no se busca otro (F-016)",
+          "no tiene HTML aprobado" in sin_html)
+
+    # -- 3. El esquema no tiene sitio para codigo.
+    campos = set(rv.SCHEMA["properties"]["causas"]["items"]["properties"])
+    check("el esquema solo admite causa, donde y evidencia",
+          campos == {"causa", "donde", "evidencia"}, campos)
+    check("parse: JSON roto no vale", rv.parse_causas("{no") is None)
+    check("parse: lista vacia sin sin_datos no vale",
+          rv.parse_causas('{"causas": [], "sin_datos": ""}') is None)
+    check("parse: lista vacia CON sin_datos si vale (decir que no se sabe)",
+          rv.parse_causas('{"causas": [], "sin_datos": "no basta"}') is not None)
+
+    # -- 4. El nodo: exito, fallo de la llamada y negativa.
+    estado = {"task": TAREA, "attempt": MAX_ATTEMPTS, "files": files,
+              "checks": checks_, "feedback": "### C3 ROJO\n#6B7A99",
+              "verdict": "escalado", "metrics": []}
+    falso = reviewer_falso()
+    ok = rv.make_reviewer_node(complete=falso, leer_base=base)(estado)
+    check("con causas: reabre la corrida para un intento mas",
+          ok["verdict"] == "en_curso" and ok["revisado"] is True)
+    check("⚠ la salida cruda sigue delante; las causas van detras",
+          ok["feedback"].startswith("### C3 ROJO\n#6B7A99")
+          and "CAUSAS PROBABLES" in ok["feedback"])
+    check("el nodo pasa el esquema al cliente", falso.llamadas[0]["schema"] is rv.SCHEMA)
+    rec = ok["revisiones"][0]
+    esperado = round((800 * reviewer_llm.PRICE_IN + 1200 * reviewer_llm.PRICE_CACHE_WRITE
+                      + 300 * reviewer_llm.PRICE_OUT) / 1e6, 6)
+    check("coste real con la cache como la factura Anthropic (F-010)",
+          rec["cost_usd"] == esperado, (rec["cost_usd"], esperado))
+    check("y el equivalente en frio al lado (F-011)",
+          rec["cost_usd_cold_equivalent"] == round(
+              (2000 * reviewer_llm.PRICE_IN + 300 * reviewer_llm.PRICE_OUT) / 1e6, 6))
+    check("su JSON no pisa el del intento que reviso",
+          metrics.record_filename(rec) == f"reviewer_tras_intento_{MAX_ATTEMPTS}.json")
+
+    def revienta(*a):
+        raise ConnectionError("simulado")
+    caido = rv.make_reviewer_node(complete=revienta, leer_base=base)(estado)
+    check("si la llamada falla, escalado como sin Reviewer y sin fila inventada",
+          caido == {"revisado": True, "verdict": "escalado"}, caido)
+    negado = rv.make_reviewer_node(complete=reviewer_falso("refusal"),
+                                   leer_base=base)(estado)
+    check("si se niega, escalado; la llamada pagada si consta",
+          negado["verdict"] == "escalado" and len(negado["revisiones"]) == 1
+          and "INUTILIZABLE" in negado["revisiones"][0]["resultado"])
+
+    # -- 5. La fila del CSV: se distingue sin leer texto libre.
+    rec = dict(rec, corrida="-", reviewer=runner.etiqueta_reviewer(rec, True))
+    fila = metrics.csv_row(rec, rec["resultado"])
+    col = metrics.COLUMNS.index
+    check("la columna `reviewer` existe y va antes de `resultado`",
+          metrics.COLUMNS[-2:] == ["reviewer", "resultado"])
+    check("la fila del Reviewer dice `revision`", fila[col("reviewer")] == "revision")
+    check("con su modelo y sin ficheros",
+          fila[col("modelo")] == "mock-reviewer-sin-coste" and fila[col("ficheros")] == "-")
+    check("y no cuenta como primer intento limpio", fila[col("primer_intento_limpio")] == "-")
+    metrics._assert_no_commas(fila)
+    check("las etiquetas del Coder: apagado / encendido / tras-revision",
+          [runner.etiqueta_reviewer({"attempt": a}, act) for a, act in
+           ((1, False), (MAX_ATTEMPTS, True), (MAX_ATTEMPTS + 1, True))]
+          == ["apagado", "encendido", "tras-revision"])
+
+    # -- 6. El grafo entero: tres rojos, revision, intento extra, escalado.
+    app = runner.build_graph(coder=coder_falso([False]), test_runner=test_runner_seco,
+                             reviewer=rv.make_reviewer_node(
+                                 complete=reviewer_falso(), leer_base=lambda r: None))
+    final = app.invoke({"task": TAREA, "attempt": 0, "metrics": []},
+                       {"recursion_limit": runner.RECURSION_LIMIT})
+    with tempfile.TemporaryDirectory() as tmp:
+        csv_tmp = pathlib.Path(tmp) / "m.csv"
+        csv_tmp.write_text(",".join(metrics.COLUMNS) + "\n", encoding="utf-8")
+        filas = runner.record_metrics(final, TAREA, pathlib.Path(tmp), csv_tmp,
+                                      reviewer_activo=True)
+    import csv as _csv
+    leidas = [next(_csv.reader([f])) for f in filas]
+    check("⚠ un solo intento extra, ni uno mas",
+          final["attempt"] == MAX_ATTEMPTS + 1, final["attempt"])
+    check("filas en orden: intentos, revision, intento extra",
+          [r[col("reviewer")] for r in leidas]
+          == ["encendido"] * MAX_ATTEMPTS + ["revision", "tras-revision"])
+    check("y escala solo el ultimo",
+          [r[col("escalado_a_humano")] for r in leidas]
+          == ["no"] * (MAX_ATTEMPTS + 1) + ["si"])
+
+    # -- 7. El volcado al vuelo (F-122) tambien guarda la revision.
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = pathlib.Path(tmp)
+        volcado = runner.Volcado(tmp, TAREA, None, reviewer_activo=True)
+        volcado.al_vuelo(final)
+        check("la revision se vuelca en cuanto existe, sin esperar al final",
+              (tmp / f"reviewer_tras_intento_{MAX_ATTEMPTS}.json").exists())
+    check("el reloj sabe decir que el paso colgado es el Reviewer",
+          "Reviewer" in runner._proximo_paso(
+              {"metrics": [{"attempt": 3, "checks": [1]}], "verdict": "escalado"}))
+
+    # -- 8. El cliente: modelo, pensamiento, esfuerzo y cache, sin red.
+    capturado = {}
+
+    class _Mensajes:
+        def create(self, **kw):
+            capturado.update(kw)
+            return types.SimpleNamespace(
+                content=[types.SimpleNamespace(type="thinking", thinking=""),
+                         types.SimpleNamespace(type="text", text='{"causas": []}')],
+                usage=types.SimpleNamespace(input_tokens=10,
+                                            cache_creation_input_tokens=0,
+                                            cache_read_input_tokens=90,
+                                            output_tokens=5),
+                stop_reason="end_turn", model="claude-opus-5-5")
+    out = reviewer_llm.complete(system, user, rv.SCHEMA,
+                                client=types.SimpleNamespace(messages=_Mensajes()))
+    check("modelo claude-opus-5-5 por defecto", capturado["model"] == "claude-opus-5-5")
+    check("pensamiento adaptativo y esfuerzo high (CLAUDE.md §3)",
+          capturado["thinking"] == {"type": "adaptive"}
+          and capturado["output_config"]["effort"] == "high")
+    check("salida con el esquema (structured outputs)",
+          capturado["output_config"]["format"]["schema"] is rv.SCHEMA)
+    check("el system se pasa tal cual, con sus cache_control",
+          capturado["system"] is system)
+    check("sin temperature: Opus 5.5 la rechaza", "temperature" not in capturado)
+    check("solo el texto, no el pensamiento", out["content"] == '{"causas": []}')
+    check("entrada total = no cacheada + escrita + leida",
+          out["acc"]["tokens_in"] == 100 and out["acc"]["cache_read"] == 90)
+
+    # -- 9. Sin clave, para antes de gastar; y la clave no se imprime.
+    guardada = os.environ.pop("ANTHROPIC_API_KEY", None)
+    try:
+        try:
+            reviewer_llm.check_ready()
+            check("sin ANTHROPIC_API_KEY, peta antes de gastar", False, "no peto")
+        except reviewer_llm.ReviewerConfigError as e:
+            check("sin ANTHROPIC_API_KEY, peta antes de gastar", True)
+            check("y nombra la variable, no un fichero", "ANTHROPIC_API_KEY" in str(e))
+        os.environ["ANTHROPIC_API_KEY"] = "sk-prueba-" + "x" * 30
+        try:
+            aviso = reviewer_llm.check_ready()
+            check("con clave, arranca", True)
+            check("y el aviso, si lo hay, no lleva la clave",
+                  not aviso or "sk-prueba" not in aviso)
+        except reviewer_llm.ReviewerConfigError as e:
+            check("con clave, arranca", False, str(e))
+    finally:
+        os.environ.pop("ANTHROPIC_API_KEY", None)
+        if guardada is not None:
+            os.environ["ANTHROPIC_API_KEY"] = guardada
+
+
+def inspect_source(fn) -> str:
+    import inspect
+    return inspect.getsource(fn)
+
+
 def main() -> int:
     # ⚠ SIN ESTO, LA SUITE MUERE AL REDIRIGIR SU SALIDA EN WINDOWS, y muere en
     # mitad de una prueba: Python usa la codificacion de la consola —cp1252 aqui—
@@ -2080,6 +2282,7 @@ def main() -> int:
     test_segundo_proveedor_no_toca_el_primero()
     test_el_e2e_no_se_cruza_entre_arboles()
     test_la_muerte_por_infraestructura_no_tira_lo_pagado()
+    test_reviewer_d_b()
     print()
     if fallos:
         print(f"FALLAN {len(fallos)}: {', '.join(fallos)}")

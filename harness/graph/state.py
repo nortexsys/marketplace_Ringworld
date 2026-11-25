@@ -32,3 +32,7 @@ class HarnessState(TypedDict, total=False):
     feedback: str               # construido SOLO desde checks
     metrics: list[dict]         # un registro por intento
     verdict: Verdict
+    # D-B (25-nov-2026) · solo los usa el nodo Reviewer, apagado por defecto. Con
+    # la bandera apagada nadie los escribe y el estado es el de siempre.
+    revisado: bool              # el Reviewer ya actuo en esta corrida (una vez)
+    revisiones: list[dict]      # su registro de metricas, aparte de `metrics`

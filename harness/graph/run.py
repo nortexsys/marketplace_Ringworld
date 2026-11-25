@@ -10,9 +10,15 @@ se escribe el estado, se marca `escalado_a_humano = si` en el CSV y se sale con
 codigo distinto de cero. `Plan §11` pide justamente ese dato — *"porcentaje de
 tareas que requieren intervencion humana"* — y con reintentos infinitos no existiria.
 
+**Reviewer (D-B, PO 25-nov-2026), apagado por defecto.** Con `--reviewer` (o
+`HARNESS_REVIEWER=1`), un rojo en el intento MAX_ATTEMPTS no escala todavia: pasa
+por el nodo Reviewer (Opus 5.5), cuyas causas probables alimentan UN intento mas
+del Coder. Sin la bandera, el grafo es el de dos nodos, arista por arista.
+
 Uso:
     python -m harness.graph.run harness/tasks/MSG-01.json
     python -m harness.graph.run harness/tasks/MSG-01.json --seco   # sin gastar tokens
+    python -m harness.graph.run harness/tasks/MSG-01.json --reviewer
 """
 import argparse
 import datetime
@@ -61,8 +67,9 @@ for _flujo in (sys.stdout, sys.stderr):
 
 from langgraph.graph import END, StateGraph
 
-from ..core import metrics, pricing
+from ..core import metrics, pricing, reviewer_llm
 from .nodes.coder import coder_node
+from .nodes.reviewer import make_reviewer_node
 from .nodes.test_runner import (E2EInfraError, check_toolchain_or_exit,
                                 test_runner_node)
 from .state import MAX_ATTEMPTS, HarnessState
@@ -79,33 +86,90 @@ def decide(state: HarnessState) -> str:
         state.get("verdict"), "reintentar")
 
 
-def build_graph(coder=coder_node, test_runner=test_runner_node):
+def decide_con_reviewer(state: HarnessState) -> str:
+    """La misma lectura, con una salida mas: el primer escalado de la corrida va
+    al Reviewer en vez de a END. El segundo —el del intento que siguio a la
+    revision, o el que deja un Reviewer que fallo— ya es definitivo."""
+    salida = decide(state)
+    if salida == "escalado" and not state.get("revisado"):
+        return "revisar"
+    return salida
+
+
+def build_graph(coder=coder_node, test_runner=test_runner_node, reviewer=None):
+    """`reviewer=None` es el grafo de dos nodos de siempre, sin un nodo ni una
+    arista de mas (D-B: «el nodo se apaga con una bandera; el grafo de dos nodos
+    sigue intacto»)."""
     g = StateGraph(HarnessState)
     g.add_node("coder", coder)
     g.add_node("test_runner", test_runner)
     g.set_entry_point("coder")
     g.add_edge("coder", "test_runner")
+    if reviewer is None:
+        g.add_conditional_edges(
+            "test_runner", decide,
+            {"verde": END, "escalado": END, "reintentar": "coder"},
+        )
+        return g.compile()
+
+    g.add_node("reviewer", reviewer)
     g.add_conditional_edges(
-        "test_runner", decide,
+        "test_runner", decide_con_reviewer,
+        {"verde": END, "escalado": END, "reintentar": "coder",
+         "revisar": "reviewer"},
+    )
+    # El Reviewer deja `en_curso` (reintento con sus causas) o `escalado` (su
+    # llamada no sirvio): `decide` ya sabe leer los dos.
+    g.add_conditional_edges(
+        "reviewer", decide,
         {"verde": END, "escalado": END, "reintentar": "coder"},
     )
     return g.compile()
 
 
+#: Pasos del grafo como mucho: coder + test_runner por intento, uno mas por el
+#: intento extra y el Reviewer. Con la bandera apagada sobra margen igual.
+RECURSION_LIMIT = (MAX_ATTEMPTS + 1) * 4
+
+
+def etiqueta_reviewer(rec: dict, activo: bool) -> str:
+    """El valor de la columna `reviewer` (D-B). Se deduce del registro y de la
+    bandera, no lo teclea nadie (F-010)."""
+    if rec.get("rol") == "reviewer":
+        return "revision"
+    if not activo:
+        return "apagado"
+    return "tras-revision" if rec["attempt"] > MAX_ATTEMPTS else "encendido"
+
+
+def _en_orden(registros: list) -> list:
+    """La revision tras el intento N va entre el N y el N+1."""
+    return sorted(registros, key=lambda r: (r["attempt"], r.get("rol") == "reviewer"))
+
+
 def record_metrics(state: HarnessState, task: dict, metrics_dir: pathlib.Path,
                    csv_path: pathlib.Path = CSV, write_csv: bool = True,
-                   corrida: str = None) -> list:
+                   corrida: str = None, reviewer_activo: bool = False) -> list:
     """Un JSON y una fila de CSV **por intento** (`CLAUDE.md` §6). La fila se
-    deriva del JSON: F-010, para que la copia a mano no pueda divergir."""
+    deriva del JSON: F-010, para que la copia a mano no pueda divergir.
+
+    D-B · la llamada del Reviewer es una fila propia, entre el intento que
+    reviso y el que vino despues."""
     escalado = state.get("verdict") == "escalado"
+    intentos = list(state.get("metrics") or [])
     filas = []
-    for i, rec in enumerate(state.get("metrics") or [], 1):
-        # Solo el ultimo intento puede ser el que escalo.
-        rec["escalated_to_human"] = escalado and i == len(state["metrics"])
+    for rec in _en_orden(intentos + list(state.get("revisiones") or [])):
+        if rec.get("rol") == "reviewer":
+            rec["escalated_to_human"] = False
+            resultado = rec["resultado"]
+        else:
+            # Solo el ultimo intento puede ser el que escalo.
+            rec["escalated_to_human"] = escalado and rec is intentos[-1]
+            resultado = metrics.resultado_from_checks(
+                rec.get("checks") or [], rec["escalated_to_human"])
         rec["corrida"] = corrida or "-"      # F-129, y al JSON antes que al CSV
+        rec["reviewer"] = etiqueta_reviewer(rec, reviewer_activo)
         metrics.write_record(metrics_dir, rec)
-        resultado = metrics.resultado_from_checks(
-            rec.get("checks") or [], rec["escalated_to_human"])
         if write_csv:
             filas.append(metrics.append_csv(csv_path, rec, resultado))
     return filas
@@ -383,9 +447,11 @@ class Volcado:
     decidirlo— y perderlas es exactamente el fallo que se esta arreglando."""
 
     def __init__(self, metrics_dir: pathlib.Path, task: dict,
-                 csv_path: pathlib.Path = CSV, corrida: str = None):
+                 csv_path: pathlib.Path = CSV, corrida: str = None,
+                 reviewer_activo: bool = False):
         self.metrics_dir, self.task, self.csv_path = metrics_dir, task, csv_path
         self.corrida = corrida or "-"
+        self.reviewer_activo = reviewer_activo
         self._en_disco = set()
 
     @staticmethod
@@ -393,13 +459,18 @@ class Volcado:
         return [r for r in (state.get("metrics") or []) if r.get("checks")]
 
     def al_vuelo(self, state: dict) -> None:
-        for rec in self.completos(state):
-            if rec["attempt"] in self._en_disco:
+        # D-B · una revision esta terminada en cuanto existe: el nodo solo la
+        # anade al estado cuando su llamada ya volvio.
+        for rec in self.completos(state) + list(state.get("revisiones") or []):
+            clave = (rec.get("rol", "coder"), rec["attempt"])
+            if clave in self._en_disco:
                 continue
             rec["corrida"] = self.corrida          # F-129
+            rec["reviewer"] = etiqueta_reviewer(rec, self.reviewer_activo)
             ruta = metrics.write_record(self.metrics_dir, rec)
-            self._en_disco.add(rec["attempt"])
-            print(f"  · intento {rec['attempt']} ya en disco: "
+            self._en_disco.add(clave)
+            que = "revision tras el intento" if rec.get("rol") == "reviewer" else "intento"
+            print(f"  · {que} {rec['attempt']} ya en disco: "
                   f"{_corto(ruta)} (F-122)")
 
     def _cerrar_anormal(self, state: dict, marca: str, fichero: str,
@@ -417,10 +488,12 @@ class Volcado:
         completos = self.completos(state)
         self.al_vuelo(state)
 
-        for rec in completos:
+        for rec in _en_orden(completos + list(state.get("revisiones") or [])):
             rec["escalated_to_human"] = False
             rec["corrida"] = self.corrida
-            resultado = metrics.resultado_from_checks(rec["checks"], False)
+            rec["reviewer"] = etiqueta_reviewer(rec, self.reviewer_activo)
+            resultado = (rec["resultado"] if rec.get("rol") == "reviewer"
+                         else metrics.resultado_from_checks(rec["checks"], False))
             # La marca va en la columna de texto libre y no en una columna nueva:
             # nadie que agregue el CSV puede confundir estas filas con una
             # medicion terminada, y las historicas no se tocan.
@@ -485,6 +558,8 @@ def _proximo_paso(state: dict) -> str:
     registros = state.get("metrics") or []
     if registros and not registros[-1].get("checks"):
         return f"intento {registros[-1]['attempt']} · checks del Test-runner"
+    if state.get("verdict") == "escalado" and not state.get("revisado"):
+        return f"revision tras el intento {len(registros)} · llamada al Reviewer (D-B)"
     return f"intento {len(registros) + 1} · llamada al modelo"
 
 
@@ -599,6 +674,11 @@ def main(argv=None) -> int:
                     help=f"plazo de pared por paso del grafo (F-122). Por defecto "
                          f"{PLAZO_POR_PASO}s; la llamada mas larga medida son 781s. "
                          f"0 lo desactiva, y entonces un cuelgue no tiene limite")
+    ap.add_argument("--reviewer", action="store_true",
+                    default=os.environ.get("HARNESS_REVIEWER", "") == "1",
+                    help="enciende el nodo Reviewer (D-B, Opus 5.5) antes de "
+                         "escalar al humano. Tambien con HARNESS_REVIEWER=1. "
+                         "Apagado, el grafo es el de dos nodos de siempre")
     args = ap.parse_args(argv)
 
     pricing.check_prices_or_exit()  # F-010, antes de nada
@@ -609,6 +689,18 @@ def main(argv=None) -> int:
         return run_dry(task)
 
     check_toolchain_or_exit()  # dia 5: y esto tambien, antes de gastar
+
+    if args.reviewer:
+        # Clave y tarifa del Reviewer ANTES del primer intento pagado del Coder:
+        # enterarse en el intento 3 de que falta la clave es pagar tres intentos
+        # para acabar escalando igual.
+        try:
+            aviso = reviewer_llm.check_ready()
+        except reviewer_llm.ReviewerConfigError as e:
+            print(str(e), file=sys.stderr)
+            return 1
+        if aviso:
+            print(aviso, file=sys.stderr)
 
     # El directorio se decide ANTES de arrancar el grafo y no despues: el reloj
     # de pared tiene que saber donde volcar sin que nadie se lo pase (F-122).
@@ -621,7 +713,8 @@ def main(argv=None) -> int:
 
     tomar_cerrojo()             # F-121, y antes de la primera llamada pagada
 
-    volcado = Volcado(metrics_dir, task, corrida=args.corrida)
+    volcado = Volcado(metrics_dir, task, corrida=args.corrida,
+                      reviewer_activo=args.reviewer)
     final = {"task": task, "attempt": 0, "metrics": []}
 
     def al_vencer(paso, esperado):
@@ -638,7 +731,10 @@ def main(argv=None) -> int:
         print("⚠ SIN plazo de pared (--plazo 0): un cuelgue no tiene limite (F-122).")
 
     try:
-        app = build_graph()
+        app = build_graph(reviewer=make_reviewer_node() if args.reviewer else None)
+        if args.reviewer:
+            print(f"Reviewer ENCENDIDO (D-B): {reviewer_llm.MODEL}, esfuerzo "
+                  f"{reviewer_llm.EFFORT}, una revision como mucho por corrida.")
         reloj.arrancar(_proximo_paso(final))
         # `E2EInfraError` sube desde el Test-runner y se recoge AQUI, no en el
         # nodo: devolverla como check rojo mandaria otro intento pagado contra la
@@ -649,7 +745,7 @@ def main(argv=None) -> int:
         # intento terminado ni en el que rearmar el reloj. Con `values` el grafo
         # emite el estado entero tras cada paso y las dos cosas caben.
         for estado in app.stream({"task": task, "attempt": 0, "metrics": []},
-                                 {"recursion_limit": MAX_ATTEMPTS * 4},
+                                 {"recursion_limit": RECURSION_LIMIT},
                                  stream_mode="values"):
             final = estado
             volcado.al_vuelo(final)
@@ -667,7 +763,8 @@ def main(argv=None) -> int:
         soltar_cerrojo()
 
     for fila in record_metrics(final, task, metrics_dir,
-                               corrida=args.corrida):
+                               corrida=args.corrida,
+                               reviewer_activo=args.reviewer):
         print("  CSV: " + fila)
 
     _avisar_de_los_artefactos(metrics_dir, final.get("attempt") or 0, previos,

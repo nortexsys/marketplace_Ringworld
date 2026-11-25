@@ -36,8 +36,9 @@ import sys
 import tempfile
 
 from ..core import metrics
+from ..graph.nodes.reviewer import make_reviewer_node
 from ..graph.nodes.test_runner import test_runner_node
-from ..graph.run import build_graph, record_metrics
+from ..graph.run import RECURSION_LIMIT, build_graph, record_metrics
 from ..graph.state import MAX_ATTEMPTS
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -133,6 +134,29 @@ def coder_falso(guion: list):
     return nodo
 
 
+def reviewer_falso(stop_reason="end_turn", contenido=None):
+    """Sustituye a la llamada de Opus 5.5 (D-B, `CLAUDE.md` §5). Devuelve la
+    forma exacta de `reviewer_llm.complete`, con una contabilidad que ejercita
+    las tres partes de la cache, para que el coste se calcule de verdad."""
+    llamadas = []
+
+    def complete(system, user, schema):
+        llamadas.append({"system": system, "user": user, "schema": schema})
+        return {
+            "content": contenido if contenido is not None else json.dumps({
+                "causas": [{"causa": "colores literales en lugar de tokens",
+                            "donde": "ThreadList.module.css",
+                            "evidencia": "#6B7A99"}],
+                "sin_datos": ""}),
+            "acc": {"uncached": 800, "cache_write": 1200, "cache_read": 0,
+                    "tokens_in": 2000, "tokens_out": 300, "calls": 1},
+            "seconds": 0.0, "stop_reason": stop_reason,
+            "model": "mock-reviewer-sin-coste",
+        }
+    complete.llamadas = llamadas
+    return complete
+
+
 def runner_falso(cmd, cwd):
     """Sustituye al subproceso de npm. C1 y C2 en verde siempre: lo que se prueba
     hoy es el ciclo, no la suite de la app — esa ya corre en CI."""
@@ -189,6 +213,47 @@ def escenario(nombre, guion, esperado_verdicto, esperado_intentos, csv_tmp):
           f"{len(filas)} fila(s) de CSV")
     for f in filas:
         print("  CSV: " + f[:150])
+    return final
+
+
+def escenario_reviewer(nombre, guion, complete, esperado_verdicto,
+                       esperado_intentos, esperado_roles, csv_tmp):
+    """D-B · el grafo con el nodo Reviewer encendido y su llamada simulada.
+    Se sustituye la llamada, no el nodo: el prompt, el parseo, el coste y las
+    aristas son los de verdad."""
+    print(f"\n=== {nombre} ===")
+    reviewer = make_reviewer_node(complete=complete, leer_base=lambda ruta: None)
+    app = build_graph(coder=coder_falso(guion), test_runner=test_runner_seco,
+                      reviewer=reviewer)
+    final = app.invoke({"task": TAREA, "attempt": 0, "metrics": []},
+                       {"recursion_limit": RECURSION_LIMIT})
+
+    with tempfile.TemporaryDirectory() as tmp:
+        filas = record_metrics(final, TAREA, pathlib.Path(tmp), csv_tmp,
+                               reviewer_activo=True)
+        ficheros = sorted(p.name for p in pathlib.Path(tmp).iterdir())
+
+    roles = [_columna(f, "reviewer") for f in filas]
+    assert final["verdict"] == esperado_verdicto, \
+        f"veredicto {final['verdict']!r}, esperaba {esperado_verdicto!r}"
+    assert final["attempt"] == esperado_intentos, \
+        f"{final['attempt']} intentos, esperaba {esperado_intentos}"
+    assert roles == esperado_roles, f"columna reviewer {roles}, esperaba {esperado_roles}"
+    assert len(complete.llamadas) <= 1, "el Reviewer actua una vez por corrida, no mas"
+    escalados = [f for f in filas if _columna(f, "escalado_a_humano") == "si"]
+    if esperado_verdicto == "escalado":
+        ultimo_del_coder = [f for f, r in zip(filas, roles) if r != "revision"][-1]
+        assert escalados == [ultimo_del_coder], \
+            "el escalado se marca en una fila, la del ultimo intento del Coder"
+    else:
+        assert not escalados, "no deberia haber ninguna fila marcada como escalada"
+    if "revision" in roles:
+        assert any(f.startswith("reviewer_tras_intento_") for f in ficheros), ficheros
+        revision = filas[roles.index("revision")]
+        assert float(_columna(revision, "coste_usd")) > 0, "la revision se paga y consta"
+
+    print(f"  veredicto {final['verdict']} en {final['attempt']} intento(s), "
+          f"{len(filas)} fila(s) de CSV, reviewer: {';'.join(roles)}")
     return final
 
 
@@ -545,6 +610,23 @@ def run_dry(task=None) -> int:
     for esperado in ("C3 ROJO", "C4 ROJO", "#2563eb", "any", "AppShell.tsx"):
         assert esperado.lower() in fb.lower(), f"falta {esperado!r} en el feedback"
     print("\n  el feedback del reintento lleva los detalles crudos de C3 y C4")
+
+    # D-B · los mismos caminos con el Reviewer encendido. El grafo de arriba
+    # (bandera apagada) no lo ha tocado: A, B y C son los de siempre.
+    n = MAX_ATTEMPTS
+    escenario_reviewer("D · Reviewer: tres rojos, revision y verde en el extra",
+                       [False] * n + [True], reviewer_falso(), "verde", n + 1,
+                       ["encendido"] * n + ["revision", "tras-revision"], csv_tmp)
+    final = escenario_reviewer(
+        "E · Reviewer: tres rojos, revision y rojo otra vez -> escalado",
+        [False], reviewer_falso(), "escalado", n + 1,
+        ["encendido"] * n + ["revision", "tras-revision"], csv_tmp)
+    assert "C3 ROJO" in final["feedback"], "la salida cruda sigue en el feedback"
+    escenario_reviewer("F · Reviewer que se niega: escalado sin intento extra",
+                       [False], reviewer_falso(stop_reason="refusal"), "escalado",
+                       n, ["encendido"] * n + ["revision"], csv_tmp)
+    escenario_reviewer("G · Reviewer encendido y verde a la primera: ni se le llama",
+                       [True], reviewer_falso(), "verde", 1, ["encendido"], csv_tmp)
 
     # Y la cabecera del CSV real tiene que ser la que este modulo espera (F-010:
     # si el contrato del fichero cambia, mejor petar que anadir una fila torcida).

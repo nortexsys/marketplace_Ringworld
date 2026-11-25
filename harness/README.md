@@ -104,6 +104,37 @@ Coder.
 
 **C5 no está aquí.** "¿Lo mantendrías?" lo contesta el PO. El grafo llega a C4.
 
+## El nodo Reviewer (D-B, 25-nov-2026), apagado por defecto
+
+```bash
+python -m harness.graph.run harness/tasks/MSG-01.json --reviewer   # o HARNESS_REVIEWER=1
+```
+
+Con la bandera, un rojo en el intento `MAX_ATTEMPTS` no escala todavía: el Reviewer
+(`claude-opus-5-5`, esfuerzo `high`) lee el diff del último intento contra `HEAD`, el HTML
+aprobado, los tokens y la salida cruda de C1–C4, y devuelve causas probables con su
+evidencia. Esas causas van **detrás** de la salida cruda como feedback de **un** intento
+más del Coder; si vuelve a salir rojo, escala. El Reviewer no escribe código ni tests (su
+esquema de salida no tiene sitio para ello) y no decide el veredicto. Si su llamada falla o
+se niega, la corrida escala igual que sin él. Sin la bandera, el grafo es el de dos nodos.
+
+Código: `graph/nodes/reviewer.py` (prompt y nodo) y `core/reviewer_llm.py` (cliente,
+tarifa y contabilidad de la cache). El prompt lleva dos bloques de sistema con
+`cache_control`: las instrucciones, idénticas en toda tarea, y el contexto de la tarea
+(HTML y tokens); el diff y los checks van en el turno de usuario.
+
+**Medida.** La llamada del Reviewer es una fila propia del CSV y su JSON es
+`reviewer_tras_intento_N.json`. La columna `reviewer` dice el papel de cada fila:
+`apagado` · `encendido` (intentos 1..3 con la bandera puesta) · `revision` (la llamada de
+Opus; `intentos` es el intento que revisó) · `tras-revision` (el intento extra, que mide
+Coder + Reviewer y no se agrega con los demás) · `-` (filas anteriores al 25-nov).
+
+`ANTHROPIC_API_KEY` es obligatoria con la bandera puesta y se comprueba antes del primer
+intento pagado. Tarifa por defecto (USD por millón, 2026-11-03): `RV_PRICE_IN` 4,00 ·
+`RV_PRICE_CACHE_WRITE` 5,00 · `RV_PRICE_CACHE_READ` 0,20 · `RV_PRICE_OUT` 20,00. Sin
+`fallbacks` a otro modelo: re-facturaría a otra tarifa dentro de la misma llamada y el
+coste registrado dejaría de ser el de Opus 5.5.
+
 ## Variables de entorno
 
 `DEEPSEEK_API_KEY` es obligatoria. `DS_PRICE_IN_HIT` · `DS_PRICE_IN_MISS` · `DS_PRICE_OUT`

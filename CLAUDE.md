@@ -33,61 +33,46 @@ cómo se lee y cómo se escribe).
 
 ---
 
-## 1. Reglas no negociables
+## 1. Reglas de trabajo
 
-1. **Ninguna API key en ningún fichero versionado, nunca.** El repo es
-   público/compartido: ni en código, ni en configs, ni en un `.env` que se suba.
-   Las claves viven en dos sitios y solo en dos — **§10 dice cuál es cuál y no hay que
-   adivinarlo**:
-   - **`app/.env`** (ignorado por git) → todo lo del proyecto Supabase y las cuentas de
-     prueba. **Es lo primero que se mira antes de tocar Supabase.**
-   - **Entorno de usuario** (`os.environ` / `process.env`) → `SUPABASE_SERVICE_KEY` ·
-     `DEEPSEEK_API_KEY` · `LANGSMITH_API_KEY`.
+Cada regla lleva su motivo; la historia está en el hallazgo que se cita.
 
-2. **Nomenclatura Rinworld_ ↔ Bearingworld.io.** Los ficheros se llaman `Rinworld_*`
-   (herencia del repo `RinWorld.io`), pero **todo el contenido visible al usuario**
-   (title, h1, textos, VERA, tooltips) dice siempre **"Bearingworld.io"**.
-   Nunca al revés: jamás sustituir "Bearingworld.io" por "Rinworld" en contenido.
+1. **Ninguna clave en un fichero versionado.** El repo es compartido. Las claves viven en
+   `app/.env` (ignorado por git) o en el entorno de usuario (`SUPABASE_SERVICE_KEY`,
+   `DEEPSEEK_API_KEY`, `LANGSMITH_API_KEY`). Se usan por tubería o variable de entorno y se
+   comprueban por longitud o por efecto: no se imprimen, no se pegan en ficheros y no van como
+   argumento de línea de comandos (`F-038`). Dónde vivían en Bearingworld:
+   `docs/referencia/infra-bearingworld.md` §10.1.
 
-3. **Contrato aprobado = solo lectura.** No mover, renombrar ni editar:
-   - HTML de `openspec/design-gui/specs y html aprobados/` (sirven GitHub Pages con
-     rutas relativas — moverlos rompe producción).
-   - Specs de `openspec/specs/` (9 capabilities cerradas).
-   Son referencia de reproducción fiel, no material de trabajo.
+2. **Ficheros `Rinworld_*`, contenido visible «Bearingworld.io».** Los nombres de fichero vienen
+   del repo `RinWorld.io`; el title, los h1, los textos, VERA y los tooltips dicen
+   «Bearingworld.io». No se cambia la marca en el contenido hasta que el PO decida la de Ringworld.
 
-4. **Commit + push tras cada bloque completado, sin pedir confirmación.** El PO prueba en
-   el entorno desplegado (Vercel) o en su localhost; un cambio sin pushear es invisible
-   para él. **Se empuja a `mvp/bootstrap`** (rama por defecto y la única que despliega);
-   `main` está congelada en `43bb222` y solo sirve los prototipos de GitHub Pages.
-   **El commit, el push y los PRs los ejecuta el subagente `git-ops` (Haiku,
-   `.claude/agents/git-ops.md`), no el hilo principal**; un hook de `PreToolUse` bloquea
-   `git commit`/`git push`/`gh pr create` fuera de él. El hilo principal le pasa ficheros,
-   mensaje y trailer de autoría (§1.6).
+3. **El contrato aprobado es de solo lectura.** Los HTML de `openspec/design-gui/specs y html
+   aprobados/` sirven GitHub Pages con rutas relativas, así que moverlos rompe producción; las specs
+   de `openspec/specs/` son nueve capabilities cerradas. Se reproducen, no se editan.
 
-5. **Repo correcto.** Este repo (Ringworld, remoto `github.com/nortexsys/marketplace_Ringworld`)
-   es propio e independiente. `C:\Users\admin` es otro repo git mal configurado que se
-   traga todo lo que cuelga de él: verificar `git rev-parse --show-toplevel` antes de
-   commitear y no dejar caer cambios del MVP en ese repo padre.
+4. **Commit y push a `mvp/bootstrap` tras cada bloque, sin pedir confirmación.** El PO prueba lo
+   desplegado o su localhost, y un cambio sin subir no lo ve. `main` está congelada en `43bb222` y
+   solo sirve los prototipos de GitHub Pages. Commit, push y PR los hace el subagente `git-ops`
+   (Haiku, `.claude/agents/git-ops.md`); un hook de `PreToolUse` los bloquea en el hilo principal,
+   que le pasa ficheros, mensaje y trailer (§1.6).
 
-6. **Autoría honesta en los commits.** El objetivo 4 del MVP es medir qué produce el
-   arnés; si la autoría se mezcla, la medición no vale.
-   - Código generado por el Coder → trailer
-     `Co-Authored-By: deepseek-v4-flash <coder@harness.local>`.
-   - Código escrito por Claude Code → trailer `Co-Authored-By` del modelo de Claude
-     correspondiente. Nunca atribuir a Claude lo que escribió el Coder, ni al revés.
-   - **Nunca mezclar código del Coder y código a mano en el mismo commit.** Van en
-     commits separados, aunque pertenezcan a la misma tarea: primero el artefacto del
-     Coder tal cual sale, después las correcciones a mano. Así el diff del segundo commit
-     *es* la medida de cuánto hubo que arreglar.
-   - **Los commits previsiblemente rojos llevan `[skip ci]`, con el motivo en el
-     cuerpo** (F-063, decidido por el PO el 12-ago). Construir una pantalla por el arnés
-     deja **dos commits que la CI no puede pasar por diseño**: el contrato de aceptación
-     en rojo contra los esqueletos, y el artefacto del Coder antes de revisarlo. Si esos
-     dos corren la CI, el rojo deja de significar nada — y un rojo que no significa nada
-     es peor que no tener CI. **La CI entera va en el commit de la revisión a mano**, que
-     es el primero que puede estar verde. No se pierde cobertura: se pierde ruido.
-     **Un artefacto que sale verde del arnés no lleva `[skip ci]`**: si puede pasar, pasa.
-   - Precedente documentado: `0623451` incumple esto y no se reescribe (ver F-009).
+5. **Repo correcto.** Este es Ringworld, remoto `github.com/nortexsys/marketplace_Ringworld`.
+   `C:\Users\admin` es otro repo git que se traga lo que cuelga de él: antes de commitear,
+   `git rev-parse --show-toplevel`.
+
+6. **Autoría honesta en los commits.** El objetivo 4 es medir qué produce el arnés, y con la
+   autoría mezclada la medida no vale.
+   - Código del Coder: trailer `Co-Authored-By: deepseek-v4-flash <coder@harness.local>`. Código
+     de Claude Code: el trailer de su modelo. Nunca al revés.
+   - Coder y mano en commits separados, aunque sean de la misma tarea: primero el artefacto tal
+     cual sale, después las correcciones. El diff del segundo es la medida de lo arreglado.
+   - Los dos commits que la CI no puede pasar por diseño —el contrato en rojo contra los
+     esqueletos y el artefacto antes de revisarlo— llevan `[skip ci]` con el motivo en el cuerpo
+     (`F-063`, PO 12-ago). La CI corre en el commit de la revisión a mano. Un artefacto que sale
+     verde del arnés no lleva `[skip ci]`.
+   - `0623451` incumple esto y no se reescribe (`F-009`).
 
 ---
 
@@ -99,26 +84,22 @@ y escriba en la misma pasada. Los HTML del prototipo no se tocan (§1.3).
 
 ---
 
-## 3. Reparto de modelos (stack v1.2)
+## 3. Reparto de modelos
 
-Se reparte por **coste del fallo**, no por dificultad.
+Se reparte por el coste del fallo, no por la dificultad (`DECISIONES-V1.md`, D-E, 25-nov-2026).
 
-- **Claude Opus 4.8 / Claude Code** → arquitectura y piezas donde el fallo es caro o
-  silencioso: esquema de datos, RLS y políticas Supabase, wiring de Realtime, rebanada
-  E2EE, máquina de estados de la oferta, herramientas de VERA y su orquestación.
-- **DeepSeek-V4-Flash** (`deepseek-v4-flash`, DeepSeek oficial vía `DEEPSEEK_API_KEY`) →
-  nodos Coder y Test-runner: alto volumen y mecánico con verdad de referencia visible
-  (HTML aprobado → React, GIVEN/WHEN/THEN → Playwright, siembra de catálogo). Sustituye a
-  GLM-5.2/DeepInfra del plan original (cambio por coste, decidido en SP-1 el 5-ago-2026;
-  ver `openspec/mvp/findings-register.md` F-001).
-- **VERA en producción** → **Claude Sonnet 5** (`claude-sonnet-5`, desde el 14-oct-2026, PO).
-  Es la decisión de V1 (`DECISIONES-V1.md`, «VERA en producción») y sustituye al Sonnet 4.6
-  del MVP (QA-A00-06). Hoy por `api.anthropic.com`; el paso a Vertex/Bedrock UE (entregable 6)
-  está **en stand-by por decisión del PO (22-oct): no se propone ni se pregunta por él**. No se cambia por decisiones de testing/caching.
+| Trabajo | Modelo |
+|---|---|
+| Arquitectura, esquema, RLS y políticas, Realtime, E2EE, máquina de estados, herramientas de VERA, ADR | Opus 5.5 en el hilo principal, esfuerzo `high`; `xhigh` en criptografía y RLS |
+| Changes de OpenSpec, escenarios, revisión a mano de pantallas | Opus 5.5 o Sonnet 5.5, esfuerzo `high` |
+| Exploración amplia del código | subagente `Explore` |
+| Commit, push y PR | `git-ops` (Haiku) |
+| Coder y Test-runner del arnés | `deepseek-v4-flash` (`DEEPSEEK_API_KEY`). Elegido por coste (`F-001`); el PO lo mantiene frente a Sonnet 5.5 (D-A, 25-nov) |
+| Reviewer del arnés | Opus 5.5 (D-B, 25-nov; por construir). Lee diff, HTML aprobado y checks antes de escalar a humano; no escribe código ni tests |
+| VERA en producción | Claude Sonnet 5 (`claude-sonnet-5`, PO, 14-oct). Va por `api.anthropic.com`; el paso a la UE está en stand-by (PO, 22-oct) y no se propone ni se pregunta. No cambia por decisiones de testing o caching |
 
-**Regla de integridad, innegociable:** **el Coder nunca escribe los tests que lo evalúan.**
-El test es el contrato entre Planner y Coder; si el mismo modelo escribe prueba y código,
-la prueba deja de verificar.
+**El Coder nunca escribe los tests que lo evalúan.** El test es el contrato entre quien lo
+escribe y el Coder; si el mismo modelo escribe prueba y código, la prueba deja de verificar.
 
 ---
 
@@ -202,30 +183,30 @@ Se leen **cuando la tarea toca el tema**, no al arrancar:
 
 ### 11.1 Al arrancar
 
+`ESTADO-V1.md` es el único traspaso entre sesiones; no hay prompt de siguiente sesión, porque
+dos copias del estado acaban contradiciéndose (D-C, 25-nov; `F-129`).
+
 1. `openspec/v1/ESTADO-V1.md`: primero su §6 (lo que no se sabe) y después su §3 (lo que toca).
-2. Lo de §9 que toque la tarea, y nada más. `findings-register.md` y `diario/`, solo por
-   identificador o por fecha.
+2. De §9, solo lo que toque la tarea. `findings-register.md` y `diario/` se leen por
+   identificador o por fecha, no de corrido.
 
-Si la sesión arranca en un worktree viejo (sin `harness/` ni `app/`), la skill `cierre-relevo` dice cómo ponerlo al día.
+Si la sesión arranca en un worktree viejo (sin `harness/` ni `app/`), la skill `cierre-relevo` dice
+cómo ponerlo al día.
 
-### 11.2 Las cinco reglas del relevo
+### 11.2 Las reglas del relevo
 
-Salen de errores reales; el hallazgo de cada una cuenta la historia.
-
-1. **Cita, no parafrasees.** Estados y asignaciones de modelo se copian con su puntero al lado.
-2. **Lo que el relevo afirme se comprueba el día que se escribe, contra el código o la base**,
-   nunca contra otro documento (`F-129`, `F-132`). Privilegios, RLS y permisos, contra el
-   catálogo (`pg_proc`, `pg_policies`, `pg_default_acl`), no contra el `.sql` (`F-146`).
-3. **La fecha se lee de la máquina** (`date -u`), nunca de memoria (`F-109`).
-4. **Se cierra cuando se acaba, no cuando parece que se acaba.** Si el trabajo sigue después
-   del cierre, se reabre y se reescribe.
-5. **Una evidencia que depende de que alguien se acuerde de producirla no es evidencia**
-   (`F-136`). Mira quién la produce y qué pasa si se distrae.
-
-Y una sexta, de forma: **el relevo solo lleva estado.** Nada de historia, crónicas ni
-justificaciones: eso va al diario o al hallazgo. **El código, las migraciones y las tareas no
-citan el relevo** (se reescribe cada día y el puntero caduca): citan `F-NNN`, un ADR o
-`DECISIONES-V1.md`.
+1. **Cita, no parafrasees.** Estados y asignaciones de modelo se copian con su puntero al lado,
+   porque una paráfrasis cambia el sentido sin que se note.
+2. **Lo que el relevo afirme se comprueba el día que se escribe, contra el código o la base**, no
+   contra otro documento (`F-129`, `F-132`). Privilegios, RLS y permisos, contra el catálogo
+   (`pg_proc`, `pg_policies`, `pg_default_acl`), porque el `.sql` puede no ser lo aplicado (`F-146`).
+3. **La fecha se lee de la máquina** con `date -u` (`F-109`).
+4. **Se cierra cuando se acaba.** Si el trabajo sigue después del cierre, se reabre y se reescribe.
+5. **Una evidencia que depende de que alguien se acuerde de producirla no es evidencia** (`F-136`):
+   mira quién la produce y qué pasa si se distrae.
+6. **El relevo solo lleva estado.** La historia va al diario o al hallazgo. El código, las
+   migraciones y las tareas no citan el relevo, porque se reescribe cada día y el puntero caduca:
+   citan `F-NNN`, un ADR o `DECISIONES-V1.md`.
 
 ### 11.3 Ritual de cierre (obligatorio, sin pedir confirmación)
 

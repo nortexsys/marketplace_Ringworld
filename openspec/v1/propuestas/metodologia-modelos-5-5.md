@@ -1,8 +1,8 @@
 # Propuesta · El método de trabajo de Ringworld con los modelos 5.5
 
-**25-nov-2026 · Estado: propuesta, pendiente de decisión del PO.** No cambia nada hasta que cada punto
-aceptado entre en `DECISIONES-V1.md`. Hasta entonces manda lo que dicen `CLAUDE.md` §3 y
-`instrucciones_iniciales.md` §2.4 («seguiremos exactamente lo mismo que en ese proyecto»).
+**25-nov-2026 · Estado: DECIDIDA el 25-nov por el PO.** D-A desestimada (sigue DeepSeek). D-B aceptada
+(Reviewer, por construir). D-C, D-D y D-E aceptadas y aplicadas. Las decisiones están en `DECISIONES-V1.md`;
+este documento queda como el razonamiento que las acompaña.
 
 ## Para qué sirve
 

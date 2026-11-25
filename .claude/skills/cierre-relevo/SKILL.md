@@ -5,7 +5,7 @@ description: Ritual obligatorio de cierre de sesión de Ringworld (ESTADO-V1.md,
 
 # Cierre del relevo (antes CLAUDE.md §11.3 y parte de §11.1)
 
-Las cinco reglas del relevo siguen en `CLAUDE.md` §11.2 y mandan sobre esto.
+Las reglas del relevo siguen en `CLAUDE.md` §11.2 y mandan sobre esto.
 
 ## Ritual de cierre
 

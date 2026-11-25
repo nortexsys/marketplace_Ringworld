@@ -1,4 +1,5 @@
-"""Nodo Coder. `deepseek-v4-flash` (`CLAUDE.md` §3, F-001), temperatura 0.
+"""Nodo Coder. DeepSeek-V4.1-Flash, nombre de API `deepseek-flash` (`CLAUDE.md` §3,
+F-001, F-286), temperatura 0. Hasta el 25-nov se pedia `deepseek-v4-flash`.
 
 **El prompt se arma con el patron de F-022**, que es lo que hizo que el catalogo
 saliera al primer intento — y no fue suerte. Los cuatro elementos, generalizados

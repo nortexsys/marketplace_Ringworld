@@ -85,7 +85,7 @@ def check_prices() -> str | None:
         aviso = (
             f"AVISO (F-010): la tabla de precios es del {PRICE_TABLE_DATE}, hace "
             f"{dias} dias (> {STALE_AFTER_DAYS}). Verifica la tarifa vigente de "
-            f"{os.environ.get('HARNESS_CODER_MODEL', 'deepseek-v4-flash')} antes de "
+            f"{os.environ.get('HARNESS_CODER_MODEL', 'deepseek-flash')} antes de "
             f"fiarte del coste que registre esta corrida."
         )
         print(aviso, file=sys.stderr)

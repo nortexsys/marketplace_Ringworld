@@ -20,7 +20,10 @@ import time
 import urllib.error
 import urllib.request
 
-MODEL = os.environ.get("HARNESS_CODER_MODEL", "deepseek-v4-flash")
+# Coder: DeepSeek-V4.1-Flash (PO, 25-nov, DECISIONES-V1; F-286). El nombre de API
+# vigente es `deepseek-flash`; `deepseek-v4-flash` quedo como alias heredado de un
+# modelo retirado. Lo que de verdad contesto lo guarda `served_model`.
+MODEL = os.environ.get("HARNESS_CODER_MODEL", "deepseek-flash")
 BASE = os.environ.get("HARNESS_CODER_BASE", "https://api.deepseek.com")
 DEFAULT_MAX_TOKENS = int(os.environ.get("DS_MAX_TOKENS", "65536"))
 TRUNCATION_RETRIES = 3

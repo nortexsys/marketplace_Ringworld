@@ -98,7 +98,7 @@ alta con al menos un escenario.
 | 3.2 | Marcado por círculo de hilos (ADR-004) y RLS; banco SQL con casos de ex-socio | L |
 | 3.3 | Criptografía de círculo (ADR-005) en el cliente; tests de envoltura, recifrado y revocación | L |
 | 3.4 | Pedidos: esquema, máquina de estados en la base (no solo en el cliente), adjuntos cifrados | L |
-| 3.0 | Pasar el arnés a DeepSeek-V4.1-Flash (`harness/core/llm.py`, nombre de API `deepseek-flash` según `F-286`) y comprobar en `model_served` que contesta ese modelo | S |
+| 3.0 | Pasar el arnés a DeepSeek-V4.1-Flash (`harness/core/llm.py`, nombre de API `deepseek-flash` según `F-286`) y comprobar en `model_served` que contesta ese modelo. **Hecho el 25-nov**; la API devuelve el alias, no la versión (`F-286`) | S |
 | 3.5 | Pantallas por el arnés (Socios, Pedidos, Panel): tests de contrato por Sonnet 5.5, Coder DeepSeek-V4.1-Flash, Reviewer Opus 5.5, revisión a mano y commits separados Coder/mano (`CLAUDE.md` §1.6) | L |
 | 3.6 | VERA: herramientas de pedidos solo con metadatos; registro de auditoría (`F-257`) **antes** de la primera herramienta que escriba | M |
 | 3.7 | RPC `search_catalog` con índice parcial (backlog, `F-253`/`F-274`): se activa si la fase 5 lo confirma | M |

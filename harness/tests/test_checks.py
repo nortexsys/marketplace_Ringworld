@@ -1709,7 +1709,7 @@ def test_segundo_proveedor_no_toca_el_primero():
               all(sorted(c) == ["max_tokens", "messages", "model", "temperature"]
                   for c in cuerpos), str([sorted(c) for c in cuerpos]))
         check("DeepSeek: modelo, temperatura y URL de siempre",
-              all(c["model"] == "deepseek-v4-flash" and c["temperature"] == 0
+              all(c["model"] == "deepseek-flash" and c["temperature"] == 0
                   for c in cuerpos)
               and all(r.full_url == "https://api.deepseek.com/chat/completions"
                       for r in peticiones), peticiones[0].full_url)

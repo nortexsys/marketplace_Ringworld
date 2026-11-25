@@ -286,7 +286,12 @@ def coder_node(state: HarnessState) -> dict:
         # intentos 1 y 2 se pierde y solo sobrevive en disco el del ultimo — que
         # es el peor de los tres cuando la corrida escala.
         sources=files,
+        # F-286 · el modelo que contesto, al lado del pedido (`model`). Solo en
+        # el JSON: la columna `modelo` del CSV sigue siendo el nombre pedido.
+        extra={"model_served": out.get("served_model") or "-"},
     )
+    if rec["model_served"] not in ("-", llm.MODEL):
+        print(f"  ⚠ se pidio {llm.MODEL} y contesto {rec['model_served']} (F-286)")
 
     print(f"  ficheros: {sorted(files) or 'NINGUNO'}")
     print(f"  tokens in/out: {rec['tokens_in']}/{rec['tokens_out']}   "

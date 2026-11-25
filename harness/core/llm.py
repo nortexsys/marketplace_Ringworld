@@ -266,6 +266,7 @@ def complete(messages: list, max_tokens: int = None, on_truncation=None,
     truncations = []
     content = reasoning = ""
     finish = None
+    servidos = []
 
     for _ in range(TRUNCATION_RETRIES):
         data, secs = call(messages, maxtok, aviso=aviso)
@@ -282,6 +283,11 @@ def complete(messages: list, max_tokens: int = None, on_truncation=None,
         reasoning = choice["message"].get("reasoning_content") or ""
         finish = choice.get("finish_reason")
         accumulate(data.get("usage", {}), acc)
+        # F-286 · el modelo que CONTESTO, no el que se pidio. DeepSeek retiro
+        # `deepseek-v4-flash` y sigue aceptando el nombre: sin esto, el registro
+        # dice el modelo pedido aunque responda otro.
+        if data.get("model") and data["model"] not in servidos:
+            servidos.append(data["model"])
 
         if finish != "length":
             break
@@ -303,4 +309,7 @@ def complete(messages: list, max_tokens: int = None, on_truncation=None,
     return {
         "content": content, "reasoning": reasoning, "finish_reason": finish,
         "acc": acc, "seconds": round(secs_total, 1), "truncated_at": truncations,
+        # `-` si la API no dijo nada: mejor eso que copiar el pedido y fingir que
+        # se comprobo (F-010).
+        "served_model": ";".join(servidos) or "-",
     }

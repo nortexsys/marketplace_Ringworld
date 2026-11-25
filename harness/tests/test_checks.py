@@ -2228,6 +2228,44 @@ def test_reviewer_d_b():
             os.environ["ANTHROPIC_API_KEY"] = guardada
 
 
+def test_el_registro_dice_que_modelo_contesto():
+    """F-286 · DeepSeek retiro `deepseek-v4-flash` y sigue aceptando el nombre:
+    sus peticiones las sirve otro modelo. El registro guardaba el nombre PEDIDO
+    y por eso el cambio no se veia. Ahora guarda tambien el que contesto."""
+    print("\nF-286 · el modelo que contesta, no solo el que se pide")
+    original = llm.call
+    respuestas = []
+
+    def call_falso(messages, max_tokens, aviso=None):
+        return respuestas.pop(0), 0.1
+
+    def resp(modelo, finish="stop"):
+        r = {"choices": [{"message": {"content": "x"}, "finish_reason": finish}],
+             "usage": {"prompt_tokens": 1, "completion_tokens": 1}}
+        if modelo:
+            r["model"] = modelo
+        return r
+
+    llm.call = call_falso
+    try:
+        respuestas[:] = [resp("DeepSeek-V4.1-Flash-1017")]
+        check("guarda el modelo que contesto",
+              llm.complete([], 10)["served_model"] == "DeepSeek-V4.1-Flash-1017")
+        respuestas[:] = [resp(None)]
+        check("⚠ si la API no lo dice, `-`: no se copia el pedido como si se hubiera "
+              "comprobado", llm.complete([], 10)["served_model"] == "-")
+        respuestas[:] = [resp("a", "length"), resp("b")]
+        check("y si cambia entre reintentos por truncado, constan los dos",
+              llm.complete([], 10)["served_model"] == "a;b")
+    finally:
+        llm.call = original
+
+    check("la tarifa es la verificada el 25-nov (columna deepseek-flash, punta)",
+          (pricing.PRICE_IN_HIT, pricing.PRICE_IN_MISS, pricing.PRICE_OUT,
+           pricing.PRICE_TABLE_DATE) == (0.006, 0.30, 1.20, "2026-11-25")
+          or bool(os.environ.get("DS_PRICE_IN_HIT")))
+
+
 def inspect_source(fn) -> str:
     import inspect
     return inspect.getsource(fn)
@@ -2283,6 +2321,7 @@ def main() -> int:
     test_el_e2e_no_se_cruza_entre_arboles()
     test_la_muerte_por_infraestructura_no_tira_lo_pagado()
     test_reviewer_d_b()
+    test_el_registro_dice_que_modelo_contesto()
     print()
     if fallos:
         print(f"FALLAN {len(fallos)}: {', '.join(fallos)}")

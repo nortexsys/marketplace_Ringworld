@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | **PROPUESTA** — 25-nov-2026. Espera al PO, con las cinco preguntas de §10 |
+| **Estado** | **ACEPTADA** — 25-nov-2026, PO («Accept all five»): el ADR y las cinco recomendaciones de §10 |
 | **Decide** | Álvaro (PO) |
 | **Prepara** | Dirección Técnica (Opus 5.5, esfuerzo `high`; `CLAUDE.md` §3). La auditoría de seguridad de lo que salga de aquí es de Fable 5.2 (fase 6 del plan) |
 | **Ámbito** | Ringworld v1. Fase 1, tarea 1.1 de `openspec/v1/PLAN-LANZAMIENTO-RINGWORLD.md` |
@@ -230,9 +230,10 @@ ESTADO-V1 §6 pedía medir «cuánto cuesta marcar hilos por círculo sobre `008
 
 ## 10 · Preguntas para el PO
 
-Cada una lleva una recomendación. Ninguna bloquea el change de OpenSpec, pero cambian escenarios.
+**Respondidas el 25-nov-2026: el PO acepta las cinco recomendaciones** («Accept all five»). Cada respuesta
+es un escenario de `add-trade-circles` (Q-5, de `add-purchase-orders`).
 
-| # | Pregunta | Recomendación |
+| # | Pregunta | Recomendación (aceptada) |
 |---|---|---|
 | Q-1 | Si una empresa que salió **vuelve a entrar** (por unanimidad), ¿recupera las conversaciones antiguas? | **Sí.** Es lo que hace D-3 sin más código, y los miembros la readmitieron sabiendo quién es. Lo contrario exige cortar la historia por fecha de entrada |
 | Q-2 | Cuando **la otra** empresa sale, ¿la que se queda conserva el hilo en solo lectura? | **Sí.** Es su propia conversación y puede contener la historia de un pedido. «Quien sale pierde» se aplica a quien sale |

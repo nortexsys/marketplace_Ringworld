@@ -63,7 +63,7 @@ Puede correr **en paralelo** a las fases 1 y 2: el PO crea, los agentes siguen c
 
 | # | Tarea | Talla |
 |---|---|---|
-| 1.1 | **ADR-004 · Hilos y elementos por círculo**: marca `circle_id` (o `null` = mercado) en `threads`/`thread_items`, RLS que oculta al salir, sin leer y etiqueta (`0080`–`0083`). Medir coste sobre esas migraciones (incógnita §6) | M |
+| 1.1 | ~~**ADR-004 · Hilos y elementos por círculo**~~ **Hecha: ACEPTADO el 25-nov** (`docs/ADR-004_Hilos_por_circulo.md`). Se eligió `circle_id` solo en `threads` (un hilo por pareja y ámbito), no en cada elemento. El coste queda por medir en la fase 3 (umbral en su §9) | M |
 | 1.2 | **ADR-005 · Clave por círculo**: CEK de círculo envuelta para cada miembro (patrón `0023`), un precio cifrado por línea y círculo, recifrado al salir un socio. Incluye a quién se envuelve la clave de un pedido directo con ámbito por usuario (ADR-002 Q-1, incógnita §6) | L |
 | 1.3 | **Prototipo de medida del recifrado** en el navegador con 500.000 líneas (límite de `0002`). Si no cabe en un tiempo razonable, el ADR-005 cambia antes del change (lote en segundo plano, recifrado perezoso…) | M |
 | 1.4 | Verificar ADR-003 §6 + §13.1 contra la base hasta `0083` y reestimar | M |

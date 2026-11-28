@@ -5,7 +5,7 @@
  *
  * Que hace, y nada mas:
  *   1. Lee SUPABASE_E2E_URL y SUPABASE_E2E_SERVICE_KEY de app/.env (no los imprime).
- *   2. Se NIEGA a seguir si la URL no es la de bearingworld-e2e (RINGWORLD_REF_E2E_PENDIENTE):
+ *   2. Se NIEGA a seguir si la URL no es la de bearingworld-e2e (ogdhyzgjjbbikjbkhxmu):
  *      nunca toca produccion.
  *   3. Cambia la contrasena del usuario por la Admin API de Auth.
  *   4. Escribe SUPABASE_E2E_OPERATOR_PASSWORD en app/.env (ignorado por git), para que
@@ -23,7 +23,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const E2E_REF = 'RINGWORLD_REF_E2E_PENDIENTE';
+const E2E_REF = 'ogdhyzgjjbbikjbkhxmu';
 const OPERATOR_EMAIL = 'operador@bearingworld.test';
 const MIN_LEN = 12;
 

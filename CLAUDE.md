@@ -1,20 +1,23 @@
 # Ringworld — Reglas de proyecto (base heredada de Bearingworld.io V1)
 
-> ⛔ **SPIN-OFF DEL 20-NOV-2026. LEE ESTO ANTES QUE NADA.** Este repositorio es **Ringworld**
-> (`nortexsys/marketplace_Ringworld`), nacido de Bearingworld.io en el commit `1752bc1`. El resto
-> de este fichero se hereda tal cual, y **todo lo que diga de infraestructura es de Bearingworld**:
-> los proyectos de Supabase `troxminloxkjwihwfevs` y `ogdhyzgjjbbikjbkhxmu`, la ruta
-> `C:\Users\admin\proyectos\Bearing.io\BearingWorld.io\app\.env`, el proyecto de Vercel
-> `rin-world-io` y sus secretos. **Nada de eso se usa desde aquí: ni lectura, ni SQL por el MCP,
-> ni despliegue, ni `demo:reset`, ni e2e.** Escribir ahí es escribir en la producción de otro
-> producto con clientes reales, y no tiene vuelta atrás.
+> ⚠️ **LEE ESTO ANTES QUE NADA.** Este repositorio es **Ringworld**
+> (`nortexsys/marketplace_Ringworld`), nacido de Bearingworld.io en el commit `1752bc1`. **Desde el
+> 28-nov-2026 Ringworld usa toda la infraestructura ya construida de Bearingworld, sin duplicarla**
+> (PO, `DECISIONES-V1.md`): Supabase de producción `troxminloxkjwihwfevs` y de e2e
+> `ogdhyzgjjbbikjbkhxmu`, y el proyecto de Vercel `rin-world-io`. Revoca el aviso del 20-nov que
+> prohibía tocarla.
 >
-> Ringworld **todavía no tiene infraestructura propia**. Hasta que el PO la cree y la anote aquí,
-> los refs del código son marcadores (`RINGWORLD_REF_PROD_PENDIENTE`, `RINGWORLD_REF_E2E_PENDIENTE`)
-> y la CI no ejecuta ni la paridad de migraciones, ni el e2e, ni los despliegues: los bloquea la
-> variable de repositorio `RINGWORLD_INFRA` mientras no valga `lista`. **Antes de cualquier
-> operación contra una base o un despliegue, comprueba que el destino es de Ringworld. Si no lo
-> es, para.**
+> - **El repositorio de Bearingworld (`C:\Users\admin\proyectos\Bearing.io\BearingWorld.io`) queda
+>   congelado en `1752bc1`.** Solo este repositorio escribe migraciones y despliega; dos fuentes
+>   escribiendo en la misma base acaban en migraciones con el mismo número y distinto contenido.
+> - **Migraciones libres en las dos bases** (PO, 28-nov): no hace falta un OK por migración en
+>   producción. Sigue valiendo el método: se aplican en el orden del repositorio y la paridad
+>   (`app/scripts/paridad-migraciones.mjs`) se comprueba después.
+> - **Antes de cualquier operación contra una base o un despliegue, comprueba que el destino es uno
+>   de esos tres.** Cualquier otro ref o proyecto no es de este producto: para.
+> - La CI sigue bloqueando paridad, e2e y despliegues hasta que la variable de repositorio
+>   `RINGWORLD_INFRA` valga `lista`. La pone el PO cuando los secretos estén en este repositorio
+>   de GitHub (`PLAN-LANZAMIENTO-RINGWORLD.md`, tarea 0.3).
 >
 > **Documento rector: `openspec/Portal de socios habituales sobre BearingWorld.md`. Manda sobre
 > todo lo demás, ADR-003 incluido** (PO, 24-nov-2026). Documento fundacional, enmendado por él en su
@@ -41,7 +44,7 @@ Cada regla lleva su motivo; la historia está en el hallazgo que se cita.
    `app/.env` (ignorado por git) o en el entorno de usuario (`SUPABASE_SERVICE_KEY`,
    `DEEPSEEK_API_KEY`, `LANGSMITH_API_KEY`). Se usan por tubería o variable de entorno y se
    comprueban por longitud o por efecto: no se imprimen, no se pegan en ficheros y no van como
-   argumento de línea de comandos (`F-038`). Dónde vivían en Bearingworld:
+   argumento de línea de comandos (`F-038`). Dónde viven:
    `docs/referencia/infra-bearingworld.md` §10.1.
 
 2. **Ficheros `Rinworld_*`, contenido visible «Bearingworld.io».** Los nombres de fichero vienen
@@ -173,11 +176,11 @@ Se leen **cuando la tarea toca el tema**, no al arrancar:
 
 ## 10. Supabase
 
-> ⛔ **En Ringworld esto aún no existe** (aviso de cabecera): ni proyecto, ni credenciales, ni MCP contra una
-> base nuestra. La referencia de método heredada de Bearingworld —dónde viven las credenciales, por qué el SQL
-> va por el MCP y no por la CLI, nombres de columna que se suelen adivinar mal, el estado de demo efímero— está
-> en `docs/referencia/infra-bearingworld.md`. **Sus refs y rutas son de Bearingworld y no se usan.** Léela
-> antes de la primera consulta en cuanto el PO cree la infraestructura de Ringworld, y reescribe esta sección.
+Es la infraestructura heredada de Bearingworld, en uso desde el 28-nov-2026 (aviso de cabecera). Dónde
+viven las credenciales, por qué el SQL va por el MCP y no por la CLI, nombres de columna que se suelen
+adivinar mal y el estado de demo efímero: `docs/referencia/infra-bearingworld.md`. **Léela antes de la
+primera consulta.** Las credenciales siguen en el `app/.env` del repositorio congelado de Bearingworld
+hasta que se copien al `app/.env` de este (ignorado por git; §1.1).
 
 ---
 

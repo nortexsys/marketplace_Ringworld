@@ -1,14 +1,10 @@
 # Infraestructura heredada de Bearingworld (antes CLAUDE.md §10)
 
-> Movido desde `CLAUDE.md` el 25-nov-2026 para no cargarlo en cada sesión. **Describe la infraestructura de
-> Bearingworld y NO se aplica en Ringworld**: ningún ref, ruta ni secreto de aquí se usa desde este repo.
-> Se conserva como referencia de método. Las citas `CLAUDE.md §10.x` de otros documentos apuntan aquí.
+> Movido desde `CLAUDE.md` el 25-nov-2026 para no cargarlo en cada sesión. **Desde el 28-nov-2026 es la
+> infraestructura de Ringworld** (PO: se usa la de Bearingworld sin duplicarla; `DECISIONES-V1.md`). Las
+> citas `CLAUDE.md §10.x` de otros documentos apuntan aquí.
 
 ## 10. Supabase — dónde está todo, antes de tocar nada
-
-> ⛔ **En Ringworld esta sección describe la infraestructura de Bearingworld y NO se aplica** (aviso
-> de cabecera). Se conserva como referencia de método hasta que el PO cree la de Ringworld y se
-> reescriba.
 
 > **Esta sección existe porque el mismo problema se repitió ~30 veces:** cada sesión nueva
 > se ponía a buscar credenciales, a adivinar nombres de columna o a intentarlo por la CLI,

@@ -155,11 +155,11 @@ jobs:
       # DE ESTA INSTANCIA, y el job `deploy` solo despliega a producción: `ban-revoked-member` no existía aquí
       # y había que subirla a mano. Se despliegan ambas, del mismo código, antes de la suite. El token es el
       # mismo `SUPABASE_TOKEN` de `deploy` (secreto de repositorio, scopeado a la organización que contiene los
-      # dos proyectos). `bearingworld-e2e` = `RINGWORLD_REF_E2E_PENDIENTE` (`entornos.md`).
+      # dos proyectos). `bearingworld-e2e` = `ogdhyzgjjbbikjbkhxmu` (`entornos.md`).
       - name: Desplegar las funciones que la suite ejerce (bearingworld-e2e)
         run: |
-          npx --yes supabase@2.122.0 functions deploy ban-revoked-member --project-ref RINGWORLD_REF_E2E_PENDIENTE
-          npx --yes supabase@2.122.0 functions deploy access-request --no-verify-jwt --project-ref RINGWORLD_REF_E2E_PENDIENTE
+          npx --yes supabase@2.122.0 functions deploy ban-revoked-member --project-ref ogdhyzgjjbbikjbkhxmu
+          npx --yes supabase@2.122.0 functions deploy access-request --no-verify-jwt --project-ref ogdhyzgjjbbikjbkhxmu
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_TOKEN }}
       - name: Playwright
@@ -306,32 +306,32 @@ jobs:
         # no deja renombrar secretos. Token nuevo, scopeado para CI -- no pasa
         # por el login local de la CLI, que sigue en la cuenta equivocada
         # (F-073). Por eso este paso no hereda ese bloqueo.
-        run: npx --yes supabase@2.122.0 functions deploy vera --project-ref RINGWORLD_REF_PROD_PENDIENTE
+        run: npx --yes supabase@2.122.0 functions deploy vera --project-ref troxminloxkjwihwfevs
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_TOKEN }}
 
       - name: Desplegar la función ban-revoked-member (F-214)
-        run: npx --yes supabase@2.122.0 functions deploy ban-revoked-member --project-ref RINGWORLD_REF_PROD_PENDIENTE
+        run: npx --yes supabase@2.122.0 functions deploy ban-revoked-member --project-ref troxminloxkjwihwfevs
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_TOKEN }}
 
       - name: Desplegar la función register-additional-member (FRU)
-        run: npx --yes supabase@2.122.0 functions deploy register-additional-member --project-ref RINGWORLD_REF_PROD_PENDIENTE
+        run: npx --yes supabase@2.122.0 functions deploy register-additional-member --project-ref troxminloxkjwihwfevs
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_TOKEN }}
 
       - name: Desplegar la función access-request (REG-00, sin sesión)
-        run: npx --yes supabase@2.122.0 functions deploy access-request --no-verify-jwt --project-ref RINGWORLD_REF_PROD_PENDIENTE
+        run: npx --yes supabase@2.122.0 functions deploy access-request --no-verify-jwt --project-ref troxminloxkjwihwfevs
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_TOKEN }}
 
       - name: Desplegar la función register-organization (REG-01, sin sesión)
-        run: npx --yes supabase@2.122.0 functions deploy register-organization --no-verify-jwt --project-ref RINGWORLD_REF_PROD_PENDIENTE
+        run: npx --yes supabase@2.122.0 functions deploy register-organization --no-verify-jwt --project-ref troxminloxkjwihwfevs
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_TOKEN }}
 
       - name: Desplegar la función accept-invitation (INVT-02, sin sesión)
-        run: npx --yes supabase@2.122.0 functions deploy accept-invitation --no-verify-jwt --project-ref RINGWORLD_REF_PROD_PENDIENTE
+        run: npx --yes supabase@2.122.0 functions deploy accept-invitation --no-verify-jwt --project-ref troxminloxkjwihwfevs
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_TOKEN }}
 
@@ -385,8 +385,8 @@ jobs:
         run: npx vercel --prod --token="$VERCEL_TOKEN" --yes --build-env VITE_BUILD_SHA="$GITHUB_SHA"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_NEWACCOUNT_TOKEN }}
-          VERCEL_ORG_ID: RINGWORLD_VERCEL_ORG_PENDIENTE
-          VERCEL_PROJECT_ID: RINGWORLD_VERCEL_PROJECT_PENDIENTE
+          VERCEL_ORG_ID: team_R5unqkZcbV5BDvmyQsS9t64x
+          VERCEL_PROJECT_ID: prj_ybo4kVtQJcL0ZbhrI3qhzIVe5GUP
       - name: Producción sirve la app (por contenido, no por HTTP 200)
         # F-168 (17-sep): del 8 al 17-sep producción respondió 200 con un bundle
         # que era SOLO el `throw` de `app/src/lib/supabase.ts` -el proyecto de
@@ -404,7 +404,7 @@ jobs:
         # F-171: ya no basta con que la URL sirva UNA app. Se repite (36 de 10 s) hasta que el bundle
         # servido lleva el SHA de este commit; si el alias sigue en el despliegue anterior, se espera.
         run: |
-          url=https://ringworld-url-pendiente.invalid
+          url=https://rin-world-io.vercel.app
           js=""
           for i in $(seq 1 36); do
             js=$(curl -fsS "$url" | grep -o 'assets/index-[A-Za-z0-9_-]*\.js' | head -1 || true)
@@ -424,6 +424,6 @@ jobs:
           echo "producción sirve la app: $js ($(wc -c < bundle-produccion.js) bytes)"
 
       - name: Desplegar la función ingest-email (INV-04, sin sesión; la firma de SNS es su autenticación)
-        run: npx --yes supabase@2.122.0 functions deploy ingest-email --no-verify-jwt --project-ref RINGWORLD_REF_PROD_PENDIENTE
+        run: npx --yes supabase@2.122.0 functions deploy ingest-email --no-verify-jwt --project-ref troxminloxkjwihwfevs
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_TOKEN }}

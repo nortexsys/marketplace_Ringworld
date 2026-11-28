@@ -43,19 +43,22 @@ impide que una empresa lea los datos de otra, aunque el cliente web pida lo que 
 
 ---
 
-## Fase 0 · Infraestructura propia — 🔴 bloquea las fases 4 a 7
+## Fase 0 · Infraestructura — reutiliza la de Bearingworld (PO, 28-nov) — 🟡 bloquea las fases 4 a 7
+
+El PO decidió el 28-nov usar la infraestructura ya construida de Bearingworld en lugar de crear otra
+(`DECISIONES-V1.md`). Las antiguas 0.1 (crear proyectos de Supabase) y 0.2 (crear el de Vercel) desaparecen.
 
 | # | Tarea | Quién | Talla |
 |---|---|---|---|
-| 0.1 | Crear `ringworld-prod` y `ringworld-e2e` en Supabase (UE), plan de pago con PITR en prod | PO | S |
-| 0.2 | Vercel del proyecto Ringworld, **plan Pro** antes de tráfico real (el gratuito está en el backlog) | PO | S |
-| 0.3 | Secretos en GitHub y Supabase; clave de modelo propia de Ringworld; correo de `INV-04` | PO, agente prepara la lista | S |
-| 0.4 | Sustituir `RINGWORLD_REF_*_PENDIENTE`, poner `RINGWORLD_INFRA=lista`, reescribir `CLAUDE.md` §10 | Agente | S |
-| 0.5 | Aplicar `0001`–`0083` en e2e, paridad verde, e2e verde. Resuelve la incógnita §6 «¿algún test depende de los refs de Bearingworld?» | Agente | M |
+| 0.1 | ~~Crear `ringworld-prod` y `ringworld-e2e`~~ Se reutilizan `troxminloxkjwihwfevs` (prod) y `ogdhyzgjjbbikjbkhxmu` (e2e). Queda: confirmar plan de pago con PITR en prod | PO | S |
+| 0.2 | ~~Vercel propio~~ Se reutiliza `rin-world-io`. Queda: **plan Pro** antes de tráfico real | PO | S |
+| 0.3 | Copiar a los secretos de este repositorio de GitHub los 15 que usa `ci.yml` (`SUPABASE_TOKEN`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_E2E_URL`, `SUPABASE_E2E_PUBLISHABLE_KEY`, `SUPABASE_E2E_SERVICE_KEY`, `VERCEL_NEWACCOUNT_TOKEN`, `DEMO_KEY_SEED`, `E2E_OPERATOR_PASSWORD`, `E2E_ALPHA_EMAIL`, `E2E_ALPHA_ORG`, `E2E_ALPHA_PASSWORD`, `E2E_BETA_EMAIL`, `E2E_BETA_ORG`, `E2E_BETA_PASSWORD`) y el `app/.env` local desde el repositorio congelado de Bearingworld. Después, `RINGWORLD_INFRA=lista` | PO | S |
+| 0.4 | ~~Sustituir `RINGWORLD_REF_*_PENDIENTE`~~ **Hecha el 28-nov**: refs reales restaurados y `CLAUDE.md` §10 reescrito | Agente | S |
+| 0.5 | Paridad de migraciones de las dos bases contra `0083` y e2e verde desde este repositorio | Agente | S |
 
-Puede correr **en paralelo** a las fases 1 y 2: el PO crea, los agentes siguen con documentos.
+Puede correr **en paralelo** a las fases 1 y 2.
 
-**Puerta:** CI completa verde contra Ringworld, incluido el e2e de dos cuentas.
+**Puerta:** CI completa verde desde este repositorio, incluido el e2e de dos cuentas.
 
 ---
 

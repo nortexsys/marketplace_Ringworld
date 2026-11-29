@@ -350,43 +350,43 @@ jobs:
         with:
           node-version: 22
       - name: App a Vercel (producción)
-        # F-151 (8-sep): la cuenta de Vercel vieja no administraba el equipo
-        # dueño del proyecto -- cuatro tokens distintos fallaron con "User
-        # not found" antes de llegar siquiera a mirar el proyecto. Cuenta
-        # nueva (personal, `alvaro-7494`), proyecto nuevo creado por
-        # `vercel link` (no por "Import Git Repository": esa vía conecta un
-        # disparador propio de Vercel por push que habría duplicado este
-        # mismo despliegue y saltado la puerta de tests de este job).
+        # 29-nov-2026 (PO): Ringworld despliega en el equipo `rin-world-io` de la cuenta de
+        # nortexsys (`team_s6COjrrSaXfoMXByoNF66ANx`), con el token de esa cuenta. El proyecto
+        # anterior (`prj_ybo4kVtQJcL0ZbhrI3qhzIVe5GUP`, equipo `ring-world`, que servía
+        # `rin-world-io.vercel.app`) está en una cuenta a la que este token no llega.
         #
-        # `app/.vercel/project.json` no se comitea (está en `.gitignore`,
-        # es estado local de quien enlaza) y este runner parte de un
-        # checkout limpio, así que el enlace va por las env vars que la
-        # propia CLI de Vercel documenta como alternativa a `vercel link`:
-        # VERCEL_ORG_ID y VERCEL_PROJECT_ID. Sin `--scope`: con esas dos
-        # puestas la CLI no lo necesita. Los dos IDs no son secretos --son
-        # identificadores, no credenciales-- así que van literales, igual
-        # que antes iba `team_...` literal en `--scope`.
+        # `vercel link --yes --project ringworld` enlaza el proyecto y lo crea si no existe, así
+        # que la primera corrida lo da de alta sin pasar por el panel. Se corre desde `app/`
+        # (`working-directory` del job): el proyecto nuevo no tiene Root Directory.
         #
-        # Confirmado verde en corrida real (`gh run` `34219861643`), F-151
-        # cerrado -- ver openspec/mvp/findings-register.md.
-        #
-        # 10-sep-2026: al reconectar el Git integration para las Preview
-        # deployments (`openspec/v1/entornos.md`), hubo que fijar el
-        # `Root Directory` del proyecto en Vercel a `app` -- si no, el
-        # integration nunca ve `app/vercel.json` ni su `ignoreCommand`. Pero
-        # este paso ya arranca en `app/` por el `working-directory` del job:
-        # con Root Directory=app, la CLI sumaba las dos rutas y buscaba
-        # `app/app` (error real: "The provided path .../app/app does not
-        # exist", `gh run` `34459783951`). Se fuerza aquí la raíz del repo
-        # para que la CLI combine bien con el ajuste del proyecto.
-        working-directory: ${{ github.workspace }}
-        # F-171: `--build-env` mete el SHA del commit en el bundle (`main.tsx`), y el paso de
-        # después espera a verlo servido: así se comprueba ESTE commit, no una app cualquiera.
-        run: npx vercel --prod --token="$VERCEL_TOKEN" --yes --build-env VITE_BUILD_SHA="$GITHUB_SHA"
+        # El proyecto nuevo no tiene las `VITE_*` en Vercel: van como `--build-env` desde los
+        # mismos secretos que usa el job `app` (F-168: sin ellas el bundle es solo el `throw`).
+        # F-171: `VITE_BUILD_SHA` mete el SHA del commit en el bundle para el paso siguiente.
+        run: |
+          npx --yes vercel@68.0.0 link --yes --project ringworld --scope rin-world-io --token="$VERCEL_TOKEN"
+          npx --yes vercel@68.0.0 --prod --yes --token="$VERCEL_TOKEN" \
+            --build-env VITE_BUILD_SHA="$GITHUB_SHA" \
+            --build-env VITE_SUPABASE_URL="$VITE_SUPABASE_URL" \
+            --build-env VITE_SUPABASE_PUBLISHABLE_KEY="$VITE_SUPABASE_PUBLISHABLE_KEY" \
+            --build-env VITE_DEMO_KEY_SEED="$VITE_DEMO_KEY_SEED"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_NEWACCOUNT_TOKEN }}
-          VERCEL_ORG_ID: team_R5unqkZcbV5BDvmyQsS9t64x
-          VERCEL_PROJECT_ID: prj_ybo4kVtQJcL0ZbhrI3qhzIVe5GUP
+          VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          VITE_DEMO_KEY_SEED: ${{ secrets.DEMO_KEY_SEED }}
+      - name: URL de producción del proyecto
+        # El dominio de producción del proyecto nuevo lo asigna Vercel (`ringworld.vercel.app`
+        # si está libre, si no otro): se lee de la API en lugar de suponerlo.
+        id: urlprod
+        run: |
+          printf 'header = "Authorization: Bearer %s"\n' "$VERCEL_TOKEN" > "$RUNNER_TEMP/vc.cfg"
+          dom=$(curl -fsS -K "$RUNNER_TEMP/vc.cfg" "https://api.vercel.com/v9/projects/ringworld?teamId=team_s6COjrrSaXfoMXByoNF66ANx" | jq -r '[.targets.production.alias[]? | select(endswith(".vercel.app"))] | sort_by(length) | .[0] // empty')
+          rm -f "$RUNNER_TEMP/vc.cfg"
+          [ -n "$dom" ] || { echo "::error::no encuentro el dominio de producción del proyecto ringworld"; exit 1; }
+          echo "url=https://$dom" >> "$GITHUB_OUTPUT"
+          echo "Producción: https://$dom"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_NEWACCOUNT_TOKEN }}
       - name: Producción sirve la app (por contenido, no por HTTP 200)
         # F-168 (17-sep): del 8 al 17-sep producción respondió 200 con un bundle
         # que era SOLO el `throw` de `app/src/lib/supabase.ts` -el proyecto de
@@ -404,7 +404,7 @@ jobs:
         # F-171: ya no basta con que la URL sirva UNA app. Se repite (36 de 10 s) hasta que el bundle
         # servido lleva el SHA de este commit; si el alias sigue en el despliegue anterior, se espera.
         run: |
-          url=https://rin-world-io.vercel.app
+          url="${{ steps.urlprod.outputs.url }}"
           js=""
           for i in $(seq 1 36); do
             js=$(curl -fsS "$url" | grep -o 'assets/index-[A-Za-z0-9_-]*\.js' | head -1 || true)

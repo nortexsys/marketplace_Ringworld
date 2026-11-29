@@ -356,14 +356,22 @@ jobs:
         # `rin-world-io.vercel.app`) está en una cuenta a la que este token no llega.
         #
         # `vercel link --yes --project ringworld` enlaza el proyecto y lo crea si no existe, así
-        # que la primera corrida lo da de alta sin pasar por el panel. Se corre desde `app/`
-        # (`working-directory` del job): el proyecto nuevo no tiene Root Directory.
+        # que la primera corrida lo da de alta sin pasar por el panel. Se sube el repositorio
+        # entero y el proyecto construye con Root Directory `app` (se fija por la API en cada
+        # corrida, es idempotente): la app importa ficheros de fuera de `app/`, como
+        # `supabase/functions/vera/tools.json`, y subiendo solo `app/` el build falla con TS2307.
         #
         # El proyecto nuevo no tiene las `VITE_*` en Vercel: van como `--build-env` desde los
         # mismos secretos que usa el job `app` (F-168: sin ellas el bundle es solo el `throw`).
         # F-171: `VITE_BUILD_SHA` mete el SHA del commit en el bundle para el paso siguiente.
+        working-directory: ${{ github.workspace }}
         run: |
           npx --yes vercel@68.0.0 link --yes --project ringworld --scope rin-world-io --token="$VERCEL_TOKEN"
+          printf 'header = "Authorization: Bearer %s"\n' "$VERCEL_TOKEN" > "$RUNNER_TEMP/vc.cfg"
+          curl -fsS -K "$RUNNER_TEMP/vc.cfg" -X PATCH -H 'Content-Type: application/json' \
+            -d '{"rootDirectory":"app","framework":"vite"}' \
+            "https://api.vercel.com/v9/projects/ringworld?teamId=team_s6COjrrSaXfoMXByoNF66ANx" > /dev/null
+          rm -f "$RUNNER_TEMP/vc.cfg"
           npx --yes vercel@68.0.0 --prod --yes --token="$VERCEL_TOKEN" \
             --build-env VITE_BUILD_SHA="$GITHUB_SHA" \
             --build-env VITE_SUPABASE_URL="$VITE_SUPABASE_URL" \

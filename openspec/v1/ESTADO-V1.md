@@ -36,8 +36,9 @@ desde el arranque es de documentos. Historia: `diario/rw-dia-02.md` y `diario/rw
   pestañas, etiqueta de referencia y sin leer (`0080`–`0083`), VERA (Sonnet 5), matriz de 210 escenarios
   con 141 cubiertos, banco SQL, e2e con dos cuentas. Es la misma base que corre en
   `troxminloxkjwihwfevs` (PO, 28-nov); desde este repositorio aún no se ha corrido la paridad ni el e2e.
-- **Infraestructura: la de Bearingworld, reutilizada** (PO, 28-nov; `DECISIONES-V1.md`). Refs reales en el
-  código; repositorio de Bearingworld congelado en `1752bc1`. Faltan los secretos en GitHub y `RINGWORLD_INFRA=lista` (plan, 0.3).
+- **Infraestructura: la de Bearingworld, reutilizada** (PO, 28-nov; `DECISIONES-V1.md`). Repositorio de
+  Bearingworld congelado en `1752bc1`. Secretos en GitHub y `RINGWORLD_INFRA=lista` desde el 29-nov: **CI completa
+  verde** (paridad, e2e, VERA y app). **App en `https://ringworld.vercel.app`** (equipo `rin-world-io` de nortexsys).
 - **Documento rector: «Portal de socios habituales»** (`openspec/Portal de socios…md`). **Manda sobre todo lo
   demás** (PO, 24-nov). Los Círculos se construyen aquí, como modo dentro de la única app y base de
   Ringworld, junto al mercado heredado. `add-trade-circles` no existe: se escribe aquí.
@@ -68,9 +69,8 @@ desde el arranque es de documentos. Historia: `diario/rw-dia-02.md` y `diario/rw
    guardias en los seis puntos, pantalla de socios), después `add-purchase-orders` (D-9 con pedido directo,
    cuatro estados, devolución, adjuntos D-12, pantalla Pedidos, Panel, VERA solo con metadatos).
    Escenarios GIVEN/WHEN/THEN y filas en `trazabilidad.csv`. Después, diseño HTML para el arnés.
-5. **Infraestructura: se reutiliza la de Bearingworld** (PO, 28-nov; revoca «nunca rin-world»). Falta que el
-   PO copie los 15 secretos de `ci.yml` a este repositorio de GitHub y el `app/.env` local, y ponga
-   `RINGWORLD_INFRA=lista` (plan, 0.3). Sin eso la CI no corre paridad, e2e ni despliegue.
+5. **Infraestructura: hecha** (29-nov). Queda revisar Site URL y Redirect URLs de Supabase Auth para
+   `ringworld.vercel.app`.
 6. **PRD de Ringworld v0.1**, plan con la fundación reestimada, residencia de datos de VERA, cuestionario
    del piloto y comprobación de marca y dominios.
 7. **Higiene de OpenSpec** (§2): retirar los `add-*` del MVP, archivar `amend-e2ee-key-verifier`, cerrar o
@@ -96,7 +96,7 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 | | Qué | Quién lo quita |
 |---|---|---|
-| 🟡 | **Secretos sin copiar a este repositorio**: la infraestructura es la de Bearingworld (28-nov), pero la CI no puede usarla hasta tener los secretos y `RINGWORLD_INFRA=lista` | PO (§3.5) |
+| 🟡 | **URL nueva sin revisar en Supabase Auth**: la app pasó a `ringworld.vercel.app` (29-nov); el Site URL y las Redirect URLs de Auth pueden seguir en `rin-world-io.vercel.app`, y los enlaces de invitación irían a la app vieja | Agente (§3.5) |
 | 🟠 | **Dos ADR pendientes** (hilos por círculo, clave por círculo) y §6 + §13.1 sin verificar | Agente (§3.2, §3.3) |
 | 🟡 | **El ámbito por usuario no tiene pantalla** (`0019` sin interfaz): P-3 depende de él para las empresas que lo quieran | PO decide si entra en Ringworld v1 |
 | 🟡 | Higiene de OpenSpec heredada (§2) | Agente, con visto bueno del PO |

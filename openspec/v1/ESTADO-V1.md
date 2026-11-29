@@ -69,8 +69,9 @@ desde el arranque es de documentos. Historia: `diario/rw-dia-02.md` y `diario/rw
    guardias en los seis puntos, pantalla de socios), después `add-purchase-orders` (D-9 con pedido directo,
    cuatro estados, devolución, adjuntos D-12, pantalla Pedidos, Panel, VERA solo con metadatos).
    Escenarios GIVEN/WHEN/THEN y filas en `trazabilidad.csv`. Después, diseño HTML para el arnés.
-5. **Infraestructura: hecha** (29-nov). Queda revisar Site URL y Redirect URLs de Supabase Auth para
-   `ringworld.vercel.app`.
+5. **Infraestructura: hecha** (29-nov). Site URL de Supabase Auth: hoy no se usa (la app solo llama a
+   `signInWithPassword` y `updateUser({password})`, comprobado en `app/src` el 29-nov); se revisa al añadir
+   invitación o recuperar contraseña por correo.
 6. **PRD de Ringworld v0.1**, plan con la fundación reestimada, residencia de datos de VERA, cuestionario
    del piloto y comprobación de marca y dominios.
 7. **Higiene de OpenSpec** (§2): retirar los `add-*` del MVP, archivar `amend-e2ee-key-verifier`, cerrar o
@@ -96,7 +97,6 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 | | Qué | Quién lo quita |
 |---|---|---|
-| 🟡 | **URL nueva sin revisar en Supabase Auth**: la app pasó a `ringworld.vercel.app` (29-nov); el Site URL y las Redirect URLs de Auth pueden seguir en `rin-world-io.vercel.app`, y los enlaces de invitación irían a la app vieja | Agente (§3.5) |
 | 🟠 | **Dos ADR pendientes** (hilos por círculo, clave por círculo) y §6 + §13.1 sin verificar | Agente (§3.2, §3.3) |
 | 🟡 | **El ámbito por usuario no tiene pantalla** (`0019` sin interfaz): P-3 depende de él para las empresas que lo quieran | PO decide si entra en Ringworld v1 |
 | 🟡 | Higiene de OpenSpec heredada (§2) | Agente, con visto bueno del PO |

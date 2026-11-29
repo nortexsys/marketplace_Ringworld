@@ -4,7 +4,7 @@
 > (`nortexsys/marketplace_Ringworld`), nacido de Bearingworld.io en el commit `1752bc1`. **Desde el
 > 28-nov-2026 Ringworld usa toda la infraestructura ya construida de Bearingworld, sin duplicarla**
 > (PO, `DECISIONES-V1.md`): Supabase de producción `troxminloxkjwihwfevs` y de e2e
-> `ogdhyzgjjbbikjbkhxmu`, y el proyecto de Vercel `rin-world-io`. Revoca el aviso del 20-nov que
+> `ogdhyzgjjbbikjbkhxmu`, y en Vercel el proyecto `ringworld` del equipo `rin-world-io` (`https://ringworld.vercel.app`, 29-nov). Revoca el aviso del 20-nov que
 > prohibía tocarla.
 >
 > - **El repositorio de Bearingworld (`C:\Users\admin\proyectos\Bearing.io\BearingWorld.io`) queda

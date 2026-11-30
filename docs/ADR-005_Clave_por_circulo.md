@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | **VUELVE AL PO** — 30-nov-2026. El PO aceptó las cinco preguntas de la v1 («Acepto las cinco»). La revisión de seguridad (§12) cambió el diseño en diez puntos y reabre dos preguntas: **Q-4** (reformulada) y **Q-6** (nueva). Quedan además la medida de la tarea 1.3 (§10) y la revisión de Fable 5.2 en la fase 6 |
+| **Estado** | **ACEPTADO** — 30-nov-2026, PO: las cinco preguntas de la v1 («Acepto las cinco») y, tras la revisión de seguridad (§12), Q-4 reformulada y Q-6 nueva («Acepto las dos»). **Condicionado a la medida de la tarea 1.3** (§10): si no cabe en el umbral, el ADR cambia y vuelve al PO. Fable 5.2 repite la revisión en la fase 6 |
 | **Decide** | Álvaro (PO) |
 | **Prepara** | Dirección Técnica (Opus 5.5; `CLAUDE.md` §3: criptografía, esfuerzo `xhigh`) |
 | **Revisión de seguridad** | **Opus 5.5**, en un agente aparte que no escribió el ADR, el 30-nov. Se hizo con Opus porque Fable 5.2 no tenía créditos de uso. **Fable 5.2 la repite en la fase 6** (PO, 30-nov, `DECISIONES-V1.md`) |
@@ -161,7 +161,7 @@ empresa `ACTIVA`, no suspendida, en un círculo `ACTIVO`.
 ### D-6 · Rotación
 
 **Cuándo**: cuando una empresa pasa a `SALIDA` (un trigger pone `key_rotation_pending = true`), al crear la
-versión 1 (D-1) y por la rotación periódica de Q-6, si el PO la acepta.
+versión 1 (D-1) y **cada 90 días** aunque nadie salga (Q-6, aceptada): la base marca la rotación cuando la versión vigente cumple 90 días.
 
 **Paso 1, rotar.** El navegador del primer miembro que entre, de cualquier empresa con derecho de precio, genera
 la CK `v + 1`, su compromiso y las envolturas para quienes tienen derecho, y llama a `rotate_circle_key`. La RPC:
@@ -197,7 +197,7 @@ No rota por cada baja (Q-2, aceptada). RLS le niega todo desde el momento de la 
 vigente**, y con ella podría descifrar todo lo que se escriba con esa versión hasta la siguiente rotación, si
 consiguiera el texto cifrado: por una fuga de la base, una copia de seguridad o un servidor comprometido. Frente
 a ex-empleados, la confidencialidad del precio depende de RLS y de la seguridad del servidor hasta la siguiente
-rotación. Q-6 propone acotar ese tiempo.
+rotación, que llega como mucho a los 90 días (Q-6, aceptada).
 
 ### D-9 · Pedido directo
 
@@ -304,22 +304,22 @@ Una migración aditiva, después de la de `add-trade-circles` y la de ADR-004.
   medir.** Lo mide la tarea 1.3.
 - **Umbral, escrito antes de medir**: recifrar 500.000 precios de un círculo en Chrome, en un portátil de gama
   media, termina en **menos de 10 minutos**, en segundo plano, sin bloquear la pantalla más de 100 ms seguidos,
-  y se reanuda tras cerrar la pestaña. Si no cabe, el ADR cambia antes del change. Si el PO acepta la rotación
-  periódica de Q-6, este coste se paga además una vez por periodo.
+  y se reanuda tras cerrar la pestaña. Si no cabe, el ADR cambia antes del change. Con la rotación de Q-6, este
+  coste se paga además una vez cada 90 días.
 
 ## 11 · Preguntas para el PO
 
 Q-1, Q-2, Q-3 y Q-5: **aceptadas el 30-nov-2026** («Acepto las cinco») y siguen en pie tras la revisión.
-**Q-4 vuelve** con otra redacción porque la revisión mostró que cubre más de lo que decía. **Q-6 es nueva.**
+**Q-4** (reformulada tras la revisión) y **Q-6** (nueva): **aceptadas el 30-nov-2026** («Acepto las dos»).
 
 | # | Pregunta | Recomendación | Estado |
 |---|---|---|---|
 | Q-1 | ¿Recibe la clave del círculo toda la plantilla activa de cada empresa miembro, o solo su ADMIN? | Toda la plantilla | Aceptada, 30-nov |
 | Q-2 | Cuando una persona deja una empresa miembro, ¿se cambia la clave del círculo? | No. Q-6 acota el riesgo | Aceptada, 30-nov |
 | Q-3 | Una empresa suspendida por impago, ¿deja de ver los precios? ¿Se cambia la clave? | Deja de verlos; no se cambia | Aceptada, 30-nov |
-| Q-4 | **(Reformulada.)** Sin firmas, un **socio que actúe de acuerdo con un servidor comprometido** puede falsificar el precio de otra empresa en un pedido directo. ¿Lo aceptamos en v1 o se firma cada precio con una clave de firma por empresa? | **Aceptarlo en v1** y que Fable 5.2 lo valore en la fase 6. Exige comprometer el servidor y además un socio. Firmar exige una clave de firma por empresa con su respaldo: otra pieza de ADR-001 | **Abierta** |
+| Q-4 | **(Reformulada.)** Sin firmas, un **socio que actúe de acuerdo con un servidor comprometido** puede falsificar el precio de otra empresa en un pedido directo. ¿Lo aceptamos en v1 o se firma cada precio con una clave de firma por empresa? | **Aceptarlo en v1** y que Fable 5.2 lo valore en la fase 6. Exige comprometer el servidor y además un socio. Firmar exige una clave de firma por empresa con su respaldo: otra pieza de ADR-001 | Aceptada, 30-nov |
 | Q-5 | ¿Cambia la clave cualquier socio y cada empresa recifra lo suyo? | Sí | Aceptada, 30-nov |
-| Q-6 | **(Nueva.)** ¿Se cambia la clave del círculo además **cada 90 días**, aunque nadie salga? | **Sí.** Acota a 90 días lo que puede leer un ex-empleado con la clave que se llevó (D-8). Usa el mismo mecanismo de D-6; el coste es un recifrado por empresa y periodo, que mide la tarea 1.3 | **Abierta** |
+| Q-6 | **(Nueva.)** ¿Se cambia la clave del círculo además **cada 90 días**, aunque nadie salga? | **Sí.** Acota a 90 días lo que puede leer un ex-empleado con la clave que se llevó (D-8). Usa el mismo mecanismo de D-6; el coste es un recifrado por empresa y periodo, que mide la tarea 1.3 | Aceptada, 30-nov |
 
 ## 12 · Revisión de seguridad, 30-nov-2026 (Opus 5.5)
 
@@ -340,7 +340,7 @@ Diez hallazgos contra la v1 de este ADR, comprobados contra el código. Lo que s
 
 ## 13 · Siguiente paso
 
-1. Respuestas del PO a Q-4 y Q-6.
+1. ~~Respuestas del PO a Q-4 y Q-6~~ (30-nov, aceptadas).
 2. Tarea 1.3: la medida del recifrado contra el umbral de §10.
 3. Con el ADR aceptado: escenarios de §7 en `add-trade-circles`, junto con los de ADR-004 §6.
 4. Fase 6: Fable 5.2 repite la revisión de seguridad sobre el ADR y su implementación.

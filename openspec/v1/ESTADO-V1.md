@@ -63,7 +63,8 @@ desde el arranque es de documentos. Historia: `diario/rw-dia-02.md` y `diario/rw
 1. *Cerrado el 25-nov:* P-2b, P-2c, P-3 y menú (ADR-003 D-9 y §10.2). Pedidos ya no bloquea en el PO.
 2. **Dos ADR antes de cualquier change**, como pide el Portal. ADR-004 (hilos por círculo): aceptado el 25-nov.
    **ADR-005 (clave por círculo): aceptado el 30-nov**, tras la revisión de seguridad (Opus 5.5; Fable la repite en
-   la fase 6). **Condicionado a la medida del recifrado** (tarea 1.3, umbral en su §10). Siguiente: tarea 1.3.
+   la fase 6). Medida 1.3 (30-nov): 15 s de navegador para 500.000 precios;
+   red y base sin medir (~4 min estimados a 5 Mbit/s), van a la fase 3 (`openspec/v1/medidas/MEDIDA-1.3-recifrado.md`).
 3. **Verificar ADR-003 §6 + §13.1 contra la base hasta `0083`** y reestimar.
 4. **Changes de OpenSpec**, en el orden del Portal: primero `add-trade-circles` (círculos, admisión,
    guardias en los seis puntos, pantalla de socios), después `add-purchase-orders` (D-9 con pedido directo,

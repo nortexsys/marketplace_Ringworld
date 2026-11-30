@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Medida 1.3 · recifrado de precios de círculo (ADR-005)</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 2rem; max-width: 60rem; }
+  pre { background: #f4f4f4; padding: 1rem; white-space: pre-wrap; }
+  #anim { width: 2rem; height: 2rem; background: #2a6; display: inline-block; }
+</style>
+</head>
+<body>
+<h1>Medida 1.3 · recifrado de precios de círculo</h1>
+<p>
+  Prototipo de la tarea 1.3 de <code>PLAN-LANZAMIENTO-RINGWORLD.md</code> contra el umbral de
+  <code>docs/ADR-005_Clave_por_circulo.md</code> §10. Reproduce el recifrado de D-4 y D-6 con las mismas
+  primitivas que <code>app/src/lib/crypto.ts</code>: subclave de empresa por HKDF-SHA-256, AES-256-GCM con IV al
+  azar, texto en claro de 64 bytes, AAD de longitud fija. No toca ninguna base: mide CPU y tamaño de lo que se
+  subiría.
+</p>
+<p>
+  Parámetros por URL: <code>?n=500000&lote=20000&concurrencia=256</code>.
+  <button id="go">Medir</button> <span id="anim"></span>
+</p>
+<pre id="out">Esperando…</pre>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const N = Number(params.get('n') ?? 500000);
+const LOTE = Number(params.get('lote') ?? 20000);
+const CONC = Number(params.get('concurrencia') ?? 256);
+const out = document.getElementById('out');
+const log = (s) => { out.textContent += '\n' + s; };
+
+// Pantalla: tareas largas del hilo principal y huecos entre fotogramas.
+let maxLongTask = 0, longTasks = 0;
+try {
+  new PerformanceObserver((l) => {
+    for (const e of l.getEntries()) { longTasks++; maxLongTask = Math.max(maxLongTask, e.duration); }
+  }).observe({ type: 'longtask', buffered: false });
+} catch { /* sin longtask: queda el hueco entre fotogramas */ }
+let maxFrameGap = 0, lastFrame = 0, measuring = false, angle = 0;
+const anim = document.getElementById('anim');
+function frame(t) {
+  if (measuring && lastFrame) maxFrameGap = Math.max(maxFrameGap, t - lastFrame);
+  lastFrame = t;
+  angle = (angle + 6) % 360;
+  anim.style.transform = `rotate(${angle}deg)`;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+async function medir() {
+  out.textContent = `n=${N} · lote=${LOTE} · concurrencia=${CONC} · ${navigator.userAgent}`;
+  const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  const result = await new Promise((resolve, reject) => {
+    worker.onerror = (e) => reject(e.message);
+    worker.onmessage = (ev) => {
+      const m = ev.data;
+      if (m.tipo === 'preparado') { log(`Preparación (no cuenta): ${m.ms.toFixed(0)} ms para cifrar ${N} precios con la versión vieja`); measuring = true; maxFrameGap = 0; lastFrame = 0; maxLongTask = 0; longTasks = 0; }
+      else if (m.tipo === 'lote') { log(`lote ${m.i}: ${m.filas} filas · ${m.ms.toFixed(0)} ms · ${(m.bytes / 1e6).toFixed(2)} MB de carga JSON`); }
+      else if (m.tipo === 'fin') { measuring = false; resolve(m); }
+      else if (m.tipo === 'error') { reject(m.mensaje); }
+    };
+    worker.postMessage({ n: N, lote: LOTE, concurrencia: CONC });
+  });
+  const res = { ...result, maxFrameGapMs: Math.round(maxFrameGap), maxLongTaskMs: Math.round(maxLongTask), longTasks, userAgent: navigator.userAgent, hardwareConcurrency: navigator.hardwareConcurrency };
+  log('\nRESULTADO\n' + JSON.stringify(res, null, 2));
+  window.__resultado = res;
+  worker.terminate();
+}
+document.getElementById('go').onclick = () => medir().catch((e) => { log('ERROR: ' + e); window.__resultado = { error: String(e) }; });
+if (params.has('auto')) document.getElementById('go').click();
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | **ACEPTADO** — 30-nov-2026, PO: las cinco preguntas de la v1 («Acepto las cinco») y, tras la revisión de seguridad (§12), Q-4 reformulada y Q-6 nueva («Acepto las dos»). **Condicionado a la medida de la tarea 1.3** (§10): si no cabe en el umbral, el ADR cambia y vuelve al PO. Fable 5.2 repite la revisión en la fase 6 |
+| **Estado** | **ACEPTADO** — 30-nov-2026, PO: las cinco preguntas de la v1 («Acepto las cinco») y, tras la revisión de seguridad (§12), Q-4 reformulada y Q-6 nueva («Acepto las dos»). **Medida 1.3 hecha el 30-nov** (§10): el navegador recifra 500.000 precios en 15 s; quedan la red y la base, que se miden en la fase 3. Fable 5.2 repite la revisión en la fase 6 |
 | **Decide** | Álvaro (PO) |
 | **Prepara** | Dirección Técnica (Opus 5.5; `CLAUDE.md` §3: criptografía, esfuerzo `xhigh`) |
 | **Revisión de seguridad** | **Opus 5.5**, en un agente aparte que no escribió el ADR, el 30-nov. Se hizo con Opus porque Fable 5.2 no tenía créditos de uso. **Fable 5.2 la repite en la fase 6** (PO, 30-nov, `DECISIONES-V1.md`) |
@@ -306,6 +306,11 @@ Una migración aditiva, después de la de `add-trade-circles` y la de ADR-004.
   media, termina en **menos de 10 minutos**, en segundo plano, sin bloquear la pantalla más de 100 ms seguidos,
   y se reanuda tras cerrar la pestaña. Si no cabe, el ADR cambia antes del change. Con la rotación de Q-6, este
   coste se paga además una vez cada 90 días.
+- **Medido el 30-nov-2026** (`openspec/v1/medidas/MEDIDA-1.3-recifrado.md`): en un Intel Core Ultra 5 125U,
+  **14,5–15,4 s** de navegador para 500.000 precios en un *worker*, en tres ejecuciones, y cero tareas largas en el
+  hilo de la pantalla. La carga a subir es de 146,5 MB en JSON con bytea en hexadecimal. **La red y la escritura en
+  la base no se midieron**: a 5 Mbit/s de subida se estiman unos 4 minutos, dentro del umbral con poco margen. Se
+  miden en la fase 3 sobre `ringworld-e2e`. El diseño no cambia.
 
 ## 11 · Preguntas para el PO
 
@@ -341,6 +346,6 @@ Diez hallazgos contra la v1 de este ADR, comprobados contra el código. Lo que s
 ## 13 · Siguiente paso
 
 1. ~~Respuestas del PO a Q-4 y Q-6~~ (30-nov, aceptadas).
-2. Tarea 1.3: la medida del recifrado contra el umbral de §10.
+2. ~~Tarea 1.3~~ (30-nov): navegador dentro del umbral; red y base, en la fase 3.
 3. Con el ADR aceptado: escenarios de §7 en `add-trade-circles`, junto con los de ADR-004 §6.
 4. Fase 6: Fable 5.2 repite la revisión de seguridad sobre el ADR y su implementación.

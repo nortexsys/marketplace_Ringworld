@@ -2,9 +2,10 @@
 
 | | |
 |---|---|
-| **Estado** | **ACEPTADO POR EL PO, CONDICIONADO** — 30-nov-2026, PO («Acepto las cinco»): el ADR y las cinco recomendaciones de §11. Quedan dos condiciones: la revisión de seguridad de Fable 5.2 (`DECISIONES-V1.md`, 25-nov) y la medida de la tarea 1.3 (§10). Si alguna obliga a cambiar una decisión, vuelve al PO |
+| **Estado** | **VUELVE AL PO** — 30-nov-2026. El PO aceptó las cinco preguntas de la v1 («Acepto las cinco»). La revisión de seguridad (§12) cambió el diseño en diez puntos y reabre dos preguntas: **Q-4** (reformulada) y **Q-6** (nueva). Quedan además la medida de la tarea 1.3 (§10) y la revisión de Fable 5.2 en la fase 6 |
 | **Decide** | Álvaro (PO) |
-| **Prepara** | Dirección Técnica (Opus 5.5; `CLAUDE.md` §3: criptografía, esfuerzo `xhigh`). Revisa Fable 5.2 |
+| **Prepara** | Dirección Técnica (Opus 5.5; `CLAUDE.md` §3: criptografía, esfuerzo `xhigh`) |
+| **Revisión de seguridad** | **Opus 5.5**, en un agente aparte que no escribió el ADR, el 30-nov. Se hizo con Opus porque Fable 5.2 no tenía créditos de uso. **Fable 5.2 la repite en la fase 6** (PO, 30-nov, `DECISIONES-V1.md`) |
 | **Ámbito** | Ringworld v1. Fase 1, tarea 1.2 de `openspec/v1/PLAN-LANZAMIENTO-RINGWORLD.md` |
 | **Manda sobre él** | `openspec/Portal de socios habituales sobre BearingWorld.md` y ADR-003 §13.1 y §13.3 (PO, 24-nov) |
 | **Desarrolla** | ADR-003 §13.1, fila «precio del inventario», y §13.3, fila «Sale un socio». Este ADR dice **cómo** |
@@ -30,8 +31,7 @@ El PO decidió el 23-nov que **dentro del círculo se ve el precio que cada empr
 > directo.»
 
 Y una condición que no se enmienda: «El servidor sigue sin ver el precio: el zero-knowledge no se enmienda»
-(ADR-003 §13.1). Este ADR fija la clave del círculo, quién la recibe, cómo se cifra el precio, cómo se cambia
-la clave cuando sale un socio y a quién se envuelve la clave de un pedido directo.
+(ADR-003 §13.1).
 
 ## 2 · Lo que hay construido
 
@@ -39,230 +39,207 @@ la clave cuando sale un socio y a quién se envuelve la clave de un pedido direc
 |---|---|---|
 | Precio en el inventario | `inventory_lines.unit_price_ciphertext bytea` y `unit_price_iv bytea` (12 bytes), «Nunca en claro, nunca indexado» | `0002:90`, `0002:110` |
 | Uso real de ese precio | **Ninguno.** La importación «No recibe precio […] nadie en el navegador tiene hoy una clave con la que cifrarlo para su lector». No hay filas con precio | `0044:36` |
-| Quién escribe el inventario | Cualquier miembro activo de la empresa dueña: `inventory_write_own`, `org_id = current_org_id() and is_active_member()` | `0047:35` |
+| Quién escribe el inventario | Cualquier miembro activo de la empresa dueña, **`for all`**: también borra | `0002:239`, `0047:35` |
 | Límite de inventario | 500.000 líneas `PUBLISHED` por organización | `0002:144` |
 | Clave de cada miembro | Par X25519 por miembro; pública en `members.public_key` (32 bytes) | `0001:73`, `0001:93` |
-| Respaldo de la privada | ADR-001, Argon2id; la privada sobrevive al cambio de dispositivo | `0048`–`0054`, `key-backup.ts` |
-| Envoltura por destinatario | X25519 efímero + HKDF-SHA-256 (sal = efímera ‖ destinatario, `info` por propósito) + AES-256-GCM, IV de 12 bytes al azar | `crypto.ts:308`–`359` |
-| Separación por propósito | Etiquetas `info` de HKDF: `bearingworld.io/e2ee/cek-wrap/v1`, `bearingworld.io/demo-keys/v1` | `crypto.ts:51`–`52` |
-| Datos asociados (AAD) | Solo el respaldo de la clave los usa (`aadFor(memberId)`). **El contenido del hilo no lleva AAD** | `key-backup.ts:216`; `crypto.ts:406` |
-| Reparto de la CEK de un elemento | Unión de participantes, ADMIN de las dos empresas y, solo en el primer elemento entrante, toda la empresa que lo recibe (ADR-002 Q-1). La base recalcula el reparto exacto | `0023`, `0024` |
-| Claves públicas de otra empresa | `public.org_public_keys(p_org_id)` | `0055:118` |
-| Una clave envuelta no se retira | `thread_item_keys` solo tiene políticas de SELECT e INSERT | `0003:351`, `0003:356` |
+| Respaldo de la privada | ADR-001, Argon2id | `0048`–`0054`, `key-backup.ts` |
+| Envoltura por destinatario | X25519 efímero + HKDF-SHA-256 + AES-256-GCM. **Sin AAD**, y la clave desenvuelta se importa **extraíble** | `crypto.ts:357`, `crypto.ts:383` |
+| Etiquetas de HKDF | `bearingworld.io/e2ee/cek-wrap/v1`, `bearingworld.io/demo-keys/v1` | `crypto.ts:51`–`52` |
+| AAD | Solo el respaldo de la clave (`aadFor(memberId)`) | `key-backup.ts:216` |
+| Reparto de la CEK de un elemento | Regla de ADR-002 Q-1; la base recalcula el reparto exacto | `0023`, `0024` |
+| Una clave envuelta no se retira | `thread_item_keys` solo tiene SELECT e INSERT | `0003:351`, `0003:356` |
+| Realtime | Solo `threads` y `thread_items` | `0011:67`, `0011:76` |
 
-**Consecuencia:** no hay ningún precio que migrar. El diseño parte de cero sobre piezas que ya funcionan.
+No hay ningún precio que migrar.
 
 ## 3 · Palabras
 
-- **CK** (*circle key*): clave AES-256-GCM de un círculo, en una **versión**. La genera el navegador de un
-  miembro y el servidor nunca la ve en claro.
-- **Envoltura**: la CK cifrada para la clave pública X25519 de una persona, con la primitiva de `crypto.ts`.
-- **Precio de círculo**: el precio de una línea de inventario para un círculo, cifrado con la CK de ese círculo.
-- **Pendiente**: un precio cifrado con una versión de la CK que ya no es la vigente.
+- **CK** (*circle key*): clave AES-256 de un círculo, en una **versión**. La genera un navegador; el servidor
+  nunca la ve en claro.
+- **Subclave de empresa**: la clave con la que una empresa cifra sus precios en un círculo, derivada de la CK.
+- **Envoltura**: la CK cifrada para la pública X25519 de una persona.
+- **Pendiente**: un precio cifrado con una versión que ya no es la vigente.
 
 ## 4 · Opciones
 
 | | **A · Una CK por círculo, versionada** | B · Una CEK por línea, envuelta por miembro | C · Clave por pareja de empresas |
 |---|---|---|---|
-| Qué es | Una clave por círculo y versión; cada precio de círculo se cifra con ella | Como el hilo (`0023`): cada línea con su CEK, envuelta para cada socio | Una clave por cada pareja de empresas de un círculo |
-| Envolturas | Personas del círculo × versiones | Líneas × personas: 500.000 × 30 = 15 millones por empresa | Parejas × personas |
-| Entra una empresa | Se le envuelve la CK vigente: una envoltura por persona | Envolver cada línea de cada empresa para cada persona nueva | Una clave nueva por pareja |
-| Sale una empresa | CK nueva y recifrado de los precios de las que quedan | Ninguna envoltura se retira; habría que recifrar todo igual | Se dejan de usar sus parejas; las demás siguen |
-| Un precio por círculo (§13.3) | Natural | Natural | Una línea tendría un cifrado por pareja, no por círculo: **contradice §13.3** |
-| Coherencia con ADR-003 §12.3 («círculos» como destinatarios) | Sí | Sí | No |
+| Envolturas | Personas del círculo × versiones | Líneas × personas: 15 millones por empresa con 30 personas | Parejas × personas |
+| Entra una empresa | Una envoltura por persona | Envolver cada línea para cada persona nueva | Una clave nueva por pareja |
+| Un precio por círculo (§13.3) | Natural | Natural | **Contradice §13.3** |
 
-**Se elige A.** Es la que §13.3 describe («con la clave de ese círculo») y la única cuyo coste al entrar no
-crece con el inventario.
+**Se elige A.** Es la que §13.3 describe y la única cuyo coste al entrar no crece con el inventario.
 
 ## 5 · Decisión
 
-### D-1 · La CK y sus versiones
+### D-1 · La CK, sus versiones y su compromiso
 
-- La genera el navegador con `generateKey({name: 'AES-GCM', length: 256})`. Nunca sale de él en claro.
-- `circle_keys(circle_id, version, created_by_member_id, created_at)`, clave primaria `(circle_id, version)`.
-  `circles.key_version` dice cuál es la vigente.
-- La versión 1 nace como una rotación más (D-6): al quedar el círculo `ACTIVO` (Portal, «Modelo de Círculos»,
-  paso 3), la base deja `key_version = 0` con `key_rotation_pending = true`, y el primer navegador de un miembro
-  que entre crea la versión 1. Así no depende de que la activación la haga un navegador: puede llegar del
-  cobro.
-- Las versiones viejas no se borran: hacen falta para recifrar (D-6). Una versión queda **retirada** cuando
-  ningún precio la usa ya; desde entonces no se envuelve para nadie nuevo.
+- La genera el navegador (256 bits al azar). Para usarla se importa **no extraíble**; solo el código que la
+  envuelve tiene los bytes, y no los guarda.
+- `circle_keys(circle_id, version, key_commitment, created_by_member_id, created_at)`, clave primaria
+  `(circle_id, version)`. `key_commitment = HKDF-SHA-256(CK, info = "ringworld/circle-key-commit/v1")`, 32 bytes.
+  **Quien desenvuelve una CK comprueba el compromiso antes de usarla.** Así nadie puede colar otra clave en una
+  envoltura, ni una CK de otro círculo, ni basura (§12, hallazgo 1).
+- `circles.key_version` dice la vigente; `circles.key_rotation_pending` dice si hay que cambiarla.
+- **Versión 1**: al quedar el círculo `ACTIVO`, la base deja `key_version = 0` y `key_rotation_pending = true`, y
+  el primer navegador de un miembro que entre crea la 1 por D-6. **En la versión 0 no hay precios ni pedido
+  directo.**
+- Una versión queda **retirada** cuando ningún precio la usa; desde entonces no se envuelve para nadie.
 
-### D-2 · Quién recibe la CK
+### D-2 · Quién recibe la CK, y cómo
 
-Recibe la CK **cada miembro activo de cada empresa `ACTIVA` del círculo**, ADMIN y EDITOR, sin mirar el ámbito
-por usuario de ADR-002 (§11 Q-1).
+Cada **miembro activo de cada empresa con derecho de precio** (D-5), ADMIN y EDITOR (Q-1, aceptada).
 
-El precio del inventario es dato de catálogo de la empresa, no conversación: hoy todo miembro activo de una
-empresa ve el inventario de las demás (`inventory_select_cross_org`, `0047`) y escribe el de la suya
-(`inventory_write_own`, `0047:35`). D-8 de ADR-002 («un EDITOR no ve nada de sus compañeros») habla de
-conversaciones y no cambia.
+- `circle_key_wraps(circle_id, version, recipient_member_id, recipient_public_key, wrapped_key, wrap_iv,
+  ephemeral_public_key, wrapped_by_member_id, created_at)`, clave primaria `(circle_id, version,
+  recipient_member_id)`.
+- **AAD de la envoltura**: `"ringworld/circle-key-wrap/v1" ‖ circle_id (16) ‖ version (u32be) ‖
+  recipient_member_id (16) ‖ recipient_public_key (32)`. La etiqueta `info` de HKDF es la misma cadena. La
+  primitiva de `crypto.ts` pasa a aceptar `info` y AAD como parámetros; el reparto de los hilos (`0023`) no
+  cambia.
+- **Inserción solo por RPC** (`wrap_circle_key`, `rotate_circle_key`). La base fija `wrapped_by_member_id =
+  auth.uid()`, comprueba que quien llama tiene derecho de precio, que cada destinatario lo tiene, que
+  `recipient_public_key` es su pública vigente y que la versión existe.
+- **Reparación**: si una envoltura no abre o su CK no casa con el compromiso, el destinatario la anula con
+  `reject_circle_wrap(circle_id, version)`. Es la única forma de quitar una fila, solo la propia, y la persona
+  vuelve a quedar pendiente (D-3). Sin esto, una envoltura mala dejaría a alguien sin clave para siempre.
+- **Lectura**: la persona destinataria, si es miembro activo y su empresa tiene derecho de precio.
+- `circle_public_keys(circle_id)` devuelve las públicas de quienes tienen derecho de precio, **solo si quien
+  llama también lo tiene en ese círculo**. Si no, no devuelve nada, y así no se puede saber quién está en un
+  círculo ajeno.
 
-- `circle_key_wraps(circle_id, version, recipient_member_id, wrapped_key, wrap_iv, ephemeral_public_key,
-  wrapped_by_member_id, created_at)`, clave primaria `(circle_id, version, recipient_member_id)`. Solo
-  políticas de SELECT e INSERT, como `thread_item_keys`.
-- **Lectura**: la persona destinataria, si es miembro activo y su empresa tiene derecho de **precio** en el
-  círculo (D-5).
-- **Inserción**: solo por la RPC `wrap_circle_key(p_circle_id, p_version, p_wraps)`. La base comprueba que cada
-  destinatario tiene derecho a recibirla en ese momento. Rechaza a cualquier otro: un cliente manipulado no
-  puede dejar envolturas para quien no es socio. Si esa persona **filtra** la CK, eso no se puede impedir, y
-  se declara (§8).
-- Las públicas de los destinatarios se piden con `circle_public_keys(p_circle_id)`, que solo devuelve las de
-  personas con derecho a recibir la CK. Es la acotación que pide el Portal («`org_public_keys` y
-  `thread_public_keys`: no entregar claves de empresas que no son socias»).
+### D-3 · El reparto pendiente
 
-### D-3 · El reparto pendiente lo completa cualquier navegador que tenga la CK
-
-El servidor no puede envolver: no tiene la CK. Así que la base **calcula lo que falta** y el primer navegador
-que pueda lo completa al entrar:
-
-- `circle_key_pending(p_circle_id)` devuelve las personas con derecho a la versión vigente que no tienen
-  envoltura. Salen de ahí las altas de una empresa en el círculo, las personas nuevas de una empresa miembro
-  (invitación, `0037`) y las claves públicas nuevas tras recuperar la privada (ADR-001).
-- Al iniciar sesión, el navegador de cualquier miembro con la CK vigente envuelve lo pendiente y llama a
-  `wrap_circle_key`. Es idempotente: si dos navegadores lo hacen a la vez, la clave primaria deja una fila y
-  la segunda inserción se descarta sin error.
-- A las personas de la empresa dueña de precios pendientes también se les envuelven **las versiones no
-  retiradas**. Sin eso, una persona que entra en la empresa tras la rotación no podría recifrar (D-6).
-- Mientras alguien no tiene envoltura, ve los precios de ese círculo como **pendientes** (el estado de §13.3).
+- `circle_key_pending(circle_id)`, con la misma guarda que `circle_public_keys`, devuelve qué personas con derecho
+  no tienen envoltura de la versión vigente: altas de empresa, personas nuevas (`0037`), públicas nuevas tras
+  recuperar la privada (ADR-001) y envolturas anuladas.
+- Al iniciar sesión, el navegador de cualquier miembro con la CK vigente completa lo pendiente. Si dos lo hacen
+  a la vez, la segunda inserción se descarta. Una envoltura mala se repara por D-2.
+- **Versiones viejas**: a una persona solo se le envuelve una versión no vigente si **su empresa tiene precios
+  propios en esa versión**. Como solo se escribe con la vigente (D-4) y los precios de la empresa que sale se
+  borran (D-6), eso equivale a «versiones que su empresa ya tuvo». Una empresa readmitida no recibe nunca una
+  versión del tiempo en que estuvo fuera (§12, hallazgo 2; I-K10).
 
 ### D-4 · El precio, una fila por línea y círculo
 
-`inventory_line_circle_prices(line_id, circle_id, key_version, price_ciphertext, price_iv, updated_at)`, clave
-primaria `(line_id, circle_id)`.
+`inventory_line_circle_prices(line_id, circle_id, owner_org_id, key_version, price_ciphertext, price_iv,
+updated_at)`, clave primaria `(line_id, circle_id)`, clave foránea `(circle_id, key_version) → circle_keys`.
 
-- **Sin fila, sin precio**: la línea se ve sin precio en ese círculo y no admite pedido directo (§13.3,
-  «Línea sin precio en un círculo»).
-- **Cifrado**: AES-256-GCM con la CK de `key_version` y un IV de 12 bytes al azar por cada cifrado. Un IV nuevo
-  también cuando el precio se vuelve a cifrar sin cambiar.
-- **Datos asociados (AAD)**: `ringworld/circle-price/v1 ‖ line_id ‖ circle_id ‖ key_version`. Ata el texto
-  cifrado a su línea, su círculo y su versión. Sin AAD, quien pudiera escribir en la tabla podría mover un
-  precio cifrado de una línea barata a una cara y se descifraría sin error.
-- **Qué se cifra**: `{importe, moneda, unidad}`, en JSON, con el mismo formato que `encryptContent`
-  (`crypto.ts:406`). Moneda y unidad van dentro porque son condiciones comerciales.
-- **Escritura**: solo miembros activos de la empresa dueña de la línea, cuando su empresa tiene derecho de
-  precio en ese círculo. Es la regla de `inventory_write_own` (`0047:35`) más el círculo. La base exige además
-  `key_version = circles.key_version`: no se escribe un precio nuevo con una clave vieja.
-- **Lectura**: miembros activos de empresas con derecho de precio en el círculo (D-5), y la empresa dueña.
-- `inventory_lines.unit_price_ciphertext` **no se usa** para los círculos y queda como está (`0002`). No hay
-  precio de mercado: en el mercado se sigue negociando por consulta y oferta.
+- **Sin fila, sin precio**: se ve sin precio y no admite pedido directo (§13.3).
+- **Subclave de empresa**: `K = HKDF-SHA-256(CK, salt = circle_id, info = "ringworld/circle-price-key/v1" ‖
+  owner_org_id)`. Cada empresa cifra con la suya. El límite de AES-GCM con IV al azar (2³² cifrados por clave)
+  pasa a contar **por empresa y versión**, no por círculo (§12, hallazgo 5).
+- **Cifrado**: AES-256-GCM, IV de 12 bytes al azar en cada cifrado.
+- **Texto en claro de longitud fija**: `{importe, moneda, unidad}` con el importe en decimal de formato fijo,
+  rellenado hasta **64 bytes**. Así la longitud del texto cifrado no dice el orden de magnitud del precio.
+- **AAD**: `"ringworld/circle-price/v1" ‖ line_id (16) ‖ circle_id (16) ‖ owner_org_id (16) ‖ key_version
+  (u32be) ‖ updated_at (i64be, microsegundos)`.
+- **`updated_at` lo pone la base** (`now()`) en cada escritura de precio, y el recifrado (D-6) **lo conserva**.
+  El navegador primero pide la marca a la RPC y después cifra.
+- **Escritura**: solo miembros activos de la empresa dueña con derecho de precio en el círculo, por RPC. La base
+  exige `key_version = circles.key_version` y **rechaza la escritura si `key_rotation_pending`**: con la rotación
+  pendiente, la clave vigente es la que se llevó la empresa que salió (§12, hallazgo 3). El navegador que quiera
+  escribir y encuentre la rotación pendiente rota primero (D-6) y después escribe.
+- **Borrar una línea** (`inventory_write_own` es `for all`, `0002:239`) borra sus precios en cascada. Los pedidos
+  no quedan sin referencia porque guardan su propia copia (D-9).
+- **Lectura**: miembros activos de empresas con derecho de precio en el círculo.
+- `inventory_lines.unit_price_ciphertext` **no se usa** (`0002`). No hay precio de mercado.
 
 ### D-5 · Derecho de precio
 
-`app.circle_access()` (ADR-004 D-4) añade una tercera lista, **precio**. Es la misma que **escritura** de
-ADR-004 D-3: empresa `ACTIVA`, no suspendida por impago, en un círculo `ACTIVO`.
+`app.circle_access()` (ADR-004 D-4) añade una tercera lista, **precio**. Es la de **escritura** de ADR-004 D-3:
+empresa `ACTIVA`, no suspendida, en un círculo `ACTIVO`.
 
 | Situación de mi empresa | Estado del círculo | Hilos (ADR-004) | Precios |
 |---|---|---|---|
 | `ACTIVA` | `ACTIVO` | Leo y escribo | **Veo** |
-| Suspendida por impago | cualquiera | Leo | **No veo.** Sin rotar: la suspensión es temporal (§11 Q-3) |
-| `ACTIVA` | `SUSPENDIDO` | Leo | **No veo.** El Portal dice: «sus miembros vuelven a verse solo como mercado» |
-| Miembro al disolverse | `DISUELTO` | Leo | **No veo.** No hay pedido directo en un círculo disuelto |
+| Suspendida por impago | cualquiera | Leo | **No veo**, sin rotar (Q-3, aceptada) |
+| `ACTIVA` | `SUSPENDIDO` | Leo | **No veo** |
+| Miembro al disolverse | `DISUELTO` | Leo | **No veo** |
 | `SALIDA` | cualquiera | No | **No veo**, y la CK rota (D-6) |
 
-Ocultar no basta cuando la empresa ya tuvo la CK: los precios que se escriban después de la salida tienen que
-ir con otra clave. Por eso la salida rota la CK y la suspensión no.
+### D-6 · Rotación
 
-### D-6 · Salida de una empresa: rotación y recifrado
+**Cuándo**: cuando una empresa pasa a `SALIDA` (un trigger pone `key_rotation_pending = true`), al crear la
+versión 1 (D-1) y por la rotación periódica de Q-6, si el PO la acepta.
 
-Pasa en dos tiempos, y **ninguno lo hace el servidor**, porque el servidor no tiene ninguna CK.
+**Paso 1, rotar.** El navegador del primer miembro que entre, de cualquier empresa con derecho de precio, genera
+la CK `v + 1`, su compromiso y las envolturas para quienes tienen derecho, y llama a `rotate_circle_key`. La RPC:
 
-**1 · Rotar la clave.** Al pasar una empresa a `SALIDA`, la base marca `circles.key_rotation_pending = true`.
-El navegador del **primer miembro de cualquier empresa que quede** que entre:
+- bloquea la fila del círculo (`select … for update`), para que un alta o una baja a la vez no la desordene;
+- exige `p_new_version = key_version + 1` y la rotación pendiente;
+- exige que **ningún destinatario carezca de derecho** y que todas las envolturas lleven el mismo compromiso. **No
+  exige el conjunto exacto**: quien falte lo completa D-3. Exigir el conjunto exacto haría que un círculo con
+  altas frecuentes no pudiera rotar nunca (§12, hallazgo 8);
+- crea la versión, guarda las envolturas, sube `key_version` y quita la marca, todo de una vez.
 
-1. genera la CK `v + 1`,
-2. la envuelve para todas las personas con derecho de precio (D-2), y para la empresa que sale para nadie,
-3. llama a `rotate_circle_key(p_circle_id, p_new_version, p_wraps)`.
+Si dos navegadores rotan a la vez, el segundo recibe un error, descarta su clave y toma la que quedó.
 
-La RPC es atómica: exige `p_new_version = key_version + 1`, que haya rotación pendiente y que las envolturas
-cubran **exactamente** el conjunto con derecho, el mismo patrón que `0024` («la guardia recalcula el reparto
-exacto»). Si dos navegadores rotan a la vez, gana el primero. El segundo recibe un error, descarta su clave y
-toma la que quedó.
+**Paso 2, al salir: borrar los precios de quien sale.** Sus filas de precio en ese círculo se borran al pasar a
+`SALIDA`. Son catálogo, no historia comercial: los pedidos guardan su copia (D-9). Si no se borraran, su versión
+no quedaría nunca retirada (§12, hallazgo 2).
 
-**2 · Recifrar los precios.** Cada empresa que queda recifra **solo los suyos**: los de otra empresa no los
-toca, ni puede, porque la política de escritura de D-4 lo impide. El navegador del primer miembro de esa
-empresa que entre:
+**Paso 3, recifrar.** Cada empresa recifra **solo los suyos** (Q-5, aceptada), con `reencrypt_circle_prices`: lee
+las filas con versión vieja, descifra con la subclave vieja, cifra con la nueva, **mismo `updated_at`**, IV nuevo.
+Es reanudable porque `key_version` dice qué falta. Mientras tanto, esos precios están **pendientes** y no
+admiten pedido directo.
 
-1. lee sus filas con `key_version < circles.key_version`,
-2. las descifra con la versión vieja, las cifra con la nueva (IV nuevo, AAD con la nueva versión),
-3. las sube por lotes con `reencrypt_circle_prices(p_circle_id, p_rows)`, que solo acepta filas de la propia
-   empresa con `key_version` vieja y solo las deja en la vigente.
-
-Es **reanudable** sin estado aparte: `key_version` dice qué falta. Si el navegador se cierra a mitad, el
-siguiente sigue donde quedó. Mientras dure, el precio está **pendiente**: se ve como tal y no admite pedido
-directo (§13.3). La base lo hace cumplir comparando `key_version` con la vigente: es un metadato, no hace falta
-descifrar nada.
-
-Esta es la lectura de «desde el navegador del siguiente socio que entre» que se propone: **rota cualquiera, y
-cada empresa recifra lo suyo** (§11 Q-5).
-
-**Lo que no se puede revocar, y se acepta**: lo que la empresa que sale ya descifró antes de salir, y los
-precios con la versión vieja que no se hayan recifrado todavía, si guardó la CK vieja. Es el mismo límite que
-ADR-004 D-5 y que cualquier sistema E2EE. Lo nuevo y lo recifrado ya no lo lee.
+**Lo que no se puede revocar**: lo que la empresa que sale ya descifró, y los precios suyos y de los demás con
+la versión vieja que se hubiera guardado antes de salir.
 
 ### D-7 · Entrada de una empresa
 
-**No rota la CK.** La empresa entra por unanimidad para ver precisamente esos precios (Portal, «Modelo de
-Círculos», paso 4). Se le envuelve la versión vigente por D-3 y desde ese momento ve los precios que ya estén
-en ella. Hasta que alguien complete su reparto, los ve pendientes.
-
-Una empresa que **vuelve** tras salir (ADR-004 Q-1) entra igual: recibe la versión vigente, no las viejas.
+No rota. Recibe la versión vigente por D-3 y ninguna anterior. Una empresa que vuelve tras salir entra igual.
 
 ### D-8 · Personas que dejan una empresa miembro
 
-No rota la CK (§11 Q-2). La persona desactivada deja de cumplir «miembro activo» y RLS le oculta las
-envolturas y los precios desde ese momento, igual que hoy con la mensajería (ADR-002 D-5 y D-10). Lo que pudo
-guardar antes en su navegador es el mismo límite declarado en D-6.
+No rota por cada baja (Q-2, aceptada). RLS le niega todo desde el momento de la baja. **Pero se lleva la CK
+vigente**, y con ella podría descifrar todo lo que se escriba con esa versión hasta la siguiente rotación, si
+consiguiera el texto cifrado: por una fuga de la base, una copia de seguridad o un servidor comprometido. Frente
+a ex-empleados, la confidencialidad del precio depende de RLS y de la seguridad del servidor hasta la siguiente
+rotación. Q-6 propone acotar ese tiempo.
 
-### D-9 · Pedido directo: a quién se envuelve su clave
+### D-9 · Pedido directo
 
-Este es el punto que el plan deja dentro de este ADR (tarea 1.2: «a quién se envuelve la clave de un pedido
-directo con ámbito por usuario»).
+**Clave**: su propia CEK, no la CK, repartida con la regla de ADR-002 Q-1 (`0023`): quien emite, el ADMIN de las
+dos empresas y, como primer elemento entrante, toda la empresa proveedora.
 
-El pedido **no usa la CK**. Si la usara, cualquier miembro del círculo, competidores incluidos, leería los
-pedidos de los demás. Tiene su propia CEK, como un elemento de hilo, y se reparte con **la misma regla de
-ADR-002 Q-1** (`0023`), sin crear otra:
+**Qué copia el pedido**: los **bytes exactos** de la fila de precio que usó (`price_ciphertext`, `price_iv`,
+`key_version`, `updated_at`), además de su propio precio cifrado con su CEK.
 
-1. **quien emite el pedido**,
-2. **el ADMIN de las dos empresas**, siempre,
-3. y, como el pedido es **el primer elemento entrante** para el proveedor, **todos los miembros de la empresa
-   proveedora**: «cuando se recibe una consulta, todo el mundo la recibe por igual […] luego que la propia
-   organización decida quién responde» (PO, 4-sep).
+**Qué comprueba la base, sin descifrar**: que esos bytes son **idénticos** a la fila vigente en ese momento, que
+la versión es la vigente, que no hay rotación pendiente y que las dos empresas tienen derecho de precio. Un
+comprador con el cliente manipulado no puede presentar un precio cifrado inventado: no coincidiría byte a byte.
 
-A partir de ahí, quien del proveedor lo atienda pasa a ser participante, como en el hilo.
+**Qué comprueba el proveedor**: su navegador descifra la **copia** de la fila que guarda el pedido (no la fila
+actual, que puede haber cambiado después) y la compara con el precio del pedido. Si no coinciden, el pedido sale
+marcado **«El precio no coincide con tu inventario»**. Un cambio de precio posterior, o una rotación, no marcan
+un pedido honrado.
 
-**La comprobación del precio la hace el proveedor, no el servidor.** El servidor no puede comprobar que el
-precio del pedido es el del inventario: no lo ve (ADR-003 §13.2, «la comprobación de I-6 que hace el servidor
-solo puede cubrir los metadatos»). Por eso:
-
-- El pedido guarda en claro `line_id`, `circle_id`, `key_version` y `price_updated_at` de la fila de precio
-  que usó, y su propia copia cifrada del precio («si el inventario cambia después, el pedido no», ADR-003
-  §13.1).
-- La base comprueba los metadatos: la fila existe, su `key_version` es la vigente (no pendiente), las dos
-  empresas tienen derecho de precio y `price_updated_at` coincide.
-- El navegador del proveedor, al abrir el pedido, descifra la fila de precio del círculo y la compara con la
-  copia del pedido. Si no coinciden, el pedido sale marcado **«El precio no coincide con tu inventario»** y el
-  proveedor puede rechazarlo. Así un comprador con el cliente manipulado no consigue un pedido a un precio que
-  el proveedor no cargó.
+**Lo que no cubre**: un socio que actúe de acuerdo con un servidor comprometido puede escribir un precio falso en
+la fila del proveedor (tiene la CK y puede derivar su subclave), y el pedido pasaría las dos comprobaciones. Es la
+Q-4 reformulada.
 
 ### D-10 · Primitivas
 
-- **Sin primitivas nuevas.** Las de `crypto.ts` (X25519, HKDF-SHA-256, AES-256-GCM). La envoltura recibe el
-  `info` como parámetro en lugar de fijarlo.
-- **Etiquetas nuevas** de HKDF y AAD: `bearingworld.io/e2ee/circle-key-wrap/v1` y `ringworld/circle-price/v1`.
-  Son constantes técnicas, no marca: no cambian si cambia la marca (`CLAUDE.md` §1.2), porque cambiarlas haría
-  ilegible todo lo cifrado antes.
-- **Límite de AES-GCM con IV al azar**: 2³² cifrados por clave. Una empresa con 500.000 líneas en un círculo
-  recifra 500.000 veces por versión; con IV nuevo en cada cambio de precio, el límite queda lejos, y cada
-  rotación empieza una clave nueva. Se apunta para Fable.
-- Todo va en el paquete compartido de ADR-003 §12.3: el mecanismo en el paquete, la política («círculos» como
-  destinatarios) en Ringworld.
+- Las de `crypto.ts` (X25519, HKDF-SHA-256, AES-256-GCM). La envoltura recibe `info` y AAD como parámetros.
+- Etiquetas nuevas, todas en el espacio `ringworld/`: `circle-key-wrap/v1`, `circle-key-commit/v1`,
+  `circle-price-key/v1`, `circle-price/v1`. Son constantes técnicas, no marca (`CLAUDE.md` §1.2): no cambian si
+  cambia la marca.
+- Codificación de AAD de longitud fija: UUID en 16 bytes, enteros en big-endian.
+- Todo va al paquete compartido de ADR-003 §12.3.
 
 ### D-11 · VERA
 
-VERA no ve precios de círculo, como no ve ningún campo cifrado (ADR-003 D-6; `CLAUDE.md` §4). Sus herramientas
-pueden devolver solo el **estado** del precio de una línea en un círculo: con precio, sin precio o pendiente.
-Es un metadato en claro.
+VERA no ve precios de círculo (ADR-003 D-6; `CLAUDE.md` §4). Solo puede devolver el **estado** del precio de una
+línea en un círculo (con precio, sin precio o pendiente), y solo a quien tiene derecho de precio en ese círculo,
+porque lee con su sesión.
+
+### D-12 · Realtime
+
+`inventory_line_circle_prices` y `circle_key_wraps` **no entran** en la publicación de Realtime (`0011`). El
+navegador las pide al iniciar sesión y al abrir el inventario. Si algún día entran, I-K7 se prueba también por
+Realtime.
 
 ## 6 · Impacto en el esquema
 
@@ -271,80 +248,99 @@ Una migración aditiva, después de la de `add-trade-circles` y la de ADR-004.
 | Objeto | Cambio |
 |---|---|
 | `circles` | `+ key_version int not null default 0`, `+ key_rotation_pending boolean not null default false` |
-| `circle_keys` | Nueva (D-1) |
-| `circle_key_wraps` | Nueva, solo SELECT e INSERT (D-2) |
-| `inventory_line_circle_prices` | Nueva, con RLS de D-4 y D-5 |
+| `circle_keys` | Nueva, con `key_commitment` (D-1) |
+| `circle_key_wraps` | Nueva; INSERT solo por RPC; DELETE solo por `reject_circle_wrap`, de la propia (D-2) |
+| `inventory_line_circle_prices` | Nueva, con FK a `circle_keys` y borrado en cascada con la línea (D-4) |
 | `app.circle_access()` | + lista de precio (D-5) |
-| `circle_public_keys`, `circle_key_pending` | Nuevas, `security definer`, `search_path` fijado |
-| `wrap_circle_key`, `rotate_circle_key`, `reencrypt_circle_prices` | Nuevas RPC con guardias (D-3, D-6) |
-| Trigger de salida en `circle_members` | Pone `key_rotation_pending` al pasar a `SALIDA` |
-| `inventory_lines`, `thread_item_keys`, `0023`, `0024` | **Sin cambios** |
+| `circle_public_keys`, `circle_key_pending` | Nuevas, `security definer`, `search_path` fijado, guarda de derecho de precio de quien llama |
+| `wrap_circle_key`, `rotate_circle_key`, `reject_circle_wrap`, `write_circle_price`, `reencrypt_circle_prices` | Nuevas RPC con las guardias de D-2, D-4 y D-6 |
+| Trigger de salida en `circle_members` | Marca la rotación y borra los precios de la empresa que sale |
+| `crypto.ts` | La envoltura acepta `info` y AAD; la CK se importa no extraíble |
+| `inventory_lines`, `thread_item_keys`, `0011`, `0023`, `0024` | **Sin cambios** |
 
 ## 7 · Invariantes, cada una con su prueba
 
 | # | Invariante | Prueba |
 |---|---|---|
-| I-K1 | El servidor no recibe nunca una CK ni un precio en claro | Vitest: ninguna llamada a Supabase lleva la CK ni el precio en claro (espía del cliente); revisión de las RPC: ningún parámetro en claro |
-| I-K2 | Solo recibe envoltura quien tiene derecho de precio en ese momento | Banco SQL: `wrap_circle_key` y `rotate_circle_key` rechazan un destinatario de una empresa `SALIDA`, suspendida, no miembro o inactivo |
-| I-K3 | Tras la salida de una empresa, ningún precio escrito o recifrado después es legible con las claves que ella tuvo | Vitest + banco SQL: tres empresas, salida de una, rotación, recifrado; la CK vieja no descifra ninguna fila con la versión nueva |
-| I-K4 | Un precio cifrado no se descifra fuera de su línea, su círculo o su versión | Vitest: mover el texto cifrado a otra línea, otro círculo o cambiarle `key_version` hace fallar el descifrado |
-| I-K5 | Nadie escribe ni recifra el precio de una línea que no es de su empresa | Banco SQL: insert, update y `reencrypt_circle_prices` como miembro de otra empresa del mismo círculo |
-| I-K6 | Un precio pendiente no admite pedido directo | Banco SQL: pedido con `key_version` vieja, rechazado |
-| I-K7 | Una empresa sin derecho de precio no obtiene ninguna fila de precios ni de envolturas, por ninguna vía: SELECT, RPC, vista ni Realtime | Banco SQL, con los estados de D-5 |
-| I-K8 | Un pedido cuyo precio no coincide con el inventario sale marcado al proveedor | Vitest + Playwright: comprador con el precio alterado en el cliente |
-| I-K9 | Dos rotaciones simultáneas dejan una sola versión nueva y nadie se queda sin clave | Banco SQL: dos `rotate_circle_key` en paralelo |
+| I-K1 | El servidor no recibe nunca una CK ni un precio en claro | Vitest: espía sobre las llamadas a Supabase |
+| I-K2 | Solo recibe envoltura quien tiene derecho de precio en ese momento | Banco SQL: las RPC rechazan destinatarios `SALIDA`, suspendidos, no miembros o inactivos |
+| I-K3 | Tras la salida de una empresa, nada escrito o recifrado después es legible con las claves que tuvo | Vitest + banco SQL: tres empresas, salida, rotación, recifrado |
+| I-K4 | Un precio no se descifra fuera de su línea, círculo, empresa, versión o marca de tiempo | Vitest: cambiar cualquiera de los seis campos de la AAD hace fallar el descifrado |
+| I-K5 | Nadie escribe, recifra ni borra el precio de otra empresa | Banco SQL, como miembro de otra empresa del mismo círculo |
+| I-K6 | Un precio pendiente no admite pedido directo | Banco SQL |
+| I-K7 | Sin derecho de precio no se obtiene ninguna fila de precios, envolturas, públicas ni pendientes, por ninguna vía | Banco SQL con los estados de D-5, también por `circle_public_keys` y `circle_key_pending` |
+| I-K8 | Un pedido con el precio alterado en el cliente se rechaza o sale marcado al proveedor | Vitest + Playwright |
+| I-K9 | Dos rotaciones simultáneas dejan una sola versión nueva y nadie se queda sin clave | Banco SQL: dos `rotate_circle_key` en paralelo, más un alta a la vez |
+| I-K10 | Una empresa readmitida no recibe ninguna versión del tiempo en que estuvo fuera | Banco SQL: X sale, rota, Y sale, rota, X vuelve |
+| I-K11 | Con la rotación pendiente no se escribe ningún precio ni se emite ningún pedido directo | Banco SQL |
+| I-K12 | Una envoltura con otra clave se detecta y se repara | Vitest: envoltura con la CK de otro círculo; el compromiso no casa, se anula y vuelve a pendiente |
 
 ## 8 · Consecuencias aceptadas, y lo que no se cubre
 
 - **Lo que una empresa ya descifró antes de salir no se recupera** (D-6).
-- **Un socio puede filtrar la CK o los precios** a quien quiera. Ningún sistema lo impide: el miembro legítimo
-  tiene la clave. Lo que sí impide el diseño es que la plataforma o un ex-socio lean lo que llega después.
-- **Mientras dura el recifrado, los precios de esa empresa están pendientes** y no admiten pedido directo. Si
-  nadie de una empresa entra en días, sus precios siguen pendientes esos días. Es la consecuencia directa de
-  que el servidor no pueda recifrar.
-- **El servidor se supone curioso pero honesto, como hoy.** No lee, pero si se volviera malicioso podría
-  entregar claves públicas falsas en `circle_public_keys` (igual que hoy en `org_public_keys`) o devolver un
-  precio cifrado anterior de la misma línea y versión. El AAD de D-4 impide mezclar líneas, círculos y
-  versiones; no impide volver a un precio anterior de la misma versión. Cubrirlo exige firmar los precios o
-  transparencia de claves (§11 Q-4).
-- **Más filas**: una por línea y círculo con precio. Una empresa con 500.000 líneas en 3 círculos puede tener
-  1,5 millones de filas de precio.
+- **Un socio puede filtrar la CK o los precios**. Ningún sistema lo impide.
+- **Ex-empleados**: se llevan la CK vigente (D-8). Hasta la siguiente rotación, su acceso solo lo frena RLS más la
+  seguridad del servidor.
+- **Empresa suspendida**: conserva la CK vigente; lo que se escriba durante la suspensión solo lo protege RLS. Si
+  la suspensión acaba en `SALIDA`, rota por D-6.
+- **Integridad**: sin firmas, un socio que actúe de acuerdo con un servidor comprometido puede falsificar el
+  precio de otra empresa (D-9, Q-4). Un servidor solo, sin la CK, no puede: la AAD lo impide.
+- **Metadatos en claro que ve el servidor**: qué líneas tienen precio en qué círculo, cuándo cambia cada precio
+  (`updated_at`) y quién está en cada círculo. La magnitud del precio no, por el relleno de D-4.
+- **Pendientes**: los precios de una empresa siguen pendientes hasta que entre alguien de ella.
+- **Más filas**: una empresa con 500.000 líneas en 3 círculos puede tener 1,5 millones de filas de precio.
 
 ## 9 · Lo que no se hace
 
-- **No se reutiliza la CK para pedidos ni hilos.** Cada cosa con su clave (D-9; los hilos siguen con su CEK por
-  elemento, ADR-004 D-5).
-- **No hay precio de mercado cifrado.** `unit_price_ciphertext` (`0002`) sigue sin uso.
-- **No se rota al entrar**, ni al desactivar a una persona, ni al suspender (D-5, D-7, D-8).
+- **No se reutiliza la CK para pedidos ni hilos** (D-9; ADR-004 D-5).
+- **No hay precio de mercado cifrado** (`0002`).
+- **No se rota al entrar, ni por cada baja de personal, ni al suspender.**
 - **No recifra el servidor**, ni una Edge Function: tendría que tener la CK.
-- **No se borran envolturas ni versiones viejas**: hacen falta para recifrar y una envoltura no se retira.
 
 ## 10 · Coste: lo que se sabe y lo que no
 
-- **Entrar en un círculo** cuesta una envoltura por persona: barato.
-- **Rotar** cuesta una envoltura por persona del círculo: barato.
-- **Recifrar** cuesta por empresa lo que tenga con precio en ese círculo, hasta 500.000 filas (`0002:144`).
-  **Sin medir.** Lo mide la tarea 1.3 en el navegador.
-- **Umbral, escrito antes de medir** (para la tarea 1.3): recifrar 500.000 precios de un círculo en Chrome, en un
-  portátil de gama media, termina en **menos de 10 minutos**, en segundo plano, sin bloquear la pantalla más de
-  100 ms seguidos, y se reanuda tras cerrar la pestaña. Si no cabe, el ADR cambia antes del change: lotes en un
-  *worker*, recifrado perezoso al leer, o las dos cosas.
+- Entrar y rotar cuestan una envoltura por persona del círculo: barato.
+- **Recifrar** cuesta por empresa lo que tenga con precio en el círculo, hasta 500.000 filas (`0002:144`). **Sin
+  medir.** Lo mide la tarea 1.3.
+- **Umbral, escrito antes de medir**: recifrar 500.000 precios de un círculo en Chrome, en un portátil de gama
+  media, termina en **menos de 10 minutos**, en segundo plano, sin bloquear la pantalla más de 100 ms seguidos,
+  y se reanuda tras cerrar la pestaña. Si no cabe, el ADR cambia antes del change. Si el PO acepta la rotación
+  periódica de Q-6, este coste se paga además una vez por periodo.
 
 ## 11 · Preguntas para el PO
 
-**Respondidas el 30-nov-2026: el PO acepta las cinco recomendaciones** («Acepto las cinco»).
+Q-1, Q-2, Q-3 y Q-5: **aceptadas el 30-nov-2026** («Acepto las cinco») y siguen en pie tras la revisión.
+**Q-4 vuelve** con otra redacción porque la revisión mostró que cubre más de lo que decía. **Q-6 es nueva.**
 
-| # | Pregunta | Recomendación (aceptada) |
-|---|---|---|
-| Q-1 | ¿Recibe la clave del círculo **toda la plantilla** activa de cada empresa miembro, o solo su ADMIN? | **Toda la plantilla.** El inventario de los socios ya lo ve hoy cualquier miembro (`0047`), y un EDITOR que prepara pedidos necesita el precio. Solo el ADMIN dejaría el pedido directo en una sola persona |
-| Q-2 | Cuando una **persona** deja una empresa miembro, ¿se cambia la clave del círculo? | **No.** RLS deja de darle nada desde ese momento, como hoy con la mensajería. Rotar por cada baja de personal obligaría a recifrar el inventario de todas las empresas del círculo |
-| Q-3 | Una empresa **suspendida por impago**, ¿deja de ver los precios? ¿Se cambia la clave? | **Deja de verlos y no se cambia la clave.** La suspensión es temporal: al pagar los vuelve a ver sin que nadie recifre nada |
-| Q-4 | ¿Aceptamos para v1 que el servidor sea **curioso pero honesto**, o firmamos los precios para que ni un servidor malicioso pueda cambiarlos? | **Aceptarlo en v1** y que Fable 5.2 lo valore en el modelo de amenazas (tarea 1.5). Es el mismo supuesto que la mensajería desde el MVP. Firmar exige una clave de firma por empresa, otra pieza de ADR-001 |
-| Q-5 | «Desde el navegador del siguiente socio que entre»: ¿vale que **cualquier socio cambie la clave** y que **cada empresa recifre sus propios precios** cuando entre alguien de ella? | **Sí.** Nadie puede escribir el precio de otra empresa, ni siquiera para recifrarlo. Si lo hiciera otra empresa, podría cambiarlo. La contrapartida: los precios de una empresa siguen pendientes hasta que entre alguien de ella |
+| # | Pregunta | Recomendación | Estado |
+|---|---|---|---|
+| Q-1 | ¿Recibe la clave del círculo toda la plantilla activa de cada empresa miembro, o solo su ADMIN? | Toda la plantilla | Aceptada, 30-nov |
+| Q-2 | Cuando una persona deja una empresa miembro, ¿se cambia la clave del círculo? | No. Q-6 acota el riesgo | Aceptada, 30-nov |
+| Q-3 | Una empresa suspendida por impago, ¿deja de ver los precios? ¿Se cambia la clave? | Deja de verlos; no se cambia | Aceptada, 30-nov |
+| Q-4 | **(Reformulada.)** Sin firmas, un **socio que actúe de acuerdo con un servidor comprometido** puede falsificar el precio de otra empresa en un pedido directo. ¿Lo aceptamos en v1 o se firma cada precio con una clave de firma por empresa? | **Aceptarlo en v1** y que Fable 5.2 lo valore en la fase 6. Exige comprometer el servidor y además un socio. Firmar exige una clave de firma por empresa con su respaldo: otra pieza de ADR-001 | **Abierta** |
+| Q-5 | ¿Cambia la clave cualquier socio y cada empresa recifra lo suyo? | Sí | Aceptada, 30-nov |
+| Q-6 | **(Nueva.)** ¿Se cambia la clave del círculo además **cada 90 días**, aunque nadie salga? | **Sí.** Acota a 90 días lo que puede leer un ex-empleado con la clave que se llevó (D-8). Usa el mismo mecanismo de D-6; el coste es un recifrado por empresa y periodo, que mide la tarea 1.3 | **Abierta** |
 
-## 12 · Siguiente paso
+## 12 · Revisión de seguridad, 30-nov-2026 (Opus 5.5)
 
-1. ~~Respuestas del PO a §11~~ (30-nov, las cinco aceptadas).
-2. Revisión de Fable 5.2 de este borrador (`DECISIONES-V1.md`, 25-nov).
-3. Tarea 1.3: la medida del recifrado contra el umbral de §10.
-4. Con el ADR aceptado: escenarios de §7 en `add-trade-circles`, junto con los de ADR-004 §6.
+Diez hallazgos contra la v1 de este ADR, comprobados contra el código. Lo que se cambió:
+
+| # | Severidad | Hallazgo | Dónde queda |
+|---|---|---|---|
+| 1 | Alta | La envoltura no lleva AAD ni compromiso de clave: se podía colar otra CK o basura, sin reparación (`crypto.ts:357`) | D-1, D-2, I-K12 |
+| 2 | Alta | Una empresa readmitida podía recibir versiones del tiempo en que estuvo fuera | D-3, D-6 paso 2, I-K10 |
+| 3 | Alta | Con la rotación pendiente se escribían precios con la clave que se llevó la empresa que salió | D-4, D-6, I-K11 |
+| 4 | Media | La baja de una persona se lleva la CK vigente, y la clave era extraíble (`crypto.ts:383`) | D-1, D-8, Q-6 |
+| 5 | Media | El límite de AES-GCM se contaba por empresa y es por clave | D-4 (subclave de empresa) |
+| 6 | Media | La comprobación del pedido se podía engañar o marcaba pedidos honrados | D-4 (`updated_at` de la base), D-9, Q-4 |
+| 7 | Media | La longitud del texto cifrado revelaba la magnitud del precio | D-4 (relleno), §8 |
+| 8 | Media | Funciones que enumeraban círculos ajenos; carrera en la rotación; «conjunto exacto» sin vivacidad | D-2, D-3, D-6 |
+| 9 | Baja | Codificación de la AAD sin fijar; la versión 0 sin regla | D-1, D-10 |
+| 10 | Baja | La suspensión sin rotar no estaba declarada | §8 |
+
+## 13 · Siguiente paso
+
+1. Respuestas del PO a Q-4 y Q-6.
+2. Tarea 1.3: la medida del recifrado contra el umbral de §10.
+3. Con el ADR aceptado: escenarios de §7 en `add-trade-circles`, junto con los de ADR-004 §6.
+4. Fase 6: Fable 5.2 repite la revisión de seguridad sobre el ADR y su implementación.

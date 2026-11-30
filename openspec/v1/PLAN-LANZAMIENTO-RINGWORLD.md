@@ -171,7 +171,7 @@ empresas no debería salir solo con auditoría propia.
 
 ### 6.2 · Criptografía (E2EE)
 
-- Revisión de ADR-001, ADR-005 y su implementación: primitivas, IV/nonce únicos, envoltura de claves,
+- Revisión de ADR-001, ADR-005 y su implementación (la del ADR-005 la hizo Opus 5.5 el 30-nov por falta de créditos de Fable; **Fable 5.2 la repite aquí**, PO 30-nov, `ADR-005` §12): primitivas, IV/nonce únicos, envoltura de claves,
   derivación de la frase, verificador (`0053`).
 - **Revocación real al salir un socio**: qué conserva el ex-socio (lo ya descargado no se puede borrar:
   dejarlo escrito como riesgo aceptado) y que nada nuevo le llegue.

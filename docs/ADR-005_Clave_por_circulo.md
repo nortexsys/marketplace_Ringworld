@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | **BORRADOR** — 30-nov-2026. Pendiente: las cinco preguntas de §11 al PO, la revisión de seguridad de Fable 5.2 (`DECISIONES-V1.md`, 25-nov) y la medida de la tarea 1.3 (§10) |
+| **Estado** | **ACEPTADO POR EL PO, CONDICIONADO** — 30-nov-2026, PO («Acepto las cinco»): el ADR y las cinco recomendaciones de §11. Quedan dos condiciones: la revisión de seguridad de Fable 5.2 (`DECISIONES-V1.md`, 25-nov) y la medida de la tarea 1.3 (§10). Si alguna obliga a cambiar una decisión, vuelve al PO |
 | **Decide** | Álvaro (PO) |
 | **Prepara** | Dirección Técnica (Opus 5.5; `CLAUDE.md` §3: criptografía, esfuerzo `xhigh`). Revisa Fable 5.2 |
 | **Ámbito** | Ringworld v1. Fase 1, tarea 1.2 de `openspec/v1/PLAN-LANZAMIENTO-RINGWORLD.md` |
@@ -332,7 +332,9 @@ Una migración aditiva, después de la de `add-trade-circles` y la de ADR-004.
 
 ## 11 · Preguntas para el PO
 
-| # | Pregunta | Recomendación |
+**Respondidas el 30-nov-2026: el PO acepta las cinco recomendaciones** («Acepto las cinco»).
+
+| # | Pregunta | Recomendación (aceptada) |
 |---|---|---|
 | Q-1 | ¿Recibe la clave del círculo **toda la plantilla** activa de cada empresa miembro, o solo su ADMIN? | **Toda la plantilla.** El inventario de los socios ya lo ve hoy cualquier miembro (`0047`), y un EDITOR que prepara pedidos necesita el precio. Solo el ADMIN dejaría el pedido directo en una sola persona |
 | Q-2 | Cuando una **persona** deja una empresa miembro, ¿se cambia la clave del círculo? | **No.** RLS deja de darle nada desde ese momento, como hoy con la mensajería. Rotar por cada baja de personal obligaría a recifrar el inventario de todas las empresas del círculo |
@@ -342,7 +344,7 @@ Una migración aditiva, después de la de `add-trade-circles` y la de ADR-004.
 
 ## 12 · Siguiente paso
 
-1. Respuestas del PO a §11.
+1. ~~Respuestas del PO a §11~~ (30-nov, las cinco aceptadas).
 2. Revisión de Fable 5.2 de este borrador (`DECISIONES-V1.md`, 25-nov).
 3. Tarea 1.3: la medida del recifrado contra el umbral de §10.
 4. Con el ADR aceptado: escenarios de §7 en `add-trade-circles`, junto con los de ADR-004 §6.

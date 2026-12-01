@@ -65,7 +65,8 @@ desde el arranque es de documentos. Historia: `diario/rw-dia-02.md` y `diario/rw
    **ADR-005 (clave por círculo): aceptado el 30-nov**, tras la revisión de seguridad (Opus 5.5; Fable la repite en
    la fase 6). Medida 1.3 (30-nov): 15 s de navegador para 500.000 precios;
    red y base sin medir (~4 min estimados a 5 Mbit/s), van a la fase 3 (`openspec/v1/medidas/MEDIDA-1.3-recifrado.md`).
-3. **Verificar ADR-003 §6 + §13.1 contra la base hasta `0083`** y reestimar.
+3. **ADR-003 §6 + §13.1: verificado contra las migraciones** (1-dic, `VERIFICACION-ADR003-1.4.md`): fundación
+   ≈ 11–16 semanas; esperan P-1..P-3 del PO. Falta el catálogo: herramientas de Supabase desactivadas.
 4. **Changes de OpenSpec**, en el orden del Portal: primero `add-trade-circles` (círculos, admisión,
    guardias en los seis puntos, pantalla de socios), después `add-purchase-orders` (D-9 con pedido directo,
    cuatro estados, devolución, adjuntos D-12, pantalla Pedidos, Panel, VERA solo con metadatos).

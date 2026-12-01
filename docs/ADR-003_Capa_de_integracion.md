@@ -381,6 +381,11 @@ cuestionario del piloto dirá cuáles, y eso ordena el catálogo.
 
 ## 6 · Impacto en el esquema (conceptual, sin verificar contra la base)
 
+> **Verificado contra las migraciones hasta `0083` el 1-dic-2026** (tarea 1.4,
+> `openspec/v1/VERIFICACION-ADR003-1.4.md`). Corrige §2: **no existen** el bus sobre pgmq, los eventos ni los
+> webhooks. El principal técnico choca con `members`, y el cobro por círculo, con `billing_accounts`. Falta
+> comprobarlo contra el catálogo.
+
 > ⚠ **Bloqueante antes de la primera migración de Ringworld.** Se verifica contra la
 > base hasta `0083`, con especial atención a `0080`–`0083` (etiqueta de referencia y
 > hilos sin leer), que tocan los mismos elementos del hilo que este ADR.

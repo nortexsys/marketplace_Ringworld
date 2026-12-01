@@ -1,0 +1,196 @@
+# Diseño: add-trade-circles
+
+Redactado el 1-dic-2026 (Opus 5.5, `CLAUDE.md` §3: changes y escenarios). **Cita, no parafrasea**: lo que viene de
+un ADR lleva su puntero y no se redecide aquí. Lo que este documento **decide por primera vez** va marcado
+**[nuevo]**; lo que necesita al PO está en §10 con su recomendación. Nada de esto se ha comprobado contra el
+catálogo de la base (herramientas de Supabase desactivadas, `F-146`): los punteros son a `supabase/migrations/`.
+
+---
+
+## 1 · Objetos nuevos
+
+| Objeto | Qué guarda | Fuente |
+|---|---|---|
+| `circles` | `id`, `name`, `status` (`FORMANDOSE`, `ACTIVO`, `SUSPENDIDO`, `DISUELTO`), `created_by_org_id`, `created_at`, `status_changed_at`; `key_version`, `key_rotation_pending` | Portal «Modelo de Círculos»; ADR-005 §6 |
+| `circle_members` | `(circle_id, org_id)`, `status` (`PROPUESTA`, `ACTIVA`, `SALIDA`), `suspended_since` (null = al día), `joined_at`, `left_at`, `exit_reason` (`SALIDA`, `EXPULSION`, `DISOLUCION`) | Portal; ADR-004 D-3; VERIFICACION 1.4, consecuencia 1 |
+| `circle_admissions` | Propuesta de entrada de una empresa en un círculo ya `ACTIVO`: `proposed_by_org_id`, `proposed_by_member_id`, `status` (`ABIERTA`, `APROBADA`, `RECHAZADA`, `RETIRADA`), fechas | Portal |
+| `circle_admission_votes` | `(admission_id, voter_org_id)`, `voter_member_id`, `vote` (`SI`, `NO`), `cast_at`. Un voto por empresa; lo emite un ADMIN | Portal; T-04, T-27 |
+| `circle_expulsions` y sus votos | Igual que la admisión, sobre una empresa `ACTIVA` | **[nuevo]**, §10 Q-3 |
+| `circle_subscriptions` | `(circle_id, org_id)`, `paid_until`, `last_payment_at`, `confirmed_by` (operador) | VERIFICACION 1.4, consecuencia 1; `billing_accounts` no se toca |
+| `organizations.org_kind` | `DISTRIBUIDOR` u `OTRA` | Portal, «Qué implican las decisiones» |
+| `organizations.market_access` | Permiso de mercado: `true` para distribuidoras; para `OTRA`, solo si lo concede el operador | Portal; ADR-003 §13.1 |
+| `inventory_lines.partners_only` | Interruptor «solo socios», `false` por defecto | ADR-003 §13.3 |
+| `registration_requests.origin_circle_id`, `invited_by_org_id`; propósito nuevo `CIRCLE_INVITE` en `access_tokens` | Invitación de terceros | VERIFICACION 1.4 (`0028:87`, `0040:54`, `0041:95`) |
+| `threads.circle_id` | Ámbito del hilo, inmutable | ADR-004 D-1, D-2 |
+| `circle_keys`, `circle_key_wraps`, `inventory_line_circle_prices` | Clave y precio por círculo | ADR-005 D-1, D-2, D-4 |
+
+Funciones: `app.circle_access()` con tres listas (lectura, escritura, precio; ADR-004 D-4, ADR-005 D-5),
+`app.partner_org_ids()`, `app.market_visible_org_ids()` **[nuevo]**, y las RPC de §3 y de ADR-005 §6. Todas las
+`security definer` con `set search_path` y el aserto de catálogo de T-21 (§8).
+
+## 2 · Máquinas de estado
+
+### 2.1 · Círculo
+
+```
+FORMANDOSE ──(≥2 empresas ACTIVA y al día)──► ACTIVO ◄──(vuelve a haber ≥2 al día)── SUSPENDIDO
+     │                                          │  └──(quedan <2 ACTIVA al día)──────────►┘
+     └──(la creadora lo retira, o 30 días)──► DISUELTO ◄──(quedan <2 ACTIVA)── ACTIVO / SUSPENDIDO
+```
+
+- **ACTIVO**: al menos dos empresas `ACTIVA` y **al día** (sin `suspended_since`). Al entrar por primera vez en
+  `ACTIVO`, la base deja `key_version = 0` y `key_rotation_pending = true` (ADR-005 D-1).
+- **SUSPENDIDO** **[nuevo, reconcilia el Portal]**: el Portal dice a la vez «sin contrato vigente, el círculo queda
+  SUSPENDIDO» y «el miembro que no paga queda suspendido en ese círculo, no el círculo entero» (decisión del 23-nov,
+  posterior). Se reconcilian así: la suspensión es **por empresa**; el círculo solo pasa a `SUSPENDIDO` cuando quedan
+  menos de dos empresas al día, porque ya no hay con quién comerciar.
+- **DISUELTO**: cuando quedan menos de dos empresas `ACTIVA` (contando suspendidas), o la creadora retira un círculo
+  que sigue `FORMANDOSE`, o `FORMANDOSE` caduca a los 30 días **[nuevo]**. Es final. No borra filas (ADR-004 §8).
+
+### 2.2 · Empresa en un círculo
+
+| De | A | Quién | Efecto |
+|---|---|---|---|
+| — | `PROPUESTA` | ADMIN de una fundadora al crear, o admisión abierta | Ninguno: no ve nada del círculo |
+| `PROPUESTA` | `ACTIVA` | Formación: el ADMIN de la propia empresa acepta. Admisión: el último `SI` que completa la unanimidad | Derecho de lectura, escritura y precio si está al día; recibe la CK solo por voto (ADR-005 D-3) |
+| `PROPUESTA` | (fila cerrada) | Un `NO`, o la empresa rechaza | Ninguno |
+| `ACTIVA` | `SALIDA` | ADMIN de la propia empresa (salida) o expulsión aprobada | Pierde los hilos (ADR-004 D-3); rota la CK y se borran sus precios (ADR-005 D-6) |
+| `SALIDA` | `PROPUESTA` | Nueva admisión | Readmitida, recupera sus hilos (ADR-004 Q-1) y ninguna versión de CK del tiempo fuera (ADR-005 D-3, I-K10) |
+| `ACTIVA` al día | `ACTIVA` con `suspended_since` | La base, al vencer `paid_until` | Lee hilos; no escribe ni ve precios (ADR-004 D-3, ADR-005 D-5); no rota |
+
+La suspensión es una columna, no un estado: `ACTIVA` + suspendida es exactamente la fila de ADR-004 D-3.
+
+## 3 · Formación, admisión, salida
+
+- **Crear** (`create_circle(name, org_ids[])`): solo un ADMIN, de una empresa con al menos una suscripción posible
+  (cualquiera aprobada). Su empresa entra `ACTIVA` y las demás `PROPUESTA`. Proponer a una empresa del mercado exige
+  que sea visible para la creadora (§5); a una que no lo es se la invita como tercero (§3.4).
+- **Aceptar la formación** (`accept_circle(circle_id)`): solo un ADMIN de la empresa propuesta, con la lista de
+  fundadoras a la vista. **Aceptar equivale a votar `SI` a cada fundadora ya `ACTIVA` y a cada una que acepte
+  después** **[nuevo]**: es lo que deja a la formación dentro de la regla de T-03 (la CK solo llega a una empresa
+  por el voto de otra).
+- **Admisión** (`propose_admission`, `cast_admission_vote`): cualquier ADMIN de una empresa `ACTIVA` (al día o no)
+  propone; vota un ADMIN por empresa `ACTIVA`; **un `NO` la rechaza**; el `SI` que completa la unanimidad la
+  aprueba en la misma transacción. Votos de quien no es ADMIN, de una empresa no miembro, de una `PROPUESTA` o
+  `SALIDA`, o un segundo voto de la misma empresa: rechazados (T-04). Cada voto guarda persona y hora (T-27).
+- **Quién cuenta para la unanimidad**: las empresas `ACTIVA` **en el momento de cerrar** la votación **[nuevo]**.
+  Si una empresa entra o sale con la votación abierta, cambia el conjunto; la votación no se reinicia, pero solo se
+  aprueba con el `SI` de todas las de ese momento.
+- **Salida** (`leave_circle`): un ADMIN de la propia empresa, sin voto. La pantalla dice lo que se pierde y que lo
+  ya descifrado no se recupera (ADR-004 D-5).
+- **Expulsión** **[nuevo, §10 Q-3]**: la propone un ADMIN de una empresa `ACTIVA` y la aprueban por unanimidad las
+  demás `ACTIVA`, sin contar la afectada. Efecto idéntico a la salida.
+
+### 3.4 · Invitación de terceros
+
+Reutiliza el alta heredada (`0028`, `0040`, `0041`). El ADMIN de una empresa del círculo genera una invitación
+`CIRCLE_INVITE` (hash, 7 días, un uso, como `0040`) con el círculo de origen. El tercero rellena el registro
+unificado; la solicitud lleva `origin_circle_id` e `invited_by_org_id`; **la aprueba el operador, como hoy**, y al
+aprobarla la empresa queda `PROPUESTA` en el círculo: si el círculo está `FORMANDOSE`, como fundadora que tiene que
+aceptar; si está `ACTIVO`, con una admisión abierta a nombre de la empresa que invitó, que cuenta como su `SI`.
+El tipo de empresa lo declara el formulario y lo confirma el operador; una `OTRA` nace sin permiso de mercado.
+
+## 4 · Tipo de empresa y permiso de mercado
+
+- `org_kind` lo declara el formulario de registro y lo fija el operador al aprobar. `market_access` es `true` para
+  `DISTRIBUIDOR` y `false` para `OTRA`; solo el operador lo cambia (`platform_operators`, `0028:66`), con registro.
+- **Empresas heredadas**: todas `DISTRIBUIDOR` con `market_access = true`. Es lo que hace que I-C6 («un hilo de
+  mercado se comporta exactamente como antes») valga también para la visibilidad.
+- **Sin permiso de mercado** **[nuevo, §10 Q-1]**: la empresa no aparece en el Directorio, la búsqueda, VERA,
+  favoritos ni watchers de quien no es su socio; no abre hilos de mercado (T-24); **y tampoco ve el mercado**: su
+  búsqueda y su Directorio solo muestran a sus socios.
+
+## 5 · Visibilidad: un embudo
+
+- `app.partner_org_ids()`: empresas con las que **comparto un círculo `ACTIVO` en el que las dos estamos `ACTIVA` y
+  al día**, es decir, las dos con derecho de precio (ADR-005 D-5). `stable`, `security definer`, llamado como
+  `(select …)`, una vez por consulta (patrón de `0064`, `F-253`).
+- `app.market_visible_org_ids()` **[nuevo]**: si mi empresa tiene permiso de mercado, las empresas aprobadas con
+  permiso de mercado; si no, ninguna.
+- **Inventario** (`app.visible_inventory_owner_ids()`, `0064`, `0069`, y `can_view_inventory_of`, que el banco
+  compara con ella, VERIFICACION 1.4): una línea se ve si es mía; o si su dueña está en mi mercado visible, la línea
+  no es `partners_only` y no me excluye INV-07; o si su dueña es mi socia. **INV-07 no se aplica entre socias**
+  **[nuevo, §10 Q-2]**: la lista negra es del mercado.
+- **Directorio** (`organizations_select_approved`): mi empresa, mi mercado visible, mis socias y las contrapartes de
+  hilos que ya puedo leer (si no, la lista de hilos pierde nombres; Portal, punto 2).
+- **Públicas** (`org_public_keys`, `thread_public_keys`, `0055:118`): solo de empresas de mi mercado visible, mis
+  socias o contrapartes de hilos que puedo escribir. Restringe T-36 con el permiso de mercado (A-5).
+- **Foro, favoritos y watchers** (punto 5 del Portal): favoritos y watchers solo sobre empresas visibles por la
+  misma regla. Foro: §10 Q-1.
+
+## 6 · Hilos por círculo
+
+ADR-004 entero, sin redecidir: D-1 (ámbito inmutable), D-2 (unicidad por pareja y ámbito, `nulls not distinct`),
+D-3 (tabla de lectura y escritura), D-4 (cuatro sitios), D-5 (salir no borra; solo lectura calculada «Cerrado por
+salida del círculo»), D-6 (`p_circle_id default null` en las seis entradas; hilo de mercado solo entre empresas con
+permiso; 25 al día solo en mercado), D-7 (etiqueta por ámbito), D-8 (VERA), D-9 (pantalla). Un hilo de círculo
+también se muestra en solo lectura con los textos «Círculo suspendido», «Tu empresa está suspendida en este
+círculo» o «Círculo disuelto», según la fila de D-3 que aplique **[nuevo, solo texto]**.
+
+## 7 · Precio por círculo
+
+ADR-005 entero, sin redecidir. Lo que este change añade es la **entrada** del precio, que ADR-003 §13.2 dejó «para
+el design del change»:
+
+- **Inventario**: en la ficha de una línea, un precio por cada círculo `ACTIVO` en el que mi empresa tenga derecho de
+  precio, con su estado (con precio, sin precio, pendiente). **[nuevo]**
+- **Importación** (`0044`): una columna opcional por círculo, «Precio · <nombre del círculo>», mapeada como las
+  demás; la línea se escribe primero y los precios después, cifrados en el navegador (ADR-005 D-4). Una columna de
+  precio sin círculo no se acepta: no hay precio de mercado (ADR-005 D-4). **[nuevo, §10 Q-4]**
+- **Correo** (`0057`): la ingestión por correo **descarta** cualquier columna de precio y lo dice en el resumen
+  (T-44; ADR-003 D-5: el precio solo viaja por el canal del cliente).
+- **Rotación y recifrado en segundo plano**: un *worker*, reanudable por `key_version`, con el aviso «Actualizando
+  los precios del círculo X: n de m». Umbral de ADR-005 §10, ya medido en navegador (MEDIDA-1.3).
+
+## 8 · Lo que exige el método
+
+- **T-21**: la **primera migración** del change añade a `01_schema_smoke.sql` el aserto de catálogo «ninguna función
+  `prosecdef` del esquema `app` o `public` sin `search_path` en `proconfig`», y lo deja en verde antes de crear
+  ninguna función nueva.
+- **Privilegios**: cada tabla y función nueva entra en `06_privilegios_asserts.sql` (reglas A–G, T-22). Ninguna RPC
+  ejecutable por `anon`.
+- **Escrituras solo por RPC** en `circles`, `circle_members`, admisiones, votos, suscripciones, `circle_key_wraps`
+  e `inventory_line_circle_prices`: sin políticas de INSERT/UPDATE/DELETE para `authenticated`.
+- **Banco SQL nuevo** `supabase/tests/15_circulos.sql`, `16_hilos_por_circulo.sql`, `17_precio_por_circulo.sql`,
+  con las invariantes I-C1..I-C6 y I-K2, I-K3 (parte SQL), I-K5, I-K7, I-K9, I-K10, I-K11.
+- **Vitest**: I-K1, I-K3 (parte de cliente), I-K4, I-K8 (con `add-purchase-orders`), I-K12, el relleno (T-42).
+- **Realtime**: I-C1 también por suscripción (T-39), en Playwright con dos cuentas.
+
+## 9 · Amenazas y escenarios
+
+Cada amenaza del modelo 1.5 que toca este change tiene al menos un escenario (puerta de la fase 2). El mapa
+completo, escenario a escenario, está en `trazabilidad.csv` de este change (columna `nota`).
+
+| Amenaza | Sev. | Escenario |
+|---|---|---|
+| T-03 | Alta | `circle-pricing/circle-key-pending#1` (aviso por persona nueva), `#2`, `#3`; `trade-circles/circle-formation#2`; `partners-screen#3` |
+| T-04, T-27 | Alta, media | `trade-circles/circle-admission#3`, `#4`, `#5`; `circle-formation#3` |
+| T-14 | Alta | `circle-pricing/circle-key-repair#1`, `#2` |
+| T-16, T-30 | Alta | `circle-pricing/circle-key-rotation#1`, `#2`; `circle-price-storage#4` |
+| T-17, T-25 | Alta, media | `circle-pricing/circle-price-storage#3`, `#5` |
+| T-18 | Alta | `trade-circles/circle-thread-scope#2` |
+| T-21 | Alta | `trade-circles/security-definer-hygiene#1` |
+| T-24 | Media | `trade-circles/market-access#2`, `#3`; `third-party-invitation#2` |
+| T-29, T-39 | Alta | `trade-circles/circle-thread-access#2`, `#3`; `circle-pricing/circle-price-rights#4` |
+| T-35, T-37 | Alta, media | `circle-pricing/circle-price-rights#2`, `#3`; `circle-key-distribution#3`; `trade-circles/circle-subscription#1` |
+| T-36 | Media | `trade-circles/partner-visibility#4` |
+| T-38 | Media | `messaging-and-negotiation/message-reference-tag#6`; `trade-circles/partners-only-lines#1` |
+| T-42 | Media | `circle-pricing/circle-price-storage#2` |
+| T-44 | Media | `circle-pricing/circle-price-entry#3` |
+| T-45 | Alta | `trade-circles/vera-circles#2`; `circle-pricing/circle-price-vera#1` |
+| T-50 | Media | `circle-pricing/circle-key-rotation#3` |
+| T-11, T-13 | Alta | **`add-purchase-orders`** (tarea 2.2) |
+
+## 10 · Preguntas para el PO
+
+Ninguna cambia un ADR aceptado. Cada una decide un escenario; mientras no se conteste, el escenario sigue la
+recomendación.
+
+| # | Pregunta | Recomendación |
+|---|---|---|
+| Q-1 | Una empresa **sin permiso de mercado** (no distribuidora): ¿ve el mercado aunque el mercado no la vea a ella? ¿Entra en el **foro**? | **No ve el mercado ni entra en el foro.** «Solo en círculos» (23-nov) leído entero. El foro nombra a la empresa autora: dejarla escribir la haría visible a todo el mercado |
+| Q-2 | Entre **socias**, ¿se aplica la lista de exclusión de INV-07? | **No.** INV-07 es del mercado; dentro del círculo la unanimidad ya decidió quién ve a quién. Si una empresa quiere ocultar una línea a un socio, la deja sin precio o fuera del círculo saliendo de él |
+| Q-3 | ¿Puede el círculo **expulsar** a una empresa? | **Sí, por unanimidad de las demás**, con el mismo mecanismo que la admisión. Sin ella, un socio desleal obliga al resto a disolver y volver a formar el círculo |
+| Q-4 | **Varios precios en la importación**: ¿una columna por círculo, o un precio base más excepciones? Y el interruptor «solo socios», ¿vale para todos los círculos del proveedor o para círculos concretos? | **Una columna por círculo** (lo que la pantalla ya muestra) y **«solo socios» para todos sus círculos** en v1. Por círculo concreto se puede añadir después sin cambiar el esquema de precios |
+| Q-5 | **Cobro del complemento**: ¿el operador confirma el pago a mano, como hoy en el mercado (`manual-payment-confirmation`), con un año de vigencia por empresa y círculo? | **Sí**, el mismo flujo manual del panel de cobros, sobre la tabla nueva. El importe es política de pricing, fuera de este change |
+| Q-6 | Un círculo que no llega a formarse, ¿**caduca**? | **Sí, a los 30 días** en `FORMANDOSE`, para no dejar invitaciones vivas sin fin |

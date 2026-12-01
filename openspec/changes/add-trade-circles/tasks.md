@@ -1,0 +1,61 @@
+# Tareas: add-trade-circles
+
+Reparto según `CLAUDE.md` §3 y `PLAN-LANZAMIENTO-RINGWORLD.md` §0.4. **El Coder nunca escribe los tests que lo
+evalúan.** Tallas del plan: S ≤ 2 días, M ≤ 1 semana, L > 1 semana. Estimación del bloque (VERIFICACION 1.4):
+3–4 semanas los círculos más 2–3 semanas ADR-005.
+
+## 0. Especificación (fase 2)
+- [x] 0.1 `proposal.md`, `design.md`, specs de `trade-circles`, `circle-pricing` y deltas de
+      `messaging-and-negotiation` y `organization-directory` (1-dic-2026, Opus 5.5).
+- [x] 0.2 Escenarios de abuso del modelo 1.5 que tocan este change (tarea 2.3): mapa en `design.md` §9.
+- [x] 0.3 `trazabilidad.csv` del change: una fila por escenario, con la amenaza en `nota`. Se fusiona con
+      `openspec/v1/trazabilidad.csv` al archivar (antes, `harness/core/trazabilidad.py` la daría por fila huérfana).
+- [ ] 0.4 Respuestas del PO a `design.md` §10 (Q-1..Q-6) y fila en `DECISIONES-V1.md`.
+- [x] 0.5 `openspec validate add-trade-circles --strict` en verde (1-dic-2026, openspec 1.4.1). Se repite tras
+      las respuestas de 0.4.
+- [ ] 0.6 Diseño HTML de Socios, selector de ámbito y precio por círculo en Inventario, para el arnés (tarea 2.4).
+      No toca los HTML aprobados (`CLAUDE.md` §1.3).
+
+## 1. Base de datos (Opus 5.5, `xhigh` en RLS; a mano)
+Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CLAUDE.md` cabecera), catálogo.
+- [ ] 1.1 Aserto de `search_path` en `01_schema_smoke.sql` (T-21), en verde **antes** de la 0084.
+- [ ] 1.2 `0084`: `org_kind`, `market_access` (heredadas `DISTRIBUIDOR` + permiso), `circles`, `circle_members`,
+      admisiones, votos, expulsiones, `circle_subscriptions`, `app.circle_access()`, `app.partner_org_ids()`,
+      `app.market_visible_org_ids()` y las RPC de §3 de `design.md`. Banco: `15_circulos.sql`.
+- [ ] 1.3 `0085`: guardias de visibilidad (inventario y `can_view_inventory_of`, `partners_only`, Directorio,
+      `org_public_keys`, `thread_public_keys`, favoritos, watchers). Banco: `15_circulos.sql` y los heredados en
+      verde sin cambios (I-C6).
+- [ ] 1.4 `0086`: ADR-004 (`threads.circle_id`, unicidad, inmutabilidad, cuatro sitios, seis entradas,
+      etiqueta, límite de 25). Banco: `16_hilos_por_circulo.sql` (I-C1..I-C5).
+- [ ] 1.5 `0087`: invitación de terceros (`CIRCLE_INVITE`, `origin_circle_id`).
+- [ ] 1.6 `0088`: ADR-005 (claves, envolturas, precios, rotación, trigger de salida, 90 días en `pg_cron`).
+      Banco: `17_precio_por_circulo.sql` (I-K2, I-K5, I-K7, I-K9, I-K10, I-K11).
+- [ ] 1.7 Privilegios de todo lo nuevo en `06_privilegios_asserts.sql` (T-22).
+- [ ] 1.8 Medida de ADR-004 §9 (p95 de la lista de hilos con 10 círculos) sobre `ogdhyzgjjbbikjbkhxmu`.
+
+## 2. Criptografía en el cliente (Opus 5.5, `xhigh`; a mano)
+- [ ] 2.1 Vectores y unitarios primero (Sonnet 5.5): I-K1, I-K3, I-K4, I-K12, relleno a 64 bytes.
+- [ ] 2.2 `crypto.ts`: la envoltura acepta `info` y AAD; CK no extraíble; compromiso; subclave de empresa.
+- [ ] 2.3 Reparto pendiente con la regla de T-03, reparación, rotación y recifrado en *worker* reanudable.
+
+## 3. Contrato en rojo (Sonnet 5.5, antes del Coder)
+- [ ] 3.1 Playwright con tres cuentas: Socios, selector de ámbito, salida, solo lectura, Realtime tras la salida
+      (T-39), precio por círculo, pendientes.
+- [ ] 3.2 Vitest de las pantallas nuevas sobre la lógica de 2.x.
+- [ ] 3.3 Rojo comprobado contra e2e; commit del contrato con `[skip ci]` y el motivo (`CLAUDE.md` §1.6).
+
+## 4. Pantallas (Coder DeepSeek-V4.1-Flash por el arnés; revisión a mano en commit aparte)
+- [ ] 4.1 Socios.
+- [ ] 4.2 Lista de hilos con ámbito y selector de ámbito en el hilo.
+- [ ] 4.3 Precio por círculo e interruptor «solo socios» en Inventario; columnas por círculo en la importación.
+- [ ] 4.4 Registro: tipo de empresa e invitación de círculo; panel del operador: permiso de mercado y cobro de
+      círculos.
+- [ ] 4.5 Métricas del arnés en `harness-metrics.csv` por pantalla.
+
+## 5. VERA (Opus 5.5)
+- [ ] 5.1 `listar_mis_hilos` con el ámbito; `navegar` a Socios; estado del precio sin importe.
+- [ ] 5.2 `vera-prompt.test.ts` y `vera-tools.test.ts`: ningún retorno lleva precio, cifrado ni envoltura (T-45).
+
+## 6. Cierre del change
+- [ ] 6.1 Filas del change en `trazabilidad.csv` con su prueba real; archivar con visto bueno del PO.
+- [ ] 6.2 Fable 5.2 revisa la implementación en la fase 6 (ADR-005 §13.4).

@@ -453,7 +453,7 @@ Ringworld todavía no tiene plan. El orden acordado:
 | Infraestructura propia, separada de la de Bearingworld | Puente local (D-4, D-5, D-6, D-8) |
 | D-1: las operaciones como contrato de API, con idempotencia | MCP remoto y local (D-3) |
 | D-2: el contrato de eventos (el bus ya existe) | Mandatos completos (D-7) |
-| Tipo de principal técnico en el esquema (D-4) | Registro del pedido en el ERP de cada parte |
+| ~~Tipo de principal técnico en el esquema (D-4)~~ → pasa a «Después» (PO, 1-dic, P-1 de la tarea 1.4) | Registro del pedido en el ERP de cada parte |
 | **Pedidos y su pantalla, Panel y VERA (D-9) y adjuntos (D-12)** | Catálogo de conectores para los ERP del piloto (D-10) |
 | El paquete criptográfico compartido (§12) | |
 

@@ -83,7 +83,10 @@ Fuera de esta cifra quedan:
 
 ## Preguntas para el PO
 
-| # | Pregunta | Recomendación |
+**Respondidas el 1-dic-2026: el PO acepta las tres recomendaciones** («Acepto las tres»). La fundación queda en
+**≈ 10 – 14 semanas**.
+
+| # | Pregunta | Recomendación (aceptada) |
 |---|---|---|
 | P-1 | El **principal técnico** (D-4) no encaja en `members`, y nada de la fundación lo usa: lo usan el puente y el MCP del bloque posterior. ¿Lo pasamos a ese bloque? | **Sí.** Ahorra entre 1 y 2 semanas de fundación y evita diseñar el modelo antes de saber qué necesita el puente |
 | P-2 | El **bus de eventos** no existe. ¿Basta en la fundación con una tabla de salida (outbox) que el pedido rellene, y los webhooks y pgmq esperan al bloque posterior? | **Sí.** La outbox deja el contrato de eventos fijado sin montar la entrega |

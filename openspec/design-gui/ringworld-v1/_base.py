@@ -180,8 +180,26 @@ function chip(btn){btn.parentElement.querySelectorAll('.chip').forEach(c=>c.clas
 """
 
 
+COMPLEMENTO_CSS = """
+.complemento{border:2px dashed #B8924A;background:#FAF8F4;border-radius:6px;padding:12px 16px;margin-bottom:18px;font-size:13px;color:#374151;line-height:1.55}
+.complemento b{color:#1B2537}
+.complemento .ct{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#8A6A2E;margin-bottom:4px}
+.nuevo-tag{font-family:'IBM Plex Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.06em;padding:1px 6px;border-radius:2px;background:#B8924A;color:#fff;margin-left:6px;vertical-align:middle}
+.fantasma{border:1px dashed #D1D5DB;border-radius:6px;padding:14px;color:#9BA4B0;font-size:12px;text-align:center;margin:10px 0;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.05em}
+"""
+
+
+def aviso_complemento(base_html, que_anade):
+    """Banda visible: esta pantalla no sustituye a la aprobada, solo dibuja lo que se le añade."""
+    return (f'<div class="complemento"><div class="ct">Complemento · no sustituye a la pantalla aprobada</div>'
+            f'Base: <b>{base_html}</b>, que sigue aprobada y no cambia. Este HTML <b>solo dibuja lo que se añade</b>: '
+            f'{que_anade}. Lo que aquí no aparece se queda como en la base. Las piezas marcadas '
+            f'<span class="nuevo-tag">Nuevo</span> son las añadidas.</div>')
+
+
 def pagina(cod, titulo, activo, contenido, css="", js="", vera_sub="Agente de búsqueda", vera_msgs=(), badges=None):
     badges = badges or {}
+    css = COMPLEMENTO_CSS + css
     items = "".join(
         f'<div class="bwnavitem{" act" if n == activo else ""}">{n}'
         + (f'<span class="navcount">{badges[n]}</span>' if n in badges else "") + "</div>" for n, _ in NAV)

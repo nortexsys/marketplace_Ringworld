@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bearingworld.io — MSG-02 · Hilo con selector de ámbito</title>
+<title>Bearingworld.io — PANEL-01-C · Complemento del Panel</title>
 <!-- Ringworld v1, diseño propuesto el 1-dic-2026. Generado por _generar.py: no editar a mano. -->
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
@@ -152,32 +152,26 @@ tr.clic{cursor:pointer}
 .toggle.on::after{left:16px}
 .lock{color:#16a34a;font-size:12px}
 
-.bwcnt{padding:0;display:flex;flex-direction:column}
-.breadcrumb{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6B7A99;margin:12px 22px 0}
-.thread-hdr{display:flex;align-items:center;gap:10px;padding:10px 22px 12px;border-bottom:1px solid #E5E7EB;flex-wrap:wrap}
-.org-link{font-family:'Montserrat',sans-serif;font-size:18px;font-weight:700;color:#2563EB;cursor:pointer}
-.seg{display:inline-flex;border:1px solid #D1D5DB;border-radius:4px;overflow:hidden;margin-left:auto}
-.seg-lbl{font-size:12px;color:#6B7A99;margin-left:auto;margin-right:-4px}
-.seg button{padding:6px 12px;font-family:inherit;font-size:12px;font-weight:500;background:#fff;border:none;border-right:1px solid #D1D5DB;color:#6B7A99;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
-.seg button:last-child{border-right:none}
-.seg button.act{background:#1B2537;color:#fff}
-.seg button .dot{width:6px;height:6px;border-radius:50%;background:#2563EB}
-.thread-body{padding:14px 22px;flex:1;overflow-y:auto}
-.bubble-wrap{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
-.bubble-wrap.own{align-items:flex-end}.bubble-wrap.other{align-items:flex-start}
-.bubble{max-width:68%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.6}
-.bubble.own{background:#1B2537;color:white;border-bottom-right-radius:3px}
-.bubble.other{background:white;color:#1B2537;border-bottom-left-radius:3px;border:1px solid #E5E7EB}
-.bubble-ts{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#9BA4B0}
-.msg-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#8A6A2E}
-.input-area{padding:12px 22px;border-top:1px solid #E5E7EB;background:#F1F3F6}
-.input-row{display:flex;gap:8px;align-items:flex-end}
-.msg-textarea{flex:1;padding:10px 12px;border-radius:7px;border:1px solid #D1D5DB;background:white;font-family:inherit;font-size:14px;color:#1B2537;resize:none;outline:none;min-height:38px}
-.msg-textarea::placeholder{color:#9BA4B0}
-.btn-send{width:36px;height:36px;background:#2563EB;border:none;border-radius:7px;color:white;font-size:16px;cursor:pointer}
-.ro-banner{display:none;margin:12px 22px 0}
-body.ro .ro-banner{display:flex}
-body.ro .input-area{display:none}
+.complemento{border:2px dashed #B8924A;background:#FAF8F4;border-radius:6px;padding:12px 16px;margin-bottom:18px;font-size:13px;color:#374151;line-height:1.55}
+.complemento b{color:#1B2537}
+.complemento .ct{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#8A6A2E;margin-bottom:4px}
+.nuevo-tag{font-family:'IBM Plex Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.06em;padding:1px 6px;border-radius:2px;background:#B8924A;color:#fff;margin-left:6px;vertical-align:middle}
+.fantasma{border:1px dashed #D1D5DB;border-radius:6px;padding:14px;color:#9BA4B0;font-size:12px;text-align:center;margin:10px 0;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.05em}
+
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:900px}
+.dash-card{background:white;border:1px solid #E5E7EB;border-radius:10px;padding:18px 20px;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.dash-card:hover{box-shadow:0 4px 14px rgba(27,37,55,.08);border-color:#D1D5DB}
+.dash-card-wide{grid-column:1 / -1}
+.dash-card-hd{display:flex;align-items:center;gap:9px}
+.dash-ico{width:32px;height:32px;border-radius:7px;background:rgba(37,99,235,.08);color:#2563EB;display:flex;align-items:center;justify-content:center;font-size:17px}
+.dash-title{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:#1B2537;text-transform:uppercase;letter-spacing:.04em}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.col-t{font-size:12px;color:#6B7A99;font-weight:500;margin-bottom:8px}
+.cnts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cnt-n{font-family:'Montserrat',sans-serif;font-size:24px;font-weight:700;color:#1B2537;line-height:1}
+.cnt-l{font-size:11px;color:#6B7A99;margin-top:3px}
+.mes{margin-top:12px;padding-top:12px;border-top:1px solid #F3F4F6;font-size:13px;color:#374151}
+.mes b{font-family:'IBM Plex Mono',monospace;color:#1B2537}
 </style>
 </head>
 <body>
@@ -187,40 +181,26 @@ body.ro .input-area{display:none}
     <button class="bwhbg" onclick="toggleSb()" aria-label="Abrir menú"><span></span><span></span><span></span></button>
     <img class="bwnavlogo" src="intentologo.png" alt="Bearingworld.io" style="height:46px;width:auto">
     <div class="bwnavdiv"></div>
-    <div class="bwnavitems"><div class="bwnavitem">Panel</div><div class="bwnavitem">Vendiendo</div><div class="bwnavitem">Comprando</div><div class="bwnavitem act">Hilos</div><div class="bwnavitem">Pedidos</div><div class="bwnavitem">Inventario</div><div class="bwnavitem">Socios</div><div class="bwnavitem">Empresas</div><div class="bwnavitem">Foros</div><div class="bwnavitem">Contacto</div></div>
+    <div class="bwnavitems"><div class="bwnavitem act">Panel</div><div class="bwnavitem">Vendiendo</div><div class="bwnavitem">Comprando</div><div class="bwnavitem">Hilos</div><div class="bwnavitem">Pedidos<span class="navcount">2</span></div><div class="bwnavitem">Inventario</div><div class="bwnavitem">Socios</div><div class="bwnavitem">Empresas</div><div class="bwnavitem">Foros</div><div class="bwnavitem">Contacto</div></div>
     <div class="bwnavright"><div class="bwnavuser"><div class="bwnavco">Rodamientos del Sur SL</div><div class="bwnavun">Juan Martínez</div></div><button class="bwnavsout">Cerrar sesión</button></div>
   </div>
   <div class="bwmain">
     <div class="bwsbo" id="sbo" onclick="toggleSb()"></div>
-    <aside class="bwsb" id="sb"><div class="bwsbh"><button class="bwsbx" onclick="toggleSb()" aria-label="Cerrar menú">×</button></div><nav class="bwsbnav"><div class="bwsbitem"><i class="ti ti-layout-dashboard"></i>Panel</div><div class="bwsbitem"><i class="ti ti-tag"></i>Vendiendo</div><div class="bwsbitem"><i class="ti ti-shopping-cart"></i>Comprando</div><div class="bwsbitem act"><i class="ti ti-messages"></i>Hilos</div><div class="bwsbitem"><i class="ti ti-receipt"></i>Pedidos</div><div class="bwsbitem"><i class="ti ti-package"></i>Inventario</div><div class="bwsbitem"><i class="ti ti-circles"></i>Socios</div><div class="bwsbitem"><i class="ti ti-building"></i>Empresas</div><div class="bwsbitem"><i class="ti ti-notes"></i>Foros</div><div class="bwsbitem"><i class="ti ti-headset"></i>Contacto</div></nav></aside>
+    <aside class="bwsb" id="sb"><div class="bwsbh"><button class="bwsbx" onclick="toggleSb()" aria-label="Cerrar menú">×</button></div><nav class="bwsbnav"><div class="bwsbitem act"><i class="ti ti-layout-dashboard"></i>Panel</div><div class="bwsbitem"><i class="ti ti-tag"></i>Vendiendo</div><div class="bwsbitem"><i class="ti ti-shopping-cart"></i>Comprando</div><div class="bwsbitem"><i class="ti ti-messages"></i>Hilos</div><div class="bwsbitem"><i class="ti ti-receipt"></i>Pedidos</div><div class="bwsbitem"><i class="ti ti-package"></i>Inventario</div><div class="bwsbitem"><i class="ti ti-circles"></i>Socios</div><div class="bwsbitem"><i class="ti ti-building"></i>Empresas</div><div class="bwsbitem"><i class="ti ti-notes"></i>Foros</div><div class="bwsbitem"><i class="ti ti-headset"></i>Contacto</div></nav></aside>
     <main class="bwcnt">
 
-<div class="breadcrumb">Hilos <span>/</span> Rodamientos García SA</div>
-<div style="padding:10px 22px 0"><div class="mock">Solo maqueta · <button class="act" onclick="ro(false,this)">Hilo activo</button><button onclick="ro(true,this)">Hilo de un círculo del que saliste</button></div></div>
-<div class="thread-hdr">
-  <span class="org-link">Rodamientos García SA</span><span class="badge neu">ES</span>
-  <span class="seg-lbl">Ámbito</span>
-  <div class="seg" role="tablist" aria-label="Ámbito del hilo">
-    <button onclick="seg(this)">Mercado</button>
-    <button class="act" onclick="seg(this)"><i class="ti ti-circles"></i>Norte<span class="dot" title="Sin leer"></span></button>
-    <button onclick="seg(this)"><i class="ti ti-circles"></i>Centro</button>
+<div class="complemento"><div class="ct">Complemento · no sustituye a la pantalla aprobada</div>Base: <b>PANEL-01 · PANEL v1.0.html</b>, que sigue aprobada y no cambia. Este HTML <b>solo dibuja lo que se añade</b>: un bloque «Pedidos» con los recuentos de compras y ventas por estado y lo comprado y vendido en el mes, por divisa. Va el primero, a todo el ancho. Lo que aquí no aparece se queda como en la base. Las piezas marcadas <span class="nuevo-tag">Nuevo</span> son las añadidas.</div>
+<div class="fantasma">Cabecera y bloques de PANEL-01 aprobada · sin cambios</div>
+<div class="dash-grid">
+  <div class="dash-card dash-card-wide">
+    <div class="dash-card-hd"><div class="dash-ico"><i class="ti ti-receipt"></i></div><div class="dash-title">Pedidos <span class="nuevo-tag">Nuevo</span></div><span class="navcount" style="margin-left:auto">2 nuevos</span></div>
+    <div class="cols">
+      <div><div class="col-t">Compras</div><div class="cnts"><div><div class="cnt-n">1</div><div class="cnt-l">En curso</div></div><div><div class="cnt-n">1</div><div class="cnt-l">Entregados</div></div><div><div class="cnt-n">1</div><div class="cnt-l">Cancelados</div></div><div><div class="cnt-n">0</div><div class="cnt-l">Devueltos</div></div></div><div class="mes">Compras de diciembre: <b>194,00 EUR</b></div></div>
+      <div><div class="col-t">Ventas</div><div class="cnts"><div><div class="cnt-n">1</div><div class="cnt-l">En curso</div></div><div><div class="cnt-n">0</div><div class="cnt-l">Entregados</div></div><div><div class="cnt-n">0</div><div class="cnt-l">Cancelados</div></div><div><div class="cnt-n">1</div><div class="cnt-l">Devueltos</div></div></div><div class="mes">Ventas de diciembre: <b>296,40 EUR</b></div></div>
+    </div>
+    <div class="hint">Recuentos del servidor. Importes sumados en tu navegador, por divisa y sin convertir.</div>
   </div>
 </div>
-<div class="notice ro-banner"><i class="ti ti-lock"></i><div>Tu empresa ya no está en el círculo «Este». Puedes leer este hilo pero no escribir en él.</div></div>
-<div class="tabs" style="padding:0 22px;margin:10px 0 0"><button class="tab act" data-grp="t" data-key="m" onclick="tabs('t',this)">Mensajes</button><button class="tab" data-grp="t" data-key="c" onclick="tabs('t',this)">Soy cliente</button><button class="tab" data-grp="t" data-key="p" onclick="tabs('t',this)">Soy proveedor</button></div>
-<div class="thread-body">
-  <div data-pane="t" data-key="m">
-    <div class="bubble-wrap other"><span class="msg-tag">6205-2RS · SKF</span><div class="bubble other">Te paso oferta por las 40 unidades, plazo 3 días.</div><span class="bubble-ts">10:12 · Luis García</span></div>
-    <div class="bubble-wrap own"><div class="bubble own">Perfecto, lo reviso esta mañana.</div><span class="bubble-ts">10:20 · Juan Martínez</span></div>
-  </div>
-  <div data-pane="t" data-key="c" style="display:none">
-    <div class="tbl-card"><table><thead><tr><th>Referencia + Marca</th><th class="num">Cantidad</th><th class="num">Precio</th><th>Estado</th><th>Fecha</th><th>Plazo</th><th>Transporte</th><th>Válida hasta</th><th>Acciones</th></tr></thead>
-    <tbody><tr><td><span class="ref-code">6205-2RS</span> <span class="badge brand">SKF</span></td><td class="num">40</td><td class="num">4,85 EUR <i class="ti ti-lock lock"></i></td><td><span class="badge warn">Pendiente</span></td><td class="mono">1-dic</td><td>3 días</td><td class="muted">—</td><td class="mono">5-dic</td><td><button class="btn-pri" style="padding:4px 10px">Aceptar</button></td></tr></tbody></table></div>
-    <div class="hint" style="margin-top:8px">Aceptar la oferta crea el pedido.</div>
-  </div>
-  <div data-pane="t" data-key="p" style="display:none"><div class="muted" style="font-size:13px">Sin ofertas enviadas en este ámbito.</div></div>
-</div>
-<div class="input-area"><div class="input-row"><textarea class="msg-textarea" rows="1" placeholder="Escribe a Rodamientos García SA en el círculo «Norte»"></textarea><button class="btn-send" aria-label="Enviar">→</button></div></div>
 
     </main>
     <aside class="bwvera" id="vera">
@@ -248,9 +228,6 @@ document.querySelectorAll('.srch input').forEach(i=>i.addEventListener('input',(
 document.querySelectorAll('.srch .borrar').forEach(b=>b.addEventListener('click',()=>{const i=b.parentElement.querySelector('input');i.value='';b.parentElement.classList.remove('con-texto')}));
 function tabs(grp,btn){document.querySelectorAll('[data-grp="'+grp+'"]').forEach(t=>t.classList.toggle('act',t===btn));document.querySelectorAll('[data-pane="'+grp+'"]').forEach(p=>p.style.display=p.dataset.key===btn.dataset.key?'':'none')}
 function chip(btn){btn.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('act',c===btn))}
-
-function seg(b){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('act',x===b))}
-function ro(on,b){document.body.classList.toggle('ro',on);b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('act',x===b))}
 </script>
 </body>
 </html>

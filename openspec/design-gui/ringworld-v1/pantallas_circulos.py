@@ -1,5 +1,5 @@
 """Pantallas de add-trade-circles (tarea 0.6): Socios, ámbito en Hilos y precio por círculo en Inventario."""
-from _base import pagina
+from _base import aviso_complemento, pagina
 
 PANTALLAS = {}
 
@@ -192,91 +192,79 @@ MSG1_CSS = """
 """
 
 MSG1_HTML = """
-<div class="pg-eyebrow">Conversación</div>
-<div class="pg-title">Hilos</div>
-<div class="pg-sub">Un hilo por empresa y ámbito: el de mercado y uno por cada círculo que compartáis. Los hilos de un círculo solo los ven sus empresas.</div>
-<div class="e2ee-bar"><i class="ti ti-lock"></i>Contenido cifrado de extremo a extremo</div>
+{aviso}
+<div class="fantasma">Cabecera, aviso de cifrado y buscador de MSG-01 aprobada · sin cambios</div>
 <div class="table-toolbar">
+  <span class="hint">Ámbito</span><span class="nuevo-tag">Nuevo</span>
   <div class="chips"><button class="chip act" onclick="chip(this)">Todos</button><button class="chip" onclick="chip(this)">Mercado</button><button class="chip" onclick="chip(this)">Norte</button><button class="chip" onclick="chip(this)">Centro</button></div>
-  <div class="tbar-right"><div class="srch"><input placeholder="Empresa o referencia"><i class="ti ti-x borrar"></i><i class="ti ti-search lupa"></i></div></div>
 </div>
 <div class="thread-list">
-  <div class="thread-row"><div class="thread-top"><span class="thread-org">Rodamientos García SA</span><span class="scope cir"><i class="ti ti-circles"></i>Norte</span><span class="unread-badge">2</span></div><div class="thread-ts">10:12</div>
+  <div class="thread-row"><div class="thread-top"><span class="thread-org">Rodamientos García SA</span><span class="scope cir"><i class="ti ti-circles"></i>Norte</span><span class="nuevo-tag">Nuevo</span><span class="unread-badge">2</span></div><div class="thread-ts">10:12</div>
     <div class="thread-bot"><span class="thread-preview">6205-2RS · SKF — Oferta recibida</span><span class="state-badge sb-oferta">Con oferta pendiente</span></div></div>
   <div class="thread-row"><div class="thread-top"><span class="thread-org">Rodamientos García SA</span><span class="scope mkt">Mercado</span></div><div class="thread-ts">ayer</div>
     <div class="thread-bot"><span class="thread-preview">Conversación general</span><span class="state-badge sb-abierto">Abierto</span></div></div>
   <div class="thread-row"><div class="thread-top"><span class="thread-org">Transmisiones Ibéricas SA</span><span class="scope mkt">Mercado</span></div><div class="thread-ts">28-nov</div>
     <div class="thread-bot"><span class="thread-preview">NU 2210 ECP · SKF — Acuerdo alcanzado</span><span class="state-badge sb-acuerdo">Acuerdo alcanzado</span></div></div>
-  <div class="thread-row leido"><div class="thread-top"><span class="thread-org">Cojinetes del Ebro SL</span><span class="scope cir"><i class="ti ti-circles"></i>Este</span><span class="ro"><i class="ti ti-lock"></i>Solo lectura</span></div><div class="thread-ts">12-nov</div>
+  <div class="thread-row leido"><div class="thread-top"><span class="thread-org">Cojinetes del Ebro SL</span><span class="scope cir"><i class="ti ti-circles"></i>Este</span><span class="ro"><i class="ti ti-lock"></i>Solo lectura</span><span class="nuevo-tag">Nuevo</span></div><div class="thread-ts">12-nov</div>
     <div class="thread-bot"><span class="thread-preview">32210 · Timken — Conversación general</span><span class="state-badge sb-abierto">Abierto</span></div></div>
 </div>
-"""
+<div class="fantasma">Paginación de MSG-01 aprobada · sin cambios</div>
+""".replace("{aviso}", aviso_complemento(
+    "MSG-01 · MSG v1.0.html",
+    "una etiqueta de ámbito en cada hilo (Mercado o el nombre del círculo), el filtro por ámbito y la marca "
+    "«Solo lectura» en los hilos de un círculo del que la empresa salió. La misma pareja de empresas puede tener "
+    "un hilo de mercado y uno por círculo"))
 
 
 def msg1():
-    return pagina("MSG-01", "Hilos (ámbito)", "Hilos", MSG1_HTML, MSG1_CSS)
+    return pagina("MSG-01-C", "Complemento de Hilos", "Hilos", MSG1_HTML, MSG1_CSS)
 
 
-PANTALLAS["MSG-01 · Hilos con ambito v1.1.html"] = msg1
+PANTALLAS["MSG-01-C · Complemento de Hilos v1.0.html"] = msg1
 
 # ---------------------------------------------------------------------------------------------------------
 MSG2_CSS = """
-.bwcnt{padding:0;display:flex;flex-direction:column}
-.breadcrumb{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6B7A99;margin:12px 22px 0}
-.thread-hdr{display:flex;align-items:center;gap:10px;padding:10px 22px 12px;border-bottom:1px solid #E5E7EB;flex-wrap:wrap}
+.breadcrumb{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6B7A99;margin:4px 0 0}
+.thread-hdr{display:flex;align-items:center;gap:10px;padding:10px 0 12px;border-bottom:1px solid #E5E7EB;flex-wrap:wrap}
 .org-link{font-family:'Montserrat',sans-serif;font-size:18px;font-weight:700;color:#2563EB;cursor:pointer}
-.seg{display:inline-flex;border:1px solid #D1D5DB;border-radius:4px;overflow:hidden;margin-left:auto}
-.seg-lbl{font-size:12px;color:#6B7A99;margin-left:auto;margin-right:-4px}
+.seg{display:inline-flex;border:1px solid #D1D5DB;border-radius:4px;overflow:hidden}
+.seg-lbl{font-size:12px;color:#6B7A99;margin-left:auto}
 .seg button{padding:6px 12px;font-family:inherit;font-size:12px;font-weight:500;background:#fff;border:none;border-right:1px solid #D1D5DB;color:#6B7A99;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .seg button:last-child{border-right:none}
 .seg button.act{background:#1B2537;color:#fff}
 .seg button .dot{width:6px;height:6px;border-radius:50%;background:#2563EB}
-.thread-body{padding:14px 22px;flex:1;overflow-y:auto}
-.bubble-wrap{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
-.bubble-wrap.own{align-items:flex-end}.bubble-wrap.other{align-items:flex-start}
-.bubble{max-width:68%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.6}
-.bubble.own{background:#1B2537;color:white;border-bottom-right-radius:3px}
-.bubble.other{background:white;color:#1B2537;border-bottom-left-radius:3px;border:1px solid #E5E7EB}
-.bubble-ts{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#9BA4B0}
-.msg-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#8A6A2E}
-.input-area{padding:12px 22px;border-top:1px solid #E5E7EB;background:#F1F3F6}
+.input-area{padding:12px 0;border-top:1px solid #E5E7EB}
 .input-row{display:flex;gap:8px;align-items:flex-end}
 .msg-textarea{flex:1;padding:10px 12px;border-radius:7px;border:1px solid #D1D5DB;background:white;font-family:inherit;font-size:14px;color:#1B2537;resize:none;outline:none;min-height:38px}
 .msg-textarea::placeholder{color:#9BA4B0}
 .btn-send{width:36px;height:36px;background:#2563EB;border:none;border-radius:7px;color:white;font-size:16px;cursor:pointer}
-.ro-banner{display:none;margin:12px 22px 0}
+.ro-banner{display:none;margin:12px 0 0}
 body.ro .ro-banner{display:flex}
 body.ro .input-area{display:none}
 """
 
 MSG2_HTML = """
+{aviso}
+<div class="mock">Solo maqueta · <button class="act" onclick="ro(false,this)">Hilo activo</button><button onclick="ro(true,this)">Hilo de un círculo del que saliste</button></div>
 <div class="breadcrumb">Hilos <span>/</span> Rodamientos García SA</div>
-<div style="padding:10px 22px 0"><div class="mock">Solo maqueta · <button class="act" onclick="ro(false,this)">Hilo activo</button><button onclick="ro(true,this)">Hilo de un círculo del que saliste</button></div></div>
 <div class="thread-hdr">
   <span class="org-link">Rodamientos García SA</span><span class="badge neu">ES</span>
-  <span class="seg-lbl">Ámbito</span>
+  <span class="seg-lbl">Ámbito <span class="nuevo-tag">Nuevo</span></span>
   <div class="seg" role="tablist" aria-label="Ámbito del hilo">
     <button onclick="seg(this)">Mercado</button>
     <button class="act" onclick="seg(this)"><i class="ti ti-circles"></i>Norte<span class="dot" title="Sin leer"></span></button>
     <button onclick="seg(this)"><i class="ti ti-circles"></i>Centro</button>
   </div>
 </div>
-<div class="notice ro-banner"><i class="ti ti-lock"></i><div>Tu empresa ya no está en el círculo «Este». Puedes leer este hilo pero no escribir en él.</div></div>
-<div class="tabs" style="padding:0 22px;margin:10px 0 0"><button class="tab act" data-grp="t" data-key="m" onclick="tabs('t',this)">Mensajes</button><button class="tab" data-grp="t" data-key="c" onclick="tabs('t',this)">Soy cliente</button><button class="tab" data-grp="t" data-key="p" onclick="tabs('t',this)">Soy proveedor</button></div>
-<div class="thread-body">
-  <div data-pane="t" data-key="m">
-    <div class="bubble-wrap other"><span class="msg-tag">6205-2RS · SKF</span><div class="bubble other">Te paso oferta por las 40 unidades, plazo 3 días.</div><span class="bubble-ts">10:12 · Luis García</span></div>
-    <div class="bubble-wrap own"><div class="bubble own">Perfecto, lo reviso esta mañana.</div><span class="bubble-ts">10:20 · Juan Martínez</span></div>
-  </div>
-  <div data-pane="t" data-key="c" style="display:none">
-    <div class="tbl-card"><table><thead><tr><th>Referencia + Marca</th><th class="num">Cantidad</th><th class="num">Precio</th><th>Estado</th><th>Fecha</th><th>Plazo</th><th>Transporte</th><th>Válida hasta</th><th>Acciones</th></tr></thead>
-    <tbody><tr><td><span class="ref-code">6205-2RS</span> <span class="badge brand">SKF</span></td><td class="num">40</td><td class="num">4,85 EUR <i class="ti ti-lock lock"></i></td><td><span class="badge warn">Pendiente</span></td><td class="mono">1-dic</td><td>3 días</td><td class="muted">—</td><td class="mono">5-dic</td><td><button class="btn-pri" style="padding:4px 10px">Aceptar</button></td></tr></tbody></table></div>
-    <div class="hint" style="margin-top:8px">Aceptar la oferta crea el pedido.</div>
-  </div>
-  <div data-pane="t" data-key="p" style="display:none"><div class="muted" style="font-size:13px">Sin ofertas enviadas en este ámbito.</div></div>
-</div>
-<div class="input-area"><div class="input-row"><textarea class="msg-textarea" rows="1" placeholder="Escribe a Rodamientos García SA en el círculo «Norte»"></textarea><button class="btn-send" aria-label="Enviar">→</button></div></div>
-"""
+<div class="notice ro-banner"><i class="ti ti-lock"></i><div>Tu empresa ya no está en el círculo «Este». Puedes leer este hilo pero no escribir en él. <span class="nuevo-tag">Nuevo</span></div></div>
+<div class="fantasma">Pestañas Mensajes, Soy cliente y Soy proveedor y su contenido, de MSG-02 aprobada · sin cambios</div>
+<div class="input-area"><div class="input-row"><textarea class="msg-textarea" rows="1" placeholder="Escribe a Rodamientos García SA en el círculo «Norte»"></textarea><button class="btn-send" aria-label="Enviar">→</button></div>
+<div class="hint" style="margin-top:6px">El texto de ayuda del campo dice el ámbito <span class="nuevo-tag">Nuevo</span></div></div>
+""".replace("{aviso}", aviso_complemento(
+    "MSG-02 · MSG v1.0.html",
+    "el selector de ámbito en la cabecera (Mercado y un botón por cada círculo que las dos empresas comparten; "
+    "cada botón abre un hilo distinto, con un punto si tiene algo sin leer), el aviso de solo lectura cuando la "
+    "empresa salió del círculo y el ámbito en el texto de ayuda del campo de escribir"))
 
 MSG2_JS = """
 function seg(b){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('act',x===b))}
@@ -285,43 +273,51 @@ function ro(on,b){document.body.classList.toggle('ro',on);b.parentElement.queryS
 
 
 def msg2():
-    return pagina("MSG-02", "Hilo con selector de ámbito", "Hilos", MSG2_HTML, MSG2_CSS, MSG2_JS)
+    return pagina("MSG-02-C", "Complemento del hilo", "Hilos", MSG2_HTML, MSG2_CSS, MSG2_JS)
 
 
-PANTALLAS["MSG-02 · Hilo con selector de ambito v1.1.html"] = msg2
+PANTALLAS["MSG-02-C · Complemento del hilo v1.0.html"] = msg2
 
 # ---------------------------------------------------------------------------------------------------------
 INV_CSS = """
 .price{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#1B2537;white-space:nowrap}
 .price-none{font-size:12px;color:#9BA4B0}
+th.grupo{text-align:center;border-bottom:1px solid #E5E7EB;color:#8A6A2E;background:rgba(184,146,74,.06)}
+th.sub{background:rgba(184,146,74,.06)}
 .edit-row{display:grid;grid-template-columns:1fr 160px 110px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F3F4F6}
 .edit-row:last-child{border-bottom:none}
 .edit-circ{font-size:13px;color:#1B2537;font-weight:500;display:flex;gap:8px;align-items:center}
+.breadcrumb{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6B7A99;margin-bottom:10px}
+.breadcrumb a{color:#2563EB;cursor:pointer}
 """
 
 INV_HTML = """
+<div class="breadcrumb"><a>Inventario</a> <span>/</span> Precios para socios</div>
 <div class="pg-eyebrow">Inventario</div>
-<div class="pg-title">Mi inventario</div>
-<div class="pg-sub">El precio que cargas en cada círculo se cifra en tu navegador y solo lo ven las empresas de ese círculo. El resto del mercado ve la línea sin precio.</div>
+<div class="pg-title">Precios para socios</div>
+<div class="pg-sub">Aquí pones el precio que cobras a las empresas de cada uno de tus círculos. Hay una columna por cada círculo al que pertenece tu empresa, y cada precio solo lo ven las empresas de ese círculo. Se cifra en tu navegador: Bearingworld.io no lo ve. El resto del mercado ve la línea sin precio, como hoy.</div>
 <div class="notice"><i class="ti ti-refresh"></i><div>El círculo «Centro» está renovando su clave. Hasta que termine no se pueden escribir precios en «Centro».</div></div>
 <div class="table-toolbar">
-  <div class="chips"><button class="chip act" onclick="chip(this)">Todas</button><button class="chip" onclick="chip(this)">Publicadas</button><button class="chip" onclick="chip(this)">Solo socios</button><button class="chip" onclick="chip(this)">Sin precio en algún círculo</button></div>
-  <div class="tbar-right"><div class="srch"><input placeholder="Referencia o marca"><i class="ti ti-x borrar"></i><i class="ti ti-search lupa"></i></div><button class="btn-pri"><i class="ti ti-upload"></i>Importar</button></div>
+  <div class="chips"><button class="chip act" onclick="chip(this)">Todas</button><button class="chip" onclick="chip(this)">Solo socios</button><button class="chip" onclick="chip(this)">Sin precio en algún círculo</button></div>
+  <div class="tbar-right"><div class="srch"><input placeholder="Referencia o marca"><i class="ti ti-x borrar"></i><i class="ti ti-search lupa"></i></div><button class="btn-pri"><i class="ti ti-upload"></i>Importar precios</button></div>
 </div>
 <div class="tbl-card"><table>
-<thead><tr><th>Referencia</th><th>Marca</th><th class="num">Cantidad</th><th>Estado</th><th>Solo socios</th><th class="num">Precio · Norte</th><th class="num">Precio · Centro</th><th></th></tr></thead>
+<thead>
+<tr><th rowspan="2">Referencia</th><th rowspan="2">Marca</th><th rowspan="2" class="num">Cantidad</th><th rowspan="2">Estado</th><th rowspan="2">Solo socios</th><th colspan="2" class="grupo">Precio para socios</th><th rowspan="2"></th></tr>
+<tr><th class="num sub">Círculo Norte</th><th class="num sub">Círculo Centro</th></tr>
+</thead>
 <tbody>
-<tr><td class="ref-code">6205-2RS</td><td><span class="badge brand">SKF</span></td><td class="num">120</td><td><span class="badge ok">Publicada</span></td><td><button class="toggle" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price">4,85 EUR</span> <i class="ti ti-lock lock"></i></td><td class="num"><span class="badge warn">Pendiente</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Precios</button></td></tr>
-<tr><td class="ref-code">NU 2210 ECP</td><td><span class="badge brand">SKF</span></td><td class="num">8</td><td><span class="badge ok">Publicada</span></td><td><button class="toggle on" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price">148,20 EUR</span> <i class="ti ti-lock lock"></i></td><td class="num"><span class="price-none">Sin precio</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Precios</button></td></tr>
-<tr><td class="ref-code">32210</td><td><span class="badge brand">Timken</span></td><td class="num">35</td><td><span class="badge neu">Borrador</span></td><td><button class="toggle" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price-none">Sin precio</span></td><td class="num"><span class="price-none">Sin precio</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Precios</button></td></tr>
+<tr><td class="ref-code">6205-2RS</td><td><span class="badge brand">SKF</span></td><td class="num">120</td><td><span class="badge ok">Publicada</span></td><td><button class="toggle" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price">4,85 EUR</span> <i class="ti ti-lock lock"></i></td><td class="num"><span class="badge warn">Pendiente</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Editar</button></td></tr>
+<tr><td class="ref-code">NU 2210 ECP</td><td><span class="badge brand">SKF</span></td><td class="num">8</td><td><span class="badge ok">Publicada</span></td><td><button class="toggle on" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price">148,20 EUR</span> <i class="ti ti-lock lock"></i></td><td class="num"><span class="price-none">Sin precio</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Editar</button></td></tr>
+<tr><td class="ref-code">32210</td><td><span class="badge brand">Timken</span></td><td class="num">35</td><td><span class="badge neu">Borrador</span></td><td><button class="toggle" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price-none">Sin precio</span></td><td class="num"><span class="price-none">Sin precio</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Editar</button></td></tr>
 </tbody></table></div>
-<div class="hint" style="margin-top:10px">Importación: una columna «Precio · Norte», «Precio · Centro»… por cada círculo. El correo de ingestión descarta cualquier columna de precio.</div>
+<div class="hint" style="margin-top:10px">«Solo socios»: la línea no aparece al resto del mercado. «Pendiente»: el precio espera a que el círculo termine de renovar su clave. Importar precios: un fichero con una columna «Precio · Norte», «Precio · Centro»… por cada círculo. El correo de ingestión descarta cualquier columna de precio.</div>
 
 <div class="modal-overlay" id="mPrecio"><div class="modal">
-  <div class="modal-title">Precios de 6205-2RS · SKF</div>
+  <div class="modal-title">Precios para socios de 6205-2RS · SKF</div>
   <div class="modal-body">Un precio por círculo. Se cifra en tu navegador antes de salir; Bearingworld.io no lo ve.</div>
-  <div class="edit-row"><div class="edit-circ"><i class="ti ti-circles" style="color:#B8924A"></i>Norte</div><input class="inp" placeholder="0,00"><select class="inp"><option>EUR</option><option>USD</option></select></div>
-  <div class="edit-row"><div class="edit-circ"><i class="ti ti-circles" style="color:#B8924A"></i>Centro <span class="badge warn">Precio pendiente de actualizar</span></div><input class="inp" placeholder="0,00" disabled><select class="inp" disabled><option>EUR</option></select></div>
+  <div class="edit-row"><div class="edit-circ"><i class="ti ti-circles" style="color:#B8924A"></i>Círculo Norte</div><input class="inp" placeholder="0,00"><select class="inp"><option>EUR</option><option>USD</option></select></div>
+  <div class="edit-row"><div class="edit-circ"><i class="ti ti-circles" style="color:#B8924A"></i>Círculo Centro <span class="badge warn">Precio pendiente de actualizar</span></div><input class="inp" placeholder="0,00" disabled><select class="inp" disabled><option>EUR</option></select></div>
   <div class="hint" style="margin-top:10px">Déjalo vacío para no mostrar precio en ese círculo: sus empresas verán «Sin precio en este círculo».</div>
   <div class="modal-actions"><button class="btn-sec" onclick="closeM('mPrecio')">Cancelar</button><button class="btn-pri">Guardar precios</button></div>
 </div></div>
@@ -329,7 +325,31 @@ INV_HTML = """
 
 
 def inv():
-    return pagina("INV-01", "Inventario con precio por círculo", "Inventario", INV_HTML, INV_CSS)
+    return pagina("INV-08", "Precios para socios", "Inventario", INV_HTML, INV_CSS)
 
 
-PANTALLAS["INV-01 · Inventario con precio por circulo v1.1.html"] = inv
+PANTALLAS["INV-08 · Precios para socios v1.0.html"] = inv
+
+# ---------------------------------------------------------------------------------------------------------
+INVC_HTML = """
+{aviso}
+<div class="fantasma">Cabecera, tarjetas de resumen, canales de carga y visibilidad de INV-01 aprobada · sin cambios</div>
+<div class="table-toolbar">
+  <div class="chips"><div class="chip act">Todos</div><div class="chip">Publicados</div><div class="chip">Desactualizados (34)</div><div class="chip">Archivados</div></div>
+  <div class="tbar-right">
+    <button class="btn-sec"><i class="ti ti-circles" style="color:#B8924A"></i>Precios para socios</button><span class="nuevo-tag">Nuevo</span>
+    <button class="btn-pri"><i class="ti ti-upload"></i>Subir nuevo inventario</button>
+  </div>
+</div>
+<div class="fantasma">Tabla y paginación de INV-01 aprobada · sin cambios</div>
+""".replace("{aviso}", aviso_complemento(
+    "INV-01 · INV v1.0.html",
+    "un botón «Precios para socios» en la barra de la tabla, que abre la pantalla nueva INV-08. Solo aparece si "
+    "la empresa está en algún círculo activo"))
+
+
+def invc():
+    return pagina("INV-01-C", "Complemento de Inventario", "Inventario", INVC_HTML)
+
+
+PANTALLAS["INV-01-C · Complemento de Inventario v1.0.html"] = invc

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bearingworld.io — MSG-01 · Hilos (ámbito)</title>
+<title>Bearingworld.io — INV-01-C · Complemento de Inventario</title>
 <!-- Ringworld v1, diseño propuesto el 1-dic-2026. Generado por _generar.py: no editar a mano. -->
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
@@ -152,22 +152,11 @@ tr.clic{cursor:pointer}
 .toggle.on::after{left:16px}
 .lock{color:#16a34a;font-size:12px}
 
-.thread-list{background:white;border:1px solid #E5E7EB;border-radius:8px;overflow:hidden}
-.thread-row{padding:14px 18px;border-bottom:1px solid #F8F9FB;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:4px 10px}
-.thread-row:last-child{border-bottom:none}
-.thread-row:hover{background:#F8F9FB}
-.thread-top{display:flex;align-items:center;gap:8px}
-.thread-org{font-size:14px;font-weight:500;color:#1B2537}
-.thread-ts{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#9BA4B0;text-align:right}
-.thread-bot{display:flex;align-items:center;gap:8px;grid-column:1 / -1}
-.thread-preview{font-size:12px;color:#6B7A99;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.state-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:2px;white-space:nowrap}
-.sb-abierto{background:rgba(107,122,153,.1);color:#6B7A99;border:1px solid rgba(107,122,153,.2)}
-.sb-oferta{background:rgba(217,119,6,.08);color:#D97706;border:1px solid rgba(217,119,6,.2)}
-.sb-acuerdo{background:rgba(22,163,74,.08);color:#16a34a;border:1px solid rgba(22,163,74,.2)}
-.unread-badge{background:#2563EB;color:white;font-size:9px;font-weight:600;border-radius:8px;padding:1px 5px;min-width:16px;text-align:center}
-.ro{font-family:'IBM Plex Mono',monospace;font-size:9px;text-transform:uppercase;color:#9BA4B0;display:inline-flex;gap:3px;align-items:center}
-.thread-row.leido .thread-org{color:#6B7A99}
+.complemento{border:2px dashed #B8924A;background:#FAF8F4;border-radius:6px;padding:12px 16px;margin-bottom:18px;font-size:13px;color:#374151;line-height:1.55}
+.complemento b{color:#1B2537}
+.complemento .ct{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#8A6A2E;margin-bottom:4px}
+.nuevo-tag{font-family:'IBM Plex Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.06em;padding:1px 6px;border-radius:2px;background:#B8924A;color:#fff;margin-left:6px;vertical-align:middle}
+.fantasma{border:1px dashed #D1D5DB;border-radius:6px;padding:14px;color:#9BA4B0;font-size:12px;text-align:center;margin:10px 0;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.05em}
 </style>
 </head>
 <body>
@@ -177,32 +166,24 @@ tr.clic{cursor:pointer}
     <button class="bwhbg" onclick="toggleSb()" aria-label="Abrir menú"><span></span><span></span><span></span></button>
     <img class="bwnavlogo" src="intentologo.png" alt="Bearingworld.io" style="height:46px;width:auto">
     <div class="bwnavdiv"></div>
-    <div class="bwnavitems"><div class="bwnavitem">Panel</div><div class="bwnavitem">Vendiendo</div><div class="bwnavitem">Comprando</div><div class="bwnavitem act">Hilos</div><div class="bwnavitem">Pedidos</div><div class="bwnavitem">Inventario</div><div class="bwnavitem">Socios</div><div class="bwnavitem">Empresas</div><div class="bwnavitem">Foros</div><div class="bwnavitem">Contacto</div></div>
+    <div class="bwnavitems"><div class="bwnavitem">Panel</div><div class="bwnavitem">Vendiendo</div><div class="bwnavitem">Comprando</div><div class="bwnavitem">Hilos</div><div class="bwnavitem">Pedidos</div><div class="bwnavitem act">Inventario</div><div class="bwnavitem">Socios</div><div class="bwnavitem">Empresas</div><div class="bwnavitem">Foros</div><div class="bwnavitem">Contacto</div></div>
     <div class="bwnavright"><div class="bwnavuser"><div class="bwnavco">Rodamientos del Sur SL</div><div class="bwnavun">Juan Martínez</div></div><button class="bwnavsout">Cerrar sesión</button></div>
   </div>
   <div class="bwmain">
     <div class="bwsbo" id="sbo" onclick="toggleSb()"></div>
-    <aside class="bwsb" id="sb"><div class="bwsbh"><button class="bwsbx" onclick="toggleSb()" aria-label="Cerrar menú">×</button></div><nav class="bwsbnav"><div class="bwsbitem"><i class="ti ti-layout-dashboard"></i>Panel</div><div class="bwsbitem"><i class="ti ti-tag"></i>Vendiendo</div><div class="bwsbitem"><i class="ti ti-shopping-cart"></i>Comprando</div><div class="bwsbitem act"><i class="ti ti-messages"></i>Hilos</div><div class="bwsbitem"><i class="ti ti-receipt"></i>Pedidos</div><div class="bwsbitem"><i class="ti ti-package"></i>Inventario</div><div class="bwsbitem"><i class="ti ti-circles"></i>Socios</div><div class="bwsbitem"><i class="ti ti-building"></i>Empresas</div><div class="bwsbitem"><i class="ti ti-notes"></i>Foros</div><div class="bwsbitem"><i class="ti ti-headset"></i>Contacto</div></nav></aside>
+    <aside class="bwsb" id="sb"><div class="bwsbh"><button class="bwsbx" onclick="toggleSb()" aria-label="Cerrar menú">×</button></div><nav class="bwsbnav"><div class="bwsbitem"><i class="ti ti-layout-dashboard"></i>Panel</div><div class="bwsbitem"><i class="ti ti-tag"></i>Vendiendo</div><div class="bwsbitem"><i class="ti ti-shopping-cart"></i>Comprando</div><div class="bwsbitem"><i class="ti ti-messages"></i>Hilos</div><div class="bwsbitem"><i class="ti ti-receipt"></i>Pedidos</div><div class="bwsbitem act"><i class="ti ti-package"></i>Inventario</div><div class="bwsbitem"><i class="ti ti-circles"></i>Socios</div><div class="bwsbitem"><i class="ti ti-building"></i>Empresas</div><div class="bwsbitem"><i class="ti ti-notes"></i>Foros</div><div class="bwsbitem"><i class="ti ti-headset"></i>Contacto</div></nav></aside>
     <main class="bwcnt">
 
-<div class="pg-eyebrow">Conversación</div>
-<div class="pg-title">Hilos</div>
-<div class="pg-sub">Un hilo por empresa y ámbito: el de mercado y uno por cada círculo que compartáis. Los hilos de un círculo solo los ven sus empresas.</div>
-<div class="e2ee-bar"><i class="ti ti-lock"></i>Contenido cifrado de extremo a extremo</div>
+<div class="complemento"><div class="ct">Complemento · no sustituye a la pantalla aprobada</div>Base: <b>INV-01 · INV v1.0.html</b>, que sigue aprobada y no cambia. Este HTML <b>solo dibuja lo que se añade</b>: un botón «Precios para socios» en la barra de la tabla, que abre la pantalla nueva INV-08. Solo aparece si la empresa está en algún círculo activo. Lo que aquí no aparece se queda como en la base. Las piezas marcadas <span class="nuevo-tag">Nuevo</span> son las añadidas.</div>
+<div class="fantasma">Cabecera, tarjetas de resumen, canales de carga y visibilidad de INV-01 aprobada · sin cambios</div>
 <div class="table-toolbar">
-  <div class="chips"><button class="chip act" onclick="chip(this)">Todos</button><button class="chip" onclick="chip(this)">Mercado</button><button class="chip" onclick="chip(this)">Norte</button><button class="chip" onclick="chip(this)">Centro</button></div>
-  <div class="tbar-right"><div class="srch"><input placeholder="Empresa o referencia"><i class="ti ti-x borrar"></i><i class="ti ti-search lupa"></i></div></div>
+  <div class="chips"><div class="chip act">Todos</div><div class="chip">Publicados</div><div class="chip">Desactualizados (34)</div><div class="chip">Archivados</div></div>
+  <div class="tbar-right">
+    <button class="btn-sec"><i class="ti ti-circles" style="color:#B8924A"></i>Precios para socios</button><span class="nuevo-tag">Nuevo</span>
+    <button class="btn-pri"><i class="ti ti-upload"></i>Subir nuevo inventario</button>
+  </div>
 </div>
-<div class="thread-list">
-  <div class="thread-row"><div class="thread-top"><span class="thread-org">Rodamientos García SA</span><span class="scope cir"><i class="ti ti-circles"></i>Norte</span><span class="unread-badge">2</span></div><div class="thread-ts">10:12</div>
-    <div class="thread-bot"><span class="thread-preview">6205-2RS · SKF — Oferta recibida</span><span class="state-badge sb-oferta">Con oferta pendiente</span></div></div>
-  <div class="thread-row"><div class="thread-top"><span class="thread-org">Rodamientos García SA</span><span class="scope mkt">Mercado</span></div><div class="thread-ts">ayer</div>
-    <div class="thread-bot"><span class="thread-preview">Conversación general</span><span class="state-badge sb-abierto">Abierto</span></div></div>
-  <div class="thread-row"><div class="thread-top"><span class="thread-org">Transmisiones Ibéricas SA</span><span class="scope mkt">Mercado</span></div><div class="thread-ts">28-nov</div>
-    <div class="thread-bot"><span class="thread-preview">NU 2210 ECP · SKF — Acuerdo alcanzado</span><span class="state-badge sb-acuerdo">Acuerdo alcanzado</span></div></div>
-  <div class="thread-row leido"><div class="thread-top"><span class="thread-org">Cojinetes del Ebro SL</span><span class="scope cir"><i class="ti ti-circles"></i>Este</span><span class="ro"><i class="ti ti-lock"></i>Solo lectura</span></div><div class="thread-ts">12-nov</div>
-    <div class="thread-bot"><span class="thread-preview">32210 · Timken — Conversación general</span><span class="state-badge sb-abierto">Abierto</span></div></div>
-</div>
+<div class="fantasma">Tabla y paginación de INV-01 aprobada · sin cambios</div>
 
     </main>
     <aside class="bwvera" id="vera">

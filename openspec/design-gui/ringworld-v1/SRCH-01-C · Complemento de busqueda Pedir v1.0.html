@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bearingworld.io — PED-03 · Pedir a una socia</title>
+<title>Bearingworld.io — SRCH-01-C · Complemento de búsqueda: Pedir</title>
 <!-- Ringworld v1, diseño propuesto el 1-dic-2026. Generado por _generar.py: no editar a mano. -->
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" rel="stylesheet">
@@ -152,6 +152,12 @@ tr.clic{cursor:pointer}
 .toggle.on::after{left:16px}
 .lock{color:#16a34a;font-size:12px}
 
+.complemento{border:2px dashed #B8924A;background:#FAF8F4;border-radius:6px;padding:12px 16px;margin-bottom:18px;font-size:13px;color:#374151;line-height:1.55}
+.complemento b{color:#1B2537}
+.complemento .ct{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#8A6A2E;margin-bottom:4px}
+.nuevo-tag{font-family:'IBM Plex Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.06em;padding:1px 6px;border-radius:2px;background:#B8924A;color:#fff;margin-left:6px;vertical-align:middle}
+.fantasma{border:1px dashed #D1D5DB;border-radius:6px;padding:14px;color:#9BA4B0;font-size:12px;text-align:center;margin:10px 0;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.05em}
+
 .stock-warn{display:none;color:#B45309;font-size:12px;margin-top:6px}
 .stock-warn.on{display:block}
 </style>
@@ -171,11 +177,10 @@ tr.clic{cursor:pointer}
     <aside class="bwsb" id="sb"><div class="bwsbh"><button class="bwsbx" onclick="toggleSb()" aria-label="Cerrar menú">×</button></div><nav class="bwsbnav"><div class="bwsbitem"><i class="ti ti-layout-dashboard"></i>Panel</div><div class="bwsbitem"><i class="ti ti-tag"></i>Vendiendo</div><div class="bwsbitem act"><i class="ti ti-shopping-cart"></i>Comprando</div><div class="bwsbitem"><i class="ti ti-messages"></i>Hilos</div><div class="bwsbitem"><i class="ti ti-receipt"></i>Pedidos</div><div class="bwsbitem"><i class="ti ti-package"></i>Inventario</div><div class="bwsbitem"><i class="ti ti-circles"></i>Socios</div><div class="bwsbitem"><i class="ti ti-building"></i>Empresas</div><div class="bwsbitem"><i class="ti ti-notes"></i>Foros</div><div class="bwsbitem"><i class="ti ti-headset"></i>Contacto</div></nav></aside>
     <main class="bwcnt">
 
-<div class="pg-eyebrow">Búsqueda</div>
-<div class="pg-title">Resultados para «NU 2210»</div>
-<div class="pg-sub">Las líneas de tus socias muestran el precio de cada círculo que compartís. «Pedir» solo aparece donde hay precio vigente.</div>
+<div class="complemento"><div class="ct">Complemento · no sustituye a la pantalla aprobada</div>Base: <b>SRCH-01 · SRCH v1.0.html</b>, que sigue aprobada y no cambia. Este HTML <b>solo dibuja lo que se añade</b>: en la lista de ofertas, la columna «Precio de socio» (el precio de cada círculo que compartes con esa empresa, o «Sin precio en este círculo» o «Precio pendiente de actualizar»), el botón «Pedir» solo donde hay precio vigente, el diálogo «Pedir» (abierto en esta maqueta) y, para una línea «solo socios», la elección de círculo al consultar. La tabla de fondo es un extracto: sus columnas de siempre siguen como en SRCH-01. Lo que aquí no aparece se queda como en la base. Las piezas marcadas <span class="nuevo-tag">Nuevo</span> son las añadidas.</div>
+<div class="fantasma">Formulario, filtros y lista previa de SRCH-01 aprobada · sin cambios</div>
 <div class="tbl-card"><table>
-<thead><tr><th>Empresa</th><th>Referencia + Marca</th><th class="num">Stock</th><th>Precio de socio</th><th></th></tr></thead>
+<thead><tr><th>Empresa</th><th>Referencia + Marca</th><th class="num">Stock</th><th>Precio de socio <span class="nuevo-tag">Nuevo</span></th><th>Pedir y Consultar <span class="nuevo-tag">Nuevo</span></th></tr></thead>
 <tbody>
 <tr><td>Rodamientos García SA</td><td><span class="ref-code">NU 2210 ECP</span> <span class="badge brand">SKF</span> <span class="badge neu">Solo socios</span></td><td class="num">8</td>
 <td><div class="mono"><span class="scope cir"><i class="ti ti-circles"></i>Norte</span> 148,20 EUR <i class="ti ti-lock lock"></i></div><div class="mono" style="margin-top:4px"><span class="scope cir"><i class="ti ti-circles"></i>Centro</span> 151,00 EUR <i class="ti ti-lock lock"></i></div></td>

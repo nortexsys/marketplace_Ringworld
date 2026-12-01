@@ -1,5 +1,5 @@
 """Pantallas de add-purchase-orders (tarea 0.6): Pedidos, ficha del pedido, Pedir y bloque del Panel."""
-from _base import pagina
+from _base import aviso_complemento, pagina
 
 PANTALLAS = {}
 AVISO = {"Pedidos": 2}
@@ -199,11 +199,10 @@ PED3_CSS = """
 """
 
 PED3_HTML = """
-<div class="pg-eyebrow">Búsqueda</div>
-<div class="pg-title">Resultados para «NU 2210»</div>
-<div class="pg-sub">Las líneas de tus socias muestran el precio de cada círculo que compartís. «Pedir» solo aparece donde hay precio vigente.</div>
+{aviso}
+<div class="fantasma">Formulario, filtros y lista previa de SRCH-01 aprobada · sin cambios</div>
 <div class="tbl-card"><table>
-<thead><tr><th>Empresa</th><th>Referencia + Marca</th><th class="num">Stock</th><th>Precio de socio</th><th></th></tr></thead>
+<thead><tr><th>Empresa</th><th>Referencia + Marca</th><th class="num">Stock</th><th>Precio de socio <span class="nuevo-tag">Nuevo</span></th><th>Pedir y Consultar <span class="nuevo-tag">Nuevo</span></th></tr></thead>
 <tbody>
 <tr><td>Rodamientos García SA</td><td><span class="ref-code">NU 2210 ECP</span> <span class="badge brand">SKF</span> <span class="badge neu">Solo socios</span></td><td class="num">8</td>
 <td><div class="mono"><span class="scope cir"><i class="ti ti-circles"></i>Norte</span> 148,20 EUR <i class="ti ti-lock lock"></i></div><div class="mono" style="margin-top:4px"><span class="scope cir"><i class="ti ti-circles"></i>Centro</span> 151,00 EUR <i class="ti ti-lock lock"></i></div></td>
@@ -240,7 +239,12 @@ PED3_HTML = """
   <div class="radio-opt" onclick="circ(this)"><i class="ti ti-circles" style="color:#B8924A"></i>Centro</div>
   <div class="modal-actions"><button class="btn-sec" onclick="closeM('mConsultar')">Cancelar</button><button class="btn-pri">Consultar</button></div>
 </div></div>
-"""
+""".replace("{aviso}", aviso_complemento(
+    "SRCH-01 · SRCH v1.0.html",
+    "en la lista de ofertas, la columna «Precio de socio» (el precio de cada círculo que compartes con esa empresa, "
+    "o «Sin precio en este círculo» o «Precio pendiente de actualizar»), el botón «Pedir» solo donde hay precio "
+    "vigente, el diálogo «Pedir» (abierto en esta maqueta) y, para una línea «solo socios», la elección de círculo "
+    "al consultar. La tabla de fondo es un extracto: sus columnas de siempre siguen como en SRCH-01"))
 
 PED3_JS = """
 function circ(o){o.parentElement.querySelectorAll('.radio-opt').forEach(x=>x.classList.toggle('checked',x===o))}
@@ -248,10 +252,10 @@ function circ(o){o.parentElement.querySelectorAll('.radio-opt').forEach(x=>x.cla
 
 
 def ped3():
-    return pagina("PED-03", "Pedir a una socia", "Comprando", PED3_HTML, PED3_CSS, PED3_JS, badges=AVISO)
+    return pagina("SRCH-01-C", "Complemento de búsqueda: Pedir", "Comprando", PED3_HTML, PED3_CSS, PED3_JS, badges=AVISO)
 
 
-PANTALLAS["PED-03 · Pedir a una socia v1.0.html"] = ped3
+PANTALLAS["SRCH-01-C · Complemento de busqueda Pedir v1.0.html"] = ped3
 
 # ---------------------------------------------------------------------------------------------------------
 PANEL_CSS = """
@@ -280,26 +284,26 @@ def bloque(titulo, c, mes):
 
 
 PANEL_HTML = f"""
-<div class="pg-eyebrow" style="color:#2563EB">Panel</div>
-<div class="pg-title">Buenos días, Juan</div>
-<div class="pg-sub">La situación de tu empresa en Bearingworld.io.</div>
+{{aviso}}
+<div class="fantasma">Cabecera y bloques de PANEL-01 aprobada · sin cambios</div>
 <div class="dash-grid">
   <div class="dash-card dash-card-wide">
-    <div class="dash-card-hd"><div class="dash-ico"><i class="ti ti-receipt"></i></div><div class="dash-title">Pedidos</div><span class="navcount" style="margin-left:auto">2 nuevos</span></div>
+    <div class="dash-card-hd"><div class="dash-ico"><i class="ti ti-receipt"></i></div><div class="dash-title">Pedidos <span class="nuevo-tag">Nuevo</span></div><span class="navcount" style="margin-left:auto">2 nuevos</span></div>
     <div class="cols">
       {bloque("Compras", (1, 1, 1, 0), "Compras de diciembre: <b>194,00 EUR</b>")}
       {bloque("Ventas", (1, 0, 0, 1), "Ventas de diciembre: <b>296,40 EUR</b>")}
     </div>
     <div class="hint">Recuentos del servidor. Importes sumados en tu navegador, por divisa y sin convertir.</div>
   </div>
-  <div class="dash-card"><div class="dash-card-hd"><div class="dash-ico"><i class="ti ti-messages"></i></div><div class="dash-title">Hilos</div></div><div style="font-size:13px;color:#374151">3 sin leer</div></div>
-  <div class="dash-card"><div class="dash-card-hd"><div class="dash-ico"><i class="ti ti-package"></i></div><div class="dash-title">Inventario</div></div><div style="font-size:13px;color:#374151">128 líneas publicadas</div></div>
 </div>
-"""
+""".replace("{aviso}", aviso_complemento(
+    "PANEL-01 · PANEL v1.0.html",
+    "un bloque «Pedidos» con los recuentos de compras y ventas por estado y lo comprado y vendido en el mes, por "
+    "divisa. Va el primero, a todo el ancho"))
 
 
 def panel():
-    return pagina("PANEL-01", "Panel con pedidos", "Panel", PANEL_HTML, PANEL_CSS, badges=AVISO)
+    return pagina("PANEL-01-C", "Complemento del Panel", "Panel", PANEL_HTML, PANEL_CSS, badges=AVISO)
 
 
-PANTALLAS["PANEL-01 · Panel con pedidos v1.1.html"] = panel
+PANTALLAS["PANEL-01-C · Complemento del Panel v1.0.html"] = panel

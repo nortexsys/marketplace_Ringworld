@@ -110,7 +110,7 @@ El tipo de empresa lo declara el formulario y lo confirma el operador; una `OTRA
 - **Inventario** (`app.visible_inventory_owner_ids()`, `0064`, `0069`, y `can_view_inventory_of`, que el banco
   compara con ella, VERIFICACION 1.4): una línea se ve si es mía; o si su dueña está en mi mercado visible, la línea
   no es `partners_only` y no me excluye INV-07; o si su dueña es mi socia. **INV-07 no se aplica entre socias**
-  **[nuevo, §10 Q-2]**: la lista negra es del mercado.
+  (PO, 1-dic-2026, §10 Q-2): la lista negra es del mercado.
 - **Directorio** (`organizations_select_approved`): mi empresa, mi mercado visible, mis socias y las contrapartes de
   hilos que ya puedo leer (si no, la lista de hilos pierde nombres; Portal, punto 2).
 - **Públicas** (`org_public_keys`, `thread_public_keys`, `0055:118`): solo de empresas de mi mercado visible, mis
@@ -184,8 +184,8 @@ completo, escenario a escenario, está en `trazabilidad.csv` de este change (col
 ## 10 · Preguntas para el PO
 
 Ninguna cambia un ADR aceptado. Cada una decide un escenario. **1-dic-2026: el PO acepta Q-1, Q-3, Q-4, Q-5 y Q-6
-como se recomendaban** («a todas ok menos la Q2»; `DECISIONES-V1.md`). **Q-2 sigue abierta**: hasta que se conteste,
-su escenario (`trade-circles/partner-visibility#3`) sigue la recomendación.
+como se recomendaban** («a todas ok menos la Q2»; `DECISIONES-V1.md`). **Q-2, también aceptada el mismo día** («Opción A»):
+INV-07 no se aplica entre socias. Las seis quedan cerradas.
 
 | # | Pregunta | Recomendación |
 |---|---|---|

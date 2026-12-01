@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | **ACEPTADO** — 30-nov-2026, PO: las cinco preguntas de la v1 («Acepto las cinco») y, tras la revisión de seguridad (§12), Q-4 reformulada y Q-6 nueva («Acepto las dos»). **Medida 1.3 hecha el 30-nov** (§10): el navegador recifra 500.000 precios en 15 s; quedan la red y la base, que se miden en la fase 3. Fable 5.2 repite la revisión en la fase 6 |
+| **Estado** | **ACEPTADO** — 30-nov-2026, PO: las cinco preguntas de la v1 («Acepto las cinco») y, tras la revisión de seguridad (§12), Q-4 reformulada y Q-6 nueva («Acepto las dos»). **Medida 1.3 hecha el 30-nov** (§10): el navegador recifra 500.000 precios en 15 s; quedan la red y la base, que se miden en la fase 3. Fable 5.2 repite la revisión en la fase 6. **1-dic**: D-3, D-4, D-9 y §8 recogen las respuestas del PO al modelo de amenazas (A-1, A-2, A-4) |
 | **Decide** | Álvaro (PO) |
 | **Prepara** | Dirección Técnica (Opus 5.5; `CLAUDE.md` §3: criptografía, esfuerzo `xhigh`) |
 | **Revisión de seguridad** | **Opus 5.5**, en un agente aparte que no escribió el ADR, el 30-nov. Se hizo con Opus porque Fable 5.2 no tenía créditos de uso. **Fable 5.2 la repite en la fase 6** (PO, 30-nov, `DECISIONES-V1.md`) |
@@ -119,11 +119,17 @@ Cada **miembro activo de cada empresa con derecho de precio** (D-5), ADMIN y EDI
   propios en esa versión**. Como solo se escribe con la vigente (D-4) y los precios de la empresa que sale se
   borran (D-6), eso equivale a «versiones que su empresa ya tuvo». Una empresa readmitida no recibe nunca una
   versión del tiempo en que estuvo fuera (§12, hallazgo 2; I-K10).
+- **Empresa nueva: solo con voto** (T-03 del modelo de amenazas; PO, 1-dic, A-1 opción 2). Lo pendiente de una
+  empresa que no tenía la CK **no** lo completa cualquier navegador: la CK se le envuelve solo desde el navegador de
+  un ADMIN de una empresa miembro, como efecto de **su propio voto de admisión** de esa empresa, con su nombre a la
+  vista. Una fila de miembro que el servidor cree sin voto no recibe la CK de nadie.
+- **Persona nueva en una empresa miembro**: se completa como hasta ahora, y el navegador que envuelve avisa a los
+  ADMIN de esa empresa («X recibe la clave del círculo Y»). Detecta, no impide.
 
 ### D-4 · El precio, una fila por línea y círculo
 
 `inventory_line_circle_prices(line_id, circle_id, owner_org_id, key_version, price_ciphertext, price_iv,
-updated_at)`, clave primaria `(line_id, circle_id)`, clave foránea `(circle_id, key_version) → circle_keys`.
+updated_at, updated_by_member_id)`, clave primaria `(line_id, circle_id)`, clave foránea `(circle_id, key_version) → circle_keys`.
 
 - **Sin fila, sin precio**: se ve sin precio y no admite pedido directo (§13.3).
 - **Subclave de empresa**: `K = HKDF-SHA-256(CK, salt = circle_id, info = "ringworld/circle-price-key/v1" ‖
@@ -136,6 +142,8 @@ updated_at)`, clave primaria `(line_id, circle_id)`, clave foránea `(circle_id,
   (u32be) ‖ updated_at (i64be, microsegundos)`.
 - **`updated_at` lo pone la base** (`now()`) en cada escritura de precio, y el recifrado (D-6) **lo conserva**.
   El navegador primero pide la marca a la RPC y después cifra.
+- **Autor** (T-25; PO, 1-dic, A-4): `updated_by_member_id` lo pone la base con `auth.uid()` en cada escritura de
+  precio; el recifrado lo conserva, como `updated_at`. Es metadato en claro y no entra en la AAD.
 - **Escritura**: solo miembros activos de la empresa dueña con derecho de precio en el círculo, por RPC. La base
   exige `key_version = circles.key_version` y **rechaza la escritura si `key_rotation_pending`**: con la rotación
   pendiente, la clave vigente es la que se llevó la empresa que salió (§12, hallazgo 3). El navegador que quiera
@@ -216,6 +224,11 @@ actual, que puede haber cambiado después) y la compara con el precio del pedido
 marcado **«El precio no coincide con tu inventario»**. Un cambio de precio posterior, o una rotación, no marcan
 un pedido honrado.
 
+**Frescura** (T-13; PO, 1-dic, A-2): el navegador del proveedor guarda el último `updated_at` que escribió por
+línea y círculo. Si la copia del pedido es anterior a ese valor y al pedido, sale marcado **«El pedido usa un
+precio anterior al vigente»**. Así un servidor que sirva una fila vieja no pasa sin aviso. Límite: lo guarda el
+navegador; en un dispositivo nuevo o con la caché borrada no hay con qué comparar.
+
 **Lo que no cubre**: un socio que actúe de acuerdo con un servidor comprometido puede escribir un precio falso en
 la fila del proveedor (tiene la CK y puede derivar su subclave), y el pedido pasaría las dos comprobaciones. Es la
 Q-4 reformulada.
@@ -285,8 +298,15 @@ Una migración aditiva, después de la de `add-trade-circles` y la de ADR-004.
   la suspensión acaba en `SALIDA`, rota por D-6.
 - **Integridad**: sin firmas, un socio que actúe de acuerdo con un servidor comprometido puede falsificar el
   precio de otra empresa (D-9, Q-4). Un servidor solo, sin la CK, no puede **inventar** un precio: la AAD lo
-  impide. **Sí puede devolver un precio anterior** de la misma línea, círculo y versión, y el pedido directo lo
-  aceptaría (T-13 de `openspec/v1/MODELO-AMENAZAS-1.5.md`, 1-dic; corrige la v2 de este apartado).
+  impide. **Sí puede devolver un precio anterior** de la misma línea, círculo y versión (T-13 de
+  `openspec/v1/MODELO-AMENAZAS-1.5.md`, 1-dic; corrige la v2 de este apartado). La comprobación de frescura de
+  D-9 lo marca mientras el proveedor conserve su registro local.
+- **Servidor activo** (PO, 1-dic, A-1 opción 2): el cifrado de extremo a extremo de v1 vale frente a un servidor
+  que mira, **no frente a uno que actúa**. Un operador o un servidor comprometido que sustituya la pública de una
+  persona lee lo que se cifre para ella (T-02); no hay huellas en v1. Una persona inventada dentro de una empresa
+  miembro recibe la CK, con aviso a sus ADMIN (T-03). Una empresa inventada, no: D-3 exige el voto. Lo que se
+  diga al socio de cara afuera no puede prometer que «ni el operador puede ver sus precios». Fable 5.2 lo valora en
+  la fase 6.
 - **Metadatos en claro que ve el servidor**: qué líneas tienen precio en qué círculo, cuándo cambia cada precio
   (`updated_at`) y quién está en cada círculo. La magnitud del precio no, por el relleno de D-4.
 - **Pendientes**: los precios de una empresa siguen pendientes hasta que entre alguien de ella.

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | **BORRADOR** |
+| **Estado** | **ACEPTADO por el PO el 1-dic-2026** (§8: A-1 con la opción 2; A-2..A-5 como se recomendaban). Toda amenaza alta tiene control asignado (§6). Fable 5.2 lo repite en la fase 6 |
 | **Fecha** | 1-dic-2026 (`date -u`: Tue Dec 1 08:54 UTC 2026) |
 | **Prepara** | Opus 5.5, agente independiente que no diseñó el sistema. **Fable 5.2 lo repite en la fase 6 (PO, 1-dic)** |
 | **Ámbito** | Fundación v1 tal como está decidida: mercado heredado (`0001`–`0083`), círculos (ADR-004), clave por círculo y precio por círculo (ADR-005), pedidos con pedido directo y adjuntos cifrados (ADR-003 D-9, D-12, §13.1), outbox (VERIFICACION-1.4, P-2), VERA (Sonnet 5 por la Edge Function `vera`; las herramientas corren en el navegador con el JWT del usuario), ingestión por correo (`0057`), respaldo de clave (ADR-001) |
@@ -146,18 +146,21 @@ Severidad: **alta** = rompe la confidencialidad del precio o la negociación, o 
 | Baja | 4 |
 | **Total** | **54** |
 
-## 6 · Amenazas altas sin control o sin test (bloquean la puerta de la fase 1)
+## 6 · Amenazas altas sin control o sin test
 
-**Sin control** (ni construido ni decidido):
+**Sin control el 1-dic por la mañana; control asignado tras las respuestas del PO (§8), el mismo día:**
 
-| # | Qué falta |
-|---|---|
-| T-01 | Content-Security-Policy en `app/vercel.json`. Sin ella, un XSS es la llave de todo |
-| T-02 | Verificación de públicas frente al servidor (huellas o transparencia de claves). Hoy el E2EE solo vale contra el servidor curioso |
-| T-03 | Que el navegador no reparta la CK solo porque el servidor diga que alguien tiene derecho |
-| T-13 | Detección de retroceso de una fila de precio en el pedido directo |
-| T-21 | El control existe como convención; falta lo que lo hace obligatorio (aserto de catálogo) |
-| T-41 | Control de acceso a los adjuntos en Storage |
+| # | Qué faltaba | Control asignado | Test que lo demuestra | Dónde se construye |
+|---|---|---|---|---|
+| T-01 | Content-Security-Policy | CSP en `app/vercel.json`: `script-src 'self'`, `connect-src` limitado a Supabase y la función, sin `unsafe-inline` (A-3) | Prueba de cabeceras contra el despliegue | Tarea 1.6 del plan, antes de la fase 2 |
+| T-02 | Verificación de públicas frente al servidor | **Riesgo aceptado y declarado en v1** (A-1, opción 2): sin huellas, un servidor comprometido que cambie una pública lee lo que se cifre para ella. Fable 5.2 lo valora en la fase 6 | — | ADR-005 §8 |
+| T-03 | El navegador reparte la CK porque lo dice el servidor | **Empresa nueva:** la CK solo se le envuelve desde el navegador de un ADMIN de una empresa miembro, como efecto de **su voto de admisión** de esa empresa (nombre a la vista). **Persona nueva en una empresa miembro:** aviso a los ADMIN de su empresa (A-1, opción 2) | Escenario: fila de miembro creada sin voto → nadie le envuelve la CK. Escenario: alta de persona → aviso a los ADMIN | ADR-005 D-3; `add-trade-circles` |
+| T-13 | Retroceso de una fila de precio en el pedido directo | Comprobación de frescura en el navegador del proveedor: último `updated_at` que escribió por línea y círculo; si la copia del pedido es anterior, se marca (A-2) | Escenario: el servidor sirve la fila anterior → pedido marcado | ADR-005 D-9; `add-purchase-orders` |
+| T-21 | `search_path` solo por convención | Aserto de catálogo en el banco: ninguna `SECURITY DEFINER` sin `search_path` en `proconfig` | El propio aserto en `01_schema_smoke.sql` | Primera migración de `add-trade-circles` |
+| T-41 | Control de acceso a los adjuntos | Bucket privado, políticas sobre `storage.objects` atadas al pedido, URL firmada corta | Matriz de acceso de la fase 3 sobre `storage.objects` | `add-purchase-orders` |
+
+T-25 y T-26 (medias) quedan cubiertas por A-4: `updated_by_member_id` en la fila de precio y eventos del pedido
+con autor en la outbox (P-2). T-36 (media) queda aceptada en v1 por A-5.
 
 **Con control decidido o construido, sin test:**
 
@@ -185,8 +188,14 @@ todavía como fichero: se escriben en `add-trade-circles` (fase 2).
 | El ADMIN es destinatario de todo: concentra el riesgo | ADR-002 §10 Q-1 y §7.1 |
 | Fuerza bruta fuera de línea del respaldo, acotada por Argon2id y la fortaleza de la frase | ADR-001 §11 |
 | El ex-socio pierde el hilo; el que se queda lo conserva en solo lectura; readmitido, lo recupera | ADR-004 Q-1, Q-2, D-5 |
+| El operador o un servidor comprometido que sustituya una pública lee lo que se cifre para ella (T-02); una persona inventada en una empresa miembro recibe la CK, con aviso a sus ADMIN (T-03) | §8 A-1 (1-dic); ADR-005 §8 |
+| `org_public_keys` deja enumerar ids y públicas de cualquier empresa aprobada, hasta el permiso de mercado (T-36) | §8 A-5 (1-dic) |
 
 ## 8 · Preguntas para el PO
+
+**Respondidas el 1-dic-2026** («A-1, opción 2. A-2 ok, A-3 ok, A-4 ok, A-5 ok»). La opción 2 de A-1 ajusta la
+recomendación: la confirmación de la empresa nueva es su voto de admisión, sin paso aparte; cierra T-03 y deja
+T-02 como riesgo declarado (las huellas, opción 3, quedaron descartadas para v1).
 
 | # | Pregunta | Recomendación |
 |---|---|---|

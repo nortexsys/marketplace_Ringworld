@@ -11,7 +11,7 @@ ningún otro spec del proyecto debe redefinir su comportamiento.
 
 ---
 
-## ADDED Requirements
+## Requirements
 
 ---
 

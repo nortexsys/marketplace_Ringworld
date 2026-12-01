@@ -12,7 +12,7 @@ import {
 } from './search';
 
 /**
- * Capa de datos de la búsqueda en dos fases de SRCH-01 (`openspec/changes/amend-srch01-busqueda-en-dos-fases/`).
+ * Capa de datos de la búsqueda en dos fases de SRCH-01 (`openspec/changes/archive/2026-12-01-amend-srch01-busqueda-en-dos-fases/`).
  *
  * Fase A: la lista previa de claves (`search_part_keys`). Fase B: el usuario elige claves. Fase C: las ofertas
  * de las claves elegidas (`search_offers`). Las dos RPC son de `0076`.

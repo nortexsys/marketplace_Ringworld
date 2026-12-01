@@ -10,7 +10,7 @@ autónoma.
 
 ---
 
-## ADDED Requirements
+## Requirements
 
 ---
 

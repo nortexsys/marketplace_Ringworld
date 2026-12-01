@@ -10,7 +10,7 @@ borrado de datos siempre bajo supervisión humana.
 
 ---
 
-## ADDED Requirements
+## Requirements
 
 ---
 

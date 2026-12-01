@@ -61,7 +61,7 @@ interface ConsultQueue {
 }
 
 /**
- * SRCH-01 · búsqueda en dos fases (`openspec/changes/amend-srch01-busqueda-en-dos-fases/`).
+ * SRCH-01 · búsqueda en dos fases (`openspec/changes/archive/2026-12-01-amend-srch01-busqueda-en-dos-fases/`).
  *
  *   1. El usuario escribe la referencia (y, con *Filtros*, el resto) y busca con Enter o la lupa.
  *   2. Fase A: la lista previa de claves con su número de ofertas (`PartKeyGrid`), paginada.

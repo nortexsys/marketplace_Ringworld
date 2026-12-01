@@ -490,7 +490,7 @@ describe('e2ee-key-management/schema-desde-dia-uno', () => {
 });
 
 // -----------------------------------------------------------------------------
-// Contrato modificado: openspec/changes/amend-e2ee-key-verifier (F-242, F-268)
+// Contrato modificado: openspec/changes/archive/2026-12-01-amend-e2ee-key-verifier (F-242, F-268)
 // -----------------------------------------------------------------------------
 
 /** SHA-256 y HKDF recalculados aquí con WebCrypto, sin pasar por el código que se prueba. */

@@ -9,7 +9,7 @@ miembros y un criterio cuantitativo de revisión futura.
 
 ---
 
-## ADDED Requirements
+## Requirements
 
 ---
 

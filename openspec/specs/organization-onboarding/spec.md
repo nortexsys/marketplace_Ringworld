@@ -8,7 +8,7 @@ administrador autenticado y sus claves E2EE generadas.
 
 ---
 
-## ADDED Requirements
+## Requirements
 
 ---
 

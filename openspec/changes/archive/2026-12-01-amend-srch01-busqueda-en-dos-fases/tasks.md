@@ -137,7 +137,9 @@ Hecho el 25-oct-2026. Typecheck, Vitest entero (2.960) y build en verde.
       - Typecheck, paleta, Vitest entero (2.900) y build en verde.
 
 ## 6. Pruebas
-- [ ] 6.1 Unitarios: normalización, chips, criterios y paginación.
+- [x] 6.1 Unitarios: normalización, chips, criterios y paginación. Cubierta por `app/src/lib/part-search.test.ts`
+      (22 pruebas: `normalizeRef`, criterios iniciales, ARE, chips, `rpcFilters`, `fetchPartKeys` con página y
+      `fetchOffers`); la da por cerrada el PO el 1-dic-2026 (tarea 2.5).
 - [x] 6.2 e2e de Comprando (hecho 27-oct-2026, `search.spec.ts` y `batch-search.spec.ts` 26/26 contra `bearingworld-e2e`, con los 3 nuevos; la lista previa sigue sin e2e de paginación): casos 1.1 a 1.4, «contiene», filtros, zona por defecto, las tres formas de seleccionar y la tabla
       paginada. Hechos con 3.6: 1.1, 1.3, 1.4, zona por defecto y normalización. Faltan «contiene», seleccionar claves
       sueltas y entre páginas, y pasar de página (la lista previa no llega a 60 claves en la siembra e2e; las ofertas del prefijo «6» sí dan dos

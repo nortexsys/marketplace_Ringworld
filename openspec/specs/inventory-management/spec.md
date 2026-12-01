@@ -8,7 +8,7 @@ datos, convirtiéndose en el motor de utilidad de la plataforma.
 
 ---
 
-## ADDED Requirements
+## Requirements
 
 ---
 

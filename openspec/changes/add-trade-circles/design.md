@@ -183,8 +183,9 @@ completo, escenario a escenario, está en `trazabilidad.csv` de este change (col
 
 ## 10 · Preguntas para el PO
 
-Ninguna cambia un ADR aceptado. Cada una decide un escenario; mientras no se conteste, el escenario sigue la
-recomendación.
+Ninguna cambia un ADR aceptado. Cada una decide un escenario. **1-dic-2026: el PO acepta Q-1, Q-3, Q-4, Q-5 y Q-6
+como se recomendaban** («a todas ok menos la Q2»; `DECISIONES-V1.md`). **Q-2 sigue abierta**: hasta que se conteste,
+su escenario (`trade-circles/partner-visibility#3`) sigue la recomendación.
 
 | # | Pregunta | Recomendación |
 |---|---|---|

@@ -10,7 +10,8 @@ evalúan.** Tallas del plan: S ≤ 2 días, M ≤ 1 semana, L > 1 semana. Estima
 - [x] 0.2 Escenarios de abuso del modelo 1.5 que tocan este change (tarea 2.3): mapa en `design.md` §9.
 - [x] 0.3 `trazabilidad.csv` del change: una fila por escenario, con la amenaza en `nota`. Se fusiona con
       `openspec/v1/trazabilidad.csv` al archivar (antes, `harness/core/trazabilidad.py` la daría por fila huérfana).
-- [ ] 0.4 Respuestas del PO a `design.md` §10 (Q-1..Q-6) y fila en `DECISIONES-V1.md`.
+- [ ] 0.4 Respuestas del PO a `design.md` §10 y fila en `DECISIONES-V1.md`. Q-1, Q-3..Q-6 aceptadas el 1-dic-2026;
+      **falta Q-2**.
 - [x] 0.5 `openspec validate add-trade-circles --strict` en verde (1-dic-2026, openspec 1.4.1). Se repite tras
       las respuestas de 0.4.
 - [ ] 0.6 Diseño HTML de Socios, selector de ámbito y precio por círculo en Inventario, para el arnés (tarea 2.4).

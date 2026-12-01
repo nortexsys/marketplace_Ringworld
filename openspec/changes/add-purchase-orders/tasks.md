@@ -1,0 +1,55 @@
+# Tareas: add-purchase-orders
+
+Reparto según `CLAUDE.md` §3 y `PLAN-LANZAMIENTO-RINGWORLD.md` §0.4. **El Coder nunca escribe los tests que lo
+evalúan.** Va después de `add-trade-circles`: el pedido directo necesita su esquema de círculos y de precio.
+
+## 0. Especificación (fase 2)
+- [x] 0.1 `proposal.md`, `design.md`, spec de `purchase-orders` y delta de `messaging-and-negotiation`
+      (1-dic-2026, Opus 5.5).
+- [x] 0.2 Escenarios de abuso del modelo 1.5 y del PLAN 2.3 que tocan este change: mapa en `design.md` §9.
+- [x] 0.3 `trazabilidad.csv` del change: una fila por escenario, con la amenaza en `nota`. Se fusiona con
+      `openspec/v1/trazabilidad.csv` al archivar.
+- [ ] 0.4 Respuestas del PO a `design.md` §10 (Q-1..Q-7) y filas en `DECISIONES-V1.md`.
+- [x] 0.5 `openspec validate add-purchase-orders --strict` en verde (1-dic-2026).
+- [ ] 0.6 Diseño HTML de Pedidos, su ficha, el diálogo «Pedir» y el bloque del Panel, para el arnés (tarea 2.4).
+      No toca los HTML aprobados (`CLAUDE.md` §1.3).
+
+## 1. Base de datos (Opus 5.5, `xhigh` en RLS; a mano)
+Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CLAUDE.md` cabecera), catálogo.
+- [ ] 1.1 `0089`: `orders`, `order_keys`, `order_events`, origen oferta por trigger, `set_order_status`,
+      `set_order_number`, guardia de reversión en `0007`, `order_counts`, `orders_seen_at`. Banco: `18_pedidos.sql`
+      (I-4, I-6, estados, carrera T-20, números, eventos T-26 e I-1, visibilidad P-3).
+- [ ] 1.2 `0090`: `create_direct_order` con guardia de destinatarios. Banco: `19_pedido_directo.sql` (T-11,
+      I-K6, I-K11, T-35).
+- [ ] 1.3 `0091`: bucket privado, políticas de `storage.objects`, `order_attachments` y sus claves. Banco:
+      `20_adjuntos_pedido.sql` (T-41).
+- [ ] 1.4 Privilegios de todo lo nuevo en `06_privilegios_asserts.sql` (T-22) y `search_path` (T-21).
+
+## 2. Criptografía en el cliente (Opus 5.5, `xhigh`; a mano)
+- [ ] 2.1 Vectores y unitarios primero (Sonnet 5.5): I-K8, frescura (T-13), cifrado de ficheros.
+- [ ] 2.2 `crypto.ts`: cifrar y descifrar un fichero; contenido del pedido directo; comprobación del proveedor con
+      su registro local de `updated_at`.
+
+## 3. Contrato en rojo (Sonnet 5.5, antes del Coder)
+- [ ] 3.1 Playwright con dos empresas: aceptar → pedido, pedido directo, entregar, cancelar, devolver, adjuntos,
+      aviso, Realtime, reversión bloqueada.
+- [ ] 3.2 Vitest de Pedidos, su ficha, «Pedir» y el Panel.
+- [ ] 3.3 Rojo comprobado contra e2e; commit del contrato con `[skip ci]` y el motivo (`CLAUDE.md` §1.6).
+
+## 4. Pantallas (Coder DeepSeek-V4.1-Flash por el arnés; revisión a mano en commit aparte)
+- [ ] 4.1 Pedidos (lista, buscador, filtros) y entrada del menú con el aviso.
+- [ ] 4.2 Ficha del pedido: números, estados, adjuntos, historial, marcas del proveedor.
+- [ ] 4.3 «Pedir» desde la línea de una socia.
+- [ ] 4.4 Bloque de pedidos del Panel.
+- [ ] 4.5 Métricas del arnés en `harness-metrics.csv` por pantalla.
+
+## 5. VERA (Opus 5.5)
+- [ ] 5.1 `listar_mis_pedidos` y `navegar` a Pedidos.
+- [ ] 5.2 `vera-tools.test.ts` y `vera-prompt.test.ts`: ningún retorno con campo comercial, cifrado, clave ni
+      adjunto (T-45); VERA dice «no tengo ese dato» ante un precio.
+
+## 6. Cierre del change
+- [ ] 6.1 E4 del PLAN (k6 y banco): carrera Cancelado/Entregado y pedido directo masivo.
+- [ ] 6.2 Filas del change en `trazabilidad.csv` con su prueba real; archivar con visto bueno del PO, después de
+      `add-trade-circles`.
+- [ ] 6.3 Fable 5.2 revisa adjuntos y pedido directo en la fase 6.

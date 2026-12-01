@@ -18,6 +18,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "5199", "--bind", "127.0.0.1", "--directory", "openspec/v1/medidas/recifrado-1.3"],
       "port": 5199
+    },
+    {
+      "name": "diseno-v1",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5198", "--bind", "127.0.0.1", "--directory", "openspec/design-gui/ringworld-v1"],
+      "port": 5198
     }
   ]
 }

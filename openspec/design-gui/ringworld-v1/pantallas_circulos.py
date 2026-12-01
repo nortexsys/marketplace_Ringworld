@@ -1,0 +1,335 @@
+"""Pantallas de add-trade-circles (tarea 0.6): Socios, ámbito en Hilos y precio por círculo en Inventario."""
+from _base import pagina
+
+PANTALLAS = {}
+
+# ---------------------------------------------------------------------------------------------------------
+SOC_CSS = """
+.circ-card{background:#fff;border:1px solid #E5E7EB;border-radius:8px;margin-bottom:16px;overflow:hidden}
+.circ-hd{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #F3F4F6;flex-wrap:wrap}
+.circ-ico{width:32px;height:32px;border-radius:7px;background:rgba(184,146,74,.1);color:#B8924A;display:flex;align-items:center;justify-content:center;font-size:17px}
+.circ-name{font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#1B2537}
+.circ-meta{font-size:12px;color:#6B7A99}
+.circ-acts{margin-left:auto;display:flex;gap:8px}
+.votos{display:flex;gap:6px;flex-wrap:wrap}
+.voto{font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid #E5E7EB;color:#6B7A99;display:inline-flex;gap:4px;align-items:center}
+.voto.hecho{border-color:rgba(22,163,74,.25);color:#15803D;background:rgba(22,163,74,.05)}
+.inv-card{background:#fff;border:1px solid #E5E7EB;border-radius:8px;padding:14px 18px;display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.inv-card .txt{flex:1;font-size:13px;color:#374151;line-height:1.5}
+.inv-card .txt b{color:#1B2537}
+.keyconf{font-family:'IBM Plex Mono',monospace;font-size:12px;background:#F8F9FB;border:1px solid #E5E7EB;border-radius:3px;padding:8px 10px;color:#1B2537;margin:8px 0 14px}
+body.editor .solo-admin{display:none!important}
+"""
+
+SOC_HTML = """
+<div class="mock">Solo maqueta · ver como <button class="act" onclick="rol('admin',this)">ADMIN</button><button onclick="rol('editor',this)">EDITOR</button></div>
+<div class="pg-eyebrow">Círculos</div>
+<div class="pg-title">Socios</div>
+<div class="pg-sub">Tus círculos privados con otras empresas de Bearingworld.io. Dentro de cada círculo las empresas ven el precio que cada una cargó en su inventario y conversan en hilos propios del círculo.</div>
+
+<div class="notice solo-admin"><i class="ti ti-key"></i><div>Ana López recibe la clave del círculo Norte</div></div>
+
+<div class="table-toolbar solo-admin">
+  <button class="btn-pri" onclick="openM('mCrear')"><i class="ti ti-plus"></i>Crear círculo</button>
+  <button class="btn-sec" onclick="openM('mInvitar')"><i class="ti ti-mail-plus"></i>Invitar a una empresa</button>
+</div>
+
+<div class="sec-title">Pendiente de ti</div>
+<div class="inv-card">
+  <i class="ti ti-circles" style="font-size:20px;color:#B8924A"></i>
+  <div class="txt"><b>Transmisiones Ibéricas SA</b> propone formar el círculo <b>«Sur»</b> con Rodamientos del Sur SL. Aceptar cuenta como tu voto a favor de las demás empresas fundadoras.</div>
+  <button class="btn-pri solo-admin">Aceptar</button><button class="btn-sec solo-admin">Rechazar</button>
+</div>
+<div class="inv-card solo-admin">
+  <i class="ti ti-key" style="font-size:20px;color:#B8924A"></i>
+  <div class="txt"><b>Suministros Levante SL</b> ha sido admitida en «Norte». Tu empresa votó a favor: entrega la clave del círculo para que vea los precios.</div>
+  <button class="btn-pri" onclick="openM('mClave')">Entregar la clave de Norte a Suministros Levante SL</button>
+</div>
+
+<div class="sec-title">Votaciones abiertas</div>
+<div class="tbl-card" style="margin-bottom:8px">
+<table>
+<thead><tr><th>Tipo</th><th>Empresa</th><th>Círculo</th><th>Propuesta por</th><th>Han votado</th><th class="solo-admin">Tu voto</th></tr></thead>
+<tbody>
+<tr><td><span class="badge info">Admisión</span></td><td>Cojinetes Atlántico SL</td><td><span class="scope cir"><i class="ti ti-circles"></i>Norte</span></td><td>Rodamientos García SA</td>
+<td><div class="votos"><span class="voto hecho"><i class="ti ti-check"></i>Rodamientos García SA</span><span class="voto">Rodamientos del Sur SL</span><span class="voto">Suministros Levante SL</span></div></td>
+<td class="solo-admin"><button class="btn-pri" style="padding:5px 10px">Votar sí</button> <button class="btn-dng" style="padding:5px 10px">Votar no</button></td></tr>
+</tbody></table></div>
+<div class="hint" style="margin-bottom:6px">El sentido de cada voto no se muestra hasta que la votación se cierra. Un solo «no» la rechaza.</div>
+
+<div class="sec-title">Tus círculos</div>
+<div class="circ-card">
+  <div class="circ-hd">
+    <div class="circ-ico"><i class="ti ti-circles"></i></div>
+    <div><div class="circ-name">Norte</div><div class="circ-meta">Desde 3-oct-2026 · 3 empresas</div></div>
+    <span class="badge ok">Activo</span>
+    <span class="badge ok">Tu suscripción al día hasta 2-oct-2027</span>
+    <div class="circ-acts solo-admin"><button class="btn-sec" onclick="openM('mProponer')"><i class="ti ti-user-plus"></i>Proponer una empresa</button><button class="btn-dng" onclick="openM('mSalir')"><i class="ti ti-logout"></i>Salir del círculo</button></div>
+  </div>
+  <table>
+  <thead><tr><th>Empresa</th><th>País</th><th>En el círculo</th><th>Pago</th><th>Desde</th><th class="solo-admin"></th></tr></thead>
+  <tbody>
+  <tr><td>Rodamientos del Sur SL <span class="muted">(tu empresa)</span></td><td><span class="badge neu">ES</span></td><td><span class="badge ok">Activa</span></td><td><span class="badge ok">Al día</span></td><td class="mono">3-oct-2026</td><td class="solo-admin"></td></tr>
+  <tr><td>Rodamientos García SA</td><td><span class="badge neu">ES</span></td><td><span class="badge ok">Activa</span></td><td><span class="badge ok">Al día</span></td><td class="mono">3-oct-2026</td><td class="solo-admin"><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mExpulsar')">Proponer expulsión</button></td></tr>
+  <tr><td>Suministros Levante SL</td><td><span class="badge neu">ES</span></td><td><span class="badge ok">Activa</span></td><td><span class="badge warn">Suspendida · pago pendiente</span></td><td class="mono">20-nov-2026</td><td class="solo-admin"><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mExpulsar')">Proponer expulsión</button></td></tr>
+  </tbody></table>
+</div>
+
+<div class="circ-card">
+  <div class="circ-hd">
+    <div class="circ-ico"><i class="ti ti-circles"></i></div>
+    <div><div class="circ-name">Centro</div><div class="circ-meta">Desde 12-sep-2026 · 2 empresas</div></div>
+    <span class="badge ok">Activo</span>
+    <span class="badge ok">Tu suscripción al día hasta 11-sep-2027</span>
+    <div class="circ-acts solo-admin"><button class="btn-sec" onclick="openM('mProponer')"><i class="ti ti-user-plus"></i>Proponer una empresa</button><button class="btn-dng" onclick="openM('mSalir')"><i class="ti ti-logout"></i>Salir del círculo</button></div>
+  </div>
+  <table>
+  <thead><tr><th>Empresa</th><th>País</th><th>En el círculo</th><th>Pago</th><th>Desde</th><th class="solo-admin"></th></tr></thead>
+  <tbody>
+  <tr><td>Rodamientos del Sur SL <span class="muted">(tu empresa)</span></td><td><span class="badge neu">ES</span></td><td><span class="badge ok">Activa</span></td><td><span class="badge ok">Al día</span></td><td class="mono">12-sep-2026</td><td class="solo-admin"></td></tr>
+  <tr><td>Rodamientos García SA</td><td><span class="badge neu">ES</span></td><td><span class="badge ok">Activa</span></td><td><span class="badge ok">Al día</span></td><td class="mono">12-sep-2026</td><td class="solo-admin"></td></tr>
+  </tbody></table>
+</div>
+
+<div class="circ-card">
+  <div class="circ-hd">
+    <div class="circ-ico"><i class="ti ti-circles"></i></div>
+    <div><div class="circ-name">Sur</div><div class="circ-meta">Propuesto por Transmisiones Ibéricas SA · caduca el 31-dic-2026 si no se forma</div></div>
+    <span class="badge neu">Formándose</span>
+  </div>
+  <table>
+  <thead><tr><th>Empresa</th><th>País</th><th>En el círculo</th><th>Pago</th><th>Desde</th></tr></thead>
+  <tbody>
+  <tr><td>Transmisiones Ibéricas SA</td><td><span class="badge neu">PT</span></td><td><span class="badge ok">Activa</span></td><td><span class="badge ok">Al día</span></td><td class="mono">1-dic-2026</td></tr>
+  <tr><td>Rodamientos del Sur SL <span class="muted">(tu empresa)</span></td><td><span class="badge neu">ES</span></td><td><span class="badge info">Propuesta</span></td><td class="muted">—</td><td class="muted">—</td></tr>
+  </tbody></table>
+</div>
+
+<div class="circ-card">
+  <div class="circ-hd">
+    <div class="circ-ico" style="background:#F1F3F6;color:#9BA4B0"><i class="ti ti-circles"></i></div>
+    <div><div class="circ-name" style="color:#6B7A99">Este</div><div class="circ-meta">Disuelto el 14-nov-2026 · sus hilos quedan en solo lectura</div></div>
+    <span class="badge neu">Disuelto</span>
+  </div>
+</div>
+
+<div class="modal-overlay" id="mCrear"><div class="modal">
+  <div class="modal-title">Crear círculo</div>
+  <div class="modal-body">El círculo se activa cuando al menos otra empresa acepta y las dos tenéis la suscripción del círculo al día.</div>
+  <div class="field"><label class="lbl">Nombre del círculo</label><input class="inp" maxlength="60" placeholder="Norte"></div>
+  <div class="field"><label class="lbl">Empresas que propones</label><input class="inp" placeholder="Busca por nombre en el directorio"><div class="hint" style="margin-top:6px">Puedes proponer varias. Si no está en Bearingworld.io, invítala.</div></div>
+  <div class="modal-actions"><button class="btn-sec" onclick="closeM('mCrear')">Cancelar</button><button class="btn-pri">Crear y proponer</button></div>
+</div></div>
+
+<div class="modal-overlay" id="mInvitar"><div class="modal">
+  <div class="modal-title">Invitar a una empresa</div>
+  <div class="modal-body">Para una empresa que aún no está en Bearingworld.io. Recibirá un enlace de alta; primero aprueba su registro el administrador de la plataforma y después vota el círculo.</div>
+  <div class="field"><label class="lbl">Nombre de la empresa</label><input class="inp" maxlength="120" placeholder="Cojinetes Atlántico SL"></div>
+  <div class="field"><label class="lbl">Email de contacto</label><input class="inp" type="email" placeholder="compras@empresa.com"></div>
+  <div class="field"><label class="lbl">Círculo</label><select class="inp"><option>Norte</option></select></div>
+  <div class="modal-actions"><button class="btn-sec" onclick="closeM('mInvitar')">Cancelar</button><button class="btn-pri">Enviar invitación</button></div>
+</div></div>
+
+<div class="modal-overlay" id="mProponer"><div class="modal">
+  <div class="modal-title">Proponer una empresa en «Norte»</div>
+  <div class="modal-body">Entra si votan a favor los administradores de todas las empresas activas del círculo. Un solo «no» la rechaza.</div>
+  <div class="field"><label class="lbl">Empresa</label><input class="inp" placeholder="Busca por nombre en el directorio"></div>
+  <div class="modal-actions"><button class="btn-sec" onclick="closeM('mProponer')">Cancelar</button><button class="btn-pri">Proponer</button></div>
+</div></div>
+
+<div class="modal-overlay" id="mExpulsar"><div class="modal">
+  <div class="modal-title">Proponer expulsión</div>
+  <div class="modal-body">La expulsión necesita el voto favorable de todas las demás empresas activas del círculo. Si sale adelante, la empresa pierde los hilos del círculo y la clave se renueva.</div>
+  <div class="modal-actions"><button class="btn-sec" onclick="closeM('mExpulsar')">Cancelar</button><button class="btn-dng">Proponer expulsión</button></div>
+</div></div>
+
+<div class="modal-overlay" id="mSalir"><div class="modal">
+  <div class="modal-title">Salir de «Norte»</div>
+  <div class="modal-body">Tu empresa perderá las conversaciones de este círculo y dejará de ver los precios de las socias. Tus precios en este círculo se borran. Los pedidos del círculo se conservan. No se puede deshacer: para volver, el círculo tendría que admitiros de nuevo.</div>
+  <div class="modal-actions"><button class="btn-sec" onclick="closeM('mSalir')">Cancelar</button><button class="btn-dng">Salir del círculo</button></div>
+</div></div>
+
+<div class="modal-overlay" id="mClave"><div class="modal">
+  <div class="modal-title">Entregar la clave de Norte a Suministros Levante SL</div>
+  <div class="modal-body">Con la clave, las personas de esta empresa verán los precios del círculo. Comprueba que es la empresa que votaste.</div>
+  <div class="keyconf">Suministros Levante SL · ES · admitida en «Norte» el 20-nov-2026</div>
+  <div class="field"><label class="lbl">Escribe el nombre de la empresa para confirmar</label><input class="inp" placeholder="Suministros Levante SL"></div>
+  <div class="modal-actions"><button class="btn-sec" onclick="closeM('mClave')">Cancelar</button><button class="btn-pri">Entregar la clave</button></div>
+</div></div>
+"""
+
+SOC_JS = """
+function rol(r,btn){document.body.classList.toggle('editor',r==='editor');btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('act',b===btn))}
+"""
+
+
+def soc():
+    return pagina("SOC-01", "Socios", "Socios", SOC_HTML, SOC_CSS, SOC_JS, vera_sub="Agente de círculos",
+                  vera_msgs=[("u", "¿Quién falta por votar la entrada de Cojinetes Atlántico?", "10:40"),
+                             ("v", "En «Norte» han votado Rodamientos García SA. Faltan Rodamientos del Sur SL y Suministros Levante SL. ¿Quieres ir a la votación?", "10:40")])
+
+
+PANTALLAS["SOC-01 · Socios v1.0.html"] = soc
+
+# ---------------------------------------------------------------------------------------------------------
+MSG1_CSS = """
+.thread-list{background:white;border:1px solid #E5E7EB;border-radius:8px;overflow:hidden}
+.thread-row{padding:14px 18px;border-bottom:1px solid #F8F9FB;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+.thread-row:last-child{border-bottom:none}
+.thread-row:hover{background:#F8F9FB}
+.thread-top{display:flex;align-items:center;gap:8px}
+.thread-org{font-size:14px;font-weight:500;color:#1B2537}
+.thread-ts{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#9BA4B0;text-align:right}
+.thread-bot{display:flex;align-items:center;gap:8px;grid-column:1 / -1}
+.thread-preview{font-size:12px;color:#6B7A99;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.state-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:2px;white-space:nowrap}
+.sb-abierto{background:rgba(107,122,153,.1);color:#6B7A99;border:1px solid rgba(107,122,153,.2)}
+.sb-oferta{background:rgba(217,119,6,.08);color:#D97706;border:1px solid rgba(217,119,6,.2)}
+.sb-acuerdo{background:rgba(22,163,74,.08);color:#16a34a;border:1px solid rgba(22,163,74,.2)}
+.unread-badge{background:#2563EB;color:white;font-size:9px;font-weight:600;border-radius:8px;padding:1px 5px;min-width:16px;text-align:center}
+.ro{font-family:'IBM Plex Mono',monospace;font-size:9px;text-transform:uppercase;color:#9BA4B0;display:inline-flex;gap:3px;align-items:center}
+.thread-row.leido .thread-org{color:#6B7A99}
+"""
+
+MSG1_HTML = """
+<div class="pg-eyebrow">Conversación</div>
+<div class="pg-title">Hilos</div>
+<div class="pg-sub">Un hilo por empresa y ámbito: el de mercado y uno por cada círculo que compartáis. Los hilos de un círculo solo los ven sus empresas.</div>
+<div class="e2ee-bar"><i class="ti ti-lock"></i>Contenido cifrado de extremo a extremo</div>
+<div class="table-toolbar">
+  <div class="chips"><button class="chip act" onclick="chip(this)">Todos</button><button class="chip" onclick="chip(this)">Mercado</button><button class="chip" onclick="chip(this)">Norte</button><button class="chip" onclick="chip(this)">Centro</button></div>
+  <div class="tbar-right"><div class="srch"><input placeholder="Empresa o referencia"><i class="ti ti-x borrar"></i><i class="ti ti-search lupa"></i></div></div>
+</div>
+<div class="thread-list">
+  <div class="thread-row"><div class="thread-top"><span class="thread-org">Rodamientos García SA</span><span class="scope cir"><i class="ti ti-circles"></i>Norte</span><span class="unread-badge">2</span></div><div class="thread-ts">10:12</div>
+    <div class="thread-bot"><span class="thread-preview">6205-2RS · SKF — Oferta recibida</span><span class="state-badge sb-oferta">Con oferta pendiente</span></div></div>
+  <div class="thread-row"><div class="thread-top"><span class="thread-org">Rodamientos García SA</span><span class="scope mkt">Mercado</span></div><div class="thread-ts">ayer</div>
+    <div class="thread-bot"><span class="thread-preview">Conversación general</span><span class="state-badge sb-abierto">Abierto</span></div></div>
+  <div class="thread-row"><div class="thread-top"><span class="thread-org">Transmisiones Ibéricas SA</span><span class="scope mkt">Mercado</span></div><div class="thread-ts">28-nov</div>
+    <div class="thread-bot"><span class="thread-preview">NU 2210 ECP · SKF — Acuerdo alcanzado</span><span class="state-badge sb-acuerdo">Acuerdo alcanzado</span></div></div>
+  <div class="thread-row leido"><div class="thread-top"><span class="thread-org">Cojinetes del Ebro SL</span><span class="scope cir"><i class="ti ti-circles"></i>Este</span><span class="ro"><i class="ti ti-lock"></i>Solo lectura</span></div><div class="thread-ts">12-nov</div>
+    <div class="thread-bot"><span class="thread-preview">32210 · Timken — Conversación general</span><span class="state-badge sb-abierto">Abierto</span></div></div>
+</div>
+"""
+
+
+def msg1():
+    return pagina("MSG-01", "Hilos (ámbito)", "Hilos", MSG1_HTML, MSG1_CSS)
+
+
+PANTALLAS["MSG-01 · Hilos con ambito v1.1.html"] = msg1
+
+# ---------------------------------------------------------------------------------------------------------
+MSG2_CSS = """
+.bwcnt{padding:0;display:flex;flex-direction:column}
+.breadcrumb{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6B7A99;margin:12px 22px 0}
+.thread-hdr{display:flex;align-items:center;gap:10px;padding:10px 22px 12px;border-bottom:1px solid #E5E7EB;flex-wrap:wrap}
+.org-link{font-family:'Montserrat',sans-serif;font-size:18px;font-weight:700;color:#2563EB;cursor:pointer}
+.seg{display:inline-flex;border:1px solid #D1D5DB;border-radius:4px;overflow:hidden;margin-left:auto}
+.seg-lbl{font-size:12px;color:#6B7A99;margin-left:auto;margin-right:-4px}
+.seg button{padding:6px 12px;font-family:inherit;font-size:12px;font-weight:500;background:#fff;border:none;border-right:1px solid #D1D5DB;color:#6B7A99;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.seg button:last-child{border-right:none}
+.seg button.act{background:#1B2537;color:#fff}
+.seg button .dot{width:6px;height:6px;border-radius:50%;background:#2563EB}
+.thread-body{padding:14px 22px;flex:1;overflow-y:auto}
+.bubble-wrap{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.bubble-wrap.own{align-items:flex-end}.bubble-wrap.other{align-items:flex-start}
+.bubble{max-width:68%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.6}
+.bubble.own{background:#1B2537;color:white;border-bottom-right-radius:3px}
+.bubble.other{background:white;color:#1B2537;border-bottom-left-radius:3px;border:1px solid #E5E7EB}
+.bubble-ts{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#9BA4B0}
+.msg-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#8A6A2E}
+.input-area{padding:12px 22px;border-top:1px solid #E5E7EB;background:#F1F3F6}
+.input-row{display:flex;gap:8px;align-items:flex-end}
+.msg-textarea{flex:1;padding:10px 12px;border-radius:7px;border:1px solid #D1D5DB;background:white;font-family:inherit;font-size:14px;color:#1B2537;resize:none;outline:none;min-height:38px}
+.msg-textarea::placeholder{color:#9BA4B0}
+.btn-send{width:36px;height:36px;background:#2563EB;border:none;border-radius:7px;color:white;font-size:16px;cursor:pointer}
+.ro-banner{display:none;margin:12px 22px 0}
+body.ro .ro-banner{display:flex}
+body.ro .input-area{display:none}
+"""
+
+MSG2_HTML = """
+<div class="breadcrumb">Hilos <span>/</span> Rodamientos García SA</div>
+<div style="padding:10px 22px 0"><div class="mock">Solo maqueta · <button class="act" onclick="ro(false,this)">Hilo activo</button><button onclick="ro(true,this)">Hilo de un círculo del que saliste</button></div></div>
+<div class="thread-hdr">
+  <span class="org-link">Rodamientos García SA</span><span class="badge neu">ES</span>
+  <span class="seg-lbl">Ámbito</span>
+  <div class="seg" role="tablist" aria-label="Ámbito del hilo">
+    <button onclick="seg(this)">Mercado</button>
+    <button class="act" onclick="seg(this)"><i class="ti ti-circles"></i>Norte<span class="dot" title="Sin leer"></span></button>
+    <button onclick="seg(this)"><i class="ti ti-circles"></i>Centro</button>
+  </div>
+</div>
+<div class="notice ro-banner"><i class="ti ti-lock"></i><div>Tu empresa ya no está en el círculo «Este». Puedes leer este hilo pero no escribir en él.</div></div>
+<div class="tabs" style="padding:0 22px;margin:10px 0 0"><button class="tab act" data-grp="t" data-key="m" onclick="tabs('t',this)">Mensajes</button><button class="tab" data-grp="t" data-key="c" onclick="tabs('t',this)">Soy cliente</button><button class="tab" data-grp="t" data-key="p" onclick="tabs('t',this)">Soy proveedor</button></div>
+<div class="thread-body">
+  <div data-pane="t" data-key="m">
+    <div class="bubble-wrap other"><span class="msg-tag">6205-2RS · SKF</span><div class="bubble other">Te paso oferta por las 40 unidades, plazo 3 días.</div><span class="bubble-ts">10:12 · Luis García</span></div>
+    <div class="bubble-wrap own"><div class="bubble own">Perfecto, lo reviso esta mañana.</div><span class="bubble-ts">10:20 · Juan Martínez</span></div>
+  </div>
+  <div data-pane="t" data-key="c" style="display:none">
+    <div class="tbl-card"><table><thead><tr><th>Referencia + Marca</th><th class="num">Cantidad</th><th class="num">Precio</th><th>Estado</th><th>Fecha</th><th>Plazo</th><th>Transporte</th><th>Válida hasta</th><th>Acciones</th></tr></thead>
+    <tbody><tr><td><span class="ref-code">6205-2RS</span> <span class="badge brand">SKF</span></td><td class="num">40</td><td class="num">4,85 EUR <i class="ti ti-lock lock"></i></td><td><span class="badge warn">Pendiente</span></td><td class="mono">1-dic</td><td>3 días</td><td class="muted">—</td><td class="mono">5-dic</td><td><button class="btn-pri" style="padding:4px 10px">Aceptar</button></td></tr></tbody></table></div>
+    <div class="hint" style="margin-top:8px">Aceptar la oferta crea el pedido.</div>
+  </div>
+  <div data-pane="t" data-key="p" style="display:none"><div class="muted" style="font-size:13px">Sin ofertas enviadas en este ámbito.</div></div>
+</div>
+<div class="input-area"><div class="input-row"><textarea class="msg-textarea" rows="1" placeholder="Escribe a Rodamientos García SA en el círculo «Norte»"></textarea><button class="btn-send" aria-label="Enviar">→</button></div></div>
+"""
+
+MSG2_JS = """
+function seg(b){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('act',x===b))}
+function ro(on,b){document.body.classList.toggle('ro',on);b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('act',x===b))}
+"""
+
+
+def msg2():
+    return pagina("MSG-02", "Hilo con selector de ámbito", "Hilos", MSG2_HTML, MSG2_CSS, MSG2_JS)
+
+
+PANTALLAS["MSG-02 · Hilo con selector de ambito v1.1.html"] = msg2
+
+# ---------------------------------------------------------------------------------------------------------
+INV_CSS = """
+.price{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#1B2537;white-space:nowrap}
+.price-none{font-size:12px;color:#9BA4B0}
+.edit-row{display:grid;grid-template-columns:1fr 160px 110px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F3F4F6}
+.edit-row:last-child{border-bottom:none}
+.edit-circ{font-size:13px;color:#1B2537;font-weight:500;display:flex;gap:8px;align-items:center}
+"""
+
+INV_HTML = """
+<div class="pg-eyebrow">Inventario</div>
+<div class="pg-title">Mi inventario</div>
+<div class="pg-sub">El precio que cargas en cada círculo se cifra en tu navegador y solo lo ven las empresas de ese círculo. El resto del mercado ve la línea sin precio.</div>
+<div class="notice"><i class="ti ti-refresh"></i><div>El círculo «Centro» está renovando su clave. Hasta que termine no se pueden escribir precios en «Centro».</div></div>
+<div class="table-toolbar">
+  <div class="chips"><button class="chip act" onclick="chip(this)">Todas</button><button class="chip" onclick="chip(this)">Publicadas</button><button class="chip" onclick="chip(this)">Solo socios</button><button class="chip" onclick="chip(this)">Sin precio en algún círculo</button></div>
+  <div class="tbar-right"><div class="srch"><input placeholder="Referencia o marca"><i class="ti ti-x borrar"></i><i class="ti ti-search lupa"></i></div><button class="btn-pri"><i class="ti ti-upload"></i>Importar</button></div>
+</div>
+<div class="tbl-card"><table>
+<thead><tr><th>Referencia</th><th>Marca</th><th class="num">Cantidad</th><th>Estado</th><th>Solo socios</th><th class="num">Precio · Norte</th><th class="num">Precio · Centro</th><th></th></tr></thead>
+<tbody>
+<tr><td class="ref-code">6205-2RS</td><td><span class="badge brand">SKF</span></td><td class="num">120</td><td><span class="badge ok">Publicada</span></td><td><button class="toggle" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price">4,85 EUR</span> <i class="ti ti-lock lock"></i></td><td class="num"><span class="badge warn">Pendiente</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Precios</button></td></tr>
+<tr><td class="ref-code">NU 2210 ECP</td><td><span class="badge brand">SKF</span></td><td class="num">8</td><td><span class="badge ok">Publicada</span></td><td><button class="toggle on" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price">148,20 EUR</span> <i class="ti ti-lock lock"></i></td><td class="num"><span class="price-none">Sin precio</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Precios</button></td></tr>
+<tr><td class="ref-code">32210</td><td><span class="badge brand">Timken</span></td><td class="num">35</td><td><span class="badge neu">Borrador</span></td><td><button class="toggle" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price-none">Sin precio</span></td><td class="num"><span class="price-none">Sin precio</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Precios</button></td></tr>
+</tbody></table></div>
+<div class="hint" style="margin-top:10px">Importación: una columna «Precio · Norte», «Precio · Centro»… por cada círculo. El correo de ingestión descarta cualquier columna de precio.</div>
+
+<div class="modal-overlay" id="mPrecio"><div class="modal">
+  <div class="modal-title">Precios de 6205-2RS · SKF</div>
+  <div class="modal-body">Un precio por círculo. Se cifra en tu navegador antes de salir; Bearingworld.io no lo ve.</div>
+  <div class="edit-row"><div class="edit-circ"><i class="ti ti-circles" style="color:#B8924A"></i>Norte</div><input class="inp" placeholder="0,00"><select class="inp"><option>EUR</option><option>USD</option></select></div>
+  <div class="edit-row"><div class="edit-circ"><i class="ti ti-circles" style="color:#B8924A"></i>Centro <span class="badge warn">Precio pendiente de actualizar</span></div><input class="inp" placeholder="0,00" disabled><select class="inp" disabled><option>EUR</option></select></div>
+  <div class="hint" style="margin-top:10px">Déjalo vacío para no mostrar precio en ese círculo: sus empresas verán «Sin precio en este círculo».</div>
+  <div class="modal-actions"><button class="btn-sec" onclick="closeM('mPrecio')">Cancelar</button><button class="btn-pri">Guardar precios</button></div>
+</div></div>
+"""
+
+
+def inv():
+    return pagina("INV-01", "Inventario con precio por círculo", "Inventario", INV_HTML, INV_CSS)
+
+
+PANTALLAS["INV-01 · Inventario con precio por circulo v1.1.html"] = inv

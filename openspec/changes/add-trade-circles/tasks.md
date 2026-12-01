@@ -13,7 +13,8 @@ evalúan.** Tallas del plan: S ≤ 2 días, M ≤ 1 semana, L > 1 semana. Estima
 - [x] 0.4 Respuestas del PO a `design.md` §10 y filas en `DECISIONES-V1.md`: las seis aceptadas como se
       recomendaban el 1-dic-2026 (Q-2 tras explicación, opción A).
 - [x] 0.5 `openspec validate add-trade-circles --strict` en verde (1-dic-2026, openspec 1.4.1), también tras 0.4.
-- [ ] 0.6 Diseño HTML de Socios, selector de ámbito y precio por círculo en Inventario, para el arnés (tarea 2.4).
+- [x] 0.6 Diseño HTML de Socios, selector de ámbito y precio por círculo en Inventario, para el arnés (tarea 2.4).
+      Hecho el 1-dic-2026 en `openspec/design-gui/ringworld-v1/` (Opus 5.5); **pendiente de aprobación del PO**.
       No toca los HTML aprobados (`CLAUDE.md` §1.3).
 
 ## 1. Base de datos (Opus 5.5, `xhigh` en RLS; a mano)

@@ -8,6 +8,12 @@
       "port": 5173
     },
     {
+      "name": "app-csp",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["app/scripts/servir-con-cabeceras.mjs", "4173"],
+      "port": 4173
+    },
+    {
       "name": "medida-recifrado",
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "5199", "--bind", "127.0.0.1", "--directory", "openspec/v1/medidas/recifrado-1.3"],

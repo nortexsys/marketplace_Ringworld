@@ -431,6 +431,20 @@ jobs:
           fi
           echo "producción sirve la app: $js ($(wc -c < bundle-produccion.js) bytes)"
 
+      - name: Producción sirve la Content-Security-Policy de vercel.json (T-01)
+        # Modelo de amenazas 1.5, T-01 (PO, 1-dic-2026, A-3). La prueba unitaria `csp.test.ts` fija la
+        # política en vercel.json; esto comprueba que Vercel la sirve tal cual, no solo que está escrita.
+        working-directory: ${{ github.workspace }}
+        run: |
+          url="${{ steps.urlprod.outputs.url }}"
+          esperada=$(jq -r '.headers[] | select(.source == "/(.*)") | .headers[] | select(.key == "Content-Security-Policy") | .value' app/vercel.json)
+          servida=$(curl -fsSI "$url" | tr -d '\r' | sed -n 's/^[Cc]ontent-[Ss]ecurity-[Pp]olicy: //p')
+          [ -n "$esperada" ] || { echo "::error::T-01 · vercel.json no declara Content-Security-Policy"; exit 1; }
+          if [ "$servida" != "$esperada" ]; then
+            echo "::error::T-01 · producción no sirve la CSP de vercel.json"; echo "servida: $servida"; exit 1
+          fi
+          echo "producción sirve la CSP de vercel.json"
+
       - name: Desplegar la función ingest-email (INV-04, sin sesión; la firma de SNS es su autenticación)
         run: npx --yes supabase@2.122.0 functions deploy ingest-email --no-verify-jwt --project-ref troxminloxkjwihwfevs
         env:

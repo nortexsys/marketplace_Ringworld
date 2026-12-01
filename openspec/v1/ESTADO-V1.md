@@ -68,7 +68,7 @@ desde el arranque es de documentos. Historia: `diario/rw-dia-02.md` y `diario/rw
 3. **ADR-003 §6 + §13.1: verificado contra las migraciones** (1-dic, `VERIFICACION-ADR003-1.4.md`): fundación
    ≈ 10–14 semanas con P-1..P-3 aceptadas (1-dic). Falta el catálogo: herramientas de Supabase desactivadas.
    **Modelo de amenazas (1.5): aceptado** (1-dic, `MODELO-AMENAZAS-1.5.md` §8): A-1 opción 2 (T-02 declarado,
-   T-03 cerrado con el voto), A-2..A-5 sí. Toda alta con control. **Puerta de la fase 1: falta solo la 1.6 (CSP).**
+   T-03 cerrado con el voto), A-2..A-5 sí. Toda alta con control. **CSP (1.6) hecha: puerta de la fase 1 cumplida.**
 4. **Changes de OpenSpec**, en el orden del Portal: primero `add-trade-circles` (círculos, admisión,
    guardias en los seis puntos, pantalla de socios), después `add-purchase-orders` (D-9 con pedido directo,
    cuatro estados, devolución, adjuntos D-12, pantalla Pedidos, Panel, VERA solo con metadatos).

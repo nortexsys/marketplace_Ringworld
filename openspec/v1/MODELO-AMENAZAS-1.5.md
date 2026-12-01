@@ -152,7 +152,7 @@ Severidad: **alta** = rompe la confidencialidad del precio o la negociación, o 
 
 | # | Qué faltaba | Control asignado | Test que lo demuestra | Dónde se construye |
 |---|---|---|---|---|
-| T-01 | Content-Security-Policy | CSP en `app/vercel.json`: `script-src 'self'`, `connect-src` limitado a Supabase y la función, sin `unsafe-inline` (A-3) | Prueba de cabeceras contra el despliegue | Tarea 1.6 del plan, antes de la fase 2 |
+| T-01 | Content-Security-Policy | CSP en `app/vercel.json`: `script-src 'self'`, `connect-src` limitado a Supabase y la función, sin `unsafe-inline` (A-3) | `app/src/lib/csp.test.ts` y paso de CI contra producción | **Hecho el 1-dic** (tarea 1.6) |
 | T-02 | Verificación de públicas frente al servidor | **Riesgo aceptado y declarado en v1** (A-1, opción 2): sin huellas, un servidor comprometido que cambie una pública lee lo que se cifre para ella. Fable 5.2 lo valora en la fase 6 | — | ADR-005 §8 |
 | T-03 | El navegador reparte la CK porque lo dice el servidor | **Empresa nueva:** la CK solo se le envuelve desde el navegador de un ADMIN de una empresa miembro, como efecto de **su voto de admisión** de esa empresa (nombre a la vista). **Persona nueva en una empresa miembro:** aviso a los ADMIN de su empresa (A-1, opción 2) | Escenario: fila de miembro creada sin voto → nadie le envuelve la CK. Escenario: alta de persona → aviso a los ADMIN | ADR-005 D-3; `add-trade-circles` |
 | T-13 | Retroceso de una fila de precio en el pedido directo | Comprobación de frescura en el navegador del proveedor: último `updated_at` que escribió por línea y círculo; si la copia del pedido es anterior, se marca (A-2) | Escenario: el servidor sirve la fila anterior → pedido marcado | ADR-005 D-9; `add-purchase-orders` |

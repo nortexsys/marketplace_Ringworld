@@ -67,6 +67,8 @@ desde el arranque es de documentos. Historia: `diario/rw-dia-02.md` y `diario/rw
    red y base sin medir (~4 min estimados a 5 Mbit/s), van a la fase 3 (`openspec/v1/medidas/MEDIDA-1.3-recifrado.md`).
 3. **ADR-003 §6 + §13.1: verificado contra las migraciones** (1-dic, `VERIFICACION-ADR003-1.4.md`): fundación
    ≈ 10–14 semanas con P-1..P-3 aceptadas (1-dic). Falta el catálogo: herramientas de Supabase desactivadas.
+   **Modelo de amenazas (1.5): borrador** (1-dic, `MODELO-AMENAZAS-1.5.md`): 54 amenazas, 27 altas; seis altas sin
+   control bloquean la puerta de la fase 1; esperan A-1..A-5 del PO.
 4. **Changes de OpenSpec**, en el orden del Portal: primero `add-trade-circles` (círculos, admisión,
    guardias en los seis puntos, pantalla de socios), después `add-purchase-orders` (D-9 con pedido directo,
    cuatro estados, devolución, adjuntos D-12, pantalla Pedidos, Panel, VERA solo con metadatos).

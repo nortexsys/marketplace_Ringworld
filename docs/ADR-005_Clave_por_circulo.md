@@ -284,7 +284,9 @@ Una migración aditiva, después de la de `add-trade-circles` y la de ADR-004.
 - **Empresa suspendida**: conserva la CK vigente; lo que se escriba durante la suspensión solo lo protege RLS. Si
   la suspensión acaba en `SALIDA`, rota por D-6.
 - **Integridad**: sin firmas, un socio que actúe de acuerdo con un servidor comprometido puede falsificar el
-  precio de otra empresa (D-9, Q-4). Un servidor solo, sin la CK, no puede: la AAD lo impide.
+  precio de otra empresa (D-9, Q-4). Un servidor solo, sin la CK, no puede **inventar** un precio: la AAD lo
+  impide. **Sí puede devolver un precio anterior** de la misma línea, círculo y versión, y el pedido directo lo
+  aceptaría (T-13 de `openspec/v1/MODELO-AMENAZAS-1.5.md`, 1-dic; corrige la v2 de este apartado).
 - **Metadatos en claro que ve el servidor**: qué líneas tienen precio en qué círculo, cuándo cambia cada precio
   (`updated_at`) y quién está en cada círculo. La magnitud del precio no, por el relleno de D-4.
 - **Pendientes**: los precios de una empresa siguen pendientes hasta que entre alguien de ella.

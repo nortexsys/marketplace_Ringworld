@@ -172,7 +172,8 @@ ADR-003 D-12 y T-41. **[nuevo]** en lo que D-12 dejaba al PRD:
 
 ## 10 · Preguntas para el PO
 
-Ninguna cambia un ADR aceptado. Cada una decide un escenario.
+Ninguna cambia un ADR aceptado. Cada una decide un escenario. **1-dic-2026: el PO acepta las siete como se recomendaban** («Acepto las siete»;
+`DECISIONES-V1.md`). Quedan cerradas.
 
 | # | Pregunta | Recomendación |
 |---|---|---|

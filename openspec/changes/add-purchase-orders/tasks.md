@@ -9,7 +9,8 @@ evalúan.** Va después de `add-trade-circles`: el pedido directo necesita su es
 - [x] 0.2 Escenarios de abuso del modelo 1.5 y del PLAN 2.3 que tocan este change: mapa en `design.md` §9.
 - [x] 0.3 `trazabilidad.csv` del change: una fila por escenario, con la amenaza en `nota`. Se fusiona con
       `openspec/v1/trazabilidad.csv` al archivar.
-- [ ] 0.4 Respuestas del PO a `design.md` §10 (Q-1..Q-7) y filas en `DECISIONES-V1.md`.
+- [x] 0.4 Respuestas del PO a `design.md` §10 (Q-1..Q-7) y fila en `DECISIONES-V1.md`: las siete aceptadas
+      como se recomendaban (1-dic-2026).
 - [x] 0.5 `openspec validate add-purchase-orders --strict` en verde (1-dic-2026).
 - [ ] 0.6 Diseño HTML de Pedidos, su ficha, el diálogo «Pedir» y el bloque del Panel, para el arnés (tarea 2.4).
       No toca los HTML aprobados (`CLAUDE.md` §1.3).

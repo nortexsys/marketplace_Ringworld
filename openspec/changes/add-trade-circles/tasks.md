@@ -19,7 +19,7 @@ evalúan.** Tallas del plan: S ≤ 2 días, M ≤ 1 semana, L > 1 semana. Estima
 
 ## 1. Base de datos (Opus 5.5, `xhigh` en RLS; a mano)
 Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CLAUDE.md` cabecera), catálogo.
-- [ ] 1.1 Aserto de `search_path` en `01_schema_smoke.sql` (T-21), en verde **antes** de la 0084.
+- [x] 1.1 Aserto de `search_path` en `01_schema_smoke.sql` (T-21), en verde **antes** de la 0084.
 - [ ] 1.2 `0084`: `org_kind`, `market_access` (heredadas `DISTRIBUIDOR` + permiso), `circles`, `circle_members`,
       admisiones, votos, expulsiones, `circle_subscriptions`, `app.circle_access()`, `app.partner_org_ids()`,
       `app.market_visible_org_ids()` y las RPC de §3 de `design.md`. Banco: `15_circulos.sql`.

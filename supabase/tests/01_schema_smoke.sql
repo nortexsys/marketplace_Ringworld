@@ -6843,4 +6843,56 @@ delete from public.members where org_id::text like 'b64000%';
 delete from auth.users where id::text like 'b64001%';
 delete from public.organizations where id::text like 'b64000%';
 
+-- -----------------------------------------------------------------------------
+-- T-21 · ninguna SECURITY DEFINER sin search_path fijado (MODELO-AMENAZAS-1.5 §6)
+-- -----------------------------------------------------------------------------
+-- Una DEFINER corre con los privilegios de su dueno, que salta RLS. Sin
+-- `set search_path` resuelve los nombres sin cualificar con el search_path de
+-- quien la llama, y un objeto plantado en pg_temp o en un esquema con CREATE la
+-- secuestra. Hasta aqui era convencion (0028, 0055); desde aqui es aserto de
+-- catalogo, asi que lo nuevo de add-trade-circles (0084 en adelante) no puede
+-- olvidarlo. Se excluyen las funciones que trae una extension: no son nuestras.
+-- pg_temp delante de los demas esquemas tambien se rechaza: anula el arreglo.
+do $$
+declare
+  sin_ruta   text;
+  temp_antes text;
+  n          int;
+begin
+  select count(*) into n
+    from pg_proc p join pg_namespace ns on ns.oid = p.pronamespace
+   where ns.nspname in ('app','public') and p.prosecdef;
+  assert n > 0, 'T-21: el ancla -- tiene que haber funciones security definer que revisar';
+
+  select string_agg(ns.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')', ', '
+                    order by ns.nspname, p.proname) into sin_ruta
+    from pg_proc p
+    join pg_namespace ns on ns.oid = p.pronamespace
+   where ns.nspname in ('app','public')
+     and p.prosecdef
+     and not exists (select 1 from pg_depend d
+                      where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')
+     and not exists (select 1 from unnest(coalesce(p.proconfig, '{}'::text[])) c
+                      where c like 'search\_path=%');
+
+  assert sin_ruta is null,
+    'T-21: estas funciones security definer no fijan search_path y se pueden secuestrar desde pg_temp: '
+    || coalesce(sin_ruta, '');
+
+  select string_agg(ns.nspname || '.' || p.proname, ', ' order by ns.nspname, p.proname) into temp_antes
+    from pg_proc p
+    join pg_namespace ns on ns.oid = p.pronamespace
+    cross join lateral unnest(p.proconfig) c
+   where ns.nspname in ('app','public')
+     and p.prosecdef
+     and c like 'search\_path=%'
+     and ltrim(substr(c, length('search_path=') + 1), ' "') like 'pg\_temp%';
+
+  assert temp_antes is null,
+    'T-21: estas funciones security definer ponen pg_temp el primero en su search_path: ' || coalesce(temp_antes, '');
+
+  raise notice 'OK · T-21: las % funciones security definer de app y public fijan search_path', n;
+end
+$$;
+
 select 'TODOS LOS ASSERTS PASAN' as resultado;

@@ -61,3 +61,9 @@ higiene heredada.
   - T-02 y T-12 son riesgo aceptado.
   - T-01, T-31, T-32, T-34 y T-48 tienen prueba en lo ya construido.
   - **T-23 y T-33 tienen control pero no aserto.** Pasan a la fase 3.
+
+## Corrección (2-dic, tarde)
+
+- El PO no había aprobado los HTML de v1. «Procede a cierre tal y como está todo» se leyó como aprobación y no lo era.
+- Se revoca en `DECISIONES-V1.md`; README de `ringworld-v1` y tareas 0.6 vuelven a «pendiente». La fase 2 sigue abierta.
+- La 1.1 de `add-trade-circles` (`23573b6`) se hizo antes de la puerta. Se deja: no construye nada contra los HTML.

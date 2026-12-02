@@ -13,7 +13,7 @@ evalúan.** Va después de `add-trade-circles`: el pedido directo necesita su es
       como se recomendaban (1-dic-2026).
 - [x] 0.5 `openspec validate add-purchase-orders --strict` en verde (1-dic-2026).
 - [x] 0.6 Diseño HTML de Pedidos, su ficha, el diálogo «Pedir» y el bloque del Panel, para el arnés (tarea 2.4).
-      Hecho el 1-dic-2026 en `openspec/design-gui/ringworld-v1/` (Opus 5.5); aprobado por el PO el 2-dic-2026 («procede a cierre tal y como está todo»).
+      Hecho el 1-dic-2026 en `openspec/design-gui/ringworld-v1/` (Opus 5.5); **pendiente de aprobación del PO** (la aprobación del 2-dic se dio por error y se revocó: `DECISIONES-V1.md`).
       No toca los HTML aprobados (`CLAUDE.md` §1.3).
 
 ## 1. Base de datos (Opus 5.5, `xhigh` en RLS; a mano)

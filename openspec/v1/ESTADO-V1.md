@@ -12,9 +12,9 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Días 7 y 8 de Ringworld · 1 y 2-dic-2026.** **Fase 2 del plan cerrada:** changes `add-trade-circles` y
-`add-purchase-orders` escritos, con sus preguntas respondidas por el PO; trazabilidad completa; HTML de v1
-aprobados; higiene heredada hecha. Historia: `diario/rw-dia-05.md`.
+**Días 7 y 8 de Ringworld · 1 y 2-dic-2026.** **Fase 2 del plan abierta: falta que el PO apruebe los HTML de v1.** Changes
+`add-trade-circles` y `add-purchase-orders` escritos, con sus preguntas respondidas por el PO; trazabilidad
+completa; higiene heredada hecha. La aprobación de los HTML se dio por error el 2-dic y se revocó (`DECISIONES-V1.md`). Historia: `diario/rw-dia-05.md`.
 
 ---
 
@@ -39,10 +39,10 @@ aprobados; higiene heredada hecha. Historia: `diario/rw-dia-05.md`.
 - **ADR aceptados**: ADR-003 v2.4, ADR-004 (hilos por círculo), ADR-005 (clave por círculo). Modelo de amenazas
   `MODELO-AMENAZAS-1.5.md` aceptado (1-dic); en v1 el E2EE no protege frente a un servidor que actúa (T-02).
 - **Changes abiertos, especificados y sin construir** (`openspec/changes/`):
-  - `add-trade-circles`: migraciones previstas `0084`–`0088`; tareas 0.x hechas, 1.1 en adelante pendientes.
+  - `add-trade-circles`: migraciones previstas `0084`–`0088`; tareas 0.x y 1.1 hechas, 1.2 en adelante pendientes.
   - `add-purchase-orders`: migraciones previstas `0089`–`0091`; banco `18_pedidos.sql`, `19_pedido_directo.sql`,
     `20_adjuntos_pedido.sql`.
-- **HTML de v1 aprobados** (PO, 2-dic) en `openspec/design-gui/ringworld-v1/`. Hay dos clases:
+- **HTML de v1 pendientes de aprobación del PO** en `openspec/design-gui/ringworld-v1/`; nadie construye contra ellos. Hay dos clases:
   - **pantallas nuevas**: SOC-01, INV-08, PED-01, PED-02;
   - **complementos `-C`**: INV-01-C, MSG-01-C, MSG-02-C, SRCH-01-C, PANEL-01-C.
 
@@ -54,8 +54,10 @@ aprobados; higiene heredada hecha. Historia: `diario/rw-dia-05.md`.
 
 ## 3 · Qué toca, en este orden
 
-1. **Fase 3, base de datos de `add-trade-circles`** (`tasks.md` §1):
-   - 1.1, el aserto de `search_path` en `01_schema_smoke.sql` (T-21), en verde **antes** de la `0084`.
+0. **Esperar la aprobación de los HTML de v1 por el PO**, que cierra la fase 2. **Hasta entonces no se avanza de fase**
+   (PO, 2-dic): el PO está haciendo preguntas sobre los changes; se responden con cita a la fuente.
+1. **Fase 3, base de datos de `add-trade-circles`** (`tasks.md` §1), solo tras el paso 0:
+   - 1.1 hecha (`23573b6`, aserto T-21 en verde con 83 DEFINER), adelantada a la puerta.
    - Después `0084` (círculos, `circle_members`, `market_access`), `0085` (guardias de visibilidad) y siguientes.
    - Antes de aplicar, comprobar que el destino es `ogdhyzgjjbbikjbkhxmu` o `troxminloxkjwihwfevs`; después,
      `app/scripts/paridad-migraciones.mjs`.
@@ -82,7 +84,7 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 - **El pedido es registro fiscal**: quien sale del círculo conserva sus pedidos; un acuerdo con pedido no se
   revierte hasta que el pedido se cancela (`add-purchase-orders` Q-1, Q-6; P-3).
 - **La pantalla del ámbito por usuario no entra en v1** (2.6, 1-dic).
-- **HTML de v1 aprobados tal como están, con las siete decisiones de forma de su `README.md`** (PO, 2-dic).
+- **HTML de v1 sin aprobar; la fase 2 sigue abierta** (PO, 2-dic, revoca la aprobación deducida ese mismo día).
 - **Ciberseguridad con Fable 5.2**; ADR-005 y el modelo de amenazas los repite en la fase 6.
 - **Coder DeepSeek-V4.1-Flash; tests que lo evalúan, Sonnet 5.5** (PO, 25-nov).
 - **Commits por `git-ops`**; un hook bloquea commit y push en el hilo principal.
@@ -92,6 +94,7 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | | Qué | Quién lo quita |
 |---|---|---|
 | 🟠 | **Herramientas de Supabase desactivadas** en los conectores: sin lectura de catálogo (`F-146`, `CLAUDE.md` §11.2.2) | PO, o paso de CI |
+| 🔴 | **HTML de v1 sin aprobar**: bloquea la fase 3 | PO |
 | 🟡 | **Fable 5.2 sin créditos**: la fase 6 lo necesita | PO |
 | 🟡 | T-23 y T-33 sin aserto (§3.2) | Agente, fase 3 |
 | 🟡 | Forma jurídica de la spin-off y cesión del código de la base | PO, con asesor legal |

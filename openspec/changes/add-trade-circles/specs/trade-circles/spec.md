@@ -406,3 +406,38 @@ ejecutable por `anon`.
 - THEN ninguna es legible ni ejecutable por `anon`
 - AND ninguna tabla de círculos, votos, suscripciones, claves o precios admite INSERT, UPDATE ni DELETE directo de
   `authenticated`: se escribe solo por RPC
+
+---
+
+### Requirement: circle-inventory-scope
+El sistema SHALL permitir al ADMIN de una empresa elegir, para cada círculo en el que está, si ese círculo ve todo
+su inventario (`TODO`, por defecto) o solo las líneas cuya referencia y marca tienen precio en la tarifa de ese
+círculo (`TARIFA`), pendientes incluidas; y SHALL permitirle ocultar todo su inventario al mercado. La misma línea
+SHALL poder verse en un círculo y no en otro. El control SHALL estar en la base, no solo en la pantalla.
+[Origen: PO, 2-dic-2026, Q-7; ADR-005 §14 E-5; `design.md` §5, §7]
+
+#### Scenario: por defecto el círculo lo ve todo
+- GIVEN Alpha en «Norte» sin cambiar el ajuste, y Beta socia en «Norte»
+- WHEN Beta busca una línea de Alpha sin precio en «Norte»
+- THEN la encuentra, sin precio
+
+#### Scenario: en modo tarifa solo ve lo que tiene precio
+- GIVEN Alpha con «Sur» en `TARIFA` y 6205-2RS SKF en la tarifa de «Sur», y Delta socia de Alpha solo en «Sur»
+- WHEN Delta busca líneas de Alpha por la pantalla, por VERA o por un SELECT directo
+- THEN encuentra 6205-2RS SKF y ninguna línea de Alpha que no esté en la tarifa de «Sur»
+
+#### Scenario: la misma línea, dos audiencias de círculo
+- GIVEN Alpha con «Norte» en `TODO` y «Sur» en `TARIFA`, y una línea sin precio en «Sur»
+- WHEN la buscan Beta, socia solo en «Norte», y Delta, socia solo en «Sur»
+- THEN Beta la encuentra y Delta no
+
+#### Scenario: el mercado no ve mi inventario
+- GIVEN Alpha con «el mercado no ve mi inventario» activado
+- WHEN Épsilon, del mercado y sin círculo con Alpha, busca sus líneas
+- THEN no encuentra ninguna
+- AND las socias de Alpha las siguen viendo según el ajuste de cada círculo
+
+#### Scenario: solo el ADMIN lo cambia
+- GIVEN un miembro de Alpha que no es ADMIN, o un miembro de Beta
+- WHEN intenta cambiar el ajuste de Alpha en un círculo o el del mercado, por RPC o directamente
+- THEN la base lo rechaza

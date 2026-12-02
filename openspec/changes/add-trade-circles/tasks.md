@@ -22,15 +22,18 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
 - [x] 1.1 Aserto de `search_path` en `01_schema_smoke.sql` (T-21), en verde **antes** de la 0084.
 - [ ] 1.2 `0084`: `org_kind`, `market_access` (heredadas `DISTRIBUIDOR` + permiso), `circles`, `circle_members`,
       admisiones, votos, expulsiones, `circle_subscriptions`, `app.circle_access()`, `app.partner_org_ids()`,
-      `app.market_visible_org_ids()` y las RPC de §3 de `design.md`. Banco: `15_circulos.sql`.
-- [ ] 1.3 `0085`: guardias de visibilidad (inventario y `can_view_inventory_of`, `partners_only`, Directorio,
+      `app.partner_circle_scopes()`, `app.market_visible_org_ids()`, `circle_members.inventory_scope`,
+      `organizations.market_inventory_hidden` (Q-7, 2-dic) y las RPC de §3 de `design.md`. Banco: `15_circulos.sql`.
+- [ ] 1.3 `0085`: guardias de visibilidad (inventario y `can_view_inventory_of`, `partners_only`,
+      `market_inventory_hidden`, `inventory_scope = TODO`; la rama `TARIFA` llega en la 1.6, con `circle_prices`; Directorio,
       `org_public_keys`, `thread_public_keys`, favoritos, watchers). Banco: `15_circulos.sql` y los heredados en
       verde sin cambios (I-C6).
 - [ ] 1.4 `0086`: ADR-004 (`threads.circle_id`, unicidad, inmutabilidad, cuatro sitios, seis entradas,
       etiqueta, límite de 25). Banco: `16_hilos_por_circulo.sql` (I-C1..I-C5).
 - [ ] 1.5 `0087`: invitación de terceros (`CIRCLE_INVITE`, `origin_circle_id`).
-- [ ] 1.6 `0088`: ADR-005 (claves, envolturas, precios, rotación, trigger de salida, 90 días en `pg_cron`).
-      Banco: `17_precio_por_circulo.sql` (I-K2, I-K5, I-K7, I-K9, I-K10, I-K11).
+- [ ] 1.6 `0088`: ADR-005 con su enmienda §14 (claves, envolturas, tarifas `circle_prices` por referencia y marca,
+      rotación, trigger de salida, 90 días en `pg_cron`) y la rama `TARIFA` de `inventory_scope` en la visibilidad.
+      Banco: `17_precio_por_circulo.sql` (I-K2, I-K5, I-K7, I-K9, I-K10, I-K11) y `15_circulos.sql`.
 - [ ] 1.7 Privilegios de todo lo nuevo en `06_privilegios_asserts.sql` (T-22).
 - [ ] 1.8 Medida de ADR-004 §9 (p95 de la lista de hilos con 10 círculos) sobre `ogdhyzgjjbbikjbkhxmu`.
 
@@ -48,7 +51,9 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
 ## 4. Pantallas (Coder DeepSeek-V4.1-Flash por el arnés; revisión a mano en commit aparte)
 - [ ] 4.1 Socios.
 - [ ] 4.2 Lista de hilos con ámbito y selector de ámbito en el hilo.
-- [ ] 4.3 Precio por círculo e interruptor «solo socios» en Inventario; columnas por círculo en la importación.
+- [ ] 4.3 Tarifas en INV-08 (columna por círculo, fichero por círculo, copia con ajuste), precio por círculo en la
+      ficha de la línea, interruptor «solo socios», audiencia de cada círculo y del mercado; la importación de stock
+      y el correo descartan el precio (`design.md` §7).
 - [ ] 4.4 Registro: tipo de empresa e invitación de círculo; panel del operador: permiso de mercado y cobro de
       círculos.
 - [ ] 4.5 Métricas del arnés en `harness-metrics.csv` por pantalla.

@@ -71,7 +71,8 @@ customer_order_number?)`, `SECURITY DEFINER`. Comprueba, sin descifrar (ADR-005 
 
 1. El miembro tiene escritura en el círculo (`app.circle_access(circle_id, 'write')`, `add-trade-circles`).
 2. El círculo está `ACTIVO`, las dos empresas `ACTIVA` y al día, y la línea es de la otra empresa y está publicada.
-3. Existe fila vigente en `inventory_line_circle_prices` para `(line_id, circle_id)` y los cuatro campos de la copia
+3. Existe fila vigente en `circle_prices` para `(proveedora, circle_id, part_key, brand_key)` de la línea pedida
+   (ADR-005 §14, E-1 y E-7) y los cuatro campos de la copia
    son **idénticos** a ella (T-11).
 4. `price_row_key_version` es la vigente y `key_rotation_pending = false` (I-K11).
 5. Las dos empresas tienen derecho de precio (ADR-005 D-5).
@@ -86,9 +87,13 @@ opcional de quien pide. Transporte y plazo van vacíos: son condiciones del prov
 
 **Comprobación del proveedor** (ADR-005 D-9, I-K8). El navegador del proveedor descifra la copia de la fila con su
 CK de esa versión y el precio del pedido con su clave, y compara. **Frescura** (T-13, A-2): al escribir un precio,
-el navegador del proveedor guarda en IndexedDB, por miembro, `(line_id, circle_id) → updated_at`; si la copia es
+el navegador del proveedor guarda en IndexedDB, por miembro, `(part_key, brand_key, circle_id) → updated_at` (ADR-005 §14, E-7); si la copia es
 anterior a ese valor y al pedido, marca. Sin registro (dispositivo nuevo), lo dice en la ficha. Límite aceptado en
 ADR-005 D-9 y Q-4: un socio de acuerdo con un servidor comprometido pasa las dos comprobaciones.
+
+**Varios círculos con la misma proveedora** (ADR-005 §14, E-6; PO, 2-dic, opción a): quien comparte varios círculos
+con ella ve un precio por círculo y elige en cuál pide; el pedido lleva ese `circle_id` y copia la fila de ese
+círculo.
 
 **Stock.** La base no compara cantidad con stock (§10 Q-5): `quantity > 0` y entero.
 

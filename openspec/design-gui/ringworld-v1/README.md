@@ -45,7 +45,7 @@ ni las etiquetas «Nuevo».
 | HTML | Pantalla | Escenarios que dibuja |
 |---|---|---|
 | `SOC-01 · Socios v1.0` | Socios: círculos, empresas con su estado y pago, votaciones, invitaciones, avisos y entrega de clave | `trade-circles/partners-screen#1..#3`; `circle-formation`, `circle-admission`, `circle-exit`, `third-party-invitation`; `circle-pricing/circle-key-pending#1`, `#2` |
-| `INV-08 · Precios para socios v1.0` | El precio que la empresa cobra en cada uno de sus círculos (una columna por círculo bajo «Precio para socios»), con su estado; «solo socios»; renovación de clave en curso; importación de precios | `circle-pricing/circle-price-entry#1`, `#2`; `circle-price-reencryption`; `trade-circles/partners-only-lines` |
+| `INV-08 · Precios para socios v1.0` | La tarifa de cada círculo, por referencia y marca (una columna por círculo bajo «Precio para socios»), con su estado y las referencias en tarifa sin stock; qué ve del inventario el mercado y cada círculo; «solo socios»; renovación de clave en curso; importar tarifa (columna por círculo o fichero por círculo, añadir o reemplazar) y copiar de otro círculo con un ajuste. **Rehecha el 2-dic** (Q-7, ADR-005 §14) | `circle-pricing/circle-price-entry#1`, `#2`, `#5`, `#6`; `circle-price-storage#7`, `#8`; `circle-price-reencryption`; `trade-circles/partners-only-lines`; `trade-circles/circle-inventory-scope` |
 | `PED-01 · Pedidos v1.0` | Pedidos: Soy cliente y Soy proveedor, filtros, buscador, orden por precio, aviso de lo nuevo, marca del proveedor | `purchase-orders/orders-screen#1..#4`, `#6`; `vera-orders#1`, `#2` |
 | `PED-02 · Ficha del pedido v1.0` | Ficha: datos, números, acciones según papel y estado, adjuntos, historial, marcas, cancelar y devolución | `purchase-orders/orders-screen#5`; `order-numbers`; `order-states`; `order-attachments`; `order-events#4`; `direct-order-supplier-check#1`, `#4` |
 
@@ -53,7 +53,7 @@ ni las etiquetas «Nuevo».
 
 | HTML | Base aprobada | Qué añade | Escenarios |
 |---|---|---|---|
-| `INV-01-C · Complemento de Inventario v1.0` | `INV-01 · INV v1.0` | Botón «Precios para socios» que abre INV-08 | `circle-pricing/circle-price-entry#1` |
+| `INV-01-C · Complemento de Inventario v1.0` | `INV-01 · INV v1.0` | Botón «Precios para socios» que abre INV-08; la subida de stock descarta el precio y lo dice | `circle-pricing/circle-price-entry#1`, `#7` |
 | `MSG-01-C · Complemento de Hilos v1.0` | `MSG-01 · MSG v1.0` | Etiqueta de ámbito por hilo, filtro por ámbito, «Solo lectura» | `trade-circles/circle-thread-scope#1`; `circle-thread-access` |
 | `MSG-02-C · Complemento del hilo v1.0` | `MSG-02 · MSG v1.0` | Selector de ámbito, aviso de solo lectura, ámbito en la ayuda del campo | `trade-circles/circle-thread-scope#1`; `circle-thread-access`; `messaging-and-negotiation/single-thread-model#4` |
 | `SRCH-01-C · Complemento de busqueda Pedir v1.0` | `SRCH-01 · SRCH v1.0` | Columna «Precio de socio», «Pedir» con su diálogo, elección de círculo al consultar una línea «solo socios» | `purchase-orders/direct-order-entry#1..#3`; `circle-pricing` («Sin precio en este círculo», «Precio pendiente de actualizar»); `trade-circles/circle-thread-scope#3` |

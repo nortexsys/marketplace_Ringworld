@@ -36,7 +36,8 @@ completa; higiene heredada hecha. La aprobación de los HTML se dio por error el
 - **Infraestructura de Bearingworld, reutilizada** (PO, 28-nov): Supabase de producción `troxminloxkjwihwfevs`,
   de e2e `ogdhyzgjjbbikjbkhxmu`; Vercel equipo `rin-world-io`, proyecto `ringworld`. `RINGWORLD_INFRA=lista`.
 - **Documento rector: «Portal de socios habituales»** (PO, 24-nov).
-- **ADR aceptados**: ADR-003 v2.4, ADR-004 (hilos por círculo), ADR-005 (clave por círculo). Modelo de amenazas
+- **ADR aceptados**: ADR-003 v2.4, ADR-004 (hilos por círculo), ADR-005 (clave por círculo; **enmendado el 2-dic, §14**:
+  un stock y una tarifa por círculo atada a referencia y marca, `circle_prices`; Q-7 de `add-trade-circles`). Modelo de amenazas
   `MODELO-AMENAZAS-1.5.md` aceptado (1-dic); en v1 el E2EE no protege frente a un servidor que actúa (T-02).
 - **Changes abiertos, especificados y sin construir** (`openspec/changes/`):
   - `add-trade-circles`: migraciones previstas `0084`–`0088`; tareas 0.x y 1.1 hechas, 1.2 en adelante pendientes.
@@ -101,6 +102,10 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | 🟡 | `F-286` punto 2 sigue abierto | Agente |
 
 ## 6 · Lo que este fichero NO sabe
+
+- **Si la enmienda §14 de ADR-005 aguanta una revisión de seguridad**: la escribió Opus en el hilo principal, sin
+  revisión aparte. Va a Fable 5.2 (fase 6).
+- **Cuánto cuesta la visibilidad con `inventory_scope = TARIFA`** sobre 500.000 líneas: sin medir (tarea 1.8).
 
 - **Si el arnés sabe trabajar con complementos `-C`**: recibir dos HTML (base y complemento) solo tiene el
   precedente de `MSG-HILO-PESTANAS` y `MSG-03-FORM`. Con las pantallas de v1 no se ha probado.

@@ -66,7 +66,7 @@ la copia de la fila de precio que presenta el cliente es idéntica byte a byte a
 clave es la vigente, no hay rotación pendiente y las dos empresas tienen derecho de precio en el círculo. El pedido
 SHALL guardar esa copia y su propio precio cifrado con su propia clave, y no SHALL cambiar si el inventario cambia
 después.
-[Origen: Portal, 23-nov; ADR-003 §13.1; ADR-005 D-9, I-K6, I-K11; MODELO-AMENAZAS-1.5 T-11, T-35]
+[Origen: Portal, 23-nov; ADR-003 §13.1; ADR-005 D-9, §14 E-6 y E-7, I-K6, I-K11; MODELO-AMENAZAS-1.5 T-11, T-35]
 
 #### Scenario: pedido directo
 - GIVEN Alpha y Beta, empresas `ACTIVA` y al día en el círculo C `ACTIVO`, y una línea publicada de Beta con
@@ -109,6 +109,12 @@ después.
 - WHEN Beta cambia después el precio de la línea en C, o el círculo rota su clave, o Beta borra la línea
 - THEN el pedido conserva su copia de la fila y su precio
 - AND sigue mostrándose igual a las dos partes
+
+#### Scenario: socia en dos círculos pide en uno, al precio de ese
+- GIVEN Alpha socia de Beta en «Norte» y en «Sur», y una línea de Beta a 4,85 EUR en «Norte» y a 4,61 EUR en «Sur»
+- WHEN un miembro de Alpha la pide en «Norte»
+- THEN el pedido nace con ámbito «Norte» y la copia de la fila de tarifa de «Norte»
+- AND la base rechaza la petición si presenta la fila de «Sur» con el círculo «Norte»
 
 ---
 

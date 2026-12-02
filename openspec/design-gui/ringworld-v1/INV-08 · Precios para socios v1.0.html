@@ -162,11 +162,22 @@ tr.clic{cursor:pointer}
 .price-none{font-size:12px;color:#9BA4B0}
 th.grupo{text-align:center;border-bottom:1px solid #E5E7EB;color:#8A6A2E;background:rgba(184,146,74,.06)}
 th.sub{background:rgba(184,146,74,.06)}
-.edit-row{display:grid;grid-template-columns:1fr 160px 110px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F3F4F6}
+.edit-row{display:grid;grid-template-columns:minmax(0,1fr) 140px 90px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F3F4F6}
 .edit-row:last-child{border-bottom:none}
-.edit-circ{font-size:13px;color:#1B2537;font-weight:500;display:flex;gap:8px;align-items:center}
+.edit-circ{font-size:13px;color:#1B2537;font-weight:500;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;min-width:0}
 .breadcrumb{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6B7A99;margin-bottom:10px}
 .breadcrumb a{color:#2563EB;cursor:pointer}
+.aud-card{background:#fff;border:1px solid #E5E7EB;border-radius:6px;padding:14px 18px;margin-bottom:16px}
+.aud-t{font-family:'Montserrat',sans-serif;font-weight:600;font-size:13px;color:#1B2537;margin-bottom:4px}
+.aud-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #F3F4F6;font-size:13px;color:#374151}
+.aud-row:last-of-type{border-bottom:none}
+.aud-name{display:flex;align-items:center;gap:8px;min-width:170px;font-weight:500;color:#1B2537}
+.aud-row .seg{margin-left:auto}
+.seg{display:inline-flex;border:1px solid #D1D5DB;border-radius:4px;overflow:hidden}
+.seg button{padding:6px 12px;font-family:inherit;font-size:12px;font-weight:500;background:#fff;border:none;border-right:1px solid #D1D5DB;color:#6B7A99;cursor:pointer}
+.seg button:last-child{border-right:none}
+.seg button.act{background:#1B2537;color:#fff}
+.adj{display:grid;grid-template-columns:1fr 1fr 110px;gap:10px;align-items:end}
 </style>
 </head>
 <body>
@@ -187,11 +198,20 @@ th.sub{background:rgba(184,146,74,.06)}
 <div class="breadcrumb"><a>Inventario</a> <span>/</span> Precios para socios</div>
 <div class="pg-eyebrow">Inventario</div>
 <div class="pg-title">Precios para socios</div>
-<div class="pg-sub">Aquí pones el precio que cobras a las empresas de cada uno de tus círculos. Hay una columna por cada círculo al que pertenece tu empresa, y cada precio solo lo ven las empresas de ese círculo. Se cifra en tu navegador: Bearingworld.io no lo ve. El resto del mercado ve la línea sin precio, como hoy.</div>
+<div class="pg-sub">Aquí pones la tarifa de cada uno de tus círculos: un precio por referencia y marca, que solo ven las empresas de ese círculo. El precio no va en tu fichero de stock: aunque recargues el stock cada día o una referencia se quede sin existencias, la tarifa se conserva. Se cifra en tu navegador: Bearingworld.io no lo ve. El resto del mercado ve tus líneas sin precio, como hoy.</div>
 <div class="notice"><i class="ti ti-refresh"></i><div>El círculo «Centro» está renovando su clave. Hasta que termine no se pueden escribir precios en «Centro».</div></div>
+
+<div class="aud-card">
+  <div class="aud-t">Qué ve cada uno de tu inventario</div>
+  <div class="aud-row"><div class="aud-name"><i class="ti ti-world" style="color:#6B7A99"></i>Mercado</div><span class="hint">Las líneas «Solo socios» nunca salen en el mercado.</span><div class="seg"><button class="act" onclick="seg(this)">Todo menos «Solo socios»</button><button onclick="seg(this)">Nada</button></div></div>
+  <div class="aud-row"><div class="aud-name"><i class="ti ti-circles" style="color:#B8924A"></i>Círculo Norte</div><div class="seg"><button class="act" onclick="seg(this)">Todo mi inventario</button><button onclick="seg(this)">Solo lo de su tarifa</button></div></div>
+  <div class="aud-row"><div class="aud-name"><i class="ti ti-circles" style="color:#B8924A"></i>Círculo Centro</div><div class="seg"><button onclick="seg(this)">Todo mi inventario</button><button class="act" onclick="seg(this)">Solo lo de su tarifa</button></div></div>
+  <div class="hint" style="margin-top:6px">Solo el administrador de tu empresa cambia estos ajustes.</div>
+</div>
+
 <div class="table-toolbar">
-  <div class="chips"><button class="chip act" onclick="chip(this)">Todas</button><button class="chip" onclick="chip(this)">Solo socios</button><button class="chip" onclick="chip(this)">Sin precio en algún círculo</button></div>
-  <div class="tbar-right"><div class="srch"><input placeholder="Referencia o marca"><i class="ti ti-x borrar"></i><i class="ti ti-search lupa"></i></div><button class="btn-pri"><i class="ti ti-upload"></i>Importar precios</button></div>
+  <div class="chips"><button class="chip act" onclick="chip(this)">Todas</button><button class="chip" onclick="chip(this)">Solo socios</button><button class="chip" onclick="chip(this)">Sin precio en algún círculo</button><button class="chip" onclick="chip(this)">En tarifa, sin stock</button></div>
+  <div class="tbar-right"><div class="srch"><input placeholder="Referencia o marca"><i class="ti ti-x borrar"></i><i class="ti ti-search lupa"></i></div><button class="btn-sec" onclick="openM('mCopiar')"><i class="ti ti-copy"></i>Copiar de otro círculo</button><button class="btn-pri" onclick="openM('mImportar')"><i class="ti ti-upload"></i>Importar tarifa</button></div>
 </div>
 <div class="tbl-card"><table>
 <thead>
@@ -201,18 +221,40 @@ th.sub{background:rgba(184,146,74,.06)}
 <tbody>
 <tr><td class="ref-code">6205-2RS</td><td><span class="badge brand">SKF</span></td><td class="num">120</td><td><span class="badge ok">Publicada</span></td><td><button class="toggle" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price">4,85 EUR</span> <i class="ti ti-lock lock"></i></td><td class="num"><span class="badge warn">Pendiente</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Editar</button></td></tr>
 <tr><td class="ref-code">NU 2210 ECP</td><td><span class="badge brand">SKF</span></td><td class="num">8</td><td><span class="badge ok">Publicada</span></td><td><button class="toggle on" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price">148,20 EUR</span> <i class="ti ti-lock lock"></i></td><td class="num"><span class="price-none">Sin precio</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Editar</button></td></tr>
+<tr><td class="ref-code">6206-2Z</td><td><span class="badge brand">SKF</span></td><td class="num">0</td><td><span class="badge neu">Sin stock</span></td><td></td><td class="num"><span class="price">5,10 EUR</span> <i class="ti ti-lock lock"></i></td><td class="num"><span class="price">4,85 EUR</span> <i class="ti ti-lock lock"></i></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Editar</button></td></tr>
 <tr><td class="ref-code">32210</td><td><span class="badge brand">Timken</span></td><td class="num">35</td><td><span class="badge neu">Borrador</span></td><td><button class="toggle" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price-none">Sin precio</span></td><td class="num"><span class="price-none">Sin precio</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Editar</button></td></tr>
 </tbody></table></div>
-<div class="hint" style="margin-top:10px">«Solo socios»: la línea no aparece al resto del mercado. «Pendiente»: el precio espera a que el círculo termine de renovar su clave. Importar precios: un fichero con una columna «Precio · Norte», «Precio · Centro»… por cada círculo. El correo de ingestión descarta cualquier columna de precio.</div>
+<div class="hint" style="margin-top:10px">El precio va por referencia y marca: vale para todos tus almacenes y se conserva aunque la referencia se quede sin stock («En tarifa, sin stock»). «Solo socios»: la línea no aparece al resto del mercado. «Pendiente»: el precio espera a que el círculo termine de renovar su clave. Una empresa que comparte varios círculos contigo ve el precio de cada uno y elige en cuál pide. El fichero de stock y el correo de ingestión descartan cualquier columna de precio.</div>
 
 <div class="modal-overlay" id="mPrecio"><div class="modal">
   <div class="modal-title">Precios para socios de 6205-2RS · SKF</div>
-  <div class="modal-body">Un precio por círculo. Se cifra en tu navegador antes de salir; Bearingworld.io no lo ve.</div>
+  <div class="modal-body">Un precio por círculo, para esta referencia y marca en todos tus almacenes. Se cifra en tu navegador antes de salir; Bearingworld.io no lo ve.</div>
   <div class="edit-row"><div class="edit-circ"><i class="ti ti-circles" style="color:#B8924A"></i>Círculo Norte</div><input class="inp" placeholder="0,00"><select class="inp"><option>EUR</option><option>USD</option></select></div>
   <div class="edit-row"><div class="edit-circ"><i class="ti ti-circles" style="color:#B8924A"></i>Círculo Centro <span class="badge warn">Precio pendiente de actualizar</span></div><input class="inp" placeholder="0,00" disabled><select class="inp" disabled><option>EUR</option></select></div>
   <div class="hint" style="margin-top:10px">Déjalo vacío para no mostrar precio en ese círculo: sus empresas verán «Sin precio en este círculo».</div>
   <div class="modal-actions"><button class="btn-sec" onclick="closeM('mPrecio')">Cancelar</button><button class="btn-pri">Guardar precios</button></div>
 </div></div>
+
+<div class="modal-overlay" id="mImportar"><div class="modal">
+  <div class="modal-title">Importar tarifa</div>
+  <div class="modal-body">Un fichero con «Referencia», «Marca» y precio. No lleva cantidades: el stock se carga en Inventario.</div>
+  <div class="field"><div class="radio-opt checked" onclick="radio(this)"><i class="ti ti-columns"></i>Una columna por círculo («Precio · Norte», «Precio · Centro»)</div><div class="radio-opt" onclick="radio(this)"><i class="ti ti-file"></i>Un fichero para un solo círculo<select class="inp" style="width:130px;margin-left:auto;padding:5px 8px"><option>Norte</option><option>Centro</option></select></div></div>
+  <div class="field"><div class="radio-opt checked" onclick="radio(this)">Añadir y actualizar: lo que no viene en el fichero se queda como está</div><div class="radio-opt" onclick="radio(this)">Reemplazar la tarifa: lo que no viene en el fichero se queda sin precio en ese círculo</div></div>
+  <div class="hint">Una columna de precio sin círculo no se acepta: no hay precio de mercado.</div>
+  <div class="modal-actions"><button class="btn-sec" onclick="closeM('mImportar')">Cancelar</button><button class="btn-pri"><i class="ti ti-upload"></i>Elegir fichero</button></div>
+</div></div>
+
+<div class="modal-overlay" id="mCopiar"><div class="modal">
+  <div class="modal-title">Copiar de otro círculo</div>
+  <div class="modal-body">Tu navegador lee la tarifa de origen, aplica el ajuste y la cifra para el círculo de destino.</div>
+  <div class="adj field"><div><div class="hint">Origen</div><select class="inp"><option>Norte</option></select></div><div><div class="hint">Destino</div><select class="inp"><option>Centro</option></select></div><div><div class="hint">Ajuste</div><input class="inp" value="−5 %"></div></div>
+  <div class="hint">Bearingworld.io no guarda el ajuste: si lo hiciera, sabría cómo se relacionan tus precios de los dos círculos. Este navegador lo recuerda y te lo ofrecerá cuando vuelvas a importar «Norte». En otro ordenador no lo recordará.</div>
+  <div class="modal-actions"><button class="btn-sec" onclick="closeM('mCopiar')">Cancelar</button><button class="btn-pri">Copiar a «Centro»</button></div>
+</div></div>
+<script>
+function seg(b){[...b.parentNode.children].forEach(x=>x.classList.remove('act'));b.classList.add('act')}
+function radio(o){[...o.parentNode.children].forEach(x=>x.classList.remove('checked'));o.classList.add('checked')}
+</script>
 
     </main>
     <aside class="bwvera" id="vera">

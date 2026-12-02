@@ -107,17 +107,20 @@ dejarlo pendiente.
 ---
 
 ### Requirement: circle-price-storage
-El sistema SHALL guardar el precio de una línea en un círculo como una fila por línea y círculo, cifrada en el
+El sistema SHALL guardar el precio de un círculo como una fila de tarifa por empresa, círculo, referencia
+normalizada (`part_key`) y marca normalizada (`brand_key`), sin atarla a una línea de inventario, cifrada en el
 navegador con AES-256-GCM, IV de 12 bytes al azar, la subclave de la empresa dueña derivada de la CK, un texto en
-claro rellenado a 64 bytes y la AAD `"ringworld/circle-price/v1" ‖ line_id ‖ circle_id ‖ owner_org_id ‖ key_version ‖
-updated_at`. La base SHALL fijar `updated_at` y `updated_by_member_id`, SHALL exigir la versión vigente y SHALL
+claro rellenado a 64 bytes y la AAD `"ringworld/circle-price/v2" ‖ SHA-256(part_key ‖ 0x00 ‖ brand_key) ‖ circle_id ‖
+owner_org_id ‖ key_version ‖ updated_at`. Una línea SHALL mostrar en cada círculo el precio de la fila de su
+referencia y marca. Borrar o reemplazar líneas SHALL no tocar la tarifa. La base SHALL fijar `updated_at` y `updated_by_member_id`, SHALL exigir la versión vigente y SHALL
 rechazar la escritura con la rotación pendiente. Solo la empresa dueña SHALL escribir sus precios. Sin fila, la línea
 SHALL verse sin precio.
-[Origen: ADR-005 D-4, D-10; A-4; I-K4, I-K5, I-K11; T-16, T-17, T-25, T-42]
+[Origen: ADR-005 D-4, D-10, §14 E-1..E-3; A-4; I-K4, I-K5, I-K11; T-16, T-17, T-25, T-42; `design.md` §7, §10 Q-7]
 
 #### Scenario: precio atado a su contexto
-- GIVEN un precio cifrado de una línea de Alpha en «Norte»
-- WHEN se intenta descifrar cambiando la línea, el círculo, la empresa, la versión o la marca de tiempo de la AAD
+- GIVEN un precio cifrado de Alpha en «Norte» para 6205-2RS SKF
+- WHEN se intenta descifrar cambiando la referencia o la marca, el círculo, la empresa, la versión o la marca de
+  tiempo de la AAD
 - THEN el descifrado falla (I-K4)
 
 #### Scenario: la longitud no dice la magnitud
@@ -147,6 +150,16 @@ SHALL verse sin precio.
 - WHEN Beta la ve
 - THEN se muestra «Sin precio en este círculo» y no admite pedido directo
 
+#### Scenario: el precio sobrevive a la recarga del stock
+- GIVEN Alpha con 6205-2RS SKF a 4,85 EUR en la tarifa de «Norte»
+- WHEN un día la importa en «Reemplazo total» sin esa referencia, y al día siguiente vuelve a traerla
+- THEN la línea nueva se ve en «Norte» a 4,85 EUR sin volver a cargar el precio
+
+#### Scenario: dos almacenes, un precio
+- GIVEN Alpha con 6205-2RS SKF en un almacén de España y otro de Portugal, y un precio en «Norte»
+- WHEN Beta, socia en «Norte», ve las dos líneas
+- THEN las dos muestran el mismo precio de «Norte»
+
 ---
 
 ### Requirement: circle-price-rights
@@ -168,13 +181,13 @@ envolturas SHALL entrar en la publicación de Realtime.
 
 #### Scenario: ninguna vía sin derecho
 - GIVEN un miembro de una empresa en cada estado sin derecho de ADR-005 D-5
-- WHEN pide `inventory_line_circle_prices`, `circle_key_wraps`, `circle_public_keys` o `circle_key_pending` por
+- WHEN pide `circle_prices`, `circle_key_wraps`, `circle_public_keys` o `circle_key_pending` por
   SELECT, RPC o vista
 - THEN no obtiene ninguna fila (I-K7)
 
 #### Scenario: fuera de Realtime
 - GIVEN la publicación de Realtime
-- THEN no contiene `inventory_line_circle_prices` ni `circle_key_wraps`
+- THEN no contiene `circle_prices` ni `circle_key_wraps`
 
 ---
 
@@ -235,32 +248,73 @@ cifrado con una versión no vigente SHALL mostrarse como «pendiente» y SHALL n
 ---
 
 ### Requirement: circle-price-entry
-El sistema SHALL permitir cargar el precio de una línea para cada círculo en el que la empresa tenga derecho de
-precio, en la ficha de la línea y en la importación con una columna por círculo, cifrado en el navegador antes de
-salir. La ingestión por correo SHALL descartar cualquier columna de precio. El servidor SHALL no recibir nunca un
-precio en claro ni una CK.
-[Origen: ADR-003 §13.1, §13.3; ADR-003 D-5; ADR-005 D-4; I-K1; T-44; `design.md` §7, §10 Q-4]
+El sistema SHALL separar la carga del stock de la carga de la tarifa de cada círculo. El stock (por la web, la
+importación de Excel o el correo) SHALL no llevar precio: cualquier columna de precio SHALL descartarse y el resumen
+SHALL decirlo. La tarifa de un círculo SHALL cargarse en INV-08, solo en el navegador, de tres formas: un fichero con
+una columna por círculo, un fichero por círculo, o una copia de otro círculo con un ajuste porcentual; y también
+desde la ficha de una línea. Todo precio SHALL cifrarse en el navegador antes de salir. La regla de un ajuste SHALL
+no guardarse en el servidor. El servidor SHALL no recibir nunca un precio en claro ni una CK.
+[Origen: ADR-003 §13.1, §13.3; ADR-003 D-5; ADR-005 D-4, §14 E-4; I-K1; T-44; `design.md` §7, §10 Q-4, Q-7]
 
 #### Scenario: precio en la ficha de la línea
 - GIVEN un miembro de Alpha socia en «Norte» y «Sur»
 - WHEN abre una línea en Inventario
 - THEN ve un precio por círculo, cada uno con su estado: con precio, sin precio o pendiente
-- AND puede escribir uno distinto en cada círculo
+- AND puede escribir uno distinto en cada círculo, que se guarda en la tarifa de esa referencia y marca
 
 #### Scenario: importación con una columna por círculo
-- GIVEN un fichero con las columnas «Precio · Norte» y «Precio · Sur»
-- WHEN Alpha lo importa
+- GIVEN un fichero de tarifa con las columnas «Referencia», «Marca», «Precio · Norte» y «Precio · Sur»
+- WHEN Alpha lo importa en INV-08
 - THEN cada precio se cifra en el navegador para su círculo
 - AND una columna de precio sin círculo se rechaza con el motivo: no hay precio de mercado
 
 #### Scenario: el correo no trae precios
 - GIVEN un correo de inventario de Alpha con un Excel que lleva una columna de precio
 - WHEN lo procesa la ingestión por correo
-- THEN las líneas se cargan sin precio y el resumen dice que la columna de precio se ha descartado
+- THEN las líneas se cargan sin precio y el resumen dice que la columna de precio se ha descartado y que el precio
+  se carga en «Precios para socios»
 
 #### Scenario: el servidor no ve el precio
 - GIVEN cualquier flujo de este requirement
 - THEN ninguna llamada a Supabase lleva un importe en claro ni los bytes de una CK (I-K1)
+
+#### Scenario: un fichero por círculo
+- GIVEN Alpha con un fichero de precios para «Sur» con «Referencia», «Marca» y «Precio»
+- WHEN lo importa en INV-08 eligiendo «Sur» y «reemplazar la tarifa de este círculo»
+- THEN la tarifa de «Sur» queda exactamente con esas referencias
+- AND la de «Norte» no cambia
+
+#### Scenario: copiar de otro círculo con un ajuste
+- GIVEN la tarifa de «Norte» de Alpha con 6205-2RS SKF a 4,85 EUR
+- WHEN un miembro de Alpha copia «Norte» a «Sur» con un ajuste de −5 %
+- THEN «Sur» queda con 6205-2RS SKF a 4,61 EUR, calculado y cifrado en su navegador
+- AND ninguna llamada a Supabase lleva el porcentaje ni la relación entre los dos círculos
+- AND al reimportar «Norte» desde el mismo navegador, la pantalla ofrece aplicar de nuevo el ajuste a «Sur»
+
+#### Scenario: el fichero de stock no lleva precio
+- GIVEN un fichero de stock de Alpha con una columna «Precio»
+- WHEN lo importa en Inventario
+- THEN las líneas se cargan, la columna de precio se descarta y el resumen remite a «Precios para socios»
+- AND la tarifa de ningún círculo cambia
+
+---
+
+### Requirement: circle-price-multi-circle
+El sistema SHALL mostrar a una empresa que comparte varios círculos con el proveedor un precio por cada uno de
+esos círculos, cada uno con el nombre de su círculo, y el pedido directo SHALL aplicar el precio del círculo en el
+que se hace. Ningún precio SHALL ocultarse ni sustituirse por otro de referencia.
+[Origen: ADR-005 §14 E-6; PO, 2-dic-2026, opción a; `design.md` §7, §10 Q-7]
+
+#### Scenario: socia en dos círculos ve dos precios
+- GIVEN Alpha con 6205-2RS SKF a 4,85 EUR en «Norte» y a 4,61 EUR en «Sur», y Beta socia de Alpha en los dos
+- WHEN Beta ve la línea
+- THEN ve «Norte · 4,85 EUR» y «Sur · 4,61 EUR»
+
+#### Scenario: socia en un solo círculo ve solo el suyo
+- GIVEN la misma tarifa y Gamma socia de Alpha solo en «Norte»
+- WHEN Gamma ve la línea
+- THEN ve solo «Norte · 4,85 EUR»
+- AND no obtiene la fila de «Sur» por ninguna vía (I-K7)
 
 ---
 

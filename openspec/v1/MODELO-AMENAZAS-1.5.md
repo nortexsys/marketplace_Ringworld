@@ -21,7 +21,7 @@
 
 | Activo | Dónde vive | Quién debe poder leerlo | Plano |
 |---|---|---|---|
-| Precio de inventario por círculo | `inventory_line_circle_prices` (ADR-005 D-4; no existe aún). `inventory_lines.unit_price_ciphertext` no se usa (`0044:36`) | Miembros activos de empresas con derecho de precio en ese círculo (ADR-005 D-5) | Cifrado (AES-256-GCM, AAD, relleno a 64 bytes) |
+| Precio de inventario por círculo | `circle_prices`, por referencia y marca (ADR-005 D-4 y §14, enmienda del 2-dic; no existe aún). `inventory_lines.unit_price_ciphertext` no se usa (`0044:36`) | Miembros activos de empresas con derecho de precio en ese círculo (ADR-005 D-5) | Cifrado (AES-256-GCM, AAD, relleno a 64 bytes) |
 | Precio, transporte y plazo de ofertas y pedidos | `thread_items.content_ciphertext` (`0003`); pedido: tabla propia (ADR-003 D-9; no existe) | Participantes, ADMIN de las dos empresas, y en el primer entrante toda la receptora (ADR-002 Q-1) | Cifrado (CEK por elemento) |
 | Cantidad, referencia, marca | `thread_items` y pedido | Mismos que arriba **y el servidor y VERA** | **Claro** (ADR-002 D-3) |
 | Nº de pedido, nº de envío, nº de devolución, estado | Pedido (ADR-003 D-9, P-1) | Las dos partes, el servidor, VERA | **Claro** (decidido, P-1) |

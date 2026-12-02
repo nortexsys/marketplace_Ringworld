@@ -20,9 +20,11 @@ catálogo de la base (herramientas de Supabase desactivadas, `F-146`): los punte
 | `organizations.org_kind` | `DISTRIBUIDOR` u `OTRA` | Portal, «Qué implican las decisiones» |
 | `organizations.market_access` | Permiso de mercado: `true` para distribuidoras; para `OTRA`, solo si lo concede el operador | Portal; ADR-003 §13.1 |
 | `inventory_lines.partners_only` | Interruptor «solo socios», `false` por defecto | ADR-003 §13.3 |
+| `organizations.market_inventory_hidden` | «El mercado no ve mi inventario», `false` por defecto; lo cambia el ADMIN. Equivale a marcar «solo socios» todas las líneas | **[nuevo, 2-dic]**, §5 |
+| `circle_members.inventory_scope` | Qué ve ese círculo de mi inventario: `TODO` (por defecto) o `TARIFA` (solo las referencias con precio en su tarifa); lo cambia el ADMIN de mi empresa | **[nuevo, 2-dic]**, §5 |
 | `registration_requests.origin_circle_id`, `invited_by_org_id`; propósito nuevo `CIRCLE_INVITE` en `access_tokens` | Invitación de terceros | VERIFICACION 1.4 (`0028:87`, `0040:54`, `0041:95`) |
 | `threads.circle_id` | Ámbito del hilo, inmutable | ADR-004 D-1, D-2 |
-| `circle_keys`, `circle_key_wraps`, `inventory_line_circle_prices` | Clave y precio por círculo | ADR-005 D-1, D-2, D-4 |
+| `circle_keys`, `circle_key_wraps`, `circle_prices` | Clave y tarifa por círculo; el precio va por referencia y marca, no por línea | ADR-005 D-1, D-2, D-4, §14 |
 
 Funciones: `app.circle_access()` con tres listas (lectura, escritura, precio; ADR-004 D-4, ADR-005 D-5),
 `app.partner_org_ids()`, `app.market_visible_org_ids()` **[nuevo]**, y las RPC de §3 y de ADR-005 §6. Todas las
@@ -109,7 +111,11 @@ El tipo de empresa lo declara el formulario y lo confirma el operador; una `OTRA
   permiso de mercado; si no, ninguna.
 - **Inventario** (`app.visible_inventory_owner_ids()`, `0064`, `0069`, y `can_view_inventory_of`, que el banco
   compara con ella, VERIFICACION 1.4): una línea se ve si es mía; o si su dueña está en mi mercado visible, la línea
-  no es `partners_only` y no me excluye INV-07; o si su dueña es mi socia. **INV-07 no se aplica entre socias**
+  no es `partners_only`, la dueña no tiene `market_inventory_hidden` y no me excluye INV-07; o si comparto con su
+  dueña un círculo en el que las dos somos socias y, en ese círculo, la dueña tiene `inventory_scope = TODO` o hay
+  fila de tarifa `(dueña, círculo, part_key, brand_key)` de esa línea, pendiente incluida **[nuevo, 2-dic]**. Para eso
+  `app.partner_org_ids()` tiene una hermana por círculo, `app.partner_circle_scopes()` → `(org_id, circle_id,
+  inventory_scope)`, también una vez por consulta. Su coste sobre 500.000 líneas se mide con la tarea 1.8. **INV-07 no se aplica entre socias**
   (PO, 1-dic-2026, §10 Q-2): la lista negra es del mercado.
 - **Directorio** (`organizations_select_approved`): mi empresa, mi mercado visible, mis socias y las contrapartes de
   hilos que ya puedo leer (si no, la lista de hilos pierde nombres; Portal, punto 2).
@@ -127,20 +133,38 @@ permiso; 25 al día solo en mercado), D-7 (etiqueta por ámbito), D-8 (VERA), D-
 también se muestra en solo lectura con los textos «Círculo suspendido», «Tu empresa está suspendida en este
 círculo» o «Círculo disuelto», según la fila de D-3 que aplique **[nuevo, solo texto]**.
 
-## 7 · Precio por círculo
+## 7 · Precio por círculo: un stock y una tarifa por círculo
 
-ADR-005 entero, sin redecidir. Lo que este change añade es la **entrada** del precio, que ADR-003 §13.2 dejó «para
-el design del change»:
+ADR-005 entero, con su enmienda del 2-dic (§14). Lo que este change añade es la **entrada** del precio, que ADR-003
+§13.2 dejó «para el design del change». **[nuevo, 2-dic, PO]**: el stock y el precio se cargan por separado,
+porque cambian a ritmos distintos y viajan por canales distintos.
 
-- **Inventario**: en la ficha de una línea, un precio por cada círculo `ACTIVO` en el que mi empresa tenga derecho de
-  precio, con su estado (con precio, sin precio, pendiente). **[nuevo]**
-- **Importación** (`0044`): una columna opcional por círculo, «Precio · <nombre del círculo>», mapeada como las
-  demás; la línea se escribe primero y los precios después, cifrados en el navegador (ADR-005 D-4). Una columna de
-  precio sin círculo no se acepta: no hay precio de mercado (ADR-005 D-4). **[nuevo, §10 Q-4]**
-- **Correo** (`0057`): la ingestión por correo **descarta** cualquier columna de precio y lo dice en el resumen
-  (T-44; ADR-003 D-5: el precio solo viaja por el canal del cliente).
+| | Qué es | Cada cuánto | Por dónde |
+|---|---|---|---|
+| **Stock** | Referencia, marca, cantidad, almacén. **Sin precio** | A diario | Web, Excel (`0044`), correo (`0057`), puente |
+| **Tarifa de un círculo** | Referencia, marca y precio, cifrado para ese círculo | Cuando cambian los precios | Solo navegador (o el puente, cuando exista) |
+| **Audiencia** | Qué ve el mercado y qué ve cada círculo (§5) | Casi nunca | Ajustes del ADMIN |
+
+- **Los tres casos del PO, con el mismo flujo.** Solo mercado: el stock, como hoy. Solo círculos: el stock y una
+  tarifa por círculo, si quiere precio. Mercado y círculos: lo mismo; el mercado ve la línea sin precio y cada
+  círculo con el de su tarifa. **Nunca un inventario por audiencia**: el stock es uno y una unidad no se vende dos
+  veces.
+- **Tarifas en INV-08** (pantalla propia). Tres formas de cargarlas (ADR-005 §14, E-4): un fichero con una columna
+  por círculo («Precio · Norte», «Precio · Sur»), un fichero por círculo, o «copiar de otro círculo con un ajuste»
+  (por ejemplo −5 %), que calcula el navegador y cuya regla se recuerda solo en ese navegador. Al importar se elige
+  «añadir y actualizar» o «reemplazar la tarifa de este círculo». Una columna de precio sin círculo se rechaza: no
+  hay precio de mercado (ADR-005 D-4). La ficha de una línea en Inventario muestra el precio de cada círculo y deja
+  editarlo, y lo que escribe va a la tarifa de esa referencia y marca.
+- **La tarifa sobrevive al stock.** Se ata a `(part_key, brand_key)`, no a la línea: una referencia que se queda un
+  día sin existencias, o que está en dos almacenes, conserva y comparte su precio (ADR-005 §14, E-1). INV-08 muestra
+  también las referencias de una tarifa sin stock, marcadas «Sin stock».
+- **Importación de stock** (`0044`) y **correo** (`0057`): descartan cualquier columna de precio y lo dicen en el
+  resumen, indicando que el precio se carga en «Precios para socios» (T-44; ADR-003 D-5).
+- **Quien comparte varios círculos con el proveedor ve un precio por círculo**, cada uno con el nombre de su
+  círculo, y el pedido directo aplica el del círculo en el que se hace (ADR-005 §14, E-6; PO, 2-dic, opción a).
 - **Rotación y recifrado en segundo plano**: un *worker*, reanudable por `key_version`, con el aviso «Actualizando
-  los precios del círculo X: n de m». Umbral de ADR-005 §10, ya medido en navegador (MEDIDA-1.3).
+  los precios del círculo X: n de m». Ahora recifra filas de tarifa, no de línea. Umbral de ADR-005 §10, ya medido en
+  navegador (MEDIDA-1.3).
 
 ## 8 · Lo que exige el método
 
@@ -150,7 +174,7 @@ el design del change»:
 - **Privilegios**: cada tabla y función nueva entra en `06_privilegios_asserts.sql` (reglas A–G, T-22). Ninguna RPC
   ejecutable por `anon`.
 - **Escrituras solo por RPC** en `circles`, `circle_members`, admisiones, votos, suscripciones, `circle_key_wraps`
-  e `inventory_line_circle_prices`: sin políticas de INSERT/UPDATE/DELETE para `authenticated`.
+  y `circle_prices`: sin políticas de INSERT/UPDATE/DELETE para `authenticated`.
 - **Banco SQL nuevo** `supabase/tests/15_circulos.sql`, `16_hilos_por_circulo.sql`, `17_precio_por_circulo.sql`,
   con las invariantes I-C1..I-C6 y I-K2, I-K3 (parte SQL), I-K5, I-K7, I-K9, I-K10, I-K11.
 - **Vitest**: I-K1, I-K3 (parte de cliente), I-K4, I-K8 (con `add-purchase-orders`), I-K12, el relleno (T-42).
@@ -185,13 +209,14 @@ completo, escenario a escenario, está en `trazabilidad.csv` de este change (col
 
 Ninguna cambia un ADR aceptado. Cada una decide un escenario. **1-dic-2026: el PO acepta Q-1, Q-3, Q-4, Q-5 y Q-6
 como se recomendaban** («a todas ok menos la Q2»; `DECISIONES-V1.md`). **Q-2, también aceptada el mismo día** («Opción A»):
-INV-07 no se aplica entre socias. Las seis quedan cerradas.
+INV-07 no se aplica entre socias. Las seis quedan cerradas. **Q-7**, planteada y cerrada por el PO el 2-dic, enmienda ADR-005 (§14).
 
 | # | Pregunta | Recomendación |
 |---|---|---|
 | Q-1 | Una empresa **sin permiso de mercado** (no distribuidora): ¿ve el mercado aunque el mercado no la vea a ella? ¿Entra en el **foro**? | **No ve el mercado ni entra en el foro.** «Solo en círculos» (23-nov) leído entero. El foro nombra a la empresa autora: dejarla escribir la haría visible a todo el mercado |
 | Q-2 | Entre **socias**, ¿se aplica la lista de exclusión de INV-07? | **No.** INV-07 es del mercado; dentro del círculo la unanimidad ya decidió quién ve a quién. Si una empresa quiere ocultar una línea a un socio, la deja sin precio o fuera del círculo saliendo de él |
 | Q-3 | ¿Puede el círculo **expulsar** a una empresa? | **Sí, por unanimidad de las demás**, con el mismo mecanismo que la admisión. Sin ella, un socio desleal obliga al resto a disolver y volver a formar el círculo |
-| Q-4 | **Varios precios en la importación**: ¿una columna por círculo, o un precio base más excepciones? Y el interruptor «solo socios», ¿vale para todos los círculos del proveedor o para círculos concretos? | **Una columna por círculo** (lo que la pantalla ya muestra) y **«solo socios» para todos sus círculos** en v1. Por círculo concreto se puede añadir después sin cambiar el esquema de precios |
+| Q-4 | **Varios precios en la importación**: ¿una columna por círculo, o un precio base más excepciones? Y el interruptor «solo socios», ¿vale para todos los círculos del proveedor o para círculos concretos? | **Una columna por círculo** (lo que la pantalla ya muestra) y **«solo socios» para todos sus círculos** en v1. Por círculo concreto se puede añadir después sin cambiar el esquema de precios. **Ampliada por Q-7 (2-dic)**: la columna por círculo va en el fichero de tarifa, no en el de stock, y lo que ve cada círculo se elige con `inventory_scope` |
 | Q-5 | **Cobro del complemento**: ¿el operador confirma el pago a mano, como hoy en el mercado (`manual-payment-confirmation`), con un año de vigencia por empresa y círculo? | **Sí**, el mismo flujo manual del panel de cobros, sobre la tabla nueva. El importe es política de pricing, fuera de este change |
 | Q-6 | Un círculo que no llega a formarse, ¿**caduca**? | **Sí, a los 30 días** en `FORMANDOSE`, para no dejar invitaciones vivas sin fin |
+| Q-7 | **(2-dic.)** Una empresa en el mercado y en varios círculos, ¿carga un inventario por audiencia? Y quien comparte varios círculos con el proveedor, ¿qué precio ve? | **Cerrada, 2-dic, PO** («en todo de acuerdo pues, la opcion a) es la mejor»): un stock y una tarifa por círculo atada a referencia y marca (§7, ADR-005 §14); audiencia por círculo (`TODO` o `TARIFA`) y del mercado (§5); quien comparte varios círculos ve un precio por círculo y pide dentro de uno (opción a) |

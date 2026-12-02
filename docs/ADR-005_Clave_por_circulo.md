@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | **ACEPTADO** — 30-nov-2026, PO: las cinco preguntas de la v1 («Acepto las cinco») y, tras la revisión de seguridad (§12), Q-4 reformulada y Q-6 nueva («Acepto las dos»). **Medida 1.3 hecha el 30-nov** (§10): el navegador recifra 500.000 precios en 15 s; quedan la red y la base, que se miden en la fase 3. Fable 5.2 repite la revisión en la fase 6. **1-dic**: D-3, D-4, D-9 y §8 recogen las respuestas del PO al modelo de amenazas (A-1, A-2, A-4) |
+| **Estado** | **ACEPTADO** — 30-nov-2026, PO: las cinco preguntas de la v1 («Acepto las cinco») y, tras la revisión de seguridad (§12), Q-4 reformulada y Q-6 nueva («Acepto las dos»). **Medida 1.3 hecha el 30-nov** (§10): el navegador recifra 500.000 precios en 15 s; quedan la red y la base, que se miden en la fase 3. Fable 5.2 repite la revisión en la fase 6. **1-dic**: D-3, D-4, D-9 y §8 recogen las respuestas del PO al modelo de amenazas (A-1, A-2, A-4) **Enmendado el 2-dic-2026 (§14, PO): el precio pasa de la línea a una tarifa por círculo, atada a referencia y marca.** |
 | **Decide** | Álvaro (PO) |
 | **Prepara** | Dirección Técnica (Opus 5.5; `CLAUDE.md` §3: criptografía, esfuerzo `xhigh`) |
 | **Revisión de seguridad** | **Opus 5.5**, en un agente aparte que no escribió el ADR, el 30-nov. Se hizo con Opus porque Fable 5.2 no tenía créditos de uso. **Fable 5.2 la repite en la fase 6** (PO, 30-nov, `DECISIONES-V1.md`) |
@@ -128,6 +128,10 @@ Cada **miembro activo de cada empresa con derecho de precio** (D-5), ADMIN y EDI
 
 ### D-4 · El precio, una fila por línea y círculo
 
+> **Enmendada el 2-dic-2026 (§14).** La fila ya no es por línea sino por **empresa, círculo, referencia y marca**
+> (tabla `circle_prices`), sin clave foránea a la línea ni borrado en cascada, y la AAD cambia `line_id` por el
+> resumen de referencia y marca. Lo demás de D-4 sigue en pie. Donde abajo dice «línea», léase §14.
+
 `inventory_line_circle_prices(line_id, circle_id, owner_org_id, key_version, price_ciphertext, price_iv,
 updated_at, updated_by_member_id)`, clave primaria `(line_id, circle_id)`, clave foránea `(circle_id, key_version) → circle_keys`.
 
@@ -225,7 +229,7 @@ marcado **«El precio no coincide con tu inventario»**. Un cambio de precio pos
 un pedido honrado.
 
 **Frescura** (T-13; PO, 1-dic, A-2): el navegador del proveedor guarda el último `updated_at` que escribió por
-línea y círculo. Si la copia del pedido es anterior a ese valor y al pedido, sale marcado **«El pedido usa un
+referencia, marca y círculo (§14, E-7). Si la copia del pedido es anterior a ese valor y al pedido, sale marcado **«El pedido usa un
 precio anterior al vigente»**. Así un servidor que sirva una fila vieja no pasa sin aviso. Límite: lo guarda el
 navegador; en un dispositivo nuevo o con la caché borrada no hay con qué comparar.
 
@@ -250,7 +254,7 @@ porque lee con su sesión.
 
 ### D-12 · Realtime
 
-`inventory_line_circle_prices` y `circle_key_wraps` **no entran** en la publicación de Realtime (`0011`). El
+`circle_prices` (§14) y `circle_key_wraps` **no entran** en la publicación de Realtime (`0011`). El
 navegador las pide al iniciar sesión y al abrir el inventario. Si algún día entran, I-K7 se prueba también por
 Realtime.
 
@@ -263,7 +267,7 @@ Una migración aditiva, después de la de `add-trade-circles` y la de ADR-004.
 | `circles` | `+ key_version int not null default 0`, `+ key_rotation_pending boolean not null default false` |
 | `circle_keys` | Nueva, con `key_commitment` (D-1) |
 | `circle_key_wraps` | Nueva; INSERT solo por RPC; DELETE solo por `reject_circle_wrap`, de la propia (D-2) |
-| `inventory_line_circle_prices` | Nueva, con FK a `circle_keys` y borrado en cascada con la línea (D-4) |
+| `circle_prices` | Nueva, con FK a `circle_keys`, **sin** FK a `inventory_lines` ni borrado en cascada (§14, E-1, E-3) |
 | `app.circle_access()` | + lista de precio (D-5) |
 | `circle_public_keys`, `circle_key_pending` | Nuevas, `security definer`, `search_path` fijado, guarda de derecho de precio de quien llama |
 | `wrap_circle_key`, `rotate_circle_key`, `reject_circle_wrap`, `write_circle_price`, `reencrypt_circle_prices` | Nuevas RPC con las guardias de D-2, D-4 y D-6 |
@@ -278,7 +282,7 @@ Una migración aditiva, después de la de `add-trade-circles` y la de ADR-004.
 | I-K1 | El servidor no recibe nunca una CK ni un precio en claro | Vitest: espía sobre las llamadas a Supabase |
 | I-K2 | Solo recibe envoltura quien tiene derecho de precio en ese momento | Banco SQL: las RPC rechazan destinatarios `SALIDA`, suspendidos, no miembros o inactivos |
 | I-K3 | Tras la salida de una empresa, nada escrito o recifrado después es legible con las claves que tuvo | Vitest + banco SQL: tres empresas, salida, rotación, recifrado |
-| I-K4 | Un precio no se descifra fuera de su línea, círculo, empresa, versión o marca de tiempo | Vitest: cambiar cualquiera de los seis campos de la AAD hace fallar el descifrado |
+| I-K4 | Un precio no se descifra fuera de su referencia y marca, círculo, empresa, versión o marca de tiempo (§14, E-2) | Vitest: cambiar cualquiera de los seis campos de la AAD hace fallar el descifrado |
 | I-K5 | Nadie escribe, recifra ni borra el precio de otra empresa | Banco SQL, como miembro de otra empresa del mismo círculo |
 | I-K6 | Un precio pendiente no admite pedido directo | Banco SQL |
 | I-K7 | Sin derecho de precio no se obtiene ninguna fila de precios, envolturas, públicas ni pendientes, por ninguna vía | Banco SQL con los estados de D-5, también por `circle_public_keys` y `circle_key_pending` |
@@ -371,3 +375,89 @@ Diez hallazgos contra la v1 de este ADR, comprobados contra el código. Lo que s
 2. ~~Tarea 1.3~~ (30-nov): navegador dentro del umbral; red y base, en la fase 3.
 3. Con el ADR aceptado: escenarios de §7 en `add-trade-circles`, junto con los de ADR-004 §6.
 4. Fase 6: Fable 5.2 repite la revisión de seguridad sobre el ADR y su implementación.
+
+---
+
+## 14 · Enmienda del 2-dic-2026: tarifa por círculo (PO)
+
+**Por qué.** El PO planteó el caso de una empresa en el mercado y en dos círculos que carga su inventario
+(2-dic). Con D-4 tal como estaba, el precio iba atado a `line_id`, y eso falla en el uso normal:
+
+- La importación en «Reemplazo total» pasa a `DELETED` lo que no viene en el fichero (`0046:95`) y, si la referencia
+  vuelve otro día, **inserta una línea nueva** con otro `id` (`0046:124`). Con un stock diario, **cualquier
+  referencia que se quede un día sin existencias pierde sus precios de círculo**.
+- La misma referencia en dos almacenes (dos `location_country`) son dos líneas: el precio se teclearía dos veces,
+  cuando una tarifa B2B va por referencia.
+- El stock cambia a diario y viaja por cualquier canal, correo incluido; el precio cambia poco y solo puede viajar
+  cifrado desde el navegador o el puente (ADR-003 D-5). Atarlos a la misma fila obliga a cargarlos juntos.
+
+**Decisión del PO** (2-dic, «en todo de acuerdo pues, la opcion a) es la mejor, procede con los cambios»): **un
+solo stock y una tarifa por círculo**. Nunca un inventario por audiencia.
+
+### E-1 · La fila de precio es de la tarifa, no de la línea
+
+`circle_prices(owner_org_id, circle_id, part_key, brand_key, key_version, price_ciphertext, price_iv, updated_at,
+updated_by_member_id)`, clave primaria `(owner_org_id, circle_id, part_key, brand_key)`, clave foránea
+`(circle_id, key_version) → circle_keys`.
+
+- `part_key` es la clave normalizada de la referencia, la misma función que `inventory_lines.part_key`
+  (`0073`–`0075`, F-254). `brand_key` es `upper(btrim(brand))`, la comparación de marca de la importación
+  (`0046:101`).
+- Una línea muestra, en cada círculo, el precio de la fila `(dueña, círculo, part_key, brand_key)`. Todas las
+  líneas de esa referencia y marca, en cualquier almacén, comparten precio en ese círculo.
+- Lo demás de D-4 no cambia: subclave de empresa, AES-256-GCM, IV al azar, relleno a 64 bytes, `updated_at` y
+  autor puestos por la base, versión vigente obligatoria y escritura rechazada con la rotación pendiente.
+- **Metadato nuevo que ve el servidor**: qué referencias tiene una empresa en la tarifa de un círculo aunque no
+  tenga stock. Es de la misma clase que lo que ya veía (qué líneas tienen precio, D-4): referencia y marca van en
+  claro en el inventario. Se acepta.
+
+### E-2 · AAD
+
+`"ringworld/circle-price/v2" ‖ SHA-256(part_key ‖ 0x00 ‖ brand_key) (32) ‖ circle_id (16) ‖ owner_org_id (16) ‖
+key_version (u32be) ‖ updated_at (i64be, microsegundos)`. La etiqueta sube a `v2` porque cambia la forma. Siguen
+siendo seis campos (I-K4): un precio no se puede mover a otra referencia, otra marca, otro círculo ni otra
+empresa sin que falle el descifrado.
+
+### E-3 · Borrado
+
+Borrar o reemplazar una línea **no toca** la tarifa. Una fila de tarifa se borra:
+
+- cuando la borra su empresa (RPC, una a una, o «reemplazar la tarifa de este círculo» al importar);
+- al salir la empresa del círculo (D-6, paso 2, sin cambios).
+
+Los pedidos siguen guardando su copia (D-9).
+
+### E-4 · Cargar la tarifa: tres formas, todas en el navegador
+
+1. **Un fichero con una columna por círculo** («Precio · Norte», «Precio · Sur»).
+2. **Un fichero por círculo**, como la lista de precios por cliente que exportan los ERP.
+3. **Copiar de otro círculo con un ajuste** («Sur = Norte − 5 %»): el navegador descifra el origen, aplica el
+   ajuste, cifra con la clave del destino y escribe. **La regla no se guarda en el servidor**: en claro revelaría la
+   relación entre los precios de dos círculos; cifrada con la CK del destino revelaría el precio del origen a
+   empresas que no están en él. El navegador la guarda **en local** (IndexedDB, por miembro) y, al reimportar el
+   origen, ofrece «¿Aplicar también a Sur con −5 %?». **Límite**: otro dispositivo, o la caché borrada, no la
+   recuerda; la pantalla lo dice.
+
+El fichero de stock **no** lleva precio. El correo sigue descartando cualquier columna de precio (ADR-003 D-5).
+
+### E-5 · Audiencia por círculo
+
+No es criptografía: lo decide `add-trade-circles` (`design.md` §5). Aquí solo consta que el modo «solo lo que está
+en su tarifa» usa la **existencia** de la fila de E-1, que el servidor ya ve, y no revela nada nuevo.
+
+### E-6 · Quien comparte varios círculos con el proveedor ve todos sus precios (opción a)
+
+Tiene la CK de cada círculo, así que ve un precio por círculo, cada uno con el nombre de su círculo. El pedido
+directo se hace **dentro de un círculo** y aplica el precio de ese círculo. No se esconde ninguno ni se fuerza
+uno de referencia: el proveedor sabe con quién comparte cada círculo y fija cada tarifa sabiéndolo (PO, 2-dic,
+opción a).
+
+### E-7 · Pedido directo
+
+D-9 no cambia salvo la fila que se copia: la de `circle_prices` para `(proveedora, círculo, part_key, brand_key)`
+de la línea pedida. La frescura del proveedor se guarda por `(part_key, brand_key, circle_id)`.
+
+### Lo que esta enmienda no ha tenido
+
+**Revisión de seguridad aparte.** La v1 de este ADR la tuvo (§12); esta enmienda la ha escrito Opus 5.5 en el hilo
+principal. Va a la revisión de Fable 5.2 de la fase 6, junto con el resto del ADR.

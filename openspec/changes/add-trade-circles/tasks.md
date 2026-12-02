@@ -51,7 +51,8 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
 ## 4. Pantallas (Coder DeepSeek-V4.1-Flash por el arnés; revisión a mano en commit aparte)
 - [ ] 4.1 Socios.
 - [ ] 4.2 Lista de hilos con ámbito y selector de ámbito en el hilo.
-- [ ] 4.3 Tarifas en INV-08 (columna por círculo, fichero por círculo, copia con ajuste), precio por círculo en la
+- [ ] 4.3 Tarifas en INV-08 (resumen por círculo y tabla vacía con buscador; importar por columna o fichero por
+      círculo; descargar), precio por círculo en la
       ficha de la línea, interruptor «solo socios», audiencia de cada círculo y del mercado; la importación de stock
       y el correo descartan el precio (`design.md` §7).
 - [ ] 4.4 Registro: tipo de empresa e invitación de círculo; panel del operador: permiso de mercado y cobro de

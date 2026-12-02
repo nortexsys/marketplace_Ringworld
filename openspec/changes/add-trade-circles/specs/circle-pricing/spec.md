@@ -250,10 +250,11 @@ cifrado con una versión no vigente SHALL mostrarse como «pendiente» y SHALL n
 ### Requirement: circle-price-entry
 El sistema SHALL separar la carga del stock de la carga de la tarifa de cada círculo. El stock (por la web, la
 importación de Excel o el correo) SHALL no llevar precio: cualquier columna de precio SHALL descartarse y el resumen
-SHALL decirlo. La tarifa de un círculo SHALL cargarse en INV-08, solo en el navegador, de tres formas: un fichero con
-una columna por círculo, un fichero por círculo, o una copia de otro círculo con un ajuste porcentual; y también
-desde la ficha de una línea. Todo precio SHALL cifrarse en el navegador antes de salir. La regla de un ajuste SHALL
-no guardarse en el servidor. El servidor SHALL no recibir nunca un precio en claro ni una CK.
+SHALL decirlo. La tarifa de un círculo SHALL cargarse en INV-08, solo en el navegador, con un fichero con una
+columna por círculo o con un fichero por círculo, y también desde la ficha de una línea; y SHALL poder descargarse
+con el mismo formato, descifrada en el navegador. Todo precio SHALL cifrarse en el navegador antes de salir. INV-08
+SHALL abrir con un resumen por círculo hecho solo con metadatos y sin filas, y SHALL mostrar y descifrar filas solo
+al buscar o al elegir un filtro. El servidor SHALL no recibir nunca un precio en claro ni una CK.
 [Origen: ADR-003 §13.1, §13.3; ADR-003 D-5; ADR-005 D-4, §14 E-4; I-K1; T-44; `design.md` §7, §10 Q-4, Q-7]
 
 #### Scenario: precio en la ficha de la línea
@@ -284,18 +285,25 @@ no guardarse en el servidor. El servidor SHALL no recibir nunca un precio en cla
 - THEN la tarifa de «Sur» queda exactamente con esas referencias
 - AND la de «Norte» no cambia
 
-#### Scenario: copiar de otro círculo con un ajuste
-- GIVEN la tarifa de «Norte» de Alpha con 6205-2RS SKF a 4,85 EUR
-- WHEN un miembro de Alpha copia «Norte» a «Sur» con un ajuste de −5 %
-- THEN «Sur» queda con 6205-2RS SKF a 4,61 EUR, calculado y cifrado en su navegador
-- AND ninguna llamada a Supabase lleva el porcentaje ni la relación entre los dos círculos
-- AND al reimportar «Norte» desde el mismo navegador, la pantalla ofrece aplicar de nuevo el ajuste a «Sur»
+#### Scenario: descargar la tarifa
+- GIVEN Alpha con tarifa en «Norte» y en «Sur»
+- WHEN un miembro de Alpha descarga la tarifa de los dos círculos
+- THEN obtiene un fichero con «Referencia», «Marca», «Precio · Norte» y «Precio · Sur», generado en su navegador
+- AND al importarlo sin cambios en «añadir y actualizar», ningún precio cambia
+- AND ninguna llamada a Supabase lleva un importe en claro (I-K1)
 
 #### Scenario: el fichero de stock no lleva precio
 - GIVEN un fichero de stock de Alpha con una columna «Precio»
 - WHEN lo importa en Inventario
 - THEN las líneas se cargan, la columna de precio se descarta y el resumen remite a «Precios para socios»
 - AND la tarifa de ningún círculo cambia
+
+#### Scenario: la pantalla abre con el resumen y sin filas
+- GIVEN Alpha con 12.480 precios en «Norte» y una tarifa pendiente de recifrar en «Centro»
+- WHEN un miembro de Alpha abre INV-08
+- THEN ve por círculo cuántos precios tiene, cuántos pendientes, cuántos en tarifa sin stock y la última carga
+- AND la tabla está vacía y no se ha descifrado ningún precio
+- AND al buscar una referencia aparecen sus filas con el precio de cada círculo
 
 ---
 

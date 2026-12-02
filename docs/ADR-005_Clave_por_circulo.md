@@ -427,18 +427,20 @@ Borrar o reemplazar una línea **no toca** la tarifa. Una fila de tarifa se borr
 
 Los pedidos siguen guardando su copia (D-9).
 
-### E-4 · Cargar la tarifa: tres formas, todas en el navegador
+### E-4 · Cargar y descargar la tarifa, siempre en el navegador
 
 1. **Un fichero con una columna por círculo** («Precio · Norte», «Precio · Sur»).
 2. **Un fichero por círculo**, como la lista de precios por cliente que exportan los ERP.
-3. **Copiar de otro círculo con un ajuste** («Sur = Norte − 5 %»): el navegador descifra el origen, aplica el
-   ajuste, cifra con la clave del destino y escribe. **La regla no se guarda en el servidor**: en claro revelaría la
-   relación entre los precios de dos círculos; cifrada con la CK del destino revelaría el precio del origen a
-   empresas que no están en él. El navegador la guarda **en local** (IndexedDB, por miembro) y, al reimportar el
-   origen, ofrece «¿Aplicar también a Sur con −5 %?». **Límite**: otro dispositivo, o la caché borrada, no la
-   recuerda; la pantalla lo dice.
+3. **Descargar la tarifa** de un círculo, o de todos con una columna por círculo: el navegador descifra las filas
+   de su empresa y genera el fichero en local, con el mismo formato que se importa. Ningún importe en claro sale
+   hacia el servidor (I-K1). Así se corrige en Excel lo que ya está cargado.
 
-El fichero de stock **no** lleva precio. El correo sigue descartando cualquier columna de precio (ADR-003 D-5).
+Al importar se elige «añadir y actualizar» o «reemplazar la tarifa de este círculo». El fichero de stock **no**
+lleva precio. El correo sigue descartando cualquier columna de precio (ADR-003 D-5).
+
+> **Retirado el 2-dic (PO, «Sí, aplícalos»): «copiar de otro círculo con un ajuste».** La regla no podía guardarse
+> en el servidor sin revelar la relación entre los precios de dos círculos, y solo la recordaba un navegador. Lo
+> cubre la importación de la lista por grupo de clientes que exporta el ERP. Se reconsidera si lo pide el piloto.
 
 ### E-5 · Audiencia por círculo
 

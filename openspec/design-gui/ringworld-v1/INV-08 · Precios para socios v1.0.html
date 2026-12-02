@@ -177,7 +177,13 @@ th.sub{background:rgba(184,146,74,.06)}
 .seg button{padding:6px 12px;font-family:inherit;font-size:12px;font-weight:500;background:#fff;border:none;border-right:1px solid #D1D5DB;color:#6B7A99;cursor:pointer}
 .seg button:last-child{border-right:none}
 .seg button.act{background:#1B2537;color:#fff}
-.adj{display:grid;grid-template-columns:1fr 1fr 110px;gap:10px;align-items:end}
+.sum-card{background:#fff;border:1px solid #E5E7EB;border-radius:6px;padding:14px 18px;margin-bottom:16px}
+.sum{font-size:13px}
+.sum th{background:none;padding:6px 10px}
+.sum td{padding:8px 10px}
+.empty{text-align:center;padding:42px 14px;color:#6B7A99}
+.empty .ti{font-size:22px;color:#9BA4B0}
+.pager{font-size:12px;color:#6B7A99;margin-top:8px;text-align:right}
 </style>
 </head>
 <body>
@@ -209,22 +215,33 @@ th.sub{background:rgba(184,146,74,.06)}
   <div class="hint" style="margin-top:6px">Solo el administrador de tu empresa cambia estos ajustes.</div>
 </div>
 
+<div class="sum-card">
+  <div class="aud-t">Tus tarifas</div>
+  <table class="sum">
+  <thead><tr><th>Círculo</th><th class="num">Con precio</th><th class="num">Pendientes</th><th class="num">En tarifa, sin stock</th><th>Última carga</th></tr></thead>
+  <tbody>
+  <tr><td><i class="ti ti-circles" style="color:#B8924A"></i> Norte</td><td class="num">12.480</td><td class="num">0</td><td class="num">214</td><td>28-nov-2026 · María López</td></tr>
+  <tr><td><i class="ti ti-circles" style="color:#B8924A"></i> Centro</td><td class="num">9.020</td><td class="num"><span class="badge warn">9.020</span></td><td class="num">87</td><td>15-nov-2026 · Juan Martínez</td></tr>
+  </tbody></table>
+</div>
+
 <div class="table-toolbar">
-  <div class="chips"><button class="chip act" onclick="chip(this)">Todas</button><button class="chip" onclick="chip(this)">Solo socios</button><button class="chip" onclick="chip(this)">Sin precio en algún círculo</button><button class="chip" onclick="chip(this)">En tarifa, sin stock</button></div>
-  <div class="tbar-right"><div class="srch"><input placeholder="Referencia o marca"><i class="ti ti-x borrar"></i><i class="ti ti-search lupa"></i></div><button class="btn-sec" onclick="openM('mCopiar')"><i class="ti ti-copy"></i>Copiar de otro círculo</button><button class="btn-pri" onclick="openM('mImportar')"><i class="ti ti-upload"></i>Importar tarifa</button></div>
+  <div class="chips"><button class="chip" onclick="ver(this)">Sin precio en algún círculo</button><button class="chip" onclick="ver(this)">Pendientes</button><button class="chip" onclick="ver(this)">En tarifa, sin stock</button><button class="chip" onclick="ver(this)">Solo socios</button></div>
+  <div class="tbar-right"><div class="srch"><input id="q" placeholder="Busca una referencia o marca" onkeydown="if(event.key==='Enter')ver()"><i class="ti ti-x borrar" onclick="vaciar()"></i><i class="ti ti-search lupa" onclick="ver()"></i></div><button class="btn-sec"><i class="ti ti-download"></i>Descargar tarifa</button><button class="btn-pri" onclick="openM('mImportar')"><i class="ti ti-upload"></i>Importar tarifa</button></div>
 </div>
 <div class="tbl-card"><table>
 <thead>
 <tr><th rowspan="2">Referencia</th><th rowspan="2">Marca</th><th rowspan="2" class="num">Cantidad</th><th rowspan="2">Estado</th><th rowspan="2">Solo socios</th><th colspan="2" class="grupo">Precio para socios</th><th rowspan="2"></th></tr>
 <tr><th class="num sub">Círculo Norte</th><th class="num sub">Círculo Centro</th></tr>
 </thead>
-<tbody>
+<tbody id="vacia"><tr><td colspan="8" class="empty"><i class="ti ti-search"></i><div>Busca una referencia o marca, o elige un filtro de arriba.</div><div class="hint">No se muestra nada hasta entonces: los precios solo se descifran en tu navegador cuando los pides.</div></td></tr></tbody>
+<tbody id="filas" style="display:none">
 <tr><td class="ref-code">6205-2RS</td><td><span class="badge brand">SKF</span></td><td class="num">120</td><td><span class="badge ok">Publicada</span></td><td><button class="toggle" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price">4,85 EUR</span> <i class="ti ti-lock lock"></i></td><td class="num"><span class="badge warn">Pendiente</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Editar</button></td></tr>
-<tr><td class="ref-code">NU 2210 ECP</td><td><span class="badge brand">SKF</span></td><td class="num">8</td><td><span class="badge ok">Publicada</span></td><td><button class="toggle on" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price">148,20 EUR</span> <i class="ti ti-lock lock"></i></td><td class="num"><span class="price-none">Sin precio</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Editar</button></td></tr>
-<tr><td class="ref-code">6206-2Z</td><td><span class="badge brand">SKF</span></td><td class="num">0</td><td><span class="badge neu">Sin stock</span></td><td></td><td class="num"><span class="price">5,10 EUR</span> <i class="ti ti-lock lock"></i></td><td class="num"><span class="price">4,85 EUR</span> <i class="ti ti-lock lock"></i></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Editar</button></td></tr>
-<tr><td class="ref-code">32210</td><td><span class="badge brand">Timken</span></td><td class="num">35</td><td><span class="badge neu">Borrador</span></td><td><button class="toggle" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price-none">Sin precio</span></td><td class="num"><span class="price-none">Sin precio</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Editar</button></td></tr>
+<tr><td class="ref-code">6205-2RS</td><td><span class="badge brand">SKF</span></td><td class="num">40</td><td><span class="badge ok">Publicada · PT</span></td><td><button class="toggle" onclick="this.classList.toggle('on')" aria-label="Solo socios"></button></td><td class="num"><span class="price">4,85 EUR</span> <i class="ti ti-lock lock"></i></td><td class="num"><span class="badge warn">Pendiente</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Editar</button></td></tr>
+<tr><td class="ref-code">6205-2Z</td><td><span class="badge brand">SKF</span></td><td class="num">0</td><td><span class="badge neu">Sin stock</span></td><td></td><td class="num"><span class="price">5,10 EUR</span> <i class="ti ti-lock lock"></i></td><td class="num"><span class="badge warn">Pendiente</span></td><td><button class="btn-sec" style="padding:4px 9px;font-size:12px" onclick="openM('mPrecio')">Editar</button></td></tr>
 </tbody></table></div>
-<div class="hint" style="margin-top:10px">El precio va por referencia y marca: vale para todos tus almacenes y se conserva aunque la referencia se quede sin stock («En tarifa, sin stock»). «Solo socios»: la línea no aparece al resto del mercado. «Pendiente»: el precio espera a que el círculo termine de renovar su clave. Una empresa que comparte varios círculos contigo ve el precio de cada uno y elige en cuál pide. El fichero de stock y el correo de ingestión descartan cualquier columna de precio.</div>
+<div class="pager" id="pager" style="display:none">3 resultados para «6205» · página 1 de 1</div>
+<div class="hint" style="margin-top:10px">El precio va por referencia y marca: vale para todos tus almacenes y se conserva aunque la referencia se quede sin stock. «Pendiente»: el precio espera a que el círculo termine de renovar su clave. «Descargar tarifa» genera en tu navegador un fichero con el mismo formato que se importa, para corregirlo en Excel. Una empresa que comparte varios círculos contigo ve el precio de cada uno y elige en cuál pide. El fichero de stock y el correo de ingestión descartan cualquier columna de precio.</div>
 
 <div class="modal-overlay" id="mPrecio"><div class="modal">
   <div class="modal-title">Precios para socios de 6205-2RS · SKF</div>
@@ -244,15 +261,10 @@ th.sub{background:rgba(184,146,74,.06)}
   <div class="modal-actions"><button class="btn-sec" onclick="closeM('mImportar')">Cancelar</button><button class="btn-pri"><i class="ti ti-upload"></i>Elegir fichero</button></div>
 </div></div>
 
-<div class="modal-overlay" id="mCopiar"><div class="modal">
-  <div class="modal-title">Copiar de otro círculo</div>
-  <div class="modal-body">Tu navegador lee la tarifa de origen, aplica el ajuste y la cifra para el círculo de destino.</div>
-  <div class="adj field"><div><div class="hint">Origen</div><select class="inp"><option>Norte</option></select></div><div><div class="hint">Destino</div><select class="inp"><option>Centro</option></select></div><div><div class="hint">Ajuste</div><input class="inp" value="−5 %"></div></div>
-  <div class="hint">Bearingworld.io no guarda el ajuste: si lo hiciera, sabría cómo se relacionan tus precios de los dos círculos. Este navegador lo recuerda y te lo ofrecerá cuando vuelvas a importar «Norte». En otro ordenador no lo recordará.</div>
-  <div class="modal-actions"><button class="btn-sec" onclick="closeM('mCopiar')">Cancelar</button><button class="btn-pri">Copiar a «Centro»</button></div>
-</div></div>
 <script>
 function seg(b){[...b.parentNode.children].forEach(x=>x.classList.remove('act'));b.classList.add('act')}
+function ver(ch){[...document.querySelectorAll('.chips .chip')].forEach(x=>x.classList.remove('act'));if(ch){[...ch.parentNode.children].forEach(x=>x.classList.remove('act'));ch.classList.add('act')}document.getElementById('vacia').style.display='none';document.getElementById('filas').style.display='';var p=document.getElementById('pager');p.textContent=ch?('3 resultados en «'+ch.textContent+'» · página 1 de 1'):('3 resultados para «'+(document.getElementById('q').value||'6205')+'» · página 1 de 1');p.style.display=''}
+function vaciar(){document.getElementById('q').value='';document.querySelectorAll('.chips .chip').forEach(x=>x.classList.remove('act'));document.getElementById('vacia').style.display='';document.getElementById('filas').style.display='none';document.getElementById('pager').style.display='none'}
 function radio(o){[...o.parentNode.children].forEach(x=>x.classList.remove('checked'));o.classList.add('checked')}
 </script>
 

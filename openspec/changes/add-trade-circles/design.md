@@ -149,12 +149,19 @@ porque cambian a ritmos distintos y viajan por canales distintos.
   tarifa por círculo, si quiere precio. Mercado y círculos: lo mismo; el mercado ve la línea sin precio y cada
   círculo con el de su tarifa. **Nunca un inventario por audiencia**: el stock es uno y una unidad no se vende dos
   veces.
-- **Tarifas en INV-08** (pantalla propia). Tres formas de cargarlas (ADR-005 §14, E-4): un fichero con una columna
-  por círculo («Precio · Norte», «Precio · Sur»), un fichero por círculo, o «copiar de otro círculo con un ajuste»
-  (por ejemplo −5 %), que calcula el navegador y cuya regla se recuerda solo en ese navegador. Al importar se elige
-  «añadir y actualizar» o «reemplazar la tarifa de este círculo». Una columna de precio sin círculo se rechaza: no
-  hay precio de mercado (ADR-005 D-4). La ficha de una línea en Inventario muestra el precio de cada círculo y deja
-  editarlo, y lo que escribe va a la tarifa de esa referencia y marca.
+- **Tarifas en INV-08** (pantalla propia). Se cargan con un fichero con una columna por círculo («Precio · Norte»,
+  «Precio · Sur») o con un fichero por círculo, en modo «añadir y actualizar» o «reemplazar la tarifa de este
+  círculo»; y se descargan con el mismo formato, descifradas en el navegador, para corregirlas en Excel (ADR-005
+  §14, E-4). Una columna de precio sin círculo se rechaza: no hay precio de mercado (ADR-005 D-4). La ficha de una
+  línea en Inventario muestra el precio de cada círculo y deja editarlo, y lo que escribe va a la tarifa de esa
+  referencia y marca. «Copiar de otro círculo con un ajuste» se retiró el 2-dic (ADR-005 §14, E-4).
+- **INV-08 abre sin filas** (PO, 2-dic): con inventarios de miles de referencias, enseñar las primeras no sirve y
+  obliga a descifrar precios que nadie ha pedido. Abre con un **resumen por círculo** (con precio, pendientes, en
+  tarifa sin stock, última carga y quién la hizo), que es un recuento de metadatos que hace la base sin descifrar
+  nada (RPC `circle_price_summary()`, solo de la propia empresa), y con la **tabla vacía**. Las filas aparecen al
+  buscar por referencia o marca, o al pulsar un filtro de trabajo («Sin precio en algún círculo», «Pendientes»,
+  «En tarifa, sin stock», «Solo socios»), paginadas; solo entonces se descifran. «Sin precio» no sale en el resumen:
+  exige cruzar todo el stock con la tarifa, y se ve con su filtro.
 - **La tarifa sobrevive al stock.** Se ata a `(part_key, brand_key)`, no a la línea: una referencia que se queda un
   día sin existencias, o que está en dos almacenes, conserva y comparte su precio (ADR-005 §14, E-1). INV-08 muestra
   también las referencias de una tarifa sin stock, marcadas «Sin stock».

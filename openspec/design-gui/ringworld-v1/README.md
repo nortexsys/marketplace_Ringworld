@@ -1,8 +1,9 @@
 # Diseño HTML de Ringworld v1
 
-**Estado:** propuesto el 1-dic-2026 (Opus 5.5), **pendiente de aprobación del PO**. Tarea 2.4 del
-`PLAN-LANZAMIENTO-RINGWORLD.md` y tareas 0.6 de `add-trade-circles` y `add-purchase-orders`. Cuando el PO los apruebe,
-cada tarea del arnés los cita como `approved_html`. Hasta entonces, nadie construye contra ellos.
+**Estado:** propuesto el 1-dic-2026 (Opus 5.5) y **aprobado por el PO el 2-dic-2026**, tal como están, con las siete
+decisiones de forma de abajo («procede a cierre tal y como está todo»). Tarea 2.4 del `PLAN-LANZAMIENTO-RINGWORLD.md`
+y tareas 0.6 de `add-trade-circles` y `add-purchase-orders`. Cada tarea del arnés los cita como `approved_html`; desde
+ahora son contrato y, como los del MVP, no se editan sin un OK del PO.
 
 ## Regla: ningún HTML nuevo sustituye a uno aprobado
 

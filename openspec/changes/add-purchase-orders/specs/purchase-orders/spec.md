@@ -242,7 +242,7 @@ adjunto de devolución. `Entregado`, `Cancelado` y `Devuelto` no SHALL cambiar s
 El sistema SHALL registrar cada creación de pedido, cada cambio de estado, cada número puesto o cambiado y cada
 adjunto subido como un evento con nombre, momento y el miembro que lo hizo, puesto por la base. Los eventos SHALL
 ser inmutables y SHALL servir de outbox para la entrega futura, sin ningún campo comercial.
-[Origen: MODELO-AMENAZAS-1.5 T-26, A-4; VERIFICACION-ADR003-1.4 P-2; ADR-003 I-1]
+[Origen: MODELO-AMENAZAS-1.5 T-26, T-40, A-4; VERIFICACION-ADR003-1.4 P-2; ADR-003 I-1]
 
 #### Scenario: cada cambio tiene autor
 - GIVEN un pedido que se crea, recibe Nº de pedido, se marca Entregado y recibe un albarán

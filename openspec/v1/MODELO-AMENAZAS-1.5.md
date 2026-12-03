@@ -104,7 +104,7 @@ Severidad: **alta** = rompe la confidencialidad del precio o la negociación, o 
 | T-20 | T | Carrera Cancelado/Entregado, o revertir un acuerdo con pedido | Media | Decidido: P-3 (1.4) y estados de ADR-003 D-9 | **FALTA** (escenario previsto, `PLAN:86`) |
 | T-21 | E | Función **SECURITY DEFINER sin `search_path`** secuestrada por un objeto de `pg_temp`/`public` | Alta: salta RLS | Convención `set search_path` (p. ej. `0055:122`, `0028:71`). El banco comprueba el dueño de las DEFINER (`01_schema_smoke.sql:4975`), **no** su `search_path` | **FALTA**: aserto de catálogo `prosecdef and proconfig sin search_path` |
 | T-22 | E | Función o tabla nueva **ejecutable o legible por `anon`** por los privilegios por defecto | Alta | `0022`, `0071`; concesiones por columna en `members` (`0052:42`–`47`) | `06_privilegios_asserts.sql` (reglas A–G) |
-| T-23 | E | Miembro cambia su rol, estado, ámbito u organización | Alta | `guard_member_privileges` (`0018`, `0052`); solo `public_key` actualizable (`0052:47`) | `01_schema_smoke.sql:2500` (estado). Rol y ámbito: **sin comprobar** |
+| T-23 | E | Miembro cambia su rol, estado, ámbito u organización | Alta | `guard_member_privileges` (`0018`, `0052`); solo `public_key` actualizable (`0052:47`) | `01_schema_smoke.sql:2500` (estado); `06_privilegios_asserts.sql` T-23 (3-dic): rol, ámbito y organización por privilegio y por disparador, y regla de catálogo sobre RPC |
 | T-24 | E | Empresa no distribuidora abre hilos de mercado; invitada que se salta la aprobación | Media | Decidido (ADR-004 D-6, Portal); no construido | **FALTA** (escenario de `add-trade-circles`) |
 | T-25 | R | Nadie puede probar **quién cambió un precio** de círculo: la fila no lleva autor (ADR-005 D-4) y no hay auditoría general (1.4) | Media: disputa comercial | **FALTA** | **FALTA** |
 | T-26 | R | Quién **canceló, entregó o devolvió** un pedido (basta una parte, ADR-003 D-9) | Media: efectos fiscales | **FALTA**: auditoría solo por dominio (`0028:157`, `0034:129`, `0057:70`) | **FALTA** |
@@ -114,7 +114,7 @@ Severidad: **alta** = rompe la confidencialidad del precio o la negociación, o 
 | T-30 | I | **Ex-socio** lee precios escritos o recifrados después de salir, o recibe versiones de cuando estaba fuera | Alta | Decidido: rotación, borrado de sus precios, regla de versiones viejas (ADR-005 D-3, D-6) | I-K3, I-K10 |
 | T-31 | I | **Ex-empleado** sigue usando su sesión o sus claves | Alta | RLS en cada consulta (`0069`, `0037`). Se lleva la CK vigente: **aceptado** (ADR-005 D-8, Q-6: 90 días) | `01_schema_smoke.sql:2368`; `user-revocation.spec.ts` |
 | T-32 | I | **EDITOR restringido** lee conversaciones de compañeros | Alta | V-1: guardia de destinatarios (`0055:139`), filtro de `org_public_keys` (`0055:130`–`135`) | `01_schema_smoke.sql:1717`; `visibility.spec.ts` |
-| T-33 | I | **Operador** lee contenido E2EE desde la base | Alta | Cifrado en el navegador; el servidor solo guarda cifrado (`crypto.ts:406`). Ver T-02 y T-03 para la vía activa | I-K1 (previsto). Para hilos: **sin comprobar** que exista un espía equivalente |
+| T-33 | I | **Operador** lee contenido E2EE desde la base | Alta | Cifrado en el navegador; el servidor solo guarda cifrado (`crypto.ts:406`). Ver T-02 y T-03 para la vía activa | I-K1 (previsto). Hilos: `hilos.t33-espia.e2ee.parciales.test.ts` (3-dic), espía de todo el cliente sobre las cinco RPC cifradas y las escrituras de estado, con regla de cobertura |
 | T-34 | I | Empresa **suspendida** (global) sigue leyendo por API | Alta | `is_active_member()` exige `APPROVED` (`0069`) | `09_sin_prueba_sql.sql:184`; `session.suspension.escenarios.test.ts` |
 | T-35 | I | Empresa **suspendida en un círculo** sigue viendo precios | Alta | Decidido (ADR-005 D-5); falta el estado en `circle_members` (1.4, consecuencia 1). Conserva la CK: aceptado (§8) | I-K7 |
 | T-36 | I | **Enumeración** de miembros (ids y públicas) de cualquier empresa aprobada por `org_public_keys` (`0055:118`–`135`) | Media: plantilla y estructura | **No hay.** Restringirla choca con el primer contacto del mercado (1.4) | `01_schema_smoke.sql:1026` prueba que devuelve, no que restrinja |
@@ -167,8 +167,6 @@ con autor en la outbox (P-2). T-36 (media) queda aceptada en v1 por A-5.
 | # | Qué falta |
 |---|---|
 | T-04 | Escenario de voto de quien no es ADMIN (`PLAN:86`) |
-| T-23 | Asertos de que rol y ámbito no se cambian desde el cliente |
-| T-33 | Espía de llamadas a Supabase para hilos (I-K1 solo cubre precios) |
 | T-40 | I-1 extendido a la outbox |
 | T-47 | Prueba automática de que VERA no inventa; hoy es un ensayo manual |
 

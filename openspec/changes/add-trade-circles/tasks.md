@@ -24,6 +24,10 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       admisiones, votos, expulsiones, `circle_subscriptions`, `app.circle_access()`, `app.partner_org_ids()`,
       `app.partner_circle_scopes()`, `app.market_visible_org_ids()`, `circle_members.inventory_scope`,
       `organizations.market_inventory_hidden` (Q-7, 2-dic) y las RPC de §3 de `design.md`. Banco: `15_circulos.sql`.
+      **3-dic-2026 (Opus 5.5):** `0084_circulos_de_comercio.sql` y `15_circulos.sql` escritos; banco en rojo sin la
+      0084 y en verde con ella (`run.sh` entero, T-21, `0062` y `06_privilegios` incluidos). Las cinco decisiones
+      de detalle, en la cabecera de la 0084. **Falta aplicarla** en `ogdhyzgjjbbikjbkhxmu` y `troxminloxkjwihwfevs`:
+      las herramientas SQL de Supabase siguen desactivadas (`F-146`); hasta entonces la paridad de la CI falla.
 - [ ] 1.3 `0085`: guardias de visibilidad (inventario y `can_view_inventory_of`, `partners_only`,
       `market_inventory_hidden`, `inventory_scope = TODO`; la rama `TARIFA` llega en la 1.6, con `circle_prices`; Directorio,
       `org_public_keys`, `thread_public_keys`, favoritos, watchers). Banco: `15_circulos.sql` y los heredados en

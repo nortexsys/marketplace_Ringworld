@@ -122,6 +122,9 @@ run "$ROOT/supabase/tests/13_hilos_sin_leer.sql"
 echo "· fase 1 · etiqueta con una línea publicada de la otra empresa (0083)"
 run "$ROOT/supabase/tests/14_etiqueta_linea_publicada.sql"
 
+echo "· fase 1 · círculos de comercio: formación, admisión, salida y suscripción (0084)"
+run "$ROOT/supabase/tests/15_circulos.sql"
+
 echo
 echo "ESQUEMA VERDE"
 

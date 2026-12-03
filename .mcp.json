@@ -2,31 +2,13 @@
   "mcpServers": {
     "supabase-prod": {
       "type": "stdio",
-      "command": "cmd",
-      "args": [
-        "/c",
-        "npx",
-        "-y",
-        "@supabase/mcp-server-supabase@0.21.0",
-        "--project-ref=troxminloxkjwihwfevs"
-      ],
-      "env": {
-        "SUPABASE_ACCESS_TOKEN": "${SUPABASE_ACCESS_TOKEN}"
-      }
+      "command": "node",
+      "args": [".claude/mcp-supabase.mjs", "troxminloxkjwihwfevs"]
     },
     "supabase-e2e": {
       "type": "stdio",
-      "command": "cmd",
-      "args": [
-        "/c",
-        "npx",
-        "-y",
-        "@supabase/mcp-server-supabase@0.21.0",
-        "--project-ref=ogdhyzgjjbbikjbkhxmu"
-      ],
-      "env": {
-        "SUPABASE_ACCESS_TOKEN": "${SUPABASE_ACCESS_TOKEN}"
-      }
+      "command": "node",
+      "args": [".claude/mcp-supabase.mjs", "ogdhyzgjjbbikjbkhxmu"]
     }
   }
 }

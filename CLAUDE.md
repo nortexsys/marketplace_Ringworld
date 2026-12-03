@@ -15,9 +15,10 @@
 >   (`app/scripts/paridad-migraciones.mjs`) se comprueba después.
 > - **Antes de cualquier operación contra una base o un despliegue, comprueba que el destino es uno
 >   de esos tres.** Cualquier otro ref o proyecto no es de este producto: para.
-> - La CI sigue bloqueando paridad, e2e y despliegues hasta que la variable de repositorio
->   `RINGWORLD_INFRA` valga `lista`. La pone el PO cuando los secretos estén en este repositorio
->   de GitHub (`PLAN-LANZAMIENTO-RINGWORLD.md`, tarea 0.3).
+> - La variable de repositorio `RINGWORLD_INFRA` vale `lista` desde el 29-nov-2026, con los
+>   secretos ya en este repositorio de GitHub (`PLAN-LANZAMIENTO-RINGWORLD.md`, tarea 0.3), así
+>   que la CI corre paridad, e2e y despliegues. Si se quita, esos jobs dejan de correr sin avisar
+>   (`.github/workflows/ci.yml`).
 >
 > **Documento rector: `openspec/Portal de socios habituales sobre BearingWorld.md`. Manda sobre
 > todo lo demás, ADR-003 incluido** (PO, 24-nov-2026). Documento fundacional, enmendado por él en su

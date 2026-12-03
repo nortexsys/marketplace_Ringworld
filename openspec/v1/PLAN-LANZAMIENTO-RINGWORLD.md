@@ -239,8 +239,8 @@ por el PO por escrito; CI de seguridad en verde y bloqueante.
 
 | # | Tarea |
 |---|---|
-| 7.1 | PRD de Ringworld v0.1, cuestionario del piloto, ERP de las empresas del primer círculo (incógnitas §6) |
-| 7.2 | Marca y dominio comprobados (EUIPO, OEPM, clases 9, 35, 42) y decisión de marca en el contenido (`CLAUDE.md` §1.2) |
+| 7.1 | PRD de Ringworld v0.1, cuestionario del piloto, ERP de las empresas del primer círculo (incógnitas §6). **PRD y cuestionario en borrador el 3-dic** (`PRD-RINGWORLD-v0.1.md`, `CUESTIONARIO-PILOTO.md`), pendientes del PO; el ERP llega con las respuestas del piloto |
+| 7.2 | Marca y dominio comprobados (EUIPO, OEPM, clases 9, 35, 42) y decisión de marca en el contenido (`CLAUDE.md` §1.2). **Comprobación hecha el 3-dic** (`MARCA-Y-DOMINIOS.md`): RINGWORLD registrada en la EUIPO por MGM en las clases 9 y 41; `ringworld.es` parece libre. La decisión, del PO con un agente de la propiedad industrial |
 | 7.3 | Forma jurídica de la spin-off y cesión del código (PO con asesor) |
 | 7.4 | Revisión de idioma de las pantallas heredadas para mercado español |
 | 7.5 | Piloto con un círculo real, monitorización reforzada dos semanas |

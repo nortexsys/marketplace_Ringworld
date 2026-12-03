@@ -73,6 +73,10 @@ minutos con poco margen. Dos cosas lo mejoran sin tocar el ADR:
 
 ## Qué queda
 
+> **Hecho el 3-dic-2026** (`MEDIDA-RED-recifrado.md`). Red y base: 3,6–4,0 min con lotes de 5.000; los de
+> 20.000 chocan con el límite de 8 s por sentencia. Bloqueo de pantalla: el mayor hueco del hilo principal fue de
+> 6 ms. Lo de abajo queda como estaba escrito.
+
 1. **Red y base, en la fase 3**, sobre `ringworld-e2e` (`ogdhyzgjjbbikjbkhxmu`), con la RPC real, y dentro del
    escenario de estrés de la fase 5. El umbral es el mismo, 10 minutos para 500.000.
 2. **Bloqueo de pantalla**: repetir la medida con el panel visible.

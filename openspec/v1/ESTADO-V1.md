@@ -78,9 +78,12 @@ autorizado contra otra organización (`F-289`). Historia: `diario/rw-dia-07.md`.
    columna y disparadores, idénticos. Las funciones solo difieren en comentarios; los dos mensajes de prod sin
    tildes se corrigieron con la `0085b`, aplicada en las dos bases con la paridad en verde. Fuera del cruce:
    extensiones y `pg_default_acl` de la plataforma, y los trabajos de `pg_cron`.
-6. **Medir la red y la base del recifrado** sobre `ogdhyzgjjbbikjbkhxmu`, y repetir la medida 1.3 con el panel
-   visible.
-7. **PRD de Ringworld v0.1**, cuestionario del piloto y comprobación de marca y dominios.
+6. ~~**Red y base del recifrado**~~ **Hecho (3-dic)** (`medidas/MEDIDA-RED-recifrado.md`). 500.000 precios en
+   3,6–4,0 min contra e2e, por debajo del umbral de 10 min de ADR-005 §10. Hilo principal: hueco máximo de 6 ms.
+   **Lote ≤ 5.000 filas**: con 20.000, el límite de 8 s por sentencia corta la llamada. Va a la `0088`.
+7. ~~**PRD, cuestionario y marca**~~ **Hecho en borrador (3-dic), pendiente del PO**: `PRD-RINGWORLD-v0.1.md`,
+   `CUESTIONARIO-PILOTO.md` y `MARCA-Y-DOMINIOS.md`. **RINGWORLD está registrada en la EUIPO por MGM (clases 9 y
+   41)**; `ringworld.es` parece libre. Decide el PO, con un agente de la propiedad industrial.
 
 ## 4 · Decisiones vivas
 
@@ -126,8 +129,8 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 - **Si el puente (ADR-003 D-4) puede cargar tarifas**: ningún ADR dice si recibe la CK del círculo.
 - **Si el arnés sabe trabajar con complementos `-C`**: recibir dos HTML (base y complemento) solo tiene el
   precedente de `MSG-HILO-PESTANAS` y `MSG-03-FORM`. Con las pantallas de v1 no se ha probado.
-- **Cuánto tarda el recifrado en red y base** (unos 146 MB de subida para 500.000 precios), ni si bloquea la
-  pantalla con la página visible.
+- **Cuánto cuesta pintar mientras se recifra con la ventana en pantalla**: el hilo principal está libre (6 ms),
+  pero la ventana no estaba a la vista (§3.6).
 - **Si con la CSP llega un evento de Realtime de otra empresa y funcionan las descargas por `blob:`**: VERA,
   hilos y la apertura del websocket ya se probaron (§3.4).
 - **Si el trabajo de `pg_cron` de vencimientos de círculo hace lo que debe** en una base real: el banco lo prueba
@@ -135,7 +138,7 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 - **Cuánto cuesta marcar hilos por círculo** sobre `0080`–`0083`: sin medir.
 - **A quién se envuelve la clave de un pedido directo** con el ámbito por usuario encendido: está escrito en
   `order-visibility`, pero no comprobado contra ADR-002 Q-1 en la base.
-- **Si «Ringworld» está libre como marca** (EUIPO, OEPM, clases 9, 35 y 42) y como dominio.
+- **Si la marca de MGM en la EUIPO impide usar «Ringworld»** en las clases 9, 35 y 42 (`MARCA-Y-DOMINIOS.md`).
 - **Qué ERP usan las empresas del primer círculo piloto**, ni cuál es ese círculo.
 - **La velocidad real del arnés en pantallas nuevas** (`UMBRAL-FABRICA-V1.md`).
 

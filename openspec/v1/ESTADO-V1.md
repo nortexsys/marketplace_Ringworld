@@ -59,10 +59,10 @@ autorizado contra otra organización (`F-289`). Historia: `diario/rw-dia-07.md`.
 
 ## 3 · Qué toca, en este orden
 
-1. **MCP de Supabase propio de Claude Code** (pedido por el PO para empezar la sesión): token de `app/.env` en la
-   variable de usuario `SUPABASE_ACCESS_TOKEN`, servidores en `.mcp.json` limitados por `--project-ref` a las dos
-   bases, reinicio de la app y `list_projects` / `list_migrations` para comprobarlo (`F-289`). Se configura al
-   empezar, no a mitad de sesión.
+1. ~~**MCP de Supabase propio de Claude Code**~~ **Hecho (3-dic).** Una sesión nueva de la app carga
+   `supabase-e2e` y `supabase-prod` desde `.mcp.json`, sin tocar `~/.claude.json`. `get_project_url` devuelve
+   `ogdhyzgjjbbikjbkhxmu` y `troxminloxkjwihwfevs`, y `list_migrations` responde en las dos bases, que terminan
+   en `0085`. `list_projects` no existe en servidores limitados a un proyecto (`F-289`).
 2. **`0085`, guardias de visibilidad** (`tasks.md` 1.3): inventario y `can_view_inventory_of`, `partners_only`,
    `market_inventory_hidden`, rama `TODO`; Directorio, claves públicas, favoritos, watchers. Banco `15_circulos.sql`
    ampliado y los heredados en verde sin cambios. Después `0086`–`0088`.
@@ -70,8 +70,8 @@ autorizado contra otra organización (`F-289`). Historia: `diario/rw-dia-07.md`.
 3. **Asertos que faltan en lo construido**: T-23 (rol y ámbito no se cambian desde el cliente) y T-33 (espía
    de llamadas a Supabase para hilos), según `MODELO-AMENAZAS-1.5.md` §6.
 4. **Probar en producción las pantallas con sesión bajo la CSP** (VERA, hilos, Realtime).
-5. **Catálogo de lo anterior a la `0084`** (`pg_policies`, `pg_proc`, `pg_extension`) contra las migraciones, en
-   cuanto el MCP del punto 1 funcione.
+5. **Catálogo de lo anterior a la `0084`** (`pg_policies`, `pg_proc`, `pg_extension`) contra las migraciones; el MCP
+   del punto 1 ya funciona.
 6. **Medir la red y la base del recifrado** sobre `ogdhyzgjjbbikjbkhxmu`, y repetir la medida 1.3 con el panel
    visible.
 7. **PRD de Ringworld v0.1**, cuestionario del piloto y comprobación de marca y dominios.
@@ -106,7 +106,6 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | | Qué | Quién lo quita |
 |---|---|---|
 | 🔴 | **El conector de Supabase de claude.ai está autorizado contra otra organización** (`mjxnlvvrnjuuawlxkmte`) con las herramientas SQL activas: da escritura sobre proyectos de otro cliente (`F-289`) | PO: desconectarlo o desactivarle las herramientas |
-| 🟠 | **Sin Supabase por MCP**: hoy solo por token y Management API; `CLAUDE.md` §10 no se cumple tal cual (`F-289`) | Agente, al empezar la sesión (§3.1) |
 | 🟡 | **Fable 5.2 sin créditos**: la fase 6 lo necesita, y ahora también para ADR-005 §14 (`F-288`) | PO |
 | 🟡 | T-23 y T-33 sin aserto (§3.2) | Agente, fase 3 |
 | 🟡 | ADR-003 §13.3 dice que recifra «el siguiente socio que entre»; ADR-005 Q-5, posterior, que cada empresa lo suyo. Manda ADR-005; falta corregir §13.3 | Agente |

@@ -6,7 +6,7 @@
 -- rotación de la clave ni el borrado de precios, que llegan con la 0088), circle-subscription #1-#2,
 -- market-access #1 y #4, circle-inventory-scope #5, y las funciones del embudo (`partner_org_ids`,
 -- `partner_circle_scopes`, `market_visible_org_ids`, `circle_access`) sobre las que la 0085 monta la
--- visibilidad. Lo que ve cada empresa del inventario y del Directorio se prueba con la 0085.
+-- visibilidad. Lo que ve cada empresa del inventario y del Directorio (tarea 1.3, `0085`), en §11-§20.
 --
 -- Se prueba como un miembro de verdad (rol `authenticated`, RLS encendida), no como `postgres`.
 -- Fixture propia (prefijo `15a` organizaciones, `15b` personas) dentro de una transacción que se
@@ -757,6 +757,445 @@ do $$
 begin
   assert public.t15_estado(public.t15_c('este')) = 'DISUELTO', 'Este, retirado por la creadora';
   raise notice 'OK · circle-lifecycle#4: caduca a los 30 días o lo retira la creadora, y la invitación deja de valer';
+end
+$$;
+
+rollback;
+
+-- =============================================================================
+-- 11-20 · Guardias de visibilidad (`0085`, `add-trade-circles` tarea 1.3)
+-- =============================================================================
+-- Escenarios: partner-visibility #1-#5, partners-only-lines #1-#2, circle-inventory-scope #1-#5 (la rama
+-- TARIFA con la tarifa vacía: las filas de `circle_prices` llegan con la 0088), market-access #3,
+-- organization-directory/directory-table #4, y el oráculo de la etiqueta (message-reference-tag#6) en lo que
+-- la 0085 ya puede cerrar sin `threads.circle_id`.
+--
+-- Fixture propia (prefijo `15c` organizaciones, `15d` personas) en otra transacción que se deshace. Los
+-- círculos y sus miembros se insertan como `postgres`: aquí se prueba qué ve cada una, no cómo se llega
+-- ahí (eso es la primera mitad del fichero).
+--
+--   A Alpha (aA ADMIN, eA EDITOR) · B Beta · C Gamma · F Phi · G Ge: distribuidoras con mercado
+--   D Delta · E Épsilon: OTRA, sin permiso de mercado
+--   Norte: A (TODO), B, E · Sur: A (TARIFA), D · Oeste: A, B, C suspendida
+--   Líneas de A: 6205-2RS SKF, 30204 TIMKEN (mercado), NU216 FAG («solo socios»), 6000 SKF (borrador)
+--   Hilos: E–F (mercado, E sin permiso), A–F, A–B
+-- =============================================================================
+
+begin;
+
+do $$
+declare
+  orgs uuid[] := array[
+    '15c00000-0000-4000-8000-000000000001', '15c00000-0000-4000-8000-000000000002',
+    '15c00000-0000-4000-8000-000000000003', '15c00000-0000-4000-8000-000000000004',
+    '15c00000-0000-4000-8000-000000000005', '15c00000-0000-4000-8000-000000000006',
+    '15c00000-0000-4000-8000-000000000007']::uuid[];
+  nombres text[] := array['Vis Alpha', 'Vis Beta', 'Vis Gamma', 'Vis Delta', 'Vis Epsilon', 'Vis Phi', 'Vis Ge'];
+  gente text[][] := array[
+    ['15d00000-0000-4000-8000-000000000001', '1'], ['15d00000-0000-4000-8000-000000000002', '1'],
+    ['15d00000-0000-4000-8000-000000000003', '2'], ['15d00000-0000-4000-8000-000000000004', '3'],
+    ['15d00000-0000-4000-8000-000000000005', '4'], ['15d00000-0000-4000-8000-000000000006', '5'],
+    ['15d00000-0000-4000-8000-000000000007', '6'], ['15d00000-0000-4000-8000-000000000008', '7']];
+  i int;
+  c_norte uuid := '15e00000-0000-4000-8000-000000000001';
+  c_sur   uuid := '15e00000-0000-4000-8000-000000000002';
+  c_oeste uuid := '15e00000-0000-4000-8000-000000000003';
+begin
+  for i in 1 .. 7 loop
+    insert into public.organizations (id, name, country, continent, status, org_kind, market_access)
+    values (orgs[i], nombres[i], 'ES', 'EU', 'APPROVED',
+            case when i in (4, 5) then 'OTRA' else 'DISTRIBUIDOR' end, i not in (4, 5));
+  end loop;
+  for i in 1 .. 8 loop
+    insert into auth.users (id, email) values (gente[i][1]::uuid, format('v%s@quince.test', i));
+    insert into public.members (id, org_id, email, role, state)
+    values (gente[i][1]::uuid, orgs[gente[i][2]::int], format('v%s@quince.test', i), 'EDITOR', 'PENDING_REVIEW');
+  end loop;
+  update public.members set state = 'ACTIVE', public_key = decode(repeat('cd', 32), 'hex')
+   where id::text like '15d00000-%';
+  assert (select role from public.members where id = '15d00000-0000-4000-8000-000000000001') = 'ADMIN', 'aA es ADMIN';
+  assert (select role from public.members where id = '15d00000-0000-4000-8000-000000000002') = 'EDITOR', 'eA es EDITOR';
+
+  insert into public.circles (id, name, status, created_by_org_id, activated_at, key_version) values
+    (c_norte, 'Norte', 'ACTIVO', orgs[1], now(), 0),
+    (c_sur,   'Sur',   'ACTIVO', orgs[1], now(), 0),
+    (c_oeste, 'Oeste', 'ACTIVO', orgs[1], now(), 0);
+  insert into public.circle_members (circle_id, org_id, status, via, joined_at, inventory_scope, suspended_since) values
+    (c_norte, orgs[1], 'ACTIVA', 'FUNDADORA', now(), 'TODO',   null),
+    (c_norte, orgs[2], 'ACTIVA', 'FUNDADORA', now(), 'TODO',   null),
+    (c_norte, orgs[5], 'ACTIVA', 'FUNDADORA', now(), 'TODO',   null),
+    (c_sur,   orgs[1], 'ACTIVA', 'FUNDADORA', now(), 'TARIFA', null),
+    (c_sur,   orgs[4], 'ACTIVA', 'FUNDADORA', now(), 'TODO',   null),
+    (c_oeste, orgs[1], 'ACTIVA', 'FUNDADORA', now(), 'TODO',   null),
+    (c_oeste, orgs[2], 'ACTIVA', 'FUNDADORA', now(), 'TODO',   null),
+    (c_oeste, orgs[3], 'ACTIVA', 'FUNDADORA', now(), 'TODO',   now());
+
+  insert into public.inventory_lines (org_id, part_number, brand, quantity, location_country, product_family, status) values
+    (orgs[1], '6205-2RS', 'SKF',    10, 'ES', 'Rodamiento rigido de bolas',         'PUBLISHED'),
+    (orgs[1], '30204',    'TIMKEN',  4, 'ES', 'Rodamiento de rodillos conicos',     'PUBLISHED'),
+    (orgs[1], 'NU216',    'FAG',     5, 'ES', 'Rodamiento de rodillos cilindricos', 'PUBLISHED'),
+    (orgs[1], '6000',     'SKF',     7, 'ES', 'Rodamiento rigido de bolas',         'DRAFT'),
+    (orgs[5], '6206',     'SKF',     3, 'ES', 'Rodamiento rigido de bolas',         'PUBLISHED'),
+    (orgs[6], '7205',     'SKF',     2, 'ES', 'Rodamiento de bolas de contacto angular', 'PUBLISHED');
+  -- «Solo socios» (0085). Con un UPDATE aparte para que el rojo sin la 0085 salga aquí, con su nombre.
+  update public.inventory_lines set partners_only = true where org_id = orgs[1] and part_number = 'NU216';
+
+  insert into public.threads (id, org_low_id, org_high_id, created_by_org_id) values
+    ('15f00000-0000-4000-8000-000000000001', orgs[5], orgs[6], orgs[6]),   -- E–F
+    ('15f00000-0000-4000-8000-000000000002', orgs[1], orgs[6], orgs[6]),   -- A–F
+    ('15f00000-0000-4000-8000-000000000003', orgs[1], orgs[2], orgs[2]);   -- A–B
+end
+$$;
+
+create function public.t15v_como(p_member uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', p_member::text, true);
+  execute 'set local role authenticated';
+end;
+$$;
+create function public.t15v_falla(p_sql text, p_que text) returns void language plpgsql as $$
+begin
+  begin
+    execute p_sql;
+  exception when others then
+    raise notice 'OK · rechazado: % (%)', p_que, sqlerrm;
+    return;
+  end;
+  raise exception 'DEBIA FALLAR y paso: %', p_que;
+end;
+$$;
+-- Lo que ve quien actúa de las líneas de A, por SELECT directo (RLS). `{}` si nada.
+create function public.t15v_lineas_de_a() returns text language sql as $$
+  select coalesce(array_agg(part_number order by part_number), '{}')::text
+    from public.inventory_lines where org_id = '15c00000-0000-4000-8000-000000000001';
+$$;
+-- Lo mismo por la búsqueda (security invoker, `search_where` de 0076).
+create function public.t15v_busca_en_a(p_ref text) returns int language sql as $$
+  select count(*)::int from public.search_offers(p_ref => p_ref)
+   where org_id = '15c00000-0000-4000-8000-000000000001';
+$$;
+create function public.t15v_ve_org(p_org uuid) returns boolean language sql as $$
+  select exists (select 1 from public.organizations where id = p_org);
+$$;
+grant execute on function public.t15v_lineas_de_a(), public.t15v_busca_en_a(text), public.t15v_ve_org(uuid) to authenticated;
+
+-- -----------------------------------------------------------------------------
+-- 11 · Una socia ve mi inventario, «solo socios» incluido (partner-visibility#1, partners-only-lines#2,
+--      circle-inventory-scope#1)
+-- -----------------------------------------------------------------------------
+select public.t15v_como('15d00000-0000-4000-8000-000000000003');  -- aB, socia de A en Norte (TODO)
+do $$
+begin
+  assert public.t15v_lineas_de_a() = '{30204,6205-2RS,NU216}',
+    'B ve las tres líneas publicadas de A, la «solo socios» incluida: ' || public.t15v_lineas_de_a();
+  assert public.t15v_busca_en_a('NU216') = 1, 'B encuentra NU216 de A por la búsqueda';
+  assert public.t15v_busca_en_a('6205-2RS') = 1, 'B encuentra 6205-2RS de A por la búsqueda';
+  raise notice 'OK · partner-visibility#1, partners-only-lines#2, circle-inventory-scope#1: la socia lo ve todo, sin borradores';
+end
+$$;
+reset role;
+
+-- -----------------------------------------------------------------------------
+-- 12 · «Solo socios» no sale en el mercado (partners-only-lines#1)
+-- -----------------------------------------------------------------------------
+select public.t15v_como('15d00000-0000-4000-8000-000000000007');  -- aF, mercado, sin círculo con A
+do $$
+begin
+  assert public.t15v_lineas_de_a() = '{30204,6205-2RS}', 'F no ve la línea «solo socios» de A: ' || public.t15v_lineas_de_a();
+  assert public.t15v_busca_en_a('NU216') = 0, 'F no encuentra NU216 de A por la búsqueda';
+  assert public.t15v_busca_en_a('30204') = 1, 'F sí encuentra las de mercado';
+  raise notice 'OK · partners-only-lines#1: la línea «solo socios» no sale en el mercado, ni por SELECT ni por la búsqueda';
+end
+$$;
+reset role;
+
+-- -----------------------------------------------------------------------------
+-- 13 · Ámbito TARIFA y la misma línea en dos círculos (circle-inventory-scope#2, #3)
+-- -----------------------------------------------------------------------------
+-- D solo comparte Sur con A, y A tiene Sur en TARIFA. Hasta la 0088 no hay tarifa: D no ve nada de A.
+select public.t15v_como('15d00000-0000-4000-8000-000000000005');  -- aD
+do $$
+begin
+  assert public.t15v_lineas_de_a() = '{}', 'D, socia solo en Sur (TARIFA, sin tarifa), no ve líneas de A: ' || public.t15v_lineas_de_a();
+  assert public.t15v_busca_en_a('NU216') = 0, 'D no encuentra NU216 por la búsqueda';
+  raise notice 'OK · circle-inventory-scope#2 y #3: Sur en TARIFA no ve lo que no tiene precio; Norte en TODO sí (§11)';
+end
+$$;
+reset role;
+
+-- -----------------------------------------------------------------------------
+-- 14 · Suspendida deja de ser socia (partner-visibility#2)
+-- -----------------------------------------------------------------------------
+select public.t15v_como('15d00000-0000-4000-8000-000000000004');  -- aC, suspendida en Oeste
+do $$
+begin
+  assert public.t15v_lineas_de_a() = '{30204,6205-2RS}', 'C suspendida ve solo las de mercado: ' || public.t15v_lineas_de_a();
+  raise notice 'OK · partner-visibility#2: suspendida, pierde «solo socios» y conserva el mercado';
+end
+$$;
+reset role;
+
+-- -----------------------------------------------------------------------------
+-- 15 · INV-07 no separa a dos socias (partner-visibility#3)
+-- -----------------------------------------------------------------------------
+update public.organizations set inventory_visibility_mode = 'RESTRINGIDA' where id = '15c00000-0000-4000-8000-000000000001';
+insert into public.inventory_exclusions (owner_org_id, excluded_org_id) values
+  ('15c00000-0000-4000-8000-000000000001', '15c00000-0000-4000-8000-000000000002'),
+  ('15c00000-0000-4000-8000-000000000001', '15c00000-0000-4000-8000-000000000003');
+select public.t15v_como('15d00000-0000-4000-8000-000000000003');  -- aB, excluida pero socia
+do $$
+begin
+  assert public.t15v_lineas_de_a() = '{30204,6205-2RS,NU216}', 'B, excluida por INV-07 pero socia, lo ve todo: ' || public.t15v_lineas_de_a();
+end
+$$;
+reset role;
+select public.t15v_como('15d00000-0000-4000-8000-000000000004');  -- aC, excluida y no socia
+do $$
+begin
+  assert public.t15v_lineas_de_a() = '{}', 'C, excluida y sin ser socia, no ve nada: ' || public.t15v_lineas_de_a();
+end
+$$;
+reset role;
+-- B deja de ser socia (suspendida en sus dos círculos con A): la exclusión vuelve a aplicarse.
+update public.circle_members set suspended_since = now()
+ where org_id = '15c00000-0000-4000-8000-000000000002';
+select public.t15v_como('15d00000-0000-4000-8000-000000000003');  -- aB
+do $$
+begin
+  assert public.t15v_lineas_de_a() = '{}', 'B, sin ser socia, vuelve a estar excluida: ' || public.t15v_lineas_de_a();
+  raise notice 'OK · partner-visibility#3: INV-07 solo en el mercado; entre socias no separa';
+end
+$$;
+reset role;
+update public.circle_members set suspended_since = null
+ where org_id = '15c00000-0000-4000-8000-000000000002';
+delete from public.inventory_exclusions where owner_org_id = '15c00000-0000-4000-8000-000000000001';
+update public.organizations set inventory_visibility_mode = 'VISIBLE_TODOS' where id = '15c00000-0000-4000-8000-000000000001';
+
+-- -----------------------------------------------------------------------------
+-- 16 · «El mercado no ve mi inventario» (circle-inventory-scope#4)
+-- -----------------------------------------------------------------------------
+update public.organizations set market_inventory_hidden = true where id = '15c00000-0000-4000-8000-000000000001';
+select public.t15v_como('15d00000-0000-4000-8000-000000000007');  -- aF
+do $$
+begin
+  assert public.t15v_lineas_de_a() = '{}', 'F, del mercado, no ve nada de A oculta: ' || public.t15v_lineas_de_a();
+  assert public.t15v_busca_en_a('6205-2RS') = 0, 'ni por la búsqueda';
+end
+$$;
+reset role;
+select public.t15v_como('15d00000-0000-4000-8000-000000000003');  -- aB
+do $$
+begin
+  assert public.t15v_lineas_de_a() = '{30204,6205-2RS,NU216}', 'B, socia en Norte (TODO), lo sigue viendo: ' || public.t15v_lineas_de_a();
+end
+$$;
+reset role;
+select public.t15v_como('15d00000-0000-4000-8000-000000000005');  -- aD
+do $$
+begin
+  assert public.t15v_lineas_de_a() = '{}', 'D, socia en Sur (TARIFA), sigue sin ver lo que no tiene precio';
+  raise notice 'OK · circle-inventory-scope#4: el mercado no ve nada; cada círculo, según su ámbito';
+end
+$$;
+reset role;
+update public.organizations set market_inventory_hidden = false where id = '15c00000-0000-4000-8000-000000000001';
+
+-- -----------------------------------------------------------------------------
+-- 17 · Sin permiso de mercado, fuera del mercado en los dos sentidos; el Directorio
+--      (market-access#3, partner-visibility#5, directory-table#4)
+-- -----------------------------------------------------------------------------
+-- Lo que G debería ver: su empresa y las aprobadas con permiso de mercado. Se cuenta sin RLS.
+select set_config('t15v.directorio_g',
+  (select count(*) from public.organizations where status = 'APPROVED' and market_access)::text, false);
+
+select public.t15v_como('15d00000-0000-4000-8000-000000000008');  -- aG, mercado, nada con E ni D
+do $$
+begin
+  assert not public.t15v_ve_org('15c00000-0000-4000-8000-000000000005'), 'G no ve a E en el Directorio';
+  assert not public.t15v_ve_org('15c00000-0000-4000-8000-000000000004'), 'G no ve a D en el Directorio';
+  assert public.t15v_ve_org('15c00000-0000-4000-8000-000000000001'), 'G ve a A, del mercado';
+  assert (select count(*) from public.organizations)::text = current_setting('t15v.directorio_g'),
+    format('G ve %s organizaciones y debería ver %s (su empresa y el mercado)',
+           (select count(*) from public.organizations), current_setting('t15v.directorio_g'));
+  assert not exists (select 1 from public.inventory_lines where org_id = '15c00000-0000-4000-8000-000000000005'),
+    'G no ve el stock de E';
+  assert (select count(*) from public.search_offers(p_ref => '6206')
+           where org_id = '15c00000-0000-4000-8000-000000000005') = 0, 'ni lo encuentra por la búsqueda';
+  raise notice 'OK · market-access#3 y directory-table#4: E no existe para quien no es su socia';
+end
+$$;
+reset role;
+
+select public.t15v_como('15d00000-0000-4000-8000-000000000006');  -- aE, sin mercado, socia de A y B en Norte
+do $$
+declare vistas uuid[];
+begin
+  select array_agg(id order by id) into vistas from public.organizations;
+  -- Su empresa, sus socias (A y B en Norte) y la contraparte del hilo que puede leer (F).
+  assert vistas = array['15c00000-0000-4000-8000-000000000001', '15c00000-0000-4000-8000-000000000002',
+                        '15c00000-0000-4000-8000-000000000005', '15c00000-0000-4000-8000-000000000006']::uuid[],
+    'E ve su empresa, sus socias y la contraparte de su hilo, y ninguna otra: ' || vistas::text;
+  assert not exists (select 1 from public.inventory_lines where org_id = '15c00000-0000-4000-8000-000000000006'),
+    'E no ve el mercado: ni el stock de F';
+  assert public.t15v_lineas_de_a() = '{30204,6205-2RS,NU216}', 'E ve lo de su socia A: ' || public.t15v_lineas_de_a();
+  raise notice 'OK · market-access#3: E solo ve a sus socias (y la contraparte de su hilo), no el mercado';
+end
+$$;
+reset role;
+
+select public.t15v_como('15d00000-0000-4000-8000-000000000001');  -- aA
+select set_config('t15v.visto_a', (select count(*) from public.organizations)::text, false);
+reset role;
+do $$
+declare n_esperado int;
+begin
+  -- A: su empresa, el mercado, sus socias (B y E en Norte, D en Sur; C no, suspendida) y sus hilos (F, B).
+  select count(*) into n_esperado from public.organizations
+   where (status = 'APPROVED' and market_access)
+      or id in ('15c00000-0000-4000-8000-000000000004', '15c00000-0000-4000-8000-000000000005');
+  assert current_setting('t15v.visto_a')::int = n_esperado,
+    format('A ve %s organizaciones y debería ver %s', current_setting('t15v.visto_a'), n_esperado);
+  raise notice 'OK · partner-visibility#5: el Directorio de A es su empresa, su mercado, sus socias y sus hilos';
+end
+$$;
+
+-- -----------------------------------------------------------------------------
+-- 18 · Claves públicas solo de quien puedo contactar (partner-visibility#4, T-36, A-5)
+-- -----------------------------------------------------------------------------
+select public.t15v_como('15d00000-0000-4000-8000-000000000008');  -- aG
+do $$
+begin
+  assert (select count(*) from public.org_public_keys('15c00000-0000-4000-8000-000000000005')) = 0,
+    'G no obtiene claves de E (sin mercado, sin círculo ni hilo)';
+  assert (select count(*) from public.org_public_keys('15c00000-0000-4000-8000-000000000001')) = 2,
+    'G sí obtiene las de A, de su mercado';
+end
+$$;
+reset role;
+select public.t15v_como('15d00000-0000-4000-8000-000000000003');  -- aB
+do $$
+begin
+  assert (select count(*) from public.org_public_keys('15c00000-0000-4000-8000-000000000005')) = 1,
+    'B obtiene las de E, su socia en Norte';
+end
+$$;
+reset role;
+select public.t15v_como('15d00000-0000-4000-8000-000000000007');  -- aF
+do $$
+begin
+  assert (select count(*) from public.org_public_keys('15c00000-0000-4000-8000-000000000005')) = 0,
+    'F no obtiene las de E: su hilo de mercado con E no se puede escribir';
+  assert not exists (select 1 from public.thread_public_keys('15f00000-0000-4000-8000-000000000001')
+                      where org_id = '15c00000-0000-4000-8000-000000000005'),
+    'thread_public_keys del hilo E–F no da a F ninguna clave de E';
+  assert exists (select 1 from public.thread_public_keys('15f00000-0000-4000-8000-000000000001')
+                  where org_id = '15c00000-0000-4000-8000-000000000006'),
+    'y sigue dando las de la propia F';
+  assert (select count(*) from public.thread_public_keys('15f00000-0000-4000-8000-000000000002')
+           where org_id = '15c00000-0000-4000-8000-000000000001') = 2,
+    'en el hilo A–F, de mercado, F obtiene las dos de A';
+  raise notice 'OK · partner-visibility#4: claves solo del mercado, de socias y de hilos que se pueden escribir';
+end
+$$;
+reset role;
+
+-- -----------------------------------------------------------------------------
+-- 19 · Favoritos, etiqueta y quién cambia el ámbito (market-access#3, message-reference-tag#6 en mercado,
+--      circle-inventory-scope#5 desde otra empresa)
+-- -----------------------------------------------------------------------------
+select public.t15v_como('15d00000-0000-4000-8000-000000000008');  -- aG
+select public.t15v_falla($q$insert into public.favorite_distributors (member_id, distributor_org_id)
+                           values ('15d00000-0000-4000-8000-000000000008', '15c00000-0000-4000-8000-000000000005')$q$,
+                         'G no marca como favorita a E, fuera de su mercado');
+insert into public.favorite_distributors (member_id, distributor_org_id)
+values ('15d00000-0000-4000-8000-000000000008', '15c00000-0000-4000-8000-000000000001');
+reset role;
+select public.t15v_como('15d00000-0000-4000-8000-000000000003');  -- aB
+insert into public.favorite_distributors (member_id, distributor_org_id)
+values ('15d00000-0000-4000-8000-000000000003', '15c00000-0000-4000-8000-000000000005');
+-- Otra empresa no toca el ámbito ni las líneas de A.
+select public.t15v_falla($q$update public.circle_members set inventory_scope = 'TARIFA'
+                            where org_id = '15c00000-0000-4000-8000-000000000001'$q$,
+                         'B no cambia el ámbito de A con un UPDATE');
+select public.t15v_falla($q$select public.set_circle_inventory_scope('15e00000-0000-4000-8000-000000000002', 'TODO')$q$,
+                         'B no cambia el ámbito de Sur, donde no está');
+do $$
+declare n int;
+begin
+  update public.inventory_lines set partners_only = false where org_id = '15c00000-0000-4000-8000-000000000001';
+  get diagnostics n = row_count;
+  assert n = 0, format('B cambió «solo socios» en %s líneas de A', n);
+end
+$$;
+reset role;
+select public.t15v_como('15d00000-0000-4000-8000-000000000002');  -- eA, EDITOR de A
+select public.t15v_falla($q$select public.set_circle_inventory_scope('15e00000-0000-4000-8000-000000000001', 'TARIFA')$q$,
+                         'un EDITOR de A no cambia el ámbito de Norte');
+reset role;
+do $$
+begin
+  assert (select inventory_scope from public.circle_members
+           where circle_id = '15e00000-0000-4000-8000-000000000001' and org_id = '15c00000-0000-4000-8000-000000000001') = 'TODO',
+    'el ámbito de A en Norte sigue en TODO';
+  assert (select partners_only from public.inventory_lines
+           where org_id = '15c00000-0000-4000-8000-000000000001' and part_number = 'NU216'), 'NU216 sigue «solo socios»';
+  raise notice 'OK · favoritos solo de empresas visibles; circle-inventory-scope#5 desde otra empresa y desde un EDITOR';
+end
+$$;
+
+-- La etiqueta no es un oráculo de «solo socios»: F, en su hilo de mercado con A, no puede etiquetar NU216.
+create function public.t15v_mensaje(p_hilo uuid, p_org uuid, p_member uuid, p_part text, p_brand text)
+returns void language sql as $$
+  insert into public.thread_items
+    (thread_id, sender_org_id, sender_member_id, item_type, part_number, brand, content_ciphertext, content_iv)
+  values (p_hilo, p_org, p_member, 'MENSAJE', p_part, p_brand,
+          decode(repeat('bb', 48), 'hex'), decode(repeat('05', 12), 'hex'));
+$$;
+do $$
+declare err_oculta text; err_nada text;
+begin
+  begin
+    perform public.t15v_mensaje('15f00000-0000-4000-8000-000000000002', '15c00000-0000-4000-8000-000000000006',
+                                '15d00000-0000-4000-8000-000000000007', 'NU216', 'FAG');
+    raise exception 'DEBIA FALLAR y paso: F etiqueta la línea «solo socios» de A';
+  exception when raise_exception then
+    err_oculta := sqlerrm;
+  end;
+  begin
+    perform public.t15v_mensaje('15f00000-0000-4000-8000-000000000002', '15c00000-0000-4000-8000-000000000006',
+                                '15d00000-0000-4000-8000-000000000007', 'NU217', 'FAG');
+    raise exception 'DEBIA FALLAR y paso: F etiqueta una referencia que no existe';
+  exception when raise_exception then
+    err_nada := sqlerrm;
+  end;
+  assert err_oculta not like 'DEBIA FALLAR%' and err_nada not like 'DEBIA FALLAR%', coalesce(err_oculta, '') || ' / ' || coalesce(err_nada, '');
+  assert replace(err_oculta, 'NU216', 'X') = replace(err_nada, 'NU217', 'X'),
+    'el error de la línea oculta tiene que ser el de la que no existe: ' || err_oculta || ' / ' || err_nada;
+  -- La de mercado sí vale en el mismo hilo, y la «solo socios» vale para B, socia de A.
+  perform public.t15v_mensaje('15f00000-0000-4000-8000-000000000002', '15c00000-0000-4000-8000-000000000006',
+                              '15d00000-0000-4000-8000-000000000007', '6205-2RS', 'SKF');
+  perform public.t15v_mensaje('15f00000-0000-4000-8000-000000000003', '15c00000-0000-4000-8000-000000000002',
+                              '15d00000-0000-4000-8000-000000000003', 'NU216', 'FAG');
+  raise notice 'OK · message-reference-tag#6 (parte de la 0085): «solo socios» no se confirma por la etiqueta a quien no es socia';
+end
+$$;
+
+-- -----------------------------------------------------------------------------
+-- 20 · Las funciones nuevas: definer con search_path, sin anon (T-21, T-22)
+-- -----------------------------------------------------------------------------
+do $$
+declare f text;
+begin
+  foreach f in array array['app.market_inventory_owner_ids()', 'app.partner_inventory_owner_ids()',
+                           'app.directory_org_ids()', 'app.visible_inventory_owner_ids()',
+                           'app.can_view_inventory_of(uuid)'] loop
+    assert not has_function_privilege('anon', f, 'EXECUTE'), format('anon ejecuta %s', f);
+    assert has_function_privilege('authenticated', f, 'EXECUTE'), format('authenticated no ejecuta %s', f);
+    assert (select p.prosecdef and p.proconfig::text like '%search_path%' from pg_proc p where p.oid = f::regprocedure),
+      format('%s no es definer con search_path', f);
+  end loop;
+  raise notice 'OK · funciones de la 0085: definer, search_path fijo, sin anon';
 end
 $$;
 

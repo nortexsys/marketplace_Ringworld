@@ -29,10 +29,17 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       de detalle, en la cabecera de la 0084. Aplicada el 3-dic en `ogdhyzgjjbbikjbkhxmu` y
       `troxminloxkjwihwfevs` por la Management API (`F-289`), con el catálogo leído en las dos (RLS, políticas solo de
       lectura, `search_path`, privilegios de `anon`, `pg_cron`) y la paridad en verde.
-- [ ] 1.3 `0085`: guardias de visibilidad (inventario y `can_view_inventory_of`, `partners_only`,
+- [x] 1.3 `0085`: guardias de visibilidad (inventario y `can_view_inventory_of`, `partners_only`,
       `market_inventory_hidden`, `inventory_scope = TODO`; la rama `TARIFA` llega en la 1.6, con `circle_prices`; Directorio,
       `org_public_keys`, `thread_public_keys`, favoritos, watchers). Banco: `15_circulos.sql` y los heredados en
       verde sin cambios (I-C6).
+      **3-dic-2026 (Opus 5.5):** `0085_guardias_de_visibilidad.sql` y `15_circulos.sql` §11-§20; banco en rojo sin la
+      0085 (para en `partners_only`) y en verde con ella, `run.sh` entero y los heredados sin tocar. Siete decisiones
+      de detalle en la cabecera de la 0085: TARIFA falla cerrada hasta la 0088; los watchers no se disparan desde la
+      base (0035), así que no hay nada que guardar todavía; el Directorio no da nombres de las empresas del círculo
+      que no son socias (la pantalla Socios, 4.1, necesitará una RPC); la etiqueta «solo socios» se limita a hilos de
+      círculo en la 0086. Aplicada el 3-dic por el MCP en `ogdhyzgjjbbikjbkhxmu` y `troxminloxkjwihwfevs`, catálogo
+      leído en las dos (políticas, `search_path`, privilegios de `anon`) y paridad en verde.
 - [ ] 1.4 `0086`: ADR-004 (`threads.circle_id`, unicidad, inmutabilidad, cuatro sitios, seis entradas,
       etiqueta, límite de 25). Banco: `16_hilos_por_circulo.sql` (I-C1..I-C5).
 - [ ] 1.5 `0087`: invitación de terceros (`CIRCLE_INVITE`, `origin_circle_id`).

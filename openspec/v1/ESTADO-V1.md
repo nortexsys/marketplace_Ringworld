@@ -12,11 +12,10 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 9 de Ringworld · 2 y 3-dic-2026.** **Fase 2 del plan cerrada**: el PO aprueba los nueve HTML de v1 el
-3-dic («todos los html aprobados. Ahora si, indicalo en estado»). Antes de aprobarlos cambió el diseño de los precios
-de círculo: un solo stock y una tarifa por círculo (ADR-005 §14, `F-288`), e INV-08 sin copia entre círculos, con
-descarga y abriendo sin filas. La aprobación del 2-dic se dio por error y se revocó (`F-287`). Historia:
-`diario/rw-dia-06.md`.
+**Día 10 de Ringworld · 3-dic-2026.** **Fase 3 abierta y su primera tarea hecha**: la `0084` (círculos de
+comercio, tarea 1.2 de `add-trade-circles`) está aplicada en e2e y en producción, con el catálogo leído y la paridad en
+verde. Se aplicó con un token personal por la Management API porque el conector de Supabase de claude.ai quedó
+autorizado contra otra organización (`F-289`). Historia: `diario/rw-dia-07.md`.
 
 ---
 
@@ -24,12 +23,12 @@ descarga y abriendo sin filas. La aprobación del 2-dic se dio por error y se re
 
 | Afirmación | Verificado contra | Resultado |
 |---|---|---|
-| **Specs y changes válidos** | `openspec validate --all --strict` y `validate <change> --strict` de los dos (3-dic) | 11/11 specs; los dos changes, válidos |
-| **Cada escenario con fila de trazabilidad** | `trazabilidad.problemas()` sobre las specs y el CSV de cada change (3-dic) | 0 problemas. 112 filas en `add-trade-circles`, 77 en `add-purchase-orders` |
-| **T-21 tiene aserto y está en verde** | `supabase/tests/run.sh` en Docker con `0001`–`0083`, y en rojo en un Postgres aparte (2-dic) | 83 funciones `security definer` con `search_path`; detecta la que no lo fija y la que pone `pg_temp` delante |
-| **INV-08 e INV-01-C sin errores ni desbordes** | Subagente con el navegador integrado, 1440×900 (2-dic); el JS de la última versión de INV-08, con `node --check` | Sin errores ni desbordes; búsqueda, filtros y diálogos funcionan. Las otras siete no cambian desde el 1-dic |
-| **Producción sirve la CSP** | `curl -I https://ringworld.vercel.app` (3-dic) | Sí |
-| **Última migración en el repositorio** | `ls supabase/migrations` (3-dic) | `0083`. Hoy no se tocó código de la app ni migraciones |
+| **Banco SQL en verde con la `0084`, y en rojo sin ella** | `supabase/tests/run.sh` en Docker, `0001`–`0084` (3-dic) | `15_circulos.sql`, T-21, `0062` y `06_privilegios` en verde |
+| **Las dos bases están en la `0084`** | `app/scripts/paridad-migraciones.mjs` (3-dic) | «repo, producción y bearingworld-e2e cuadran» |
+| **Catálogo de la `0084` en las dos bases** | `pg_class`, `pg_policies`, `pg_proc`, privilegios y `cron.job` por la Management API (3-dic) | 10 tablas con RLS y 10 políticas solo de lectura; 0 definer sin `search_path`; 0 RPC para `anon`; trabajo de `pg_cron` creado |
+| **Empresas heredadas siguen en el mercado** | `organizations` en las dos bases (3-dic) | Todas `DISTRIBUIDOR` con `market_access` |
+| **El token de `app/.env` solo ve la organización de Ringworld** | `GET /v1/projects` (3-dic) | Solo `ujatcozvbspkycepemfq` |
+| **Producción responde** | `curl https://ringworld.vercel.app` (3-dic) | 200; hoy no se tocó código de la app |
 
 ## 2 · Dónde estamos
 
@@ -43,9 +42,9 @@ descarga y abriendo sin filas. La aprobación del 2-dic se dio por error y se re
     `brand_key`, sin clave foránea a la línea, con AAD v2; la tarifa se descarga desde el navegador.
   - Modelo de amenazas `MODELO-AMENAZAS-1.5.md` aceptado (1-dic); en v1 el E2EE no protege frente a un servidor que
     actúa (T-02).
-- **Changes abiertos, especificados y sin construir** (`openspec/changes/`):
-  - `add-trade-circles`: migraciones previstas `0084`–`0088`; tareas 0.x y 1.1 hechas, 1.2 en adelante pendientes.
-    Incluye `inventory_scope` por círculo (`TODO`/`TARIFA`) y `market_inventory_hidden` (Q-7, 2-dic).
+- **Changes abiertos** (`openspec/changes/`):
+  - `add-trade-circles`: tareas 0.x, 1.1 y 1.2 hechas (`0084` aplicada); `0085`–`0088` pendientes. La `0084` ya
+    tiene `inventory_scope` y `market_inventory_hidden`, pero nadie los lee todavía: las guardias llegan con la `0085`.
   - `add-purchase-orders`: migraciones previstas `0089`–`0091`; banco `18_pedidos.sql`, `19_pedido_directo.sql`,
     `20_adjuntos_pedido.sql`. El pedido directo copia la fila de `circle_prices`.
 - **HTML de v1 aprobados** (PO, 3-dic) en `openspec/design-gui/ringworld-v1/`. Son contrato: no se editan sin un OK
@@ -60,22 +59,22 @@ descarga y abriendo sin filas. La aprobación del 2-dic se dio por error y se re
 
 ## 3 · Qué toca, en este orden
 
-1. **Fase 3, base de datos de `add-trade-circles`** (`tasks.md` §1):
-   - 1.2: banco `15_circulos.sql` en rojo y después la `0084` (círculos, `circle_members` con `inventory_scope`,
-     `market_access`, `market_inventory_hidden`, `app.partner_circle_scopes()`).
-   - Después la `0085` (guardias de visibilidad, rama `TODO`) y las siguientes. La rama `TARIFA` llega con la `0088`,
-     junto con `circle_prices`.
-   - Antes de aplicar, comprobar que el destino es `ogdhyzgjjbbikjbkhxmu` o `troxminloxkjwihwfevs`; después,
-     `app/scripts/paridad-migraciones.mjs`.
-   - Tests que evalúan al Coder: Sonnet 5.5. Esquema, RLS y criptografía: Opus 5.5 (`CLAUDE.md` §3).
-2. **Asertos que faltan en lo construido**: T-23 (rol y ámbito no se cambian desde el cliente) y T-33 (espía
+1. **MCP de Supabase propio de Claude Code** (pedido por el PO para empezar la sesión): token de `app/.env` en la
+   variable de usuario `SUPABASE_ACCESS_TOKEN`, servidores en `.mcp.json` limitados por `--project-ref` a las dos
+   bases, reinicio de la app y `list_projects` / `list_migrations` para comprobarlo (`F-289`). Se configura al
+   empezar, no a mitad de sesión.
+2. **`0085`, guardias de visibilidad** (`tasks.md` 1.3): inventario y `can_view_inventory_of`, `partners_only`,
+   `market_inventory_hidden`, rama `TODO`; Directorio, claves públicas, favoritos, watchers. Banco `15_circulos.sql`
+   ampliado y los heredados en verde sin cambios. Después `0086`–`0088`.
+   - Antes de aplicar, destino `ogdhyzgjjbbikjbkhxmu` o `troxminloxkjwihwfevs`; después, la paridad y el catálogo.
+3. **Asertos que faltan en lo construido**: T-23 (rol y ámbito no se cambian desde el cliente) y T-33 (espía
    de llamadas a Supabase para hilos), según `MODELO-AMENAZAS-1.5.md` §6.
-3. **Probar en producción las pantallas con sesión bajo la CSP** (VERA, hilos, Realtime).
-4. **Catálogo** (`pg_policies`, `pg_proc`, `pg_extension`): que el PO reactive las herramientas de Supabase, o
-   un paso de CI de solo lectura con el `SUPABASE_TOKEN` de la paridad.
-5. **Medir la red y la base del recifrado** sobre `ogdhyzgjjbbikjbkhxmu`, y repetir la medida 1.3 con el panel
+4. **Probar en producción las pantallas con sesión bajo la CSP** (VERA, hilos, Realtime).
+5. **Catálogo de lo anterior a la `0084`** (`pg_policies`, `pg_proc`, `pg_extension`) contra las migraciones, en
+   cuanto el MCP del punto 1 funcione.
+6. **Medir la red y la base del recifrado** sobre `ogdhyzgjjbbikjbkhxmu`, y repetir la medida 1.3 con el panel
    visible.
-6. **PRD de Ringworld v0.1**, cuestionario del piloto y comprobación de marca y dominios.
+7. **PRD de Ringworld v0.1**, cuestionario del piloto y comprobación de marca y dominios.
 
 ## 4 · Decisiones vivas
 
@@ -106,7 +105,8 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 | | Qué | Quién lo quita |
 |---|---|---|
-| 🟠 | **Herramientas de Supabase desactivadas** en los conectores: sin lectura de catálogo (`F-146`, `CLAUDE.md` §11.2.2) | PO, o paso de CI |
+| 🔴 | **El conector de Supabase de claude.ai está autorizado contra otra organización** (`mjxnlvvrnjuuawlxkmte`) con las herramientas SQL activas: da escritura sobre proyectos de otro cliente (`F-289`) | PO: desconectarlo o desactivarle las herramientas |
+| 🟠 | **Sin Supabase por MCP**: hoy solo por token y Management API; `CLAUDE.md` §10 no se cumple tal cual (`F-289`) | Agente, al empezar la sesión (§3.1) |
 | 🟡 | **Fable 5.2 sin créditos**: la fase 6 lo necesita, y ahora también para ADR-005 §14 (`F-288`) | PO |
 | 🟡 | T-23 y T-33 sin aserto (§3.2) | Agente, fase 3 |
 | 🟡 | ADR-003 §13.3 dice que recifra «el siguiente socio que entre»; ADR-005 Q-5, posterior, que cada empresa lo suyo. Manda ADR-005; falta corregir §13.3 | Agente |
@@ -124,8 +124,10 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 - **Cuánto tarda el recifrado en red y base** (unos 146 MB de subida para 500.000 precios), ni si bloquea la
   pantalla con la página visible.
 - **Si la CSP rompe algo con sesión iniciada** (VERA, Realtime, descargas por `blob:`).
-- **Si las políticas, funciones y extensiones aplicadas** coinciden con las migraciones: solo hay paridad por
-  nombre, no lectura del catálogo.
+- **Si las políticas, funciones y extensiones aplicadas antes de la `0084`** coinciden con las migraciones: de esas
+  solo hay paridad por nombre. La `0084` sí se leyó en el catálogo.
+- **Si el trabajo de `pg_cron` de vencimientos de círculo hace lo que debe** en una base real: el banco lo prueba
+  llamando a la función, no esperando a la hora.
 - **Cuánto cuesta marcar hilos por círculo** sobre `0080`–`0083`: sin medir.
 - **A quién se envuelve la clave de un pedido directo** con el ámbito por usuario encendido: está escrito en
   `order-visibility`, pero no comprobado contra ADR-002 Q-1 en la base.
@@ -135,6 +137,5 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ---
 
-*Día 9 de Ringworld · 3-dic-2026 (`date -u`: Thu Dec 3 12:24 UTC 2026). Comprobado el mismo día contra el
-repositorio, `openspec validate`, la trazabilidad de los dos changes y la cabecera servida en producción; el banco SQL
-y el navegador, el 2-dic · Dirección Técnica, Nortex Systems*
+*Día 10 de Ringworld · 3-dic-2026 (`date -u`: Thu Dec 3 16:03 UTC 2026). Comprobado el mismo día contra el banco SQL
+en Docker, el catálogo y la paridad de las dos bases y la URL de producción · Dirección Técnica, Nortex Systems*

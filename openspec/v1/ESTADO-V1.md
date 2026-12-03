@@ -69,7 +69,10 @@ autorizado contra otra organización (`F-289`). Historia: `diario/rw-dia-07.md`.
    - Antes de aplicar, destino `ogdhyzgjjbbikjbkhxmu` o `troxminloxkjwihwfevs`; después, la paridad y el catálogo.
 3. **Asertos que faltan en lo construido**: T-23 (rol y ámbito no se cambian desde el cliente) y T-33 (espía
    de llamadas a Supabase para hilos), según `MODELO-AMENAZAS-1.5.md` §6.
-4. **Probar en producción las pantallas con sesión bajo la CSP** (VERA, hilos, Realtime).
+4. ~~**Probar las pantallas con sesión bajo la CSP**~~ **Hecho (3-dic)**, con la build servida por
+   `servir-con-cabeceras.mjs` contra la base de prod; su CSP es idéntica, byte a byte, a la de
+   `ringworld.vercel.app`. VERA responde, los hilos se descifran, el websocket de Realtime abre y las fuentes
+   cargan, sin violaciones de la CSP. No se probó la llegada de un evento de Realtime ni las descargas por `blob:`.
 5. ~~**Catálogo contra las migraciones**~~ **Hecho (3-dic), `0001`–`0085`.** Postgres 17 local con las migraciones
    frente a las dos bases, por el MCP, en `public` y `app`: políticas, tablas (RLS y permisos), permisos de
    columna y disparadores, idénticos. Las funciones solo difieren en comentarios; los dos mensajes de prod sin
@@ -125,7 +128,8 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
   precedente de `MSG-HILO-PESTANAS` y `MSG-03-FORM`. Con las pantallas de v1 no se ha probado.
 - **Cuánto tarda el recifrado en red y base** (unos 146 MB de subida para 500.000 precios), ni si bloquea la
   pantalla con la página visible.
-- **Si la CSP rompe algo con sesión iniciada** (VERA, Realtime, descargas por `blob:`).
+- **Si con la CSP llega un evento de Realtime de otra empresa y funcionan las descargas por `blob:`**: VERA,
+  hilos y la apertura del websocket ya se probaron (§3.4).
 - **Si el trabajo de `pg_cron` de vencimientos de círculo hace lo que debe** en una base real: el banco lo prueba
   llamando a la función, no esperando a la hora.
 - **Cuánto cuesta marcar hilos por círculo** sobre `0080`–`0083`: sin medir.

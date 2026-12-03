@@ -1,9 +1,10 @@
 # Diseño HTML de Ringworld v1
 
-**Estado:** propuesto el 1-dic-2026 (Opus 5.5), **pendiente de aprobación del PO**. El 2-dic se dio por
-aprobado por error y se revocó el mismo día (`DECISIONES-V1.md`). Tarea 2.4 del `PLAN-LANZAMIENTO-RINGWORLD.md` y
-tareas 0.6 de `add-trade-circles` y `add-purchase-orders`. Cuando el PO los apruebe, cada tarea del arnés los cita
-como `approved_html`. Hasta entonces, nadie construye contra ellos.
+**Estado:** propuesto el 1-dic-2026 (Opus 5.5) y **aprobado por el PO el 3-dic-2026** «todos los html aprobados. Ahora si, indicalo en estado», con
+INV-08 e INV-01-C rehechas el 2-dic (tarifa por círculo, ADR-005 §14; INV-08 abre sin filas). El 2-dic se dio por
+aprobado por error y se revocó (`DECISIONES-V1.md`). Tarea 2.4 del `PLAN-LANZAMIENTO-RINGWORLD.md` y tareas 0.6 de
+`add-trade-circles` y `add-purchase-orders`. Cada tarea del arnés los cita como `approved_html`; desde ahora son
+contrato y, como los del MVP, no se editan sin un OK del PO.
 
 ## Regla: ningún HTML nuevo sustituye a uno aprobado
 

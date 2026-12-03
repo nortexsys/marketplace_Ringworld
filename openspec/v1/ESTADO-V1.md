@@ -70,8 +70,10 @@ autorizado contra otra organización (`F-289`). Historia: `diario/rw-dia-07.md`.
 3. **Asertos que faltan en lo construido**: T-23 (rol y ámbito no se cambian desde el cliente) y T-33 (espía
    de llamadas a Supabase para hilos), según `MODELO-AMENAZAS-1.5.md` §6.
 4. **Probar en producción las pantallas con sesión bajo la CSP** (VERA, hilos, Realtime).
-5. **Catálogo de lo anterior a la `0084`** (`pg_policies`, `pg_proc`, `pg_extension`) contra las migraciones; el MCP
-   del punto 1 ya funciona.
+5. ~~**Catálogo contra las migraciones**~~ **Hecho (3-dic), `0001`–`0085`.** Postgres 17 local con las migraciones
+   frente a las dos bases, por el MCP, en `public` y `app`: políticas, tablas (RLS y permisos), permisos de
+   columna y disparadores, idénticos. Las funciones solo difieren en comentarios, salvo dos mensajes de prod sin
+   tildes (§5). Fuera del cruce: extensiones y `pg_default_acl` de la plataforma, y los trabajos de `pg_cron`.
 6. **Medir la red y la base del recifrado** sobre `ogdhyzgjjbbikjbkhxmu`, y repetir la medida 1.3 con el panel
    visible.
 7. **PRD de Ringworld v0.1**, cuestionario del piloto y comprobación de marca y dominios.
@@ -108,6 +110,7 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | 🔴 | **El conector de Supabase de claude.ai está autorizado contra otra organización** (`mjxnlvvrnjuuawlxkmte`) con las herramientas SQL activas: da escritura sobre proyectos de otro cliente (`F-289`) | PO: desconectarlo o desactivarle las herramientas |
 | 🟡 | **Fable 5.2 sin créditos**: la fase 6 lo necesita, y ahora también para ADR-005 §14 (`F-288`) | PO |
 | 🟡 | T-23 y T-33 sin aserto (§3.2) | Agente, fase 3 |
+| 🟡 | En prod, `app.check_inventory_line_limit` y `app.check_thread_rate_limit` lanzan su mensaje sin tildes («Limite…»); e2e y migraciones, con tildes. El socio lo ve tal cual. Arreglo: recrearlas en la próxima migración | Agente |
 | 🟡 | ADR-003 §13.3 dice que recifra «el siguiente socio que entre»; ADR-005 Q-5, posterior, que cada empresa lo suyo. Manda ADR-005; falta corregir §13.3 | Agente |
 | 🟡 | Forma jurídica de la spin-off y cesión del código de la base | PO, con asesor legal |
 | 🟡 | `F-286` punto 2 sigue abierto | Agente |
@@ -123,8 +126,6 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 - **Cuánto tarda el recifrado en red y base** (unos 146 MB de subida para 500.000 precios), ni si bloquea la
   pantalla con la página visible.
 - **Si la CSP rompe algo con sesión iniciada** (VERA, Realtime, descargas por `blob:`).
-- **Si las políticas, funciones y extensiones aplicadas antes de la `0084`** coinciden con las migraciones: de esas
-  solo hay paridad por nombre. La `0084` sí se leyó en el catálogo.
 - **Si el trabajo de `pg_cron` de vencimientos de círculo hace lo que debe** en una base real: el banco lo prueba
   llamando a la función, no esperando a la hora.
 - **Cuánto cuesta marcar hilos por círculo** sobre `0080`–`0083`: sin medir.

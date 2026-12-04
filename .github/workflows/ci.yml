@@ -208,6 +208,11 @@ jobs:
           # secreto y va literal (CLAUDE.md §10.1); solo la password lo es.
           E2E_OPERATOR_EMAIL: operador@bearingworld.test
           E2E_OPERATOR_PASSWORD: ${{ secrets.E2E_OPERATOR_PASSWORD }}
+          # add-trade-circles 3.1 · la tercera empresa, solo en bearingworld-e2e. Mismo
+          # criterio que el Operador (F-071): solo la contraseña es secreto.
+          E2E_GAMMA_EMAIL: gamma@bearingworld.test
+          E2E_GAMMA_ORG: Kullager Gamma AB
+          E2E_GAMMA_PASSWORD: ${{ secrets.E2E_GAMMA_PASSWORD }}
       # DECISIÓN DEL PO, 12-ago: se queda como está — opción (a) de las tres que
       # había sobre la mesa. Yo recomendaba la (b), subirlo solo al fallar; el PO
       # eligió dejarlo, y queda anotado aquí para que nadie lo "arregle" sin saber

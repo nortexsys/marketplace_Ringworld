@@ -21,6 +21,20 @@ export const BETA = {
 export const haveCreds = !!(ALPHA.email && ALPHA.password && BETA.email && BETA.password);
 
 /**
+ * La tercera empresa (`add-trade-circles` 3.1, 4-dic-2026): ADMIN de «Kullager Gamma AB», que solo existe en
+ * bearingworld-e2e. Hace falta para lo que dos cuentas no pueden enseñar: un círculo de tres en el que una sale,
+ * la clave rota y las otras dos siguen (T-39). Como el Operador, solo la contraseña es secreto (F-071); correo y
+ * empresa van literales en `ci.yml`. Fuera de la siembra de demo: `demo-reset.mjs` no la toca.
+ */
+export const GAMMA = {
+  email: process.env.E2E_GAMMA_EMAIL ?? 'gamma@bearingworld.test',
+  password: process.env.E2E_GAMMA_PASSWORD ?? '',
+  org: process.env.E2E_GAMMA_ORG ?? 'Kullager Gamma AB',
+};
+
+export const haveGammaCreds = !!(GAMMA.email && GAMMA.password);
+
+/**
  * El Operador de Plataforma (`0028`, 11-sep-2026): sin `org`, a propósito -- no
  * pertenece a ninguna organización, y `CLAUDE.md` §10.1 dice que su email NO es
  * secreto (va literal en `ci.yml`, solo la password es secreto de CI).

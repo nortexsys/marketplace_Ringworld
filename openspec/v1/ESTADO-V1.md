@@ -112,8 +112,10 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 - **Si la enmienda §14 de ADR-005, las decisiones de detalle de `0084`–`0089` y el contrato criptográfico de la 2.1
   aguantan una revisión de seguridad**: los escribió Opus en el hilo principal. Van a Fable 5.2 (fase 6).
-- **Si el CI del commit de la 2.2 (`54c1579`) terminó en verde ni si desplegó**: estaba en marcha al cerrar; el
-  código local pasó suite, `tsc` y build.
+- **Por qué Vercel bloquea ahora el despliegue** (`54c1579`, run `47365662618`): todo el CI en verde salvo «app
+  (Vercel)», `TEAM_ACCESS_REQUIRED` («the commit author doesn't have access to this team»), también al relanzarlo. El
+  mismo autor y trailer desplegaron `71a345b` horas antes: cambió algo en el equipo `rin-world-io`. Producción sigue
+  en `71a345b`; la 2.2 no tiene pantalla, así que no falta nada visible. Lo arregla el PO en Vercel.
 - **Cuánto tarda con TARIFA la búsqueda en modo «contiene» o solo por marca** en producción real: unos 3 s sobre
   500.000 líneas en e2e, medido con una variante, no con la `0089`.
 - **Si el puente (ADR-003 D-4) puede cargar tarifas**: ningún ADR dice si recibe la CK del círculo.

@@ -130,6 +130,8 @@ echo "· fase 1 · hilos por círculo (0086, ADR-004)"
 run "$ROOT/supabase/tests/16_hilos_por_circulo.sql"
 echo "· fase 1 · clave y tarifa por círculo (0088, ADR-005)"
 run "$ROOT/supabase/tests/17_precio_por_circulo.sql"
+echo "· fase 1 · rendimiento de los círculos: forma del plan (0089, F-292)"
+run "$ROOT/supabase/tests/18_rendimiento_circulos.sql"
 
 echo
 echo "ESQUEMA VERDE"

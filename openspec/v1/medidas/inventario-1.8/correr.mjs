@@ -37,6 +37,12 @@ const pct = (xs, p) => {
 };
 const r2 = (x) => Math.round(x * 100) / 100;
 
+// La 0089 entera como un EXECUTE dentro del bloque de la medida: se deshace con él.
+const migracion = () => {
+  const m = readFileSync('supabase/migrations/0089_rendimiento_de_los_circulos.sql', 'utf8');
+  if (m.includes('$mig$')) throw new Error('la 0089 contiene $mig$');
+  return 'execute $mig$' + m + '$mig$;';
+};
 const [modo, ...args] = process.argv.slice(2);
 if (modo === 'montaje') {
   for (let paso = 0; paso <= 6; paso++) {
@@ -62,7 +68,8 @@ if (modo === 'montaje') {
     const orden = Q.map((_, i) => Q[(i + k) % Q.length]);  // el orden rota en cada llamada
     const q = leer('medir.sql').replaceAll('__N__', String(Number(n))).replaceAll('__REF__', ref.replace(/'/g, ''))
       .replaceAll('__ORDEN__', orden.map((o) => `'${o}'`).join(', '))
-      .replaceAll('__PROLOGO__', VARIANTE ? leer(`variante-${VARIANTE}.sql`) : '');
+      .replaceAll('__PROLOGO__', () => (VARIANTE === '0089' ? migracion()  // función: sin patrones $
+        : VARIANTE ? leer(`variante-${VARIANTE}.sql`) : ''));
     const { mensaje } = await sql(q, `medir ${orden.join(',')}`);
     const m = mensaje.match(/MEDIDA_1_8B (\{[\s\S]*?\})\s*\nCONTEXT/);
     if (!m) { console.error(mensaje.slice(0, 800)); process.exit(1); }

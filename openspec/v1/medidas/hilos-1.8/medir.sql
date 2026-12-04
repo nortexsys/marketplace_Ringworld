@@ -161,6 +161,9 @@ begin
           and ((select app.caller_bypasses_visibility_scope())
                or exists (select 1 from public.thread_item_keys tik join public.thread_items ti on ti.id = tik.item_id
                            where ti.thread_id = threads.id and tik.recipient_member_id = (select auth.uid()))))$ddl$;
+    elsif ronda = 'nueva' then
+      -- La migración 0089 entera, tal cual está en el repositorio (F-292), metida por correr.mjs.
+      __MIGRACION__
     elsif ronda = 'arr' then
       -- El arreglo candidato: una sola lista sin pasar por circle_access(), y el predicado escrito para que el
       -- planificador no lo use como índice. Mismo significado: un hilo de mercado (circle_id nulo) pasa; uno de

@@ -1,0 +1,60 @@
+{
+ "medido": "2026-12-04T12:48:00.356Z",
+ "ref": "ogdhyzgjjbbikjbkhxmu",
+ "variante": "0089",
+ "referencia": "6205-12",
+ "repeticiones": 3,
+ "llamadas": 1,
+ "resumen": {
+  "todo": {
+   "n": 3,
+   "p50": 34.77,
+   "p95": 35.18,
+   "p95_frente_a_mercado_pct": -13.08,
+   "lo_que_ve": {
+    "claves": 60,
+    "ofertas": 50,
+    "total_ofertas": 1110
+   }
+  },
+  "tarifa": {
+   "n": 3,
+   "p50": 61.59,
+   "p95": 69.01,
+   "p95_frente_a_mercado_pct": 70.5,
+   "lo_que_ve": {
+    "claves": 60,
+    "ofertas": 50,
+    "total_ofertas": 568
+   }
+  },
+  "mercado": {
+   "n": 3,
+   "p50": 40.3,
+   "p95": 40.47,
+   "p95_frente_a_mercado_pct": 0,
+   "lo_que_ve": {
+    "claves": 60,
+    "ofertas": 50,
+    "total_ofertas": 1110
+   }
+  }
+ },
+ "muestras": {
+  "todo": [
+   34.773,
+   34.492,
+   35.228
+  ],
+  "tarifa": [
+   69.835,
+   58.17,
+   61.587
+  ],
+  "mercado": [
+   40.23,
+   40.295,
+   40.495
+  ]
+ }
+}

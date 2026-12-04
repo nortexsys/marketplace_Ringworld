@@ -17,6 +17,12 @@ const REF = 'ogdhyzgjjbbikjbkhxmu';
 const env = readFileSync('app/.env', 'utf8');
 const token = env.match(/^SUPABASE_ACCESS_TOKEN=(.*)$/m)?.[1]?.trim().replace(/^["']|["']$/g, '');
 if (!token) { console.error('sin token'); process.exit(2); }
+// La 0089 entera como un EXECUTE dentro del bloque de la medida: se deshace con él.
+const migracion = () => {
+  const m = readFileSync('supabase/migrations/0089_rendimiento_de_los_circulos.sql', 'utf8');
+  if (m.includes('$mig$')) throw new Error('la 0089 contiene $mig$');
+  return 'execute $mig$' + m + '$mig$;';
+};
 const [n = '150', llamadas = '6', variantes = 'con,sin'] = process.argv.slice(2);
 const LADOS = variantes.split(',');
 const plantilla = readFileSync(new URL('./medir.sql', import.meta.url), 'utf8');
@@ -25,7 +31,8 @@ async function una(rondas, quien) {
   const query = plantilla
     .replaceAll('__N__', String(Number(n)))
     .replaceAll('__RONDAS__', rondas.map((r) => `'${r}'`).join(', '))
-    .replaceAll('__QUIEN__', quien === 'editor' ? 'm_editor' : 'm_admin');
+    .replaceAll('__QUIEN__', quien === 'editor' ? 'm_editor' : 'm_admin')
+    .replaceAll('__MIGRACION__', () => (rondas.includes('nueva') ? migracion() : ''));  // función: sin patrones $
   const t0 = Date.now();
   const res = await fetch(`https://api.supabase.com/v1/projects/${REF}/database/query`, {
     method: 'POST',

@@ -85,8 +85,47 @@ recorrer el inventario entero de la proveedora (que el filtro por referencia lle
 con una búsqueda SECURITY DEFINER que aplique la visibilidad ella misma), o la tarifa se cruza por índice desde
 `circle_prices` en vez de por fila desde las líneas.
 
+## Con la 0089 (4-dic-2026)
+
+`supabase/migrations/0089_rendimiento_de_los_circulos.sql` (`F-292`) se midió **antes de aplicarla**: entera
+dentro de la misma transacción de cada llamada, que se deshace (`VARIANTE=0089` en `inventario-1.8/correr.mjs`;
+ronda `nueva` en `hilos-1.8/correr.mjs`). Se aplicó después, en las dos bases. Los umbrales son los de arriba,
+sin tocar.
+
+**A · Hilos** (`hilos-1.8/resultados-sin-nueva-con.json`, 900 muestras por caso y variante):
+
+| Caso (p50 / p95, ms) | sin | 0089 | 0086 |
+|---|---|---|---|
+| Lista, ADMIN | 3,83 / 5,70 | 4,02 / 4,22 | 5,20 / 5,42 |
+| Lista, EDITOR | 3,87 / 6,49 | 4,06 / 4,23 | 5,34 / 5,53 |
+| Hilo de 1.000, ADMIN | 132,6 / 184,1 | 132,8 / 135,7 | 133,9 / 136,1 |
+| Hilo de 1.000, EDITOR | 134,7 / 142,8 | 135,8 / 144,7 (+1,3 %) | 136,5 / 203,1 |
+
+En esta tanda el p95 de «sin» salió ruidoso (5,70 y 6,49), así que la comparación de p95 contra él favorece a la
+0089 más de lo justo. Se lee también contra el «sin» limpio de la primera tanda (3,91 y 4,80): la 0089 queda en
++7,9 % y −11,9 %. En p50, que no tiene ese ruido, +5 % en las dos listas, frente al +36–38 % de la 0086. **A
+cumple con la 0089.**
+
+**B · Inventario** (`inventario-1.8/resultados-mercado-todo-tarifa-0089.json`, 240 muestras por persona):
+
+| Quién (p50 / p95, ms) | 0088 | 0089 | Frente al mercado con la 0089 (p95) |
+|---|---|---|---|
+| Mercado (VM) | 496 / 511 | 40 / 41 | — |
+| Socia TODO (VT) | 468 / 476 | 35 / 40 | −2,6 % |
+| Socia TARIFA (VF) | no termina en 120 s | 59 / 68 | **+66,8 %** |
+
+Cada persona ve lo mismo que con la 0088: 1.110 ofertas el mercado y TODO, 568 TARIFA.
+
+**Veredicto B con la 0089:** las tres quedan muy por debajo de 1 s; mercado y TODO cumplen entero; **TARIFA sigue
+sin cumplir la parte relativa** (+67 % en p95, unos 27 ms más). Es el EXISTS por línea candidata contra
+`circle_prices` (unas 1.100 líneas por consulta); TARIFA queda a la séptima parte de lo que tardaba el mercado
+antes de la 0089. El umbral no se reescribe: si esto vale, lo decide el PO.
+
+Fuera de lo medido: la 0089 acelera la búsqueda **por prefijo**. El modo «contiene» (`%X%`) y la búsqueda solo por
+marca siguen recorriendo lo visible, con TARIFA a unos 3 s sobre 500.000 líneas (la variante «conjunto»; la 0089
+se queda con el EXISTS, que va mejor por prefijo).
+
 ## Qué queda
 
-Las dos cosas que no cumplen necesitan una migración (0089) o que el PO acepte el resultado y lo deje escrito.
-Ninguna de las dos se decide aquí. TARIFA es la que bloquea: sin arreglo, el ámbito TARIFA no sirve con un
-inventario grande.
+Con la 0089, A cumple y B cumple salvo la parte relativa de TARIFA (+67 % frente al mercado, con 68 ms de p95).
+Aceptarlo o pedir más es decisión del PO (`F-292`).

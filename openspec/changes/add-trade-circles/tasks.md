@@ -83,7 +83,13 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       umbrales escritos antes de medir. A (ADR-004 §9): la lectura del hilo de 1.000 cumple; la lista de hilos no
       (+1,4 ms, +38–43 % en p95, por el InitPlan de `circle_read_ids()`). B (design §5, 500.000 líneas): mercado y
       TODO cumplen (511 y 476 ms de p95); TARIFA no termina en 120 s (`tariff_line_visible` por fila), y la variante
-      por conjunto la baja a unos 3 s, todavía fuera. Arreglo (0089) o aceptación: decisión del PO, pendiente (`F-292`).
+      por conjunto la baja a unos 3 s, todavía fuera. El PO pidió la 0089 (`F-292`).
+      **4-dic-2026, `0089_rendimiento_de_los_circulos.sql` (Opus 5.5):** la referencia por prefijo llega al índice
+      con la RLS (`starts_with`, LEAKPROOF), la rama TARIFA es un EXISTS sobre `circle_prices` por su clave y
+      `circle_read_ids()` pasa a plpgsql. Banco `18_rendimiento_circulos.sql`: rojo sin la 0089 y verde con ella
+      (`run.sh` entero; el smoke cazó un `coalesce` que escondía los hilos de mercado). Medida antes de aplicar:
+      A cumple (lista +5 % en p50); B, las tres por debajo de 70 ms de p95 (mercado 41, TODO 40, TARIFA 68), pero
+      TARIFA queda a +67 % del mercado. Aceptar eso: PO. Aplicada en las dos bases; catálogo leído y paridad en verde.
 
 ## 2. Criptografía en el cliente (Opus 5.5, `xhigh`; a mano)
 - [ ] 2.1 Vectores y unitarios primero (Sonnet 5.5): I-K1, I-K3, I-K4, I-K12, relleno a 64 bytes.

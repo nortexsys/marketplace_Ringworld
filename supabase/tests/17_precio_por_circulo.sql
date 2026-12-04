@@ -54,7 +54,7 @@ begin
     'public.reject_circle_wrap(uuid,integer)', 'public.circle_public_keys(uuid)', 'public.circle_key_pending(uuid)',
     'public.circle_price_stamp()', 'public.write_circle_prices(uuid,integer,timestamp with time zone,jsonb)',
     'public.delete_circle_prices(uuid,jsonb)', 'public.reencrypt_circle_prices(uuid,jsonb)',
-    'public.circle_price_summary()'] loop
+    'public.circle_price_summary()', 'public.circle_key_receipts(timestamp with time zone)'] loop
     assert not has_function_privilege('anon', f, 'EXECUTE'), format('anon ejecuta %s', f);
     assert has_function_privilege('authenticated', f, 'EXECUTE'), format('authenticated no ejecuta %s', f);
   end loop;
@@ -631,6 +631,39 @@ do $$ begin
   assert app.circle_mark_periodic_rotation() = 0, 'una segunda pasada no marca nada';
   raise notice 'OK · Q-6: la base marca la rotación cuando la versión vigente cumple 90 días';
 end $$;
+
+-- -----------------------------------------------------------------------------
+-- 11 · Aviso a los ADMIN de quién recibe la clave (0090; ADR-005 D-3, T-03)
+-- -----------------------------------------------------------------------------
+-- eA envolvió a nA en §7, y aB a Delta en §3. Cada ADMIN ve a las personas de SU empresa, una vez por círculo.
+select public.t17_como('17b00000-0000-4000-8000-000000000001');  -- aA
+do $$ begin
+  assert (select count(*) from public.circle_key_receipts()
+           where recipient_member_id = '17b00000-0000-4000-8000-00000000000b' and circle_id = public.t17_c('norte')) = 1,
+    'aA ve una sola vez a nA en Norte, aunque recibió la 1 y la 2';
+  assert (select wrapped_by_org_name from public.circle_key_receipts()
+           where recipient_member_id = '17b00000-0000-4000-8000-00000000000b') = 'Diecisiete Alpha',
+    'y quién se la envolvió: la empresa, no la persona';
+  assert not exists (select 1 from public.circle_key_receipts() r
+                      join public.members m on m.id = r.recipient_member_id
+                     where m.org_id <> '17a00000-0000-4000-8000-000000000001'),
+    'aA no ve a personas de otras empresas';
+  assert (select count(*) from public.circle_key_receipts(now() + interval '1 second')) = 0, 'p_since filtra';
+end $$;
+reset role;
+select public.t17_como('17b00000-0000-4000-8000-000000000002');  -- eA, EDITOR
+do $$ begin
+  assert (select count(*) from public.circle_key_receipts()) = 0, 'un EDITOR no obtiene avisos';
+end $$;
+reset role;
+select public.t17_como('17b00000-0000-4000-8000-000000000006');  -- aD
+do $$ begin
+  assert (select wrapped_by_org_name from public.circle_key_receipts()
+           where recipient_member_id = '17b00000-0000-4000-8000-000000000006' and circle_id = public.t17_c('norte'))
+         = 'Diecisiete Beta', 'Delta sabe que su clave de Norte se la envolvió Beta, que la votó';
+  raise notice 'OK · 0090: cada ADMIN ve quién de su empresa recibe la clave y qué empresa se la envolvió';
+end $$;
+reset role;
 
 rollback;
 

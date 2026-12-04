@@ -14,7 +14,7 @@ Empieza por §6 y luego §3.
 
 **Día 11 de Ringworld · 4-dic-2026.** `add-trade-circles` cierra la base de datos entera (tareas 1.4–1.8: `0086`–`0089`)
 y las dos primeras de la criptografía del cliente (2.1 contrato en rojo, 2.2 código). La medida 1.8 dejó dos umbrales
-sin cumplir; la `0089` arregla uno y el PO acepta el resto (`F-292`). Siguiente: la 2.3. Historia: `diario/rw-dia-09.md`.
+sin cumplir; la `0089` arregla uno y el PO acepta el resto (`F-292`). La 2.3 cerrada el mismo día (`0090`, aviso de entrega de clave). Siguiente: 3.x. Historia: `diario/rw-dia-09.md`.
 
 ---
 
@@ -57,9 +57,7 @@ sin cumplir; la `0089` arregla uno y el PO acepta el resto (`F-292`). Siguiente:
 
 ## 3 · Qué toca, en este orden
 
-1. **2.3 de `add-trade-circles`**: reparto pendiente con la regla de T-03 (solo con voto), reparación, rotación y
-   recifrado en *worker* reanudable. Se apoya en `circle-prices.ts`; el recifrado necesita
-   `reencrypt_circle_prices` en lotes de 5.000.
+1. ~~2.3~~ **hecha** (4-dic, `tasks.md`): llavero, reparto con T-03, reparación, rotación, recifrado en *worker*, `0090`.
 2. **3.x, contrato en rojo de las pantallas** (Sonnet 5.5): Playwright con tres cuentas y Vitest; después 4.x con el
    Coder.
 3. **Renumerar `add-purchase-orders`** antes de empezarlo (§5).
@@ -102,7 +100,7 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | | Qué | Quién lo quita |
 |---|---|---|
 | 🟡 | **Fable 5.2 sin créditos**: la fase 6 lo necesita, también para ADR-005 §14 (`F-288`) | PO |
-| 🟡 | **`add-purchase-orders` reservaba `0089`–`0091` y el banco `18_pedidos.sql`**; la `0089` y el banco 18 son ya de los círculos. Pasa a `0090`–`0092` y bancos 19–21 en `design.md`, `tasks.md` y `trazabilidad.csv` | Agente, antes de empezarlo |
+| 🟡 | **`add-purchase-orders` reservaba `0089`–`0091` y el banco `18_pedidos.sql`**; la `0089` y el banco 18 son ya de los círculos. La `0090` también es ya de los círculos: pasa a `0091`–`0093` y bancos 19–21 en `design.md`, `tasks.md` y `trazabilidad.csv` | Agente, antes de empezarlo |
 | 🟡 | ADR-003 §13.3 dice que recifra «el siguiente socio que entre»; ADR-005 Q-5, posterior, que cada empresa lo suyo. Manda ADR-005 | Agente |
 | 🟡 | `F-290`: el lado de la base está; falta que la 2.3 y la 4.3 usen los lotes del cliente | Agente |
 | 🟡 | Forma jurídica de la spin-off y cesión del código de la base | PO, con asesor legal |

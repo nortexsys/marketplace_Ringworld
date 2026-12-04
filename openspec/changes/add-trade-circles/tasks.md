@@ -109,7 +109,23 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       SHA-256 síncrono que comprueban los vectores de `node:crypto`) y `circle-prices.ts` (`uploadCirclePrices` por
       lotes de 5.000, `rotateCircleKey`, `openCircleKeyOrReject`). Los 92 casos de la 2.1 en verde sin tocarlos; la
       suite entera (3.116), `tsc` y el build, en verde. Sin pantalla todavía: la usan la 2.3 y la 4.3.
-- [ ] 2.3 Reparto pendiente con la regla de T-03, reparación, rotación y recifrado en *worker* reanudable.
+- [x] 2.3 Reparto pendiente con la regla de T-03, reparación, rotación y recifrado en *worker* reanudable.
+      **4-dic-2026 (Opus 5.5, a mano):** `circle-keyring.ts` (`loadCircleKeyring` abre y repara con
+      `reject_circle_wrap`, sin anular las envolturas a una pública anterior; `rotateIfPending` deja fuera a las
+      empresas con `needs_vote` y toma la versión que quedó si pierde la carrera; `deliverPendingKeys` completa solo
+      lo que no necesita voto; `deliverKeyToAdmittedOrg` para la pantalla del ADMIN que votó; `syncCircleKeys` al
+      entrar). Para reenvolver, `withCircleKeyBytes` en `circle-crypto.ts` presta los bytes de la CK y los borra
+      (D-1). `circle-reencrypt.ts` + `circle-reencrypt.worker.ts` + `circle-reencrypt-rows.ts`: recifrado por
+      lotes de 5.000 (lectura en páginas de 1.000 por `max_rows`), reanudable por `key_version`, con progreso y
+      parada; `priceReencryptor` deriva las dos subclaves una vez por lote. **`0090`**: `circle_key_receipts`, el
+      aviso de D-3 a los ADMIN («<persona> recibe la clave»), derivado de `circle_key_wraps` sin tabla nueva; banco
+      `17` §11. Vitest `circle-keyring.test.ts` (29 casos, base falsa con las guardias de la 0088 y criptografía
+      real; quitar T-03 del cliente tumba 7); suite entera (3.145), `tsc`, build y banco SQL en verde; la `0090`
+      aplicada en las dos bases, catálogo leído y paridad en verde. En navegador (Vite dev): la `CryptoKey` no
+      extraíble viaja al worker por `postMessage`; 10.000 filas en 0,9 s sin tareas largas en el hilo. Los tests
+      los escribió Opus junto al código, no Sonnet: no evalúan al Coder. Decisiones para Fable (fase 6): la
+      rotación excluye a `needs_vote`; la envoltura «vieja» (otra pública) no se anula; el aviso devuelve la
+      empresa que envolvió, no la persona.
 
 ## 3. Contrato en rojo (Sonnet 5.5, antes del Coder)
 - [ ] 3.1 Playwright con tres cuentas: Socios, selector de ámbito, salida, solo lectura, Realtime tras la salida

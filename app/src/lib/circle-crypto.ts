@@ -310,6 +310,24 @@ export async function unwrapCircleKey(
   keyPair: SessionKeyPair,
   expectedCommitment: Uint8Array,
 ): Promise<CircleKey> {
+  return withCircleKeyBytes(w, ctx, keyPair, expectedCommitment, (raw) =>
+    importCircleKey(raw, ctx.circleId, ctx.version),
+  );
+}
+
+/**
+ * Abre la envoltura, comprueba el compromiso y presta los bytes de la CK a `fn` (D-1: «solo el código que la
+ * envuelve tiene los bytes, y no los guarda»). Es lo que usa el reparto pendiente para reenvolver la CK a otras
+ * personas sin que una `CryptoKey` extraíble exista nunca. Los bytes se borran al volver de `fn`, también si
+ * lanza: `fn` no debe quedárselos. Mismos errores que `unwrapCircleKey`.
+ */
+export async function withCircleKeyBytes<T>(
+  w: WrappedCircleKey,
+  ctx: WrapContext,
+  keyPair: SessionKeyPair,
+  expectedCommitment: Uint8Array,
+  fn: (raw: Uint8Array) => Promise<T>,
+): Promise<T> {
   const aad = wrapAad(ctx);
   let raw: Uint8Array;
   try {
@@ -325,7 +343,7 @@ export async function unwrapCircleKey(
   try {
     if (raw.length !== CIRCLE_KEY_BYTES) throw new CircleKeyCommitmentError();
     if (!mismosBytes(await commitCircleKey(raw), expectedCommitment)) throw new CircleKeyCommitmentError();
-    return await importCircleKey(raw, ctx.circleId, ctx.version);
+    return await fn(raw);
   } finally {
     raw.fill(0);
   }
@@ -498,6 +516,31 @@ export async function reencryptCirclePrice(
   }
   const precio = await decryptCirclePrice(oldCk, ctx, e);
   return encryptCirclePrice(newCk, { ...ctx, keyVersion: newCk.version }, precio);
+}
+
+/**
+ * Recifra muchas filas de una empresa de la versión de `oldCk` a la de `newCk` derivando las dos subclaves una
+ * sola vez (tarea 2.3, el *worker* de recifrado). Cada fila trae su propio contexto de la versión vieja, porque
+ * la marca de tiempo es de la fila y se conserva (D-6 paso 3). Mismo resultado que `reencryptCirclePrice`.
+ */
+export async function priceReencryptor(
+  oldCk: CircleKey,
+  newCk: CircleKey,
+  ownerOrgId: string,
+): Promise<(ctx: PriceContext, e: EncryptedPrice) => Promise<EncryptedPrice>> {
+  if (newCk.circleId !== oldCk.circleId) {
+    throw new Error(`No se recifra con la clave de otro círculo (${newCk.circleId}).`);
+  }
+  const vieja = await derivePriceKey(oldCk, ownerOrgId);
+  const nueva = await derivePriceKey(newCk, ownerOrgId);
+  return async (ctx, e) => {
+    exigeContexto(oldCk, ctx);
+    if (ctx.ownerOrgId !== ownerOrgId) {
+      throw new Error(`El precio es de la empresa ${ctx.ownerOrgId} y el recifrado, de la ${ownerOrgId}.`);
+    }
+    const precio = await descifra(vieja, ctx, e);
+    return cifra(nueva, { ...ctx, keyVersion: newCk.version }, precio);
+  };
 }
 
 /**

@@ -1,0 +1,253 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { describe, expect, it } from 'vitest';
+import {
+  PARTNERS_TEXTS,
+  deliveryConfirmed,
+  invitationLink,
+  invitableCircles,
+  invitationMailto,
+  loadPartners,
+  partnersActions,
+  shortDate,
+} from './partners';
+
+/**
+ * SOC-01, la capa de datos (`lib/partners.ts`). Tablas falsas que ya vienen filtradas «como la RLS»: lo que se
+ * prueba es lo que la capa decide encima (qué acciones salen, qué no se pide, qué se ofrece). Sin red.
+ *
+ * Escrito por Claude Code (Opus 5.5), a mano junto a la capa de datos; no es contrato del arnés.
+ */
+
+const A = 'a1000000-0000-4000-8000-000000000001';
+const B = 'b2000000-0000-4000-8000-000000000002';
+const C = 'c7000000-0000-4000-8000-000000000007';
+const D = 'd4000000-0000-4000-8000-000000000004';
+const NORTE = '10000000-0000-4000-8000-000000000001';
+const SUR = '20000000-0000-4000-8000-000000000002';
+const ESTE = '30000000-0000-4000-8000-000000000003';
+
+type Fila = Record<string, unknown>;
+
+function base(tablas: Record<string, Fila[]>, rpcs: Record<string, (a: Fila) => unknown> = {}) {
+  const selects: { tabla: string; cols: string; filtros: string[] }[] = [];
+  const llamadas: { nombre: string; args: Fila }[] = [];
+  const client = {
+    from(tabla: string) {
+      const filtros: ((r: Fila) => boolean)[] = [];
+      const reg = { tabla, cols: '', filtros: [] as string[] };
+      selects.push(reg);
+      const q = {
+        select(cols: string) {
+          reg.cols = cols;
+          return q;
+        },
+        eq(c: string, v: unknown) {
+          reg.filtros.push(`${c}=${String(v)}`);
+          filtros.push((r) => r[c] === v);
+          return q;
+        },
+        in(c: string, vs: unknown[]) {
+          reg.filtros.push(`${c} in`);
+          filtros.push((r) => vs.includes(r[c]));
+          return q;
+        },
+        then(ok: (v: unknown) => void) {
+          const cols = reg.cols.split(',');
+          const filas = (tablas[tabla] ?? [])
+            .filter((r) => filtros.every((f) => f(r)))
+            .map((r) => Object.fromEntries(cols.map((c) => [c, r[c]])));
+          ok({ data: filas, error: null });
+        },
+      };
+      return q;
+    },
+    async rpc(nombre: string, args: Fila) {
+      llamadas.push({ nombre, args });
+      const f = rpcs[nombre];
+      return { data: f ? f(args) : null, error: null };
+    },
+  } as unknown as SupabaseClient;
+  return { client, selects, llamadas };
+}
+
+const hoy = '2026-12-01T10:00:00Z';
+const orgs: Fila[] = [
+  { id: A, name: 'Rodamientos Ibéricos', country: 'ES', status: 'APPROVED' },
+  { id: B, name: 'Nordwälz Lager', country: 'DE', status: 'APPROVED' },
+  { id: C, name: 'Kullager Gamma AB', country: 'SE', status: 'APPROVED' },
+  { id: D, name: 'Łożyska Wschód', country: 'PL', status: 'APPROVED' },
+];
+const miembro = (circle: string, org: string, status: string, extra: Fila = {}): Fila => ({
+  circle_id: circle,
+  org_id: org,
+  status,
+  via: 'FUNDADORA',
+  suspended_since: null,
+  proposed_at: '2026-10-01T10:00:00Z',
+  joined_at: status === 'ACTIVA' ? '2026-10-03T10:00:00Z' : null,
+  ...extra,
+});
+
+function escena() {
+  return {
+    circles: [
+      { id: NORTE, name: 'Norte', status: 'ACTIVO', created_by_org_id: A, created_at: '2026-10-01T10:00:00Z', status_changed_at: '2026-10-03T10:00:00Z', activated_at: '2026-10-03T10:00:00Z' },
+      { id: SUR, name: 'Sur', status: 'FORMANDOSE', created_by_org_id: B, created_at: hoy, status_changed_at: hoy, activated_at: null },
+      { id: ESTE, name: 'Este', status: 'DISUELTO', created_by_org_id: A, created_at: '2026-09-01T10:00:00Z', status_changed_at: '2026-11-14T10:00:00Z', activated_at: '2026-09-02T10:00:00Z' },
+    ],
+    circle_members: [
+      miembro(NORTE, A, 'ACTIVA'),
+      miembro(NORTE, B, 'ACTIVA', { suspended_since: '2026-11-20T00:00:00Z' }),
+      miembro(NORTE, D, 'ACTIVA', { via: 'ADMISION', joined_at: '2026-11-20T10:00:00Z' }),
+      miembro(SUR, B, 'ACTIVA'),
+      miembro(SUR, A, 'PROPUESTA'),
+      miembro(ESTE, A, 'SALIDA', { exit_reason: 'DISOLUCION' }),
+    ],
+    circle_admissions: [
+      { id: 'adm-c', circle_id: NORTE, org_id: C, proposed_by_org_id: B, status: 'ABIERTA', closed_at: null },
+      { id: 'adm-d', circle_id: NORTE, org_id: D, proposed_by_org_id: A, status: 'APROBADA', closed_at: '2026-11-20T10:00:00Z' },
+    ],
+    circle_admission_votes: [
+      { admission_id: 'adm-c', voter_org_id: B, vote: 'SI' },
+      { admission_id: 'adm-d', voter_org_id: A, vote: 'SI' },
+      { admission_id: 'adm-d', voter_org_id: B, vote: 'SI' },
+    ],
+    circle_expulsions: [],
+    circle_expulsion_votes: [],
+    circle_subscriptions: [{ circle_id: NORTE, org_id: A, paid_until: '2027-10-02T10:00:00Z' }],
+    circle_formation_acceptances: [{ circle_id: NORTE, org_id: A }],
+    organizations: orgs,
+  };
+}
+
+const rpcs = {
+  circle_key_pending: () => [{ member_id: 'x', org_id: D, public_key: '\\x00', version: 2, needs_vote: true }],
+  circle_key_receipts: () => [
+    { circle_id: NORTE, circle_name: 'Norte', recipient_member_id: 'nueva', recipient_email: 'ana@iberico.test', wrapped_by_org_id: B, wrapped_by_org_name: 'Nordwälz Lager', received_at: hoy },
+    { circle_id: NORTE, circle_name: 'Norte', recipient_member_id: 'yo', recipient_email: 'yo@iberico.test', wrapped_by_org_id: A, wrapped_by_org_name: 'Rodamientos Ibéricos', received_at: hoy },
+  ],
+};
+const ADMIN = { memberId: 'yo', orgId: A, role: 'ADMIN' as const };
+const EDITOR = { memberId: 'yo', orgId: A, role: 'EDITOR' as const };
+
+describe('loadPartners · lo que ve un ADMIN (partners-screen#2)', () => {
+  it('círculos con su estado, empresas y pago; la mía primero y con «(tu empresa)» fuera del dato', async () => {
+    const { client } = base(escena(), rpcs);
+    const v = await loadPartners(client, ADMIN);
+    expect(v.circles.map((c) => `${c.name}:${c.status}`)).toEqual(['Norte:ACTIVO', 'Sur:FORMANDOSE', 'Este:DISUELTO']);
+    const norte = v.circles[0]!;
+    expect(norte.members.map((m) => m.name)).toEqual(['Rodamientos Ibéricos', 'Łożyska Wschód', 'Nordwälz Lager']);
+    expect(norte.members[0]!.isMine).toBe(true);
+    expect(norte.members.find((m) => m.orgId === B)!.paymentOk).toBe(false);
+    expect(norte.myPaidUntil).toBe('2027-10-02T10:00:00Z');
+    expect(norte.activeCount).toBe(3);
+    expect(norte.canPropose && norte.canLeave).toBe(true);
+    expect(norte.members.filter((m) => m.canExpel).map((m) => m.orgId).sort()).toEqual([B, D].sort());
+  });
+
+  it('el círculo que se forma caduca a los 30 días y me pide aceptar', async () => {
+    const { client } = base(escena(), rpcs);
+    const v = await loadPartners(client, ADMIN);
+    const sur = v.circles.find((c) => c.id === SUR)!;
+    expect(sur.expiresAt).toBe('2026-12-31T10:00:00.000Z');
+    expect(sur.canLeave).toBe(false); // aún es propuesta
+    expect(v.formations).toEqual([{ circleId: SUR, circleName: 'Sur', proposedByOrgName: 'Nordwälz Lager' }]);
+  });
+
+  it('una votación abierta dice quién votó y nunca se pide el sentido de un voto abierto', async () => {
+    const { client, selects } = base(escena(), rpcs);
+    const v = await loadPartners(client, ADMIN);
+    expect(v.votes).toEqual([
+      expect.objectContaining({ kind: 'ADMISION', orgName: 'Kullager Gamma AB', votedOrgNames: ['Nordwälz Lager'], myOrgVoted: false, canVote: true }),
+    ]);
+    const lecturasDeVotos = selects.filter((s) => s.tabla === 'circle_admission_votes');
+    const abiertas = lecturasDeVotos.filter((s) => !s.filtros.includes('vote=SI'));
+    expect(abiertas.length).toBeGreaterThan(0);
+    for (const s of abiertas) expect(s.cols.split(',')).not.toContain('vote');
+  });
+
+  it('ofrece entregar la clave solo a la empresa que mi empresa votó (T-03), con su fecha de admisión', async () => {
+    const { client } = base(escena(), rpcs);
+    const v = await loadPartners(client, ADMIN);
+    expect(v.keyDeliveries).toEqual([
+      { circleId: NORTE, circleName: 'Norte', orgId: D, orgName: 'Łożyska Wschód', orgCountry: 'PL', admittedAt: '2026-11-20T10:00:00Z' },
+    ]);
+    const sinMiVoto = escena();
+    sinMiVoto.circle_admission_votes = sinMiVoto.circle_admission_votes.filter((x) => x.voter_org_id !== A);
+    const otra = await loadPartners(base(sinMiVoto, rpcs).client, ADMIN);
+    expect(otra.keyDeliveries).toEqual([]);
+  });
+
+  it('el aviso de clave nombra a la persona y el círculo, y no me avisa de mí mismo', async () => {
+    const { client } = base(escena(), rpcs);
+    const v = await loadPartners(client, ADMIN);
+    expect(v.keyNotices).toEqual(['ana@iberico.test recibe la clave del círculo Norte']);
+  });
+});
+
+describe('loadPartners · lo que ve un EDITOR (partners-screen#1)', () => {
+  it('lo mismo que ve, sin ninguna acción posible y sin avisos ni entregas', async () => {
+    const { client, llamadas } = base(escena(), rpcs);
+    const v = await loadPartners(client, EDITOR);
+    expect(v.isAdmin).toBe(false);
+    expect(v.circles).toHaveLength(3);
+    for (const c of v.circles) {
+      expect(c.canPropose || c.canLeave).toBe(false);
+      expect(c.members.some((m) => m.canExpel)).toBe(false);
+    }
+    expect(v.votes.every((x) => !x.canVote)).toBe(true);
+    expect(v.keyDeliveries).toEqual([]);
+    expect(v.keyNotices).toEqual([]);
+    expect(llamadas.map((l) => l.nombre)).not.toContain('circle_key_receipts');
+    expect(llamadas.map((l) => l.nombre)).not.toContain('circle_key_pending');
+  });
+
+  it('sin círculos, una vista vacía con candidatas', async () => {
+    const { client } = base({ circles: [], organizations: orgs }, rpcs);
+    const v = await loadPartners(client, ADMIN);
+    expect(v.circles).toEqual([]);
+    expect(v.candidates.map((c) => c.orgId)).not.toContain(A);
+    expect(v.candidates).toHaveLength(3);
+  });
+});
+
+describe('acciones y utilidades', () => {
+  it('cada acción llama a su RPC con sus argumentos', async () => {
+    const { client, llamadas } = base({}, { issue_circle_invitation: () => [{ token: 't/k', expires_at: hoy }] });
+    await partnersActions.createCircle(client, '  Norte ', [B]);
+    await partnersActions.vote(client, 'EXPULSION', 'e1', false);
+    await partnersActions.vote(client, 'ADMISION', 'a1', true);
+    const inv = await partnersActions.inviteThirdParty(client, NORTE, 'https://x.test');
+    expect(llamadas).toEqual([
+      { nombre: 'create_circle', args: { p_name: 'Norte', p_org_ids: [B] } },
+      { nombre: 'cast_expulsion_vote', args: { p_expulsion_id: 'e1', p_vote: 'NO' } },
+      { nombre: 'cast_admission_vote', args: { p_admission_id: 'a1', p_vote: 'SI' } },
+      { nombre: 'issue_circle_invitation', args: { p_circle_id: NORTE } },
+    ]);
+    expect(inv.link).toBe('https://x.test/?invitacion=t%2Fk');
+  });
+
+  it('confirmar la entrega exige el nombre exacto, sin distinguir mayúsculas', () => {
+    expect(deliveryConfirmed(' łożyska wschód ', 'Łożyska Wschód')).toBe(true);
+    expect(deliveryConfirmed('Łożyska', 'Łożyska Wschód')).toBe(false);
+  });
+
+  it('fechas como el HTML aprobado y textos con la marca Bearingworld.io', () => {
+    expect(shortDate('2026-10-03T10:00:00Z')).toBe('3-oct-2026');
+    expect(shortDate(null)).toBe('—');
+    expect(PARTNERS_TEXTS.intro).toContain('Bearingworld.io');
+    expect(JSON.stringify(PARTNERS_TEXTS)).not.toMatch(/\bRing?world/i);
+    expect(invitationMailto('x@y.test', 'Acme', 'Norte', invitationLink('https://a', 'tok'))).toMatch(/^mailto:x%40y\.test\?subject=/);
+  });
+  it('se invita desde un círculo formándose o activo en el que mi empresa está activa, y solo un ADMIN', async () => {
+    const { client } = base(escena(), rpcs);
+    const v = await loadPartners(client, ADMIN);
+    const esperadas = v.circles
+      .filter((c) => c.myStatus === 'ACTIVA' && (c.status === 'ACTIVO' || c.status === 'FORMANDOSE'))
+      .map((c) => c.id);
+    expect(esperadas.length).toBeGreaterThan(0);
+    expect(invitableCircles(v).map((c) => c.id)).toEqual(esperadas);
+    expect(invitableCircles(v).map((c) => c.id)).not.toContain(ESTE);
+    expect(invitableCircles({ ...v, isAdmin: false })).toEqual([]);
+  });
+});

@@ -14,7 +14,7 @@
  * Sigue el MISMO orden de prioridad que las ramas del render de `App.tsx`: si una rama cambia de orden
  * allí, aquí también, o el nombre dirá una pantalla que no es la que se pinta.
  */
-export type NavLabel = 'Panel' | 'Inventario' | 'Hilos' | 'Comprando' | 'Vendiendo' | 'Empresas' | 'Foros' | 'Contacto';
+export type NavLabel = 'Panel' | 'Inventario' | 'Socios' | 'Hilos' | 'Comprando' | 'Vendiendo' | 'Empresas' | 'Foros' | 'Contacto';
 
 export interface ScreenState {
   nav: NavLabel;
@@ -52,6 +52,8 @@ export function veraScreenName(s: ScreenState): string {
       if (s.visibilityOpen) return 'Visibilidad del inventario (dentro de Inventario)';
       if (s.ingestOpen) return 'Canal de ingestión por email (dentro de Inventario)';
       return 'Inventario';
+    case 'Socios':
+      return 'Socios (los círculos de la empresa)';
     case 'Empresas':
       return s.orgProfileOpen ? 'Empresas, en la ficha de una empresa' : 'Empresas (Directorio de Organizaciones)';
     case 'Foros':

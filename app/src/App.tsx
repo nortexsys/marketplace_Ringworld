@@ -14,6 +14,7 @@ import { Panel } from './screens/panel/Panel';
 import { AdminRequests } from './screens/admin/AdminRequests';
 import { AdminBilling } from './screens/admin/AdminBilling';
 import { Directory } from './screens/directory/Directory';
+import { Partners } from './screens/partners/Partners';
 import { OrganizationProfile } from './screens/directory/OrganizationProfile';
 import { NotAvailable } from './screens/NotAvailable';
 import { Suspended } from './screens/Suspended';
@@ -104,6 +105,7 @@ const SELLING_NAV = navIndexOf('Vendiendo');
 const HOME_NAV = navIndexOf('Panel');
 /** DIR-01 §2: "Ítem activo en nav: **Empresas**". Spec y HTML aprobado coinciden. */
 const EMPRESAS_NAV = navIndexOf('Empresas');
+const SOCIOS_NAV = navIndexOf('Socios');
 /** FORO-01 §2: "Ítem activo en nav: **Foros**". Spec y HTML aprobado coinciden. */
 const FOROS_NAV = navIndexOf('Foros');
 /** El ítem `Contacto` del menú aprobado no tiene pantalla: dice que no está disponible. */
@@ -703,6 +705,7 @@ export function App() {
   const onSearch = nav === SEARCH_NAV;
   const onSelling = nav === SELLING_NAV;
   const onEmpresas = nav === EMPRESAS_NAV;
+  const onSocios = nav === SOCIOS_NAV;
   const onForos = nav === FOROS_NAV;
 
   /* PANEL-01 §5 dice `Agente de busqueda` para el Panel, igual que SRCH-01 y
@@ -1196,6 +1199,9 @@ export function App() {
             veraView={veraInventoryView}
           />
         )
+      ) : onSocios ? (
+        /* SOC-01 · Socios (`add-trade-circles` 4.1): montaje a mano en `Partners.tsx`. */
+        <Partners profile={state.profile} />
       ) : onEmpresas ? (
         /*
          * DIR-01. Sin `now`: ninguna de sus cinco columnas es relativa al reloj

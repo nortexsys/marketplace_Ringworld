@@ -440,3 +440,27 @@ abre una serie.
 y el contrato.
 
 *§8 ampliado el 16-nov-2026, antes de lanzar la corrida de `MSG-HILO-PESTANAS`.*
+
+**Adenda del 4-dic-2026 — trigésima tarea (`SOC-01`, la pantalla Socios de los círculos).**
+Orden del PO del 4-dic («adelante con SOC-01»; antes, el 3-dic: «vamos de momento a hacer SOC-01 y si la cosa
+sale bien haremos las tres de golpe»), dentro del change `add-trade-circles` (tarea 4.1). **Elegida antes de
+construir.** Lo que mide el arnés son **dos componentes presentacionales**: el cuerpo de la pantalla
+(`PartnersBoard`) y sus seis diálogos (`PartnersDialogs`), con su CSS.
+
+**Precondición a mano, fuera de la tarea:**
+- la capa de datos `lib/partners.ts`: la vista ya calculada (quién puede hacer qué, entregas de clave por voto,
+  avisos de clave de la `0090`, votaciones sin su sentido) y todos los literales en `PARTNERS_TEXTS`;
+- el montaje en `screens/partners/Partners.tsx` y la entrada «Socios» en `AppShell.tsx` y `App.tsx`.
+
+**Dos contratos ajenos cambian, y se dice:** `AppShell.test.tsx` pasa de ocho a nueve ítems de navegación
+(Socios, tras Inventario), y `admin-billing.parciales.test.ts` exceptúa `lib/partners.ts`, que lee
+`suspended_since` de la suscripción del círculo y no el cobro de la plataforma. Los dos cambian a mano, en el
+commit del contrato, porque cambió la spec (`partners-screen`), no para que pase otra cosa.
+
+**Primer contrato de pantalla escrito por Sonnet 5.5** (CLAUDE.md §3, PO 25-nov) y primero e2e con tres cuentas
+(ALPHA, BETA, GAMMA): no es comparable con las 29 anteriores.
+
+**Lo que NO es: un punto limpio de las cifras 7 y 8.** Comparte sesión con la capa de datos, el montaje y el
+contrato.
+
+*§8 ampliado el 4-dic-2026, antes de lanzar la corrida de `SOC-01`.*

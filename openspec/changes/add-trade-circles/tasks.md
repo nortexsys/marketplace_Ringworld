@@ -132,6 +132,12 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       (T-39), precio por círculo, pendientes.
 - [ ] 3.2 Vitest de las pantallas nuevas sobre la lógica de 2.x.
 - [ ] 3.3 Rojo comprobado contra e2e; commit del contrato con `[skip ci]` y el motivo (`CLAUDE.md` §1.6).
+      **Hecho para Socios (SOC-01) el 4-dic-2026**, por orden del PO (las otras dos pantallas, si sale bien):
+      `PartnersBoard.test.tsx` (56) y `PartnersDialogs.test.tsx` (74), en rojo 130 de 130 contra los marcadores y
+      solo ahí; `e2e/partners.spec.ts` (8, en serie, ALPHA/BETA/GAMMA) en rojo contra los marcadores. Verdes contra
+      una referencia desechable de Sonnet. El e2e no llega a un círculo ACTIVO: la suscripción del círculo solo la
+      confirma el Operador sin pantalla, así que votaciones, propuestas, entrega de clave y avisos quedan en unidad.
+      Tarea `harness/tasks/SOC-01.json`, `--seco` verde. Hueco de RLS del sentido del voto: `F-293`.
 
 ## 4. Pantallas (Coder DeepSeek-V4.1-Flash por el arnés; revisión a mano en commit aparte)
 - [ ] 4.1 Socios.

@@ -3,13 +3,14 @@ import { initials, type MemberProfile } from '../lib/session';
 import { VeraPanel, type VeraAgent } from './VeraPanel';
 import styles from './AppShell.module.css';
 
-/** Los ocho ítems y sus iconos, en el orden del shell aprobado. */
+/** Los ítems y sus iconos, en el orden del shell aprobado; «Socios» (SOC-01) entra tras Inventario (ringworld-v1/README). */
 export const NAV_ITEMS = [
   { label: 'Panel', icon: 'ti-layout-dashboard' },
   { label: 'Vendiendo', icon: 'ti-tag' },
   { label: 'Comprando', icon: 'ti-shopping-cart' },
   { label: 'Hilos', icon: 'ti-messages' },
   { label: 'Inventario', icon: 'ti-package' },
+  { label: 'Socios', icon: 'ti-users-group' },
   { label: 'Empresas', icon: 'ti-building' },
   { label: 'Foros', icon: 'ti-notes' },
   { label: 'Contacto', icon: 'ti-headset' },

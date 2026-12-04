@@ -54,7 +54,7 @@ describe('AppShell', () => {
     expect(screen.queryByText('Juan Martínez')).not.toBeInTheDocument();
   });
 
-  it('tiene los ocho ítems de nav en el orden del shell aprobado', () => {
+  it('tiene los nueve ítems de nav en el orden del shell aprobado', () => {
     const { topNav } = renderShell();
     const labels = within(topNav)
       .getAllByRole('button')
@@ -65,15 +65,16 @@ describe('AppShell', () => {
       'Comprando',
       'Hilos',
       'Inventario',
+      'Socios', // SOC-01 (add-trade-circles 4.1; ringworld-v1/README, PO 3-dic)
       'Empresas',
       'Foros',
       'Contacto',
     ]);
   });
 
-  it('el menú lateral repite los mismos ocho ítems', () => {
+  it('el menú lateral repite los mismos nueve ítems', () => {
     const { sideNav } = renderShell();
-    expect(within(sideNav).getAllByRole('button')).toHaveLength(8);
+    expect(within(sideNav).getAllByRole('button')).toHaveLength(9);
   });
 
   it('arranca con Panel activo', () => {

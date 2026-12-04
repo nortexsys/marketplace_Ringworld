@@ -26,8 +26,16 @@ function sinComentarios(src: string): string {
 
 const esDeOperador = (ruta: string) => {
   const rel = relative(RAIZ, ruta).replace(/\\/g, '/');
-  return rel.startsWith('screens/admin/') || rel === 'lib/admin-billing.ts';
+  return rel.startsWith('screens/admin/') || rel === 'lib/admin-billing.ts' || esPagoDeCirculo(rel);
 };
+
+/**
+ * SOC-01 (`add-trade-circles` 4.1, 4-dic-2026): `lib/partners.ts` lee `circle_members.suspended_since`, que es la
+ * suscripción del CÍRCULO (ADR-004 D-3, design §1), no el cobro de la plataforma que vigila este test: no bloquea
+ * el acceso de nadie, solo pinta «Al día» o «Suspendida · pago pendiente» en la tabla de un círculo. No lee
+ * `billing_*` ni compara con EN PRUEBA; el resto de la regla sigue aplicándose a todo lo demás.
+ */
+const esPagoDeCirculo = (rel: string) => rel === 'lib/partners.ts';
 
 describe('billing-subscription (parciales)', () => {
   it('billing-subscription/trial-period#1 · el código de miembro no tiene ninguna puerta de cobro: solo el panel del Operador toca billing', () => {

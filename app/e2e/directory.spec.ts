@@ -1,6 +1,6 @@
 import './env';
 import { expect, test } from '@playwright/test';
-import { ALPHA, ALPHA_STORAGE, haveCreds, topNav } from './fixtures';
+import { ALPHA, ALPHA_STORAGE, GAMMA, haveCreds, topNav } from './fixtures';
 
 /**
  * CONTRATO DE ACEPTACIÓN · DIR-01 · contra el Supabase real.
@@ -33,7 +33,7 @@ if (process.env.CI && !haveCreds) {
  *  pintando el HTML aprobado en vez del directorio real. */
 const INVENTADAS = ['Acme Bearings Ltd', 'Distribuciones Ruiz SL', 'Rodamientos del Sur SL'];
 
-/** Las seis de `supabase/seed/demo_orgs.sql` más la de F-211 (la última, sin hilo, es de F-211: `demo_org_sin_hilo.sql`, aparte porque el banco del catálogo exige inventario a las de `demo_orgs.sql`), todas `APPROVED`. */
+/** Las seis de `supabase/seed/demo_orgs.sql`, la de F-211 y Gamma. Antes: las seis más la de F-211 (la última, sin hilo, es de F-211: `demo_org_sin_hilo.sql`, aparte porque el banco del catálogo exige inventario a las de `demo_orgs.sql`), todas `APPROVED`. */
 const SEMBRADAS = [
   'Suministros Industriales Levante',
   'Rodamientos Ibéricos',
@@ -42,6 +42,8 @@ const SEMBRADAS = [
   'Łożyska Wschód',
   'Roulements Rhône',
   'Anadolu Rulman',
+  // La tercera cuenta (`add-trade-circles` 3.1, 4-dic-2026): aprobada en bearingworld-e2e, fuera de la siembra de demo.
+  GAMMA.org,
 ];
 
 /** El nombre (columna 1) de cada fila visible, cabecera excluida. */

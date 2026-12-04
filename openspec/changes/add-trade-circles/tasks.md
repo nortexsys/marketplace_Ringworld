@@ -92,7 +92,16 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       TARIFA queda a +67 % del mercado, y el PO lo acepta el 4-dic (`DECISIONES-V1.md`). Aplicada en las dos bases; catálogo leído y paridad en verde.
 
 ## 2. Criptografía en el cliente (Opus 5.5, `xhigh`; a mano)
-- [ ] 2.1 Vectores y unitarios primero (Sonnet 5.5): I-K1, I-K3, I-K4, I-K12, relleno a 64 bytes.
+- [x] 2.1 Vectores y unitarios primero (Sonnet 5.5): I-K1, I-K3, I-K4, I-K12, relleno a 64 bytes.
+      **4-dic-2026:** contrato en rojo escrito por Sonnet 5.5 sobre la API que fijó Opus 5.5 (`circle-crypto.ts`, puro;
+      `circle-prices.ts`, servicio): `circle-crypto.test.ts` y `circle-prices.test.ts`, 92 casos (ancla positiva,
+      vectores de `node:crypto` reproducibles con `app/scripts/vectores-circle-crypto.mjs`, D-1, I-K1 por regla sobre
+      todo el cliente, I-K3, I-K4 con los seis campos de la AAD, I-K12 con reparación, relleno, lotes de 5.000 por
+      F-290, errores de la base). Rojo porque los dos módulos no existen; una referencia desechable del autor de los
+      tests los pasó todos y se borró. Decisiones del contrato (Opus 5.5, para Fable en la fase 6): `info` de la
+      envoltura es la etiqueta y la AAD el contexto entero; el compromiso usa sal vacía; importe con 6 decimales fijos,
+      `importe|moneda|unidad` rellenado con 0x00; contexto que no casa con la CK lanza antes de cifrar; un error de la
+      base lanza y corta los lotes; un fallo propio al abrir no anula la envoltura.
 - [ ] 2.2 `crypto.ts`: la envoltura acepta `info` y AAD; CK no extraíble; compromiso; subclave de empresa.
 - [ ] 2.3 Reparto pendiente con la regla de T-03, reparación, rotación y recifrado en *worker* reanudable.
 

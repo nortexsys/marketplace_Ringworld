@@ -1,0 +1,147 @@
+{
+  "_origen": "Generado por app/scripts/vectores-circle-crypto.mjs con node:crypto (hkdfSync, createHash, createCipheriv), sin usar el código bajo prueba. Formatos: ADR-005 §5 D-1/D-2/D-4 y §14 E-2. Para regenerar: node app/scripts/vectores-circle-crypto.mjs",
+  "labels": {
+    "commit": "ringworld/circle-key-commit/v1",
+    "wrap": "ringworld/circle-key-wrap/v1",
+    "priceKey": "ringworld/circle-price-key/v1",
+    "price": "ringworld/circle-price/v2"
+  },
+  "commitment": [
+    {
+      "ck": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "commitment": "be9df4e954cc94f10e7b06c5fafda8160d710b1b81b5d17d7fbaf25c9b7d1f6b"
+    },
+    {
+      "ck": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0efeeedecebeae9e8e7e6e5e4e3e2e1e0",
+      "commitment": "bb243435d2bbad232cd97eb8effba4ec91b267ea780ae04ae6632d1dbadc2c72"
+    }
+  ],
+  "wrapAad": [
+    {
+      "ctx": {
+        "circleId": "3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+        "version": 1,
+        "recipientMemberId": "c3d4e5f6-0718-4902-acde-f01234567890",
+        "recipientPublicKey": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+      },
+      "aad": "72696e67776f726c642f636972636c652d6b65792d777261702f76313f2b8c1e9a4d4e6f8b7a1c2d3e4f5a6b00000001c3d4e5f607184902acdef01234567890404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+    }
+  ],
+  "priceAad": [
+    {
+      "ctx": {
+        "partKey": "6204.2RS/C3",
+        "brandKey": "SKF",
+        "circleId": "3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+        "ownerOrgId": "a1b2c3d4-e5f6-4789-8abc-def012345678",
+        "keyVersion": 2,
+        "updatedAtMicros": "1796385600123456"
+      },
+      "aad": "72696e67776f726c642f636972636c652d70726963652f7632fa323316ce8b631f71310004895a29788f760af73951f12b11b31dade11686773f2b8c1e9a4d4e6f8b7a1c2d3e4f5a6ba1b2c3d4e5f647898abcdef01234567800000002000661cd9d933240"
+    },
+    {
+      "ctx": {
+        "partKey": "NU2208ECP",
+        "brandKey": "FAG",
+        "circleId": "7a7a7a7a-1111-4222-8333-444455556666",
+        "ownerOrgId": "b2c3d4e5-f607-4891-9bcd-ef0123456789",
+        "keyVersion": 3,
+        "updatedAtMicros": "1796387415000001"
+      },
+      "aad": "72696e67776f726c642f636972636c652d70726963652f76325b7e0278baa2f9b0dcbff08cd5556f5b12999705e2d474ae6b48961b786ed90f7a7a7a7a111142228333444455556666b2c3d4e5f60748919bcdef012345678900000003000661ce09c003c1"
+    }
+  ],
+  "priceKey": [
+    {
+      "ck": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "version": 2,
+      "circleId": "3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+      "ownerOrgId": "a1b2c3d4-e5f6-4789-8abc-def012345678",
+      "key": "52f121338671754a67ef62ee781748845d54f24388867ca5646e6b4aa251c2d2",
+      "probe": {
+        "iv": "101112131415161718191a1b",
+        "aad": "deadbeef",
+        "plaintext": "312e3030303030307c4555527c554400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "ciphertext": "94a00d98ac55063681140afa6911d72accf5783cb63d9eeef04eadd0a17385b4e55ac0469eeb6b512e0370e70dc1a97e3b4155706ecec6c4451da528d53e89d9fe23533deb927582e5eb66dbdb188d70"
+      }
+    },
+    {
+      "ck": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "version": 2,
+      "circleId": "3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+      "ownerOrgId": "b2c3d4e5-f607-4891-9bcd-ef0123456789",
+      "key": "f9a1c1127813fe2fd0cc0790b0b3da89aa84c21f1df6126b23987abd1a6ac7ba",
+      "probe": {
+        "iv": "101112131415161718191a1b",
+        "aad": "deadbeef",
+        "plaintext": "312e3030303030307c4555527c554400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "ciphertext": "4608b72ce90a07ba9a5998833235b7e7662004547c915a342b8d65430c148f09fde8e6c73bdfa816cb36a5cc08c9d9a4cc3aee7abe4b4bc4ececbda1f82436d0452a8d2360b855c6cfc4da764e459a70"
+      }
+    }
+  ],
+  "priceCipher": [
+    {
+      "ck": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "version": 2,
+      "ctx": {
+        "partKey": "6204.2RS/C3",
+        "brandKey": "SKF",
+        "circleId": "3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+        "ownerOrgId": "a1b2c3d4-e5f6-4789-8abc-def012345678",
+        "keyVersion": 2,
+        "updatedAtMicros": "1796385600123456"
+      },
+      "iv": "a0a1a2a3a4a5a6a7a8a9aaab",
+      "ciphertext": "fb6f199eb2e340495966eb71f9855bfa40e28c4d369f51a1dcaa94cc45bb52c8df292e4ef24086fdcbb2c801074fef630fc9e236632d6705f1798698f44d3ee5868265df7aced8d95f8ad2e39e19a9b8",
+      "price": {
+        "amount": "1234.500000",
+        "currency": "EUR",
+        "unit": "UD"
+      }
+    }
+  ],
+  "encodePrice": [
+    {
+      "input": {
+        "amount": "12.5",
+        "currency": "EUR",
+        "unit": "UD"
+      },
+      "bytes": "31322e3530303030307c4555527c5544000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "input": {
+        "amount": "7",
+        "currency": "USD",
+        "unit": "CAJA 10"
+      },
+      "bytes": "372e3030303030307c5553447c43414a412031300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "input": {
+        "amount": "999999999999999.999999",
+        "currency": "GBP",
+        "unit": "1000 UDS"
+      },
+      "bytes": "3939393939393939393939393939392e3939393939397c4742507c31303030205544530000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "timestampToMicros": [
+    {
+      "iso": "2026-12-04T12:00:00.123456+00:00",
+      "micros": "1796385600123456"
+    },
+    {
+      "iso": "2026-12-04T12:00:00+00:00",
+      "micros": "1796385600000000"
+    },
+    {
+      "iso": "2026-12-04T13:30:15.000001+01:00",
+      "micros": "1796387415000001"
+    },
+    {
+      "iso": "1969-12-31T23:59:59.999999+00:00",
+      "micros": "-1"
+    }
+  ]
+}

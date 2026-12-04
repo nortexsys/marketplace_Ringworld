@@ -56,9 +56,19 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       `register_organization` conserva su firma. Falta el lado de la aplicación: `access-request` tiene que
       insertar `org_kind` y llamar a `attach_circle_invitation` (tarea 4.4). Aplicada el 4-dic en las dos bases por
       `database/migrations`; catálogo leído (restricción, columnas, privilegios, `search_path`) y paridad en verde.
-- [ ] 1.6 `0088`: ADR-005 con su enmienda §14 (claves, envolturas, tarifas `circle_prices` por referencia y marca,
+- [x] 1.6 `0088`: ADR-005 con su enmienda §14 (claves, envolturas, tarifas `circle_prices` por referencia y marca,
       rotación, trigger de salida, 90 días en `pg_cron`) y la rama `TARIFA` de `inventory_scope` en la visibilidad.
       Banco: `17_precio_por_circulo.sql` (I-K2, I-K5, I-K7, I-K9, I-K10, I-K11) y `15_circulos.sql`.
+      **4-dic-2026 (Opus 5.5):** `0088_clave_y_tarifa_por_circulo.sql` y `17_precio_por_circulo.sql`; rojo sin la
+      0088 (para en el catálogo) y verde con ella (`run.sh` entero; `15_circulos.sql` §13 sigue valiendo sin tocarlo:
+      TARIFA sin tarifa no ve nada). Siete decisiones en su cabecera, para Fable (fase 6): la marca de tiempo la da
+      `circle_price_stamp()` y vale 15 minutos; lotes de 5.000; T-03 en la base (empresa «legítima» y entrega a una
+      nueva solo por un ADMIN que la votó), que frena a un cliente manipulado y no a un servidor que actúa; TARIFA
+      por existencia de la fila; longitudes fijas exigidas (80 y 48 bytes). I-K9 se prueba en serie: el `for update`
+      serializa la carrera, que un banco de una sesión no pone en paralelo. Fuera: estado del precio para VERA (5.1)
+      y pedido directo (`add-purchase-orders`). Aplicada el 4-dic en `ogdhyzgjjbbikjbkhxmu` y `troxminloxkjwihwfevs`
+      por `database/migrations`; catálogo leído en las dos (RLS, políticas solo SELECT, fuera de Realtime,
+      privilegios de `anon` y `authenticated`, `search_path`, disparador, `pg_cron`) y paridad en verde.
 - [ ] 1.7 Privilegios de todo lo nuevo en `06_privilegios_asserts.sql` (T-22).
 - [ ] 1.8 Medida de ADR-004 §9 (p95 de la lista de hilos con 10 círculos) sobre `ogdhyzgjjbbikjbkhxmu`.
 

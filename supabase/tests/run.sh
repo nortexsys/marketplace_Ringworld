@@ -128,6 +128,8 @@ echo "· fase 1 · invitación de terceros a un círculo (0087)"
 run "$ROOT/supabase/tests/15b_invitacion_de_terceros.sql"
 echo "· fase 1 · hilos por círculo (0086, ADR-004)"
 run "$ROOT/supabase/tests/16_hilos_por_circulo.sql"
+echo "· fase 1 · clave y tarifa por círculo (0088, ADR-005)"
+run "$ROOT/supabase/tests/17_precio_por_circulo.sql"
 
 echo
 echo "ESQUEMA VERDE"

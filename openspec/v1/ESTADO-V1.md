@@ -93,13 +93,14 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 - **Una aprobación del PO se cita y tiene que nombrar lo aprobado** (`F-287`).
 - **Ciberseguridad con Fable 5.2**; ADR-005 (con su §14) y el modelo de amenazas los repite en la fase 6.
 - **Coder DeepSeek-V4.1-Flash; tests que lo evalúan, Sonnet 5.5** (PO, 25-nov).
+- **Supabase solo por `supabase-e2e` y `supabase-prod` de `.mcp.json`**; el conector de claude.ai queda inactivo y
+  autorizado contra otro cliente: no se reactiva (PO, 4-dic, `F-289`).
 - **Commits por `git-ops`**; un hook bloquea commit y push en el hilo principal.
 
 ## 5 · Bloqueos y deuda abierta
 
 | | Qué | Quién lo quita |
 |---|---|---|
-| 🔴 | **El conector de Supabase de claude.ai está autorizado contra otra organización** (`mjxnlvvrnjuuawlxkmte`) con las herramientas SQL activas: da escritura sobre proyectos de otro cliente (`F-289`) | PO: desconectarlo o desactivarle las herramientas |
 | 🟡 | **Fable 5.2 sin créditos**: la fase 6 lo necesita, y ahora también para ADR-005 §14 (`F-288`) | PO |
 | 🟡 | ADR-003 §13.3 dice que recifra «el siguiente socio que entre»; ADR-005 Q-5, posterior, que cada empresa lo suyo. Manda ADR-005; falta corregir §13.3 | Agente |
 | 🟡 | Forma jurídica de la spin-off y cesión del código de la base | PO, con asesor legal |

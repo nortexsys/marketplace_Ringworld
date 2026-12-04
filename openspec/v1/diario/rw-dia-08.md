@@ -36,5 +36,7 @@ Segunda sesión del día. Se hacen los puntos 1, 4, 5, 6 y 7 del relevo. En para
 ## Cierre
 
 - Pendiente del PO: aprobar el PRD y sus métricas; marca y dominio con un agente de la propiedad industrial; primer
-  círculo piloto; apagar el conector de Supabase de claude.ai mal autorizado.
+  círculo piloto.
+- 4-dic: el PO ve inactivo el conector de Supabase de claude.ai y lo deja así, sin desconectar («Ciérralo así»).
+  `F-289` cerrado.
 - Siguiente tarea del agente: `0086` (tarea 1.4 de `add-trade-circles`, ADR-004).

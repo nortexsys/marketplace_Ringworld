@@ -69,8 +69,21 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       y pedido directo (`add-purchase-orders`). Aplicada el 4-dic en `ogdhyzgjjbbikjbkhxmu` y `troxminloxkjwihwfevs`
       por `database/migrations`; catálogo leído en las dos (RLS, políticas solo SELECT, fuera de Realtime,
       privilegios de `anon` y `authenticated`, `search_path`, disparador, `pg_cron`) y paridad en verde.
-- [ ] 1.7 Privilegios de todo lo nuevo en `06_privilegios_asserts.sql` (T-22).
-- [ ] 1.8 Medida de ADR-004 §9 (p95 de la lista de hilos con 10 círculos) sobre `ogdhyzgjjbbikjbkhxmu`.
+- [x] 1.7 Privilegios de todo lo nuevo en `06_privilegios_asserts.sql` (T-22).
+      **4-dic-2026 (Opus 5.5):** A–G ya miden por regla y cubrían las tablas y RPC de `public` de 0084–0088 sin
+      tocarlas; el hueco era `app`, donde vive casi todo lo interno. Tres reglas más, cada una con su cebo: K (`anon`
+      sin USAGE en `app`; nadie crea objetos en `app` ni en `public`), L (ninguna función VOLATILE y SECURITY DEFINER
+      de `app` ejecutable por `authenticated`, salvo `resolve_thread`, que llama una RPC invoker; 0086) y M (las
+      trece tablas de design §8 sin INSERT, UPDATE ni DELETE para `authenticated` ni política que no sea de SELECT).
+      Verde en `run.sh` y las tres comprobadas contra el catálogo de las dos bases. Visto de paso: PUBLIC conserva
+      EXECUTE en 25 disparadores viejos de `app` y en `app.forum_rate_limit_status`; sin USAGE en `app`, `anon` no
+      llega a ellas, y K es lo que lo vigila.
+- [x] 1.8 Medida de ADR-004 §9 (p95 de la lista de hilos con 10 círculos) sobre `ogdhyzgjjbbikjbkhxmu`.
+      **4-dic-2026 (Opus 5.5): medida, y no cumple entera.** `openspec/v1/medidas/MEDIDA-1.8-circulos.md`, con los
+      umbrales escritos antes de medir. A (ADR-004 §9): la lectura del hilo de 1.000 cumple; la lista de hilos no
+      (+1,4 ms, +38–43 % en p95, por el InitPlan de `circle_read_ids()`). B (design §5, 500.000 líneas): mercado y
+      TODO cumplen (511 y 476 ms de p95); TARIFA no termina en 120 s (`tariff_line_visible` por fila), y la variante
+      por conjunto la baja a unos 3 s, todavía fuera. Arreglo (0089) o aceptación: decisión del PO, pendiente (`F-292`).
 
 ## 2. Criptografía en el cliente (Opus 5.5, `xhigh`; a mano)
 - [ ] 2.1 Vectores y unitarios primero (Sonnet 5.5): I-K1, I-K3, I-K4, I-K12, relleno a 64 bytes.

@@ -89,7 +89,7 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       `circle_read_ids()` pasa a plpgsql. Banco `18_rendimiento_circulos.sql`: rojo sin la 0089 y verde con ella
       (`run.sh` entero; el smoke cazó un `coalesce` que escondía los hilos de mercado). Medida antes de aplicar:
       A cumple (lista +5 % en p50); B, las tres por debajo de 70 ms de p95 (mercado 41, TODO 40, TARIFA 68), pero
-      TARIFA queda a +67 % del mercado. Aceptar eso: PO. Aplicada en las dos bases; catálogo leído y paridad en verde.
+      TARIFA queda a +67 % del mercado, y el PO lo acepta el 4-dic (`DECISIONES-V1.md`). Aplicada en las dos bases; catálogo leído y paridad en verde.
 
 ## 2. Criptografía en el cliente (Opus 5.5, `xhigh`; a mano)
 - [ ] 2.1 Vectores y unitarios primero (Sonnet 5.5): I-K1, I-K3, I-K4, I-K12, relleno a 64 bytes.

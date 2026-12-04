@@ -119,7 +119,7 @@ Cada persona ve lo mismo que con la 0088: 1.110 ofertas el mercado y TODO, 568 T
 **Veredicto B con la 0089:** las tres quedan muy por debajo de 1 s; mercado y TODO cumplen entero; **TARIFA sigue
 sin cumplir la parte relativa** (+67 % en p95, unos 27 ms más). Es el EXISTS por línea candidata contra
 `circle_prices` (unas 1.100 líneas por consulta); TARIFA queda a la séptima parte de lo que tardaba el mercado
-antes de la 0089. El umbral no se reescribe: si esto vale, lo decide el PO.
+antes de la 0089. El umbral no se reescribe; el PO acepta el resultado (4-dic-2026, `DECISIONES-V1.md`).
 
 Fuera de lo medido: la 0089 acelera la búsqueda **por prefijo**. El modo «contiene» (`%X%`) y la búsqueda solo por
 marca siguen recorriendo lo visible, con TARIFA a unos 3 s sobre 500.000 líneas (la variante «conjunto»; la 0089
@@ -128,4 +128,4 @@ se queda con el EXISTS, que va mejor por prefijo).
 ## Qué queda
 
 Con la 0089, A cumple y B cumple salvo la parte relativa de TARIFA (+67 % frente al mercado, con 68 ms de p95).
-Aceptarlo o pedir más es decisión del PO (`F-292`).
+El PO lo acepta el 4-dic-2026 sin reescribir el umbral (`DECISIONES-V1.md`, `F-292`).

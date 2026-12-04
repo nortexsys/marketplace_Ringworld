@@ -124,6 +124,8 @@ run "$ROOT/supabase/tests/14_etiqueta_linea_publicada.sql"
 
 echo "· fase 1 · círculos de comercio: formación, admisión, salida y suscripción (0084)"
 run "$ROOT/supabase/tests/15_circulos.sql"
+echo "· fase 1 · hilos por círculo (0086, ADR-004)"
+run "$ROOT/supabase/tests/16_hilos_por_circulo.sql"
 
 echo
 echo "ESQUEMA VERDE"

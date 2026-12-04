@@ -1172,12 +1172,19 @@ begin
   assert err_oculta not like 'DEBIA FALLAR%' and err_nada not like 'DEBIA FALLAR%', coalesce(err_oculta, '') || ' / ' || coalesce(err_nada, '');
   assert replace(err_oculta, 'NU216', 'X') = replace(err_nada, 'NU217', 'X'),
     'el error de la línea oculta tiene que ser el de la que no existe: ' || err_oculta || ' / ' || err_nada;
-  -- La de mercado sí vale en el mismo hilo, y la «solo socios» vale para B, socia de A.
+  -- La de mercado sí vale en el mismo hilo.
   perform public.t15v_mensaje('15f00000-0000-4000-8000-000000000002', '15c00000-0000-4000-8000-000000000006',
                               '15d00000-0000-4000-8000-000000000007', '6205-2RS', 'SKF');
-  perform public.t15v_mensaje('15f00000-0000-4000-8000-000000000003', '15c00000-0000-4000-8000-000000000002',
-                              '15d00000-0000-4000-8000-000000000003', 'NU216', 'FAG');
-  raise notice 'OK · message-reference-tag#6 (parte de la 0085): «solo socios» no se confirma por la etiqueta a quien no es socia';
+  -- Desde la 0086 (D-7, su decisión 6 aquí) la «solo socios» tampoco vale para B, socia de A, en un hilo
+  -- de MERCADO: vale en el hilo de un círculo que comparten (`16_hilos_por_circulo.sql` §6).
+  begin
+    perform public.t15v_mensaje('15f00000-0000-4000-8000-000000000003', '15c00000-0000-4000-8000-000000000002',
+                                '15d00000-0000-4000-8000-000000000003', 'NU216', 'FAG');
+    raise exception 'DEBIA FALLAR y paso: B etiqueta la «solo socios» de A en un hilo de mercado';
+  exception when raise_exception then
+    assert sqlerrm not like 'DEBIA FALLAR%', sqlerrm;
+  end;
+  raise notice 'OK · message-reference-tag#6 (parte de la 0085): «solo socios» no se confirma por la etiqueta en el mercado';
 end
 $$;
 

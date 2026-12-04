@@ -40,8 +40,15 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       que no son socias (la pantalla Socios, 4.1, necesitará una RPC); la etiqueta «solo socios» se limita a hilos de
       círculo en la 0086. Aplicada el 3-dic por el MCP en `ogdhyzgjjbbikjbkhxmu` y `troxminloxkjwihwfevs`, catálogo
       leído en las dos (políticas, `search_path`, privilegios de `anon`) y paridad en verde.
-- [ ] 1.4 `0086`: ADR-004 (`threads.circle_id`, unicidad, inmutabilidad, cuatro sitios, seis entradas,
+- [x] 1.4 `0086`: ADR-004 (`threads.circle_id`, unicidad, inmutabilidad, cuatro sitios, seis entradas,
       etiqueta, límite de 25). Banco: `16_hilos_por_circulo.sql` (I-C1..I-C5).
+      **4-dic-2026 (Opus 5.5):** `0086_hilos_por_circulo.sql` y `16_hilos_por_circulo.sql`; banco en rojo sin la
+      0086 y en verde con ella (`run.sh` entero, las tres fases). Seis decisiones de detalle en la cabecera de la
+      0086; la que se aparta de la letra de D-6 es la 1: `open_thread` y `create_inquiry` conservan su firma (dos
+      bancos heredados la comprueban) y el ámbito de círculo entra por `open_circle_thread` y `create_circle_inquiry`.
+      `15_circulos.sql` §19 pasa a esperar el rechazo de la «solo socios» en un hilo de mercado (la 0085 lo dejó
+      anunciado en su decisión 6). Aplicada el 4-dic en `ogdhyzgjjbbikjbkhxmu` y `troxminloxkjwihwfevs` por
+      `database/migrations`; catálogo leído en las dos (índice, funciones, políticas, `search_path`) y paridad en verde.
 - [ ] 1.5 `0087`: invitación de terceros (`CIRCLE_INVITE`, `origin_circle_id`).
 - [ ] 1.6 `0088`: ADR-005 con su enmienda §14 (claves, envolturas, tarifas `circle_prices` por referencia y marca,
       rotación, trigger de salida, 90 días en `pg_cron`) y la rama `TARIFA` de `inventory_scope` en la visibilidad.

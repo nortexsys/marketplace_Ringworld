@@ -1,6 +1,7 @@
 # PRD de Ringworld · v0.1
 
-**Borrador del 3-dic-2026, pendiente de revisión del PO.** Tarea 7.1 de `PLAN-LANZAMIENTO-RINGWORLD.md`.
+**Borrador del 3-dic-2026, aprobado por el PO el 4-dic-2026 con las métricas de §8** (`DECISIONES-V1.md`, 4-dic). De §10 quedan
+abiertas las preguntas 2 (precio), 3 (qué empresas forman el círculo) y 5 (foro); la 1 (marca) está decidida: «Ringworld», con el dominio `ringworld.es`. Tarea 7.1 de `PLAN-LANZAMIENTO-RINGWORLD.md`.
 
 Este PRD no decide nada nuevo. Ordena, en lenguaje de producto, lo que ya está decidido en los documentos de
 abajo, con un puntero a cada fuente. Si choca con alguno de ellos, manda la fuente: primero el **Portal de socios**

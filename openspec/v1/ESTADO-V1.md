@@ -66,9 +66,9 @@ migraciones (con la `0085b`), recifrado con red y base, y borradores de PRD, cue
 2. **Corregir ADR-003 §13.3** para que diga lo que manda ADR-005 Q-5: cada empresa recifra lo suyo (§5).
 3. **Probar bajo la CSP un evento de Realtime entrante de otra empresa y una descarga por `blob:`**: necesita dos
    sesiones abiertas a la vez; el PO entra con las suyas.
-4. **Esperando al PO, no al agente**: aprobar `PRD-RINGWORLD-v0.1.md` y sus métricas de piloto; marca y dominio
-   (`MARCA-Y-DOMINIOS.md`: RINGWORLD registrada en la EUIPO por MGM, clases 9 y 41; `ringworld.es` parece libre);
-   nombrar el primer círculo piloto para pasarle `CUESTIONARIO-PILOTO.md`.
+4. **Decidido por el PO el 4-dic** (`DECISIONES-V1.md`): PRD v0.1 y las métricas del piloto, el cuestionario y la
+   marca «Ringworld» con `ringworld.es`. **Sigue esperando al PO**: qué empresas forman el círculo piloto, el precio
+   del complemento, el foro en los círculos, el agente de la propiedad industrial y la compra del dominio.
 
 ## 4 · Decisiones vivas
 

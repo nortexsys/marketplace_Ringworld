@@ -47,6 +47,9 @@ delegar. Hay que confirmarlo en el registro de cada TLD antes de comprarlo.
 
 ## Para el PO
 
+**Decidido el 4-dic-2026** (`DECISIONES-V1.md`): «Ringworld» se mantiene y el dominio es `ringworld.es`. Siguen
+pendientes la consulta a un agente de la propiedad industrial y la confirmación del dominio en `dominios.es`.
+
 1. Con la marca de la UE de MGM en la clase 9, **usar «Ringworld» como marca de un software en España tiene riesgo
    de oposición o de infracción**. Pedir opinión a un agente de la propiedad industrial antes de solicitar la marca
    o de ponerla en el contenido.

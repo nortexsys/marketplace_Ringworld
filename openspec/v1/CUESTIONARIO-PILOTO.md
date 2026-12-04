@@ -1,6 +1,6 @@
 # Cuestionario para las empresas del círculo piloto
 
-**Borrador del 3-dic-2026, pendiente de revisión del PO.** Tarea 7.1 de `PLAN-LANZAMIENTO-RINGWORLD.md`. Lo
+**Borrador del 3-dic-2026, aprobado por el PO el 4-dic-2026** (`DECISIONES-V1.md`, 4-dic). Tarea 7.1 de `PLAN-LANZAMIENTO-RINGWORLD.md`. Lo
 rellena cada empresa candidata, en una entrevista o por escrito, **antes** de empezar el piloto. Responde a las
 incógnitas de `ESTADO-V1.md` §6 («qué ERP usan las empresas del primer círculo piloto, ni cuál es ese círculo») y
 a las preguntas que el PRD deja abiertas (`PRD-RINGWORLD-v0.1.md` §10).

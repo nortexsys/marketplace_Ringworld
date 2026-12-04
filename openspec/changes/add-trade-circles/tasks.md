@@ -49,7 +49,13 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       `15_circulos.sql` §19 pasa a esperar el rechazo de la «solo socios» en un hilo de mercado (la 0085 lo dejó
       anunciado en su decisión 6). Aplicada el 4-dic en `ogdhyzgjjbbikjbkhxmu` y `troxminloxkjwihwfevs` por
       `database/migrations`; catálogo leído en las dos (índice, funciones, políticas, `search_path`) y paridad en verde.
-- [ ] 1.5 `0087`: invitación de terceros (`CIRCLE_INVITE`, `origin_circle_id`).
+- [x] 1.5 `0087`: invitación de terceros (`CIRCLE_INVITE`, `origin_circle_id`).
+      **4-dic-2026 (Opus 5.5):** `0087_invitacion_de_terceros.sql` y `15b_invitacion_de_terceros.sql`; rojo sin la
+      0087 y verde con ella (`run.sh` entero). Cinco decisiones en su cabecera; la 4 queda para Fable (fase 6): en
+      un círculo FORMANDOSE la invitada entra como fundadora por la decisión de una sola empresa (design §3.4).
+      `register_organization` conserva su firma. Falta el lado de la aplicación: `access-request` tiene que
+      insertar `org_kind` y llamar a `attach_circle_invitation` (tarea 4.4). Aplicada el 4-dic en las dos bases por
+      `database/migrations`; catálogo leído (restricción, columnas, privilegios, `search_path`) y paridad en verde.
 - [ ] 1.6 `0088`: ADR-005 con su enmienda §14 (claves, envolturas, tarifas `circle_prices` por referencia y marca,
       rotación, trigger de salida, 90 días en `pg_cron`) y la rama `TARIFA` de `inventory_scope` en la visibilidad.
       Banco: `17_precio_por_circulo.sql` (I-K2, I-K5, I-K7, I-K9, I-K10, I-K11) y `15_circulos.sql`.

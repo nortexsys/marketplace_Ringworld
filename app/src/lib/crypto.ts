@@ -307,6 +307,7 @@ async function deriveWrapKey(
   shared: ArrayBuffer,
   ephemeralPublicKey: Uint8Array,
   recipientPublicKey: Uint8Array,
+  info: string,
 ): Promise<CryptoKey> {
   const salt = new Uint8Array(ephemeralPublicKey.length + recipientPublicKey.length);
   salt.set(ephemeralPublicKey, 0);
@@ -314,7 +315,7 @@ async function deriveWrapKey(
 
   const material = await subtle().importKey('raw', shared, 'HKDF', false, ['deriveKey']);
   return subtle().deriveKey(
-    { name: 'HKDF', hash: 'SHA-256', salt, info: new TextEncoder().encode(INFO_CEK_WRAP) },
+    { name: 'HKDF', hash: 'SHA-256', salt, info: new TextEncoder().encode(info) },
     material,
     { name: 'AES-GCM', length: 256 },
     false,
@@ -323,15 +324,41 @@ async function deriveWrapKey(
 }
 
 /**
- * Envuelve la CEK para un destinatario con un par efímero de un solo uso.
- *
- * El par efímero es por envoltura, no por sesión ni por elemento: dos
- * destinatarios del mismo elemento reciben dos efímeras distintas. Cuesta lo
- * mismo y evita que la envoltura de A diga algo de la de B.
+ * De qué es una envoltura (ADR-005 D-2): `info` es la etiqueta de dominio de HKDF y `aad`, si la hay, el
+ * contexto que la envoltura autentica. La de los hilos (`0023`) va sin AAD y con su etiqueta de siempre;
+ * la de la clave de círculo lleva círculo, versión, persona y pública (`circle-crypto.ts`).
  */
-export async function wrapCekFor(
-  cek: CryptoKey,
+export interface WrapOptions {
+  info: string;
+  aad?: Uint8Array;
+}
+
+const CEK_WRAP: WrapOptions = { info: INFO_CEK_WRAP };
+
+/**
+ * La envoltura existe y se intentó abrir, pero GCM no la autentica: otra clave, otra AAD o bytes
+ * cambiados. Es distinto de un fallo propio (una privada que no sirve, un navegador sin X25519),
+ * que se propaga tal cual: quien llame puede anular una envoltura mala, nunca una buena que no
+ * supo abrir.
+ */
+export class WrapOpenError extends Error {
+  constructor(cause: unknown) {
+    super('La envoltura no abre: otra clave, otro contexto o bytes cambiados.', { cause });
+    this.name = 'WrapOpenError';
+  }
+}
+
+/**
+ * Envuelve unos bytes secretos para un destinatario con un par efímero de un solo uso.
+ *
+ * El par efímero es por envoltura, no por sesión ni por elemento: dos destinatarios del mismo
+ * secreto reciben dos efímeras distintas. Cuesta lo mismo y evita que la envoltura de A diga algo
+ * de la de B.
+ */
+export async function wrapBytesFor(
+  secret: Uint8Array,
   recipientPublicKey: Uint8Array,
+  opts: WrapOptions,
 ): Promise<WrappedCek> {
   if (recipientPublicKey.length !== PUBLIC_KEY_BYTES) {
     throw new Error(
@@ -351,22 +378,31 @@ export async function wrapCekFor(
     256,
   );
 
-  const wrapKey = await deriveWrapKey(shared, efimeraPublica, recipientPublicKey);
+  const wrapKey = await deriveWrapKey(shared, efimeraPublica, recipientPublicKey, opts.info);
   const wrapIv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
-  const raw = await subtle().exportKey('raw', cek);
-  const wrapped = await subtle().encrypt({ name: 'AES-GCM', iv: wrapIv }, wrapKey, raw);
+  const wrapped = await subtle().encrypt(
+    opts.aad
+      ? { name: 'AES-GCM', iv: wrapIv, additionalData: asBuffer(opts.aad) }
+      : { name: 'AES-GCM', iv: wrapIv },
+    wrapKey,
+    asBuffer(secret),
+  );
 
   return { wrappedCek: new Uint8Array(wrapped), wrapIv, ephemeralPublicKey: efimeraPublica };
 }
 
 /**
- * Abre una envoltura con la privada de la sesión.
+ * Abre una envoltura con la privada de la sesión y devuelve los bytes secretos. **Lanza
+ * `WrapOpenError` solo si GCM no la autentica**; cualquier otro fallo sale tal cual.
  *
- * Recibe el par entero y no solo la privada porque **la pública entra en la sal**
- * de HKDF: es lo que ata la envoltura a este destinatario. Pedirla aparte
- * invitaría a pasarla mal.
+ * Recibe el par entero y no solo la privada porque **la pública entra en la sal** de HKDF: es lo
+ * que ata la envoltura a este destinatario. Pedirla aparte invitaría a pasarla mal.
  */
-export async function unwrapCek(w: WrappedCek, keyPair: SessionKeyPair): Promise<CryptoKey> {
+export async function unwrapBytes(
+  w: WrappedCek,
+  keyPair: SessionKeyPair,
+  opts: WrapOptions,
+): Promise<Uint8Array> {
   const efimera = await subtle().importKey('raw', asBuffer(w.ephemeralPublicKey), { name: 'X25519' }, false, []);
   const shared = await subtle().deriveBits(
     { name: 'X25519', public: efimera },
@@ -374,16 +410,45 @@ export async function unwrapCek(w: WrappedCek, keyPair: SessionKeyPair): Promise
     256,
   );
 
-  const wrapKey = await deriveWrapKey(shared, w.ephemeralPublicKey, keyPair.publicKey);
-  const raw = await subtle().decrypt(
-    { name: 'AES-GCM', iv: asBuffer(w.wrapIv) },
-    wrapKey,
-    asBuffer(w.wrappedCek),
-  );
-  return subtle().importKey('raw', raw, { name: 'AES-GCM', length: 256 }, true, [
-    'encrypt',
-    'decrypt',
-  ]);
+  const wrapKey = await deriveWrapKey(shared, w.ephemeralPublicKey, keyPair.publicKey, opts.info);
+  try {
+    const raw = await subtle().decrypt(
+      opts.aad
+        ? { name: 'AES-GCM', iv: asBuffer(w.wrapIv), additionalData: asBuffer(opts.aad) }
+        : { name: 'AES-GCM', iv: asBuffer(w.wrapIv) },
+      wrapKey,
+      asBuffer(w.wrappedCek),
+    );
+    return new Uint8Array(raw);
+  } catch (e) {
+    throw new WrapOpenError(e);
+  }
+}
+
+/** Envuelve la CEK de un elemento de hilo para un destinatario (0023: sin AAD). */
+export async function wrapCekFor(
+  cek: CryptoKey,
+  recipientPublicKey: Uint8Array,
+): Promise<WrappedCek> {
+  const raw = new Uint8Array(await subtle().exportKey('raw', cek));
+  try {
+    return await wrapBytesFor(raw, recipientPublicKey, CEK_WRAP);
+  } finally {
+    raw.fill(0);
+  }
+}
+
+/** Abre la envoltura de la CEK de un elemento de hilo. */
+export async function unwrapCek(w: WrappedCek, keyPair: SessionKeyPair): Promise<CryptoKey> {
+  const raw = await unwrapBytes(w, keyPair, CEK_WRAP);
+  try {
+    return await subtle().importKey('raw', asBuffer(raw), { name: 'AES-GCM', length: 256 }, true, [
+      'encrypt',
+      'decrypt',
+    ]);
+  } finally {
+    raw.fill(0);
+  }
 }
 
 // -----------------------------------------------------------------------------

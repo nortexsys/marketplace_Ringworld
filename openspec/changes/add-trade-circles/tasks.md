@@ -102,7 +102,13 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       envoltura es la etiqueta y la AAD el contexto entero; el compromiso usa sal vacía; importe con 6 decimales fijos,
       `importe|moneda|unidad` rellenado con 0x00; contexto que no casa con la CK lanza antes de cifrar; un error de la
       base lanza y corta los lotes; un fallo propio al abrir no anula la envoltura.
-- [ ] 2.2 `crypto.ts`: la envoltura acepta `info` y AAD; CK no extraíble; compromiso; subclave de empresa.
+- [x] 2.2 `crypto.ts`: la envoltura acepta `info` y AAD; CK no extraíble; compromiso; subclave de empresa.
+      **4-dic-2026 (Opus 5.5, a mano):** `crypto.ts` gana `wrapBytesFor`/`unwrapBytes` con `info` y AAD, y
+      `WrapOpenError` solo para el fallo de GCM; `wrapCekFor` y `unwrapCek` dan los mismos bytes que antes (los hilos,
+      0023, no cambian). `circle-crypto.ts` (CK, compromiso, envoltura, subclave, precio de 64 bytes, AAD v2 con un
+      SHA-256 síncrono que comprueban los vectores de `node:crypto`) y `circle-prices.ts` (`uploadCirclePrices` por
+      lotes de 5.000, `rotateCircleKey`, `openCircleKeyOrReject`). Los 92 casos de la 2.1 en verde sin tocarlos; la
+      suite entera (3.116), `tsc` y el build, en verde. Sin pantalla todavía: la usan la 2.3 y la 4.3.
 - [ ] 2.3 Reparto pendiente con la regla de T-03, reparación, rotación y recifrado en *worker* reanudable.
 
 ## 3. Contrato en rojo (Sonnet 5.5, antes del Coder)

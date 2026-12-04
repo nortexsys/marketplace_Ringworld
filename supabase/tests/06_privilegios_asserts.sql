@@ -319,3 +319,107 @@ begin;
   end
   $$;
 rollback;
+
+-- =============================================================================
+-- T-22 · lo de `add-trade-circles` (tarea 1.7): el esquema `app` y las escrituras solo por RPC
+-- =============================================================================
+-- A–G miden `public`. Los círculos, la clave y la tarifa (0084–0088) meten casi todo lo interno en `app`,
+-- y design §8 pide además que trece tablas se escriban solo por RPC. Tres reglas más, cada una con su cebo:
+--   K. Esquemas: `anon` no entra en `app` (sin USAGE no ejecuta nada de allí, aunque PUBLIC conserve EXECUTE
+--      en los disparadores viejos), y ni `anon` ni `authenticated` crean objetos en `app` ni en `public`.
+--   L. Ninguna función VOLATILE y SECURITY DEFINER de `app` (escribe con los privilegios del dueño) la ejecuta
+--      `authenticated`, salvo las de la lista, cada una con su motivo. Las de disparador quedan fuera: no se
+--      pueden llamar a mano. Regla con excepciones escritas, no lista de las que cumplen: una interna nueva que
+--      olvide su `revoke` falla aquí sin que nadie la añada (F-136).
+--   M. Las tablas de design §8 no tienen INSERT, UPDATE ni DELETE para `authenticated` ni ninguna política
+--      que no sea de SELECT. C solo exige que un privilegio tenga política; M exige que no haya ninguno.
+
+create function pg_temp.t22_fallos() returns setof text
+language sql stable as $$
+  -- K
+  select 'K: anon tiene USAGE en el esquema app' where has_schema_privilege('anon', 'app', 'USAGE')
+  union all
+  select format('K: %s puede crear objetos en %s', r.rol, s.esquema)
+    from (values ('anon'), ('authenticated')) r(rol), (values ('app'), ('public')) s(esquema)
+   where has_schema_privilege(r.rol, s.esquema, 'CREATE')
+  -- L
+  union all
+  select format('L: authenticated ejecuta %s, VOLATILE y SECURITY DEFINER en app', p.oid::regprocedure)
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'app' and p.prosecdef and p.provolatile = 'v'
+     and p.prorettype <> 'trigger'::regtype
+     and has_function_privilege('authenticated', p.oid, 'EXECUTE')
+     and not exists (select 1 from pg_depend d where d.classid = 'pg_proc'::regclass
+                       and d.objid = p.oid and d.deptype = 'e')
+     -- Excepciones, con su motivo:
+     --   resolve_thread: la llama `public.open_circle_thread`, que es invoker para que la RLS de los hilos
+     --   decida (0086); comprueba por sí misma el ámbito y la pareja.
+     and p.oid::regprocedure::text not in ('app.resolve_thread(uuid,uuid,uuid)')
+  -- M
+  union all
+  select format('M: authenticated tiene %s en %s', x.priv, t.tabla)
+    from (values ('circles'), ('circle_members'), ('circle_formation_acceptances'), ('circle_admissions'),
+                 ('circle_admission_votes'), ('circle_expulsions'), ('circle_expulsion_votes'),
+                 ('circle_subscriptions'), ('circle_subscription_payments'), ('market_access_events'),
+                 ('circle_keys'), ('circle_key_wraps'), ('circle_prices')) t(tabla),
+         (values ('INSERT'), ('UPDATE'), ('DELETE')) x(priv)
+   where has_table_privilege('authenticated', 'public.' || t.tabla, x.priv)
+  union all
+  select format('M: %s tiene la política %s para %s', p.tablename, p.policyname, p.cmd)
+    from pg_policies p
+   where p.schemaname = 'public' and p.cmd <> 'SELECT'
+     and p.tablename in ('circles', 'circle_members', 'circle_formation_acceptances', 'circle_admissions',
+                         'circle_admission_votes', 'circle_expulsions', 'circle_expulsion_votes',
+                         'circle_subscriptions', 'circle_subscription_payments', 'market_access_events',
+                         'circle_keys', 'circle_key_wraps', 'circle_prices');
+$$;
+
+do $$
+declare fallos text[];
+begin
+  select array_agg(x) into fallos from pg_temp.t22_fallos() x;
+  if fallos is not null then
+    raise exception E'T-22 · % fallo(s)\n  %', cardinality(fallos), array_to_string(fallos, E'\n  ');
+  end if;
+  -- Las trece tablas existen: si una cambiara de nombre, M dejaría de mirarla sin decir nada.
+  assert (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
+           where n.nspname = 'public' and c.relname in ('circles', 'circle_members', 'circle_formation_acceptances',
+             'circle_admissions', 'circle_admission_votes', 'circle_expulsions', 'circle_expulsion_votes',
+             'circle_subscriptions', 'circle_subscription_payments', 'market_access_events',
+             'circle_keys', 'circle_key_wraps', 'circle_prices')) = 13,
+    'T-22 M: falta alguna de las trece tablas de design §8';
+  raise notice 'OK · T-22 K: anon no entra en app y nadie crea objetos en app ni en public';
+  raise notice 'OK · T-22 L: ninguna interna VOLATILE y SECURITY DEFINER de app la ejecuta authenticated (salvo resolve_thread)';
+  raise notice 'OK · T-22 M: las trece tablas de los círculos se escriben solo por RPC';
+end
+$$;
+
+-- Anclas negativas: con un cebo de cada clase, las tres reglas tienen que verlo.
+begin;
+  grant usage on schema app to anon;
+  grant create on schema public to authenticated;
+  create function app.t22_cebo() returns void
+  language sql volatile security definer set search_path = public, pg_temp as $$
+    select 1;
+  $$;
+  grant execute on function app.t22_cebo() to authenticated;
+  grant insert on public.circle_prices to authenticated;
+  create policy t22_cebo_update on public.circle_members for update to authenticated using (false);
+  do $$
+  begin
+    assert exists (select 1 from pg_temp.t22_fallos() x where x = 'K: anon tiene USAGE en el esquema app'),
+      'T-22 K: la regla no ve USAGE de anon en app';
+    assert exists (select 1 from pg_temp.t22_fallos() x where x = 'K: authenticated puede crear objetos en public'),
+      'T-22 K: la regla no ve CREATE de authenticated en public';
+    assert exists (select 1 from pg_temp.t22_fallos() x where x like 'L: authenticated ejecuta app.t22_cebo()%'),
+      'T-22 L: la regla no ve una interna VOLATILE y SECURITY DEFINER ejecutable';
+    assert exists (select 1 from pg_temp.t22_fallos() x where x = 'M: authenticated tiene INSERT en circle_prices'),
+      'T-22 M: la regla no ve un INSERT concedido';
+    assert exists (select 1 from pg_temp.t22_fallos() x where x like 'M: circle_members tiene la política t22_cebo_update%'),
+      'T-22 M: la regla no ve una política de escritura';
+    assert not exists (select 1 from pg_temp.t22_fallos() x where x like '%resolve_thread%'),
+      'T-22 L: falso positivo con la excepción resolve_thread';
+    raise notice 'OK · T-22 K, L y M: las tres reglas ven su cebo';
+  end
+  $$;
+rollback;

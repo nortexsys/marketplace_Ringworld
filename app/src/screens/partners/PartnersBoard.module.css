@@ -7,7 +7,7 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  color: var(--bw-text-secondary);
+  color: var(--bw-brass);
 }
 
 .title {
@@ -60,7 +60,7 @@
   font-family: var(--bw-font-body);
   font-size: 13px;
   font-weight: 600;
-  color: var(--bw-cold-white);
+  color: var(--bw-warm-cream);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -80,7 +80,7 @@
   align-items: center;
   gap: 6px;
   padding: 7px 12px;
-  background: var(--bw-cold-white);
+  background: var(--bw-warm-cream);
   border: 1px solid var(--bw-line-steel-strong);
   border-radius: var(--bw-radius);
   font-family: var(--bw-font-body);
@@ -107,7 +107,7 @@
   align-items: center;
   gap: 6px;
   padding: 7px 12px;
-  background: var(--bw-cold-white);
+  background: var(--bw-warm-cream);
   border: 1px solid var(--bw-badge-danger-border);
   border-radius: var(--bw-radius);
   font-family: var(--bw-font-body);
@@ -149,18 +149,26 @@
   gap: 12px;
   margin-bottom: 10px;
   padding: 14px 18px;
-  background: var(--bw-cold-white);
+  background: var(--bw-warm-cream);
   border: 1px solid var(--bw-line-steel);
   border-radius: 8px;
 }
 
 .invText {
-  flex: 1;
-  min-width: 220px;
+  /* Base de 220 px, pero puede encoger: a 375 px la tarjeta mide menos y el texto se salía. */
+  flex: 1 1 220px;
+  min-width: 0;
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
   color: var(--bw-ink-steel);
+  text-align: left;
+}
+
+/* A 375 px el botón largo de entregar la clave salía de la tarjeta: puede partirse. */
+.invCard > button {
+  max-width: 100%;
+  white-space: normal;
   text-align: left;
 }
 
@@ -174,7 +182,7 @@
 
 .tableWrap {
   overflow-x: auto;
-  background: var(--bw-cold-white);
+  background: var(--bw-warm-cream);
   border: 1px solid var(--bw-line-steel);
   border-radius: 6px;
 }
@@ -229,8 +237,11 @@
 
 .note {
   margin: 8px 0 0;
-  font-size: 12px;
+  font-family: var(--bw-font-mono);
+  font-size: 10px;
   line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
   color: var(--bw-text-secondary);
 }
 
@@ -294,12 +305,36 @@
   color: var(--bw-success-dark);
 }
 
+/* Las que aún no han votado (`.voto` sin `.hecho` en el aprobado). */
+.votePending {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--bw-line-steel);
+  border-radius: 10px;
+  font-size: 11px;
+  color: var(--bw-text-secondary);
+}
+
+/* El círculo en la tabla de votaciones (`.scope.cir` del aprobado). */
+.scope {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid var(--bw-brass-border-strong);
+  border-radius: 2px;
+  background: var(--bw-icon-tint-brass);
+  font-family: var(--bw-font-mono);
+  font-size: 10px;
+  color: var(--bw-brass);
+}
+
 /* ── Tarjeta de círculo (`.circ-card`) ────────────────────────────────── */
 
 .circCard {
   margin-bottom: 16px;
   overflow: hidden;
-  background: var(--bw-cold-white);
+  background: var(--bw-warm-cream);
   border: 1px solid var(--bw-line-steel);
   border-radius: 8px;
 }
@@ -347,6 +382,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+}
+
+/* «Tu suscripción al día hasta …» desbordaba la cabecera a 375 px. */
+.circBadges .badge {
+  white-space: normal;
 }
 
 .circActs {

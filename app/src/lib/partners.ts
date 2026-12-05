@@ -66,6 +66,8 @@ export interface OpenVote {
   proposedByOrgName: string;
   /** Empresas que ya votaron, sin el sentido (partners-screen#2). */
   votedOrgNames: string[];
+  /** Empresas activas del círculo que aún deben votar (sin la que se vota), como el HTML aprobado. */
+  pendingOrgNames?: string[];
   myOrgVoted: boolean;
   canVote: boolean;
 }
@@ -410,6 +412,9 @@ export async function loadPartners(
       orgName: nombre(m.org_id),
       proposedByOrgName: nombre(m.proposed_by_org_id),
       votedOrgNames: votantes.map(nombre),
+      pendingOrgNames: porCirculo(m.circle_id)
+        .filter((x) => x.status === 'ACTIVA' && x.org_id !== m.org_id && !votantes.includes(x.org_id))
+        .map((x) => nombre(x.org_id)),
       myOrgVoted: yaVote,
       canVote: isAdmin && !yaVote && mia?.status === 'ACTIVA' && m.org_id !== me.orgId,
     });

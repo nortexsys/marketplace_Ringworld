@@ -158,7 +158,7 @@ describe('loadPartners · lo que ve un ADMIN (partners-screen#2)', () => {
     const { client, selects } = base(escena(), rpcs);
     const v = await loadPartners(client, ADMIN);
     expect(v.votes).toEqual([
-      expect.objectContaining({ kind: 'ADMISION', orgName: 'Kullager Gamma AB', votedOrgNames: ['Nordwälz Lager'], myOrgVoted: false, canVote: true }),
+      expect.objectContaining({ kind: 'ADMISION', orgName: 'Kullager Gamma AB', votedOrgNames: ['Nordwälz Lager'], pendingOrgNames: ['Rodamientos Ibéricos', 'Łożyska Wschód'], myOrgVoted: false, canVote: true }),
     ]);
     const lecturasDeVotos = selects.filter((s) => s.tabla === 'circle_admission_votes');
     const abiertas = lecturasDeVotos.filter((s) => !s.filtros.includes('vote=SI'));

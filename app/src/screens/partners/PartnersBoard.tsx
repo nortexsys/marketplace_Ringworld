@@ -226,16 +226,26 @@ export function PartnersBoard({
                       </span>
                     </td>
                     <td className={styles.td}>{vote.orgName}</td>
-                    <td className={styles.td}>{vote.circleName}</td>
+                    <td className={styles.td}>
+                      <span className={styles.scope}>{vote.circleName}</span>
+                    </td>
                     <td className={styles.td}>{vote.proposedByOrgName}</td>
                     <td className={styles.td}>
-                      {vote.votedOrgNames.length === 0 ? (
+                      {vote.votedOrgNames.length === 0 && (vote.pendingOrgNames ?? []).length === 0 ? (
                         PARTNERS_TEXTS.none
                       ) : (
                         <ul className={styles.voteList}>
                           {vote.votedOrgNames.map((voterName, index) => (
                             <li key={`${voterName}-${index}`} className={styles.vote}>
+                              <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10">
+                                <path d="M1.5 5.2 4 7.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                              </svg>
                               {voterName}
+                            </li>
+                          ))}
+                          {(vote.pendingOrgNames ?? []).map((pendingName, index) => (
+                            <li key={`pendiente-${pendingName}-${index}`} className={styles.votePending}>
+                              {pendingName}
                             </li>
                           ))}
                         </ul>

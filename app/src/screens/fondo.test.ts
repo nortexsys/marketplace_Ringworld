@@ -5,6 +5,7 @@ import directory from './directory/Directory.module.css?raw';
 import ingestChannel from './inventory/IngestChannel.module.css?raw';
 import visibility from './inventory/Visibility.module.css?raw';
 import adminRequests from './admin/AdminRequests.module.css?raw';
+import partners from './partners/Partners.module.css?raw';
 
 /**
  * El fondo de contenido de estas seis pantallas es `#F1F3F6` (`--bw-cold-white`): sus
@@ -26,6 +27,7 @@ const RAICES: [string, string, string][] = [
   ['INV-04', 'screen', ingestChannel],
   ['INV-07', 'screen', visibility],
   ['ADMIN-01', 'screen', adminRequests],
+  ['SOC-01', 'screen', partners],
 ];
 
 describe('fondo de contenido de los HTML aprobados', () => {

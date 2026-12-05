@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   PARTNERS_TEXTS,
   deliveryConfirmed,
@@ -470,6 +470,17 @@ export function PartnersDialogs({
   onLeave,
   onDeliver,
 }: PartnersDialogsProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogKey = dialog === null ? null : dialog.kind;
+  // Al abrir, el foco entra en el diálogo: su primer campo o, si no tiene, su primer botón.
+  useEffect(() => {
+    if (dialogKey === null) return;
+    const box = dialogRef.current;
+    const first =
+      box?.querySelector<HTMLElement>('input, select, textarea') ?? box?.querySelector<HTMLElement>('button');
+    first?.focus();
+  }, [dialogKey]);
+
   useEffect(() => {
     if (dialog === null) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -483,7 +494,7 @@ export function PartnersDialogs({
 
   return (
     <div className={styles.overlay}>
-      <div role="dialog" aria-modal="true" aria-labelledby={TITLE_ID} className={styles.modal}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID} className={styles.modal}>
         {dialog.kind === 'create' && (
           <CreateForm
             key="create"

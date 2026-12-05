@@ -3,6 +3,7 @@ import { currentKeyPair } from '../../lib/keys';
 import { PARTNERS_TEXTS, type PartnersView, loadPartners, partnersActions } from '../../lib/partners';
 import type { MemberProfile } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
+import styles from './Partners.module.css';
 import { PartnersBoard } from './PartnersBoard';
 import { type PartnersDialog, PartnersDialogs } from './PartnersDialogs';
 
@@ -55,11 +56,21 @@ export function Partners({ profile }: { profile: MemberProfile }) {
     }
   };
 
-  if (loadError) return <p role="alert">{loadError}</p>;
-  if (!view) return <p role="status">{PARTNERS_TEXTS.loading}</p>;
+  if (loadError)
+    return (
+      <div className={styles.screen}>
+        <p role="alert">{loadError}</p>
+      </div>
+    );
+  if (!view)
+    return (
+      <div className={styles.screen}>
+        <p role="status">{PARTNERS_TEXTS.loading}</p>
+      </div>
+    );
 
   return (
-    <>
+    <div className={styles.screen}>
       <PartnersBoard
         view={view}
         myOrgName={profile.orgName}
@@ -103,6 +114,6 @@ export function Partners({ profile }: { profile: MemberProfile }) {
           })
         }
       />
-    </>
+    </div>
   );
 }

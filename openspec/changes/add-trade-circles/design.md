@@ -227,3 +227,29 @@ INV-07 no se aplica entre socias. Las seis quedan cerradas. **Q-7**, planteada y
 | Q-5 | **Cobro del complemento**: ¿el operador confirma el pago a mano, como hoy en el mercado (`manual-payment-confirmation`), con un año de vigencia por empresa y círculo? | **Sí**, el mismo flujo manual del panel de cobros, sobre la tabla nueva. El importe es política de pricing, fuera de este change |
 | Q-6 | Un círculo que no llega a formarse, ¿**caduca**? | **Sí, a los 30 días** en `FORMANDOSE`, para no dejar invitaciones vivas sin fin |
 | Q-7 | **(2-dic.)** Una empresa en el mercado y en varios círculos, ¿carga un inventario por audiencia? Y quien comparte varios círculos con el proveedor, ¿qué precio ve? | **Cerrada, 2-dic, PO** («en todo de acuerdo pues, la opcion a) es la mejor»): un stock y una tarifa por círculo atada a referencia y marca (§7, ADR-005 §14); audiencia por círculo (`TODO` o `TARIFA`) y del mercado (§5); quien comparte varios círculos ve un precio por círculo y pide dentro de uno (opción a) |
+
+## 11 · Avisos de círculo (enmienda del 5-dic-2026)
+
+Cinco decisiones del PO del 5-dic (`DECISIONES-V1.md`), una sola requirement (`circle-notifications`).
+
+- **Un registro de hechos, no de mensajes.** Tabla nueva `circle_events` (`circle_id`, `kind`, `org_id` de la
+  empresa a la que se refiere, `motion_id` si es de una votación, `created_at`), solo de inserción: ni `update` ni
+  `delete` por ninguna vía de la API. La escriben las mismas RPC SECURITY DEFINER que producen el hecho
+  (`decline_circle`, `cast_admission_vote`, `cast_expulsion_vote`, el cierre de votaciones, `circle_recompute_status`,
+  `circle_dissolve`), en su transacción. Así el rechazo queda aunque `decline_circle` borre la fila del miembro.
+- **Tipos:** `RECHAZO`, `VOTO`, `VOTACION_CERRADA` (con resultado `APROBADA` o `RECHAZADA`), `ADMITIDA`,
+  `CONSTITUIDO_PARCIAL`, `CONSTITUIDO_TOTAL` y `DISUELTO`. El `VOTO` guarda la empresa que vota y la votación, **nunca
+  el sentido**: ni columna ni JSON con él. El sentido sigue solo en las tablas de votos (y su lectura, en `F-293`).
+- **Parcial y total.** `CONSTITUIDO_PARCIAL` lo inserta `circle_recompute_status` cuando el círculo pasa de
+  `FORMANDOSE` a `ACTIVO` con alguna fundadora aún `PROPUESTA`; si no queda ninguna, `CONSTITUIDO_TOTAL` en su lugar.
+  También es total el `accept_circle` de la última fundadora propuesta, o su rechazo si ya no queda otra. Una vez
+  total, no se vuelve a avisar.
+- **Quién lee.** Los ADMIN de las empresas que tienen o tuvieron fila en el círculo cuando ocurrió el hecho
+  (`ACTIVA`, `PROPUESTA` o que acaban de salir), y en `ADMITIDA` también los de la empresa admitida. Política de
+  `select` sobre una función que lo calcula una vez (lección de `F-292`: nada por fila que no se pueda descartar).
+  Un EDITOR no lee avisos: los avisos de clave de la `0090` ya son solo de ADMIN.
+- **La pantalla.** `lib/partners.ts` lee los de los últimos 30 días, como los avisos de clave, y los da hechos texto
+  desde `PARTNERS_TEXTS`. SOC-01 los pinta en la zona de avisos: es un cambio de su contrato y va con su contrato en
+  rojo, no a mano sobre el artefacto del Coder.
+- **El correo, después.** Sin proveedor (F-223), nada se envía y ningún texto lo dice (el principio de `ADMIN-01`).
+  Con proveedor, un envío que lea `circle_events` pendientes de enviar; la tabla no cambia.

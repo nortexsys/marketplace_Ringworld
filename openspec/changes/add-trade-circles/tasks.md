@@ -154,6 +154,15 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
 - [ ] 5.1 `listar_mis_hilos` con el ámbito; `navegar` a Socios; estado del precio sin importe.
 - [ ] 5.2 `vera-prompt.test.ts` y `vera-tools.test.ts`: ningún retorno lleva precio, cifrado ni envoltura (T-45).
 
+## 7. Avisos de círculo (enmienda del 5-dic-2026, PO; `circle-notifications`, `design.md` §11)
+- [ ] 7.1 Migración: `circle_events` solo de inserción, su RLS (ADMIN de las empresas del hecho) y la escritura desde
+      las RPC que producen cada hecho, en su transacción. Banco SQL: cada hecho deja su fila, el `VOTO` no guarda el
+      sentido, un EDITOR y un ajeno no leen, nada se modifica. Las dos bases y paridad.
+- [ ] 7.2 Capa de datos: `loadPartners` lee los avisos de los últimos 30 días y los da como texto de
+      `PARTNERS_TEXTS`; pruebas con la base falsa.
+- [ ] 7.3 Contrato en rojo de SOC-01 ampliado (Sonnet 5.5) y corrida del Coder sobre los avisos.
+- [ ] 7.4 Correo de cada aviso **cuando exista el proveedor de correo** (F-223). Bloqueada hasta entonces.
+
 ## 6. Cierre del change
 - [ ] 6.1 Filas del change en `trazabilidad.csv` con su prueba real; archivar con visto bueno del PO.
 - [ ] 6.2 Fable 5.2 revisa la implementación en la fase 6 (ADR-005 §13.4).

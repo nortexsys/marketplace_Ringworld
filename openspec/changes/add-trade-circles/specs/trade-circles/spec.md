@@ -441,3 +441,54 @@ SHALL poder verse en un círculo y no en otro. El control SHALL estar en la base
 - GIVEN un miembro de Alpha que no es ADMIN, o un miembro de Beta
 - WHEN intenta cambiar el ajuste de Alpha en un círculo o el del mercado, por RPC o directamente
 - THEN la base lo rechaza
+
+### Requirement: circle-notifications
+El sistema SHALL avisar a los ADMIN de las empresas de un círculo de estos hechos: una empresa propuesta rechaza
+entrar; una empresa vota en una admisión o una expulsión; una votación se cierra; una admisión se aprueba; el círculo
+queda constituido parcial o totalmente; el círculo se disuelve. Cada hecho SHALL quedar guardado en la base en el
+momento en que ocurre, en la misma transacción que lo produce, y no se SHALL poder modificar. El aviso SHALL verse en
+la pantalla Socios. Mientras la plataforma no tenga proveedor de correo, ningún texto SHALL decir que se ha enviado
+un correo; cuando lo tenga, cada aviso SHALL enviarse además por correo a esos mismos ADMIN. Ningún aviso SHALL
+llevar el sentido de un voto de una votación abierta, un precio, una cantidad ni material de clave.
+[Origen: PO, 5-dic-2026 (`DECISIONES-V1.md`, cinco filas); `partners-screen`; F-223; F-293; `design.md` §11]
+
+#### Scenario: una empresa rechaza entrar
+- GIVEN «Norte» con Alpha y Beta `ACTIVA` y JULSA propuesta como fundadora
+- WHEN un ADMIN de JULSA rechaza la formación
+- THEN los ADMIN de Alpha y Beta ven en Socios el aviso de que JULSA ha rechazado entrar en «Norte»
+- AND el hecho queda guardado aunque la fila de JULSA en el círculo se borre
+
+#### Scenario: un voto se avisa sin su sentido
+- GIVEN una admisión abierta de Delta en «Norte», con Alpha, Beta y Gamma `ACTIVA`
+- WHEN Beta vota
+- THEN los ADMIN de Alpha, Beta y Gamma ven el aviso «Beta ha votado» en la admisión de Delta
+- AND ni el aviso ni lo guardado para él dicen si Beta votó `SI` o `NO` mientras la votación siga abierta
+
+#### Scenario: el resultado se avisa al cerrar
+- GIVEN la misma admisión
+- WHEN se cierra, aprobada o rechazada, o se cierra una expulsión
+- THEN los ADMIN de las empresas activas del círculo ven el resultado de la votación
+- AND el aviso de una votación rechazada no dice qué empresa votó `NO`
+
+#### Scenario: admisión aprobada
+- GIVEN la admisión de Delta en «Norte»
+- WHEN el último `SI` la aprueba
+- THEN los ADMIN de las empresas del círculo y los de Delta ven el aviso de que Delta entra en «Norte»
+- AND el aviso no promete ver los precios: eso llega con la clave del círculo (`circle-pricing/circle-key-pending`)
+
+#### Scenario: constitución parcial y total
+- GIVEN «Norte» `FORMANDOSE` con Alpha y Beta `ACTIVA` y Gamma propuesta como fundadora
+- WHEN el círculo pasa a `ACTIVO` con Gamma aún propuesta
+- THEN los ADMIN de Alpha, Beta y Gamma ven el aviso de que «Norte» queda constituido parcialmente
+- AND cuando la última fundadora propuesta acepta, ven el aviso de que «Norte» queda constituido del todo
+
+#### Scenario: disolución
+- GIVEN «Norte» con empresas `ACTIVA` y alguna fundadora aún propuesta
+- WHEN el círculo pasa a `DISUELTO`, por salida, expulsión o caducidad
+- THEN los ADMIN de las empresas que estaban en el círculo, también las propuestas, ven el aviso de la disolución
+
+#### Scenario: quién ve los avisos
+- GIVEN un aviso de «Norte»
+- WHEN lo intenta leer un EDITOR de una empresa del círculo, o un ADMIN de una empresa que nunca estuvo en él
+- THEN la base no se lo devuelve
+- AND sin proveedor de correo no se envía nada ni ningún texto dice que se ha enviado

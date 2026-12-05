@@ -27,6 +27,9 @@ global y lo apaga todo) y que la invitación de terceros no tiene hueco en `regi
   empresa **en ese círculo**; tipo de empresa y **permiso de mercado**; `app.partner_org_ids()` como embudo de
   visibilidad; líneas **solo para socios**; la guardia en los seis puntos del Portal; hilos por círculo (ADR-004);
   pantalla **Socios**; VERA con metadatos de círculo.
+- **Avisos de círculo** (enmienda del 5-dic-2026, PO): rechazo de entrada, cada voto sin su sentido, cierre de
+  votación, admisión aprobada, constitución parcial o total y disolución, guardados en la base y vistos en Socios por
+  los ADMIN; por correo cuando exista el proveedor (F-223). Requirement `circle-notifications`, `design.md` §11.
 - **Capability nueva `circle-pricing`**: ADR-005 entero. Clave de círculo (CK) versionada con compromiso,
   envolturas con AAD por RPC, reparto pendiente (empresa nueva **solo con voto**, T-03), reparación, precio por línea
   y círculo cifrado con relleno a 64 bytes y autor, derecho de precio, rotación (salida, versión 1 y cada 90 días),

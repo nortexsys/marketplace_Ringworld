@@ -185,6 +185,28 @@ describe('loadPartners · lo que ve un ADMIN (partners-screen#2)', () => {
   });
 });
 
+describe('loadPartners · aceptar una formación con el círculo ya activo (accept_circle, 0084)', () => {
+  /** Sur activo: B y D lo activaron pagando; yo (A) sigo propuesta como fundadora. */
+  const surActivo = (extraSur: Fila[] = []) => {
+    const e = escena();
+    e.circles = e.circles.map((c) => (c.id === SUR ? { ...c, status: 'ACTIVO', activated_at: hoy } : c));
+    e.circle_members = [...e.circle_members, miembro(SUR, D, 'ACTIVA'), ...extraSur];
+    return e;
+  };
+
+  it('la fundadora que aún no aceptó sigue viendo la formación pendiente aunque el círculo ya esté activo', async () => {
+    const { client } = base(surActivo(), rpcs);
+    const v = await loadPartners(client, ADMIN);
+    expect(v.formations.map((f) => f.circleId)).toEqual([SUR]);
+  });
+
+  it('en cuanto alguien entra por admisión, la propuesta de formación ya no vale y no se ofrece', async () => {
+    const { client } = base(surActivo([miembro(SUR, C, 'ACTIVA', { via: 'ADMISION' })]), rpcs);
+    const v = await loadPartners(client, ADMIN);
+    expect(v.formations).toEqual([]);
+  });
+});
+
 describe('loadPartners · lo que ve un EDITOR (partners-screen#1)', () => {
   it('lo mismo que ve, sin ninguna acción posible y sin avisos ni entregas', async () => {
     const { client, llamadas } = base(escena(), rpcs);

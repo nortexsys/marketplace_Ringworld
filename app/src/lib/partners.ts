@@ -427,8 +427,21 @@ export async function loadPartners(
   }
 
   // Formaciones pendientes de mí
+  // La misma regla que `accept_circle` (0084): fundadora propuesta, y el círculo formándose (dentro de sus 30 días)
+  // o ya activo o suspendido mientras no haya entrado nadie por admisión. Antes solo se miraba FORMANDOSE, y al
+  // activarse el círculo la fundadora que aún no había aceptado perdía el botón (PO, 5-dic-2026).
+  const TREINTA_DIAS = 30 * 24 * 3600 * 1000;
+  const aceptable = (c: FilaCirculo) => {
+    const mia = yoEn(c.id);
+    if (mia?.status !== 'PROPUESTA' || mia.via !== 'FUNDADORA') return false;
+    if (c.status === 'FORMANDOSE') return Date.parse(c.created_at) > Date.now() - TREINTA_DIAS;
+    if (c.status === 'ACTIVO' || c.status === 'SUSPENDIDO') {
+      return !porCirculo(c.id).some((m) => m.status === 'ACTIVA' && m.via !== 'FUNDADORA');
+    }
+    return false;
+  };
   const formations: FormationInvite[] = circulos
-    .filter((c) => c.status === 'FORMANDOSE' && yoEn(c.id)?.status === 'PROPUESTA')
+    .filter(aceptable)
     .map((c) => ({ circleId: c.id, circleName: c.name, proposedByOrgName: nombre(c.created_by_org_id) }));
 
   // Tarjetas

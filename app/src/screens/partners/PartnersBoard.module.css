@@ -1,4 +1,357 @@
-/* MARCADOR (SOC-01): lo sustituye la corrida del arnés. */
-.root {
-  display: block;
+/* SOC-01 · Socios. Todo color sale de los tokens del sistema: ni un hex aquí. */
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-family: var(--bw-font-title);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--bw-text-secondary);
+}
+
+.title {
+  margin: 0 0 4px;
+  font-family: var(--bw-font-title);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: 0.3px;
+  color: var(--bw-deep-steel);
+}
+
+.intro {
+  margin: 0 0 22px;
+  max-width: 640px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--bw-text-secondary);
+}
+
+/* Aviso de clave: el `.notice` del HTML aprobado. */
+.notice {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--bw-brass);
+  border-radius: 0 4px 4px 0;
+  background: var(--bw-tag-bg);
+  font-size: 13px;
+  color: var(--bw-ink-steel);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+/* ── Botones del sistema ──────────────────────────────────────────────── */
+
+.btnPri {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: var(--bw-calibration-blue);
+  border: none;
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bw-cold-white);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btnPri:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btnPri:disabled {
+  background: var(--bw-line-steel-strong);
+  color: var(--bw-input-placeholder);
+  cursor: not-allowed;
+}
+
+.btnSec {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: var(--bw-cold-white);
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bw-ink-steel);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btnSec:hover:not(:disabled) {
+  border-color: var(--bw-hover-border);
+  color: var(--bw-deep-steel);
+}
+
+.btnSec:disabled {
+  border-color: var(--bw-line-steel);
+  color: var(--bw-hint-steel);
+  cursor: not-allowed;
+}
+
+.btnDng {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: var(--bw-cold-white);
+  border: 1px solid var(--bw-badge-danger-border);
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bw-sensitive-text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btnDng:hover:not(:disabled) {
+  background: var(--bw-tint-danger);
+}
+
+.btnDng:disabled {
+  border-color: var(--bw-line-steel);
+  color: var(--bw-hint-steel);
+  cursor: not-allowed;
+}
+
+/* ── Títulos de sección ───────────────────────────────────────────────── */
+
+.sectionTitle {
+  margin: 24px 0 10px;
+  font-family: var(--bw-font-title);
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--bw-text-secondary);
+}
+
+/* ── Tarjeta de lo pendiente (`.inv-card`) ────────────────────────────── */
+
+.invCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 14px 18px;
+  background: var(--bw-cold-white);
+  border: 1px solid var(--bw-line-steel);
+  border-radius: 8px;
+}
+
+.invText {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--bw-ink-steel);
+  text-align: left;
+}
+
+.invActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── Tablas ───────────────────────────────────────────────────────────── */
+
+.tableWrap {
+  overflow-x: auto;
+  background: var(--bw-cold-white);
+  border: 1px solid var(--bw-line-steel);
+  border-radius: 6px;
+}
+
+/* La tabla de empresas vive DENTRO de la tarjeta del círculo: sin caja doble. */
+.tableWrapFlat {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--bw-line-steel);
+  border-radius: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.th {
+  padding: 9px 14px;
+  background: var(--bw-surface-mist);
+  border-bottom: 1px solid var(--bw-line-steel);
+  font-family: var(--bw-font-title);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  text-align: left;
+  color: var(--bw-text-secondary);
+  white-space: nowrap;
+}
+
+.td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--bw-divider-mist);
+  color: var(--bw-ink-steel);
+  vertical-align: middle;
+}
+
+.table tbody tr:hover td {
+  background: var(--bw-row-hover-tint);
+}
+
+.mono {
+  font-family: var(--bw-font-mono);
+  font-size: 12px;
+}
+
+.muted {
+  color: var(--bw-input-placeholder);
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--bw-text-secondary);
+}
+
+/* ── Badges ───────────────────────────────────────────────────────────── */
+
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-family: var(--bw-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badgeOk {
+  background: var(--bw-badge-success-bg);
+  border: 1px solid var(--bw-badge-success-border);
+  color: var(--bw-success-dark);
+}
+
+.badgeWarn {
+  background: var(--bw-badge-warning-bg);
+  border: 1px solid var(--bw-badge-warning-border);
+  color: var(--bw-warning-dark);
+}
+
+.badgeInfo {
+  background: var(--bw-chip-active-bg);
+  border: 1px solid var(--bw-chip-active-border);
+  color: var(--bw-calibration-blue);
+}
+
+.badgeNeu {
+  background: var(--bw-badge-neutral-bg);
+  border: 1px solid var(--bw-badge-neutral-border);
+  color: var(--bw-ink-steel-soft);
+}
+
+/* ── Chips de «Han votado» (`.voto.hecho`) ────────────────────────────── */
+
+.voteList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vote {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--bw-badge-success-border);
+  border-radius: 10px;
+  background: var(--bw-badge-success-bg);
+  font-size: 11px;
+  color: var(--bw-success-dark);
+}
+
+/* ── Tarjeta de círculo (`.circ-card`) ────────────────────────────────── */
+
+.circCard {
+  margin-bottom: 16px;
+  overflow: hidden;
+  background: var(--bw-cold-white);
+  border: 1px solid var(--bw-line-steel);
+  border-radius: 8px;
+}
+
+/* La variante apagada del círculo disuelto. */
+.circCardOff {
+  background: var(--bw-surface-mist);
+}
+
+.circHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--bw-divider-mist);
+}
+
+.circHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.circName {
+  margin: 0;
+  font-family: var(--bw-font-title);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--bw-deep-steel);
+}
+
+.circCardOff .circName {
+  color: var(--bw-text-secondary);
+}
+
+.circMeta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--bw-text-secondary);
+}
+
+.circBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.circActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
 }

@@ -1,0 +1,13 @@
+Corrida cortada por el plazo de pared (F-122).
+
+  tarea         SOC-01
+  cuando        2026-12-04 23:20:56
+  paso colgado  intento 1 · checks del Test-runner
+  llevaba       20.0 min
+  intentos completos volcados   0
+  intentos pagados SIN MEDIR    1
+
+Los completos tienen su JSON y su fila de CSV, marcada.
+El que estaba en vuelo no lleva fila a proposito: se pago y no
+se supo cuanto, y rellenar sus columnas con ceros seria mentir
+en el fichero de maquina (F-010).

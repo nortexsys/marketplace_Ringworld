@@ -61,7 +61,7 @@ test.describe('Socios · formación, aceptación, invitación y salida de un cí
     try {
       await expect(page.getByRole('button', { name: 'Crear círculo', exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Invitar a una empresa', exact: true })).toBeVisible();
-      await expect(page.getByRole('region', { name: 'Tus círculos' })).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Tus círculos', exact: true })).toBeVisible();
       await expect(page.getByText('Bearingworld.io').first()).toBeVisible();
     } finally {
       await ctx.close();
@@ -208,6 +208,18 @@ test.describe('Socios · formación, aceptación, invitación y salida de un cí
     } finally {
       await ctx.close();
     }
+
+    // El rechazo lo leen los ADMIN de las empresas ACTIVA del círculo: ALPHA, que lo creó.
+    const alpha = await entrarEnSocios(browser, ALPHA);
+    try {
+      await expect(alpha.page.getByRole('heading', { level: 2, name: 'Avisos de tus círculos', exact: true })).toBeVisible();
+      const aviso = alpha.page.getByTestId('partners-circle-notice').filter({ hasText: `ha rechazado entrar en «${NOMBRE}».` });
+      await expect(aviso.first()).toBeVisible();
+      await expect(aviso.first()).not.toHaveAttribute('role', 'status');
+      await expect(aviso.first().getByRole('button')).toHaveCount(0);
+    } finally {
+      await alpha.ctx.close();
+    }
   });
 
   test('BETA sale del círculo por el diálogo y deja de verlo', async ({ browser }) => {
@@ -245,6 +257,10 @@ test.describe('Socios · formación, aceptación, invitación y salida de un cí
       await expect(card.getByTestId('partners-member-row')).toHaveCount(0);
       await expect(card.getByRole('button')).toHaveCount(0);
       await expect(card.getByText('Activo', { exact: true })).toHaveCount(0);
+
+      // El aviso de disolución lo lee también la que sale y la provoca.
+      await expect(page.getByRole('heading', { level: 2, name: 'Avisos de tus círculos', exact: true })).toBeVisible();
+      await expect(page.getByTestId('partners-circle-notice').filter({ hasText: `«${NOMBRE}» se ha disuelto.` }).first()).toBeVisible();
     } finally {
       await ctx.close();
     }

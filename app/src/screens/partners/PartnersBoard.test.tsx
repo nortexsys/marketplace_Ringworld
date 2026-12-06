@@ -18,6 +18,8 @@ import {
  * Claude Sonnet 5.5 antes de la corrida; el Coder no lo ve. Aserta lo que `component_api` fija (roles,
  * `data-testid`, literales de `PARTNERS_TEXTS`, callbacks) y nada de CSS ni de estructura que no fije.
  * Los literales y los formateos se importan de `lib/partners`: no se copian a mano.
+ * Ampliación del 6-dic-2026 de Claude Sonnet 5.5 para SOC-01-AVISOS (`harness/tasks/SOC-01-AVISOS.json`):
+ * los avisos de círculo (5b) y los pendientes de «Han votado». Los textos de los avisos se copian a mano.
  */
 
 const MI_ORG = 'org-alpha';
@@ -327,6 +329,49 @@ describe('votaciones abiertas', () => {
     expect(within(celda).queryByRole('listitem')).toBeNull();
   });
 
+  it('«Han votado»: los que votaron y después los que faltan, en la misma lista y cada grupo en su orden', () => {
+    montar(
+      vista({
+        votes: [
+          votacion({
+            votedOrgNames: ['Rodamientos Ibéricos', 'Nordwälz Lager'],
+            pendingOrgNames: ['Anadolu Rulman', 'Kullager Gamma AB'],
+          }),
+        ],
+      }),
+    );
+    const celda = within(screen.getByTestId('partners-vote-row')).getAllByRole('cell')[4]!;
+    expect(within(celda).getAllByRole('list')).toHaveLength(1);
+    expect(within(celda).getAllByRole('listitem').map((li) => li.textContent?.trim())).toEqual([
+      'Rodamientos Ibéricos',
+      'Nordwälz Lager',
+      'Anadolu Rulman',
+      'Kullager Gamma AB',
+    ]);
+    expect(celda).not.toHaveTextContent(T.none);
+  });
+
+  it('«Han votado»: nadie ha votado pero faltan empresas → solo los pendientes, sin «—»', () => {
+    montar(vista({ votes: [votacion({ votedOrgNames: [], pendingOrgNames: ['Anadolu Rulman'] })] }));
+    const celda = within(screen.getByTestId('partners-vote-row')).getAllByRole('cell')[4]!;
+    expect(within(celda).getAllByRole('listitem').map((li) => li.textContent?.trim())).toEqual(['Anadolu Rulman']);
+    expect(celda).not.toHaveTextContent(T.none);
+  });
+
+  it('«Han votado»: con votados y pendientes vacíos sale «—» y ninguna lista', () => {
+    montar(vista({ votes: [votacion({ votedOrgNames: [], pendingOrgNames: [] })] }));
+    const celda = within(screen.getByTestId('partners-vote-row')).getAllByRole('cell')[4]!;
+    expect(celda.textContent?.trim()).toBe(T.none);
+    expect(within(celda).queryByRole('list')).toBeNull();
+    expect(within(celda).queryByRole('listitem')).toBeNull();
+  });
+
+  it('«Han votado»: sin pendingOrgNames en la votación, solo los que votaron', () => {
+    montar(vista({ votes: [votacion({ votedOrgNames: ['Nordwälz Lager'] })] }));
+    const celda = within(screen.getByTestId('partners-vote-row')).getAllByRole('cell')[4]!;
+    expect(within(celda).getAllByRole('listitem')).toHaveLength(1);
+  });
+
   it('«Tu voto»: Votado si mi empresa ya votó, y sin botones', () => {
     montar(vista({ votes: [votacion({ myOrgVoted: true, canVote: true })] }));
     const celdas = within(screen.getByTestId('partners-vote-row')).getAllByRole('cell');
@@ -378,6 +423,99 @@ describe('votaciones abiertas', () => {
     expect(within(fila).getAllByRole('listitem')).toHaveLength(1);
     expect(fila.textContent).not.toMatch(/\b(SI|NO|sí|no)\b/);
     expect(fila.textContent).not.toMatch(/✓|✗|👍|👎/);
+  });
+});
+
+describe('avisos de círculo', () => {
+  const AVISOS = [
+    '05/12/2026 · Anadolu Rulman ha rechazado entrar en «Norte».',
+    '03/12/2026 · «Sur» se ha disuelto.',
+    '01/12/2026 · Kullager Gamma AB ha rechazado entrar en «Este».',
+  ];
+
+  it('con avisos: sección con su h2 y un partners-circle-notice por texto, en su orden y tal cual', () => {
+    montar(vista({ circleNotices: AVISOS }));
+    expect(screen.getByRole('heading', { level: 2, name: 'Avisos de tus círculos' })).toBeInTheDocument();
+    expect(T.circleNoticesTitle).toBe('Avisos de tus círculos');
+    const region = screen.getByRole('region', { name: 'Avisos de tus círculos' });
+    const items = within(region).getAllByTestId('partners-circle-notice');
+    expect(items.map((i) => i.textContent?.trim())).toEqual(AVISOS);
+    expect(screen.getAllByTestId('partners-circle-notice')).toHaveLength(3);
+    for (const i of items) expect(i.tagName).toBe('LI');
+    expect(within(region).getByRole('list')).toBeInTheDocument();
+  });
+
+  it('un único aviso también sale', () => {
+    montar(vista({ circleNotices: [AVISOS[0]!] }));
+    expect(screen.getAllByTestId('partners-circle-notice')).toHaveLength(1);
+  });
+
+  it('con la lista vacía la sección no existe', () => {
+    montar(vista({ circleNotices: [] }));
+    expect(ancla()).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Avisos de tus círculos' })).toBeNull();
+    expect(screen.queryByTestId('partners-circle-notice')).toBeNull();
+  });
+
+  it('con el campo ausente la sección no existe', () => {
+    const v = vista();
+    expect(v.circleNotices).toBeUndefined();
+    montar(v);
+    expect(ancla()).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Avisos de tus círculos' })).toBeNull();
+    expect(screen.queryByTestId('partners-circle-notice')).toBeNull();
+  });
+
+  it('son informativos: ni botones ni enlaces ni role=status', () => {
+    montar(vista({ circleNotices: AVISOS }));
+    const region = screen.getByRole('region', { name: 'Avisos de tus círculos' });
+    expect(within(region).queryByRole('button')).toBeNull();
+    expect(within(region).queryByRole('link')).toBeNull();
+    expect(within(region).queryByRole('status')).toBeNull();
+    for (const i of screen.getAllByTestId('partners-circle-notice')) {
+      expect(i).not.toHaveAttribute('role', 'status');
+      expect(i.querySelector('button, a, [role="status"]')).toBeNull();
+    }
+    expect(screen.queryAllByRole('status')).toHaveLength(0);
+  });
+
+  it('no se confunden con los avisos de clave: cada tipo en su testid', () => {
+    montar(vista({ keyNotices: ['ana recibe la clave del círculo Norte'], circleNotices: AVISOS }));
+    expect(screen.getAllByTestId('partners-key-notice')).toHaveLength(1);
+    expect(screen.getAllByTestId('partners-circle-notice')).toHaveLength(3);
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+  });
+
+  it('el EDITOR también los ve si llegan en la vista: el componente no filtra por isAdmin', () => {
+    montar(vista({ isAdmin: false, circleNotices: AVISOS }));
+    expect(screen.getByRole('heading', { level: 2, name: 'Avisos de tus círculos' })).toBeInTheDocument();
+    expect(screen.getAllByTestId('partners-circle-notice').map((i) => i.textContent?.trim())).toEqual(AVISOS);
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('ocupado no los toca: siguen ahí y los botones del resto siguen deshabilitados', () => {
+    montar({ ...vistaCompleta(), circleNotices: AVISOS }, { busy: true });
+    expect(screen.getAllByTestId('partners-circle-notice')).toHaveLength(3);
+    const botones = screen.getAllByRole('button');
+    expect(botones).toHaveLength(10);
+    for (const b of botones) expect(b).toBeDisabled();
+  });
+
+  it('van después de las votaciones y antes de «Tus círculos»', () => {
+    montar({ ...vistaCompleta(), circleNotices: AVISOS });
+    const orden = [
+      screen.getByRole('heading', { level: 2, name: T.votesTitle }),
+      screen.getByRole('heading', { level: 2, name: 'Avisos de tus círculos' }),
+      screen.getByRole('heading', { level: 2, name: T.circlesTitle }),
+    ];
+    for (let i = 0; i < orden.length - 1; i++) {
+      expect(orden[i]!.compareDocumentPosition(orden[i + 1]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
+  it('la marca de los avisos es Bearingworld.io, no Ringworld', () => {
+    montar(vista({ circleNotices: AVISOS }));
+    expect(document.body.textContent).not.toMatch(/\b(Ringworld|Rinworld)\b/i);
   });
 });
 

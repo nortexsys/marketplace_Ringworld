@@ -62,9 +62,8 @@ Siguiente: 4.3. Historia: `diario/rw-dia-11.md` (la mañana, en `rw-dia-10.md`).
 
 1. **4.3 tarifas en INV-08** y **4.4 registro y panel del operador**: contrato en rojo (Sonnet 5.5) y Coder. La 4.3
    tiene que usar los lotes del cliente (`F-290`).
-2. **Decidir el plazo o el alcance de C2 en el arnés** (`F-297`) antes de la próxima corrida: con 900 s la suite e2e
-   completa ya no cabe; hasta decidir, `HARNESS_PLAZO_COMANDO=1800` y `--plazo 2400`. No empujar con una C2 en marcha:
-   la CI y el arnés se pisan en la base de e2e.
+2. **No empujar con una C2 del arnés en marcha**: la CI y el arnés se pisan en la base de e2e (`F-297`, opción 4,
+   abierta). El plazo ya está decidido: 1.800 s por comando y 2.400 s por paso (PO, 6-dic).
 3. **Renumerar `add-purchase-orders`** antes de empezarlo (§5).
 4. **Corregir ADR-003 §13.3** para que diga lo que manda ADR-005 Q-5: cada empresa recifra lo suyo.
 5. **Probar bajo la CSP un evento de Realtime entrante de otra empresa y una descarga por `blob:`** (el PO entra con
@@ -104,7 +103,7 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 |---|---|---|
 | 🟡 | **Fable 5.2 sin créditos**: la fase 6 lo necesita, también para ADR-005 §14 (`F-288`) | PO |
 | 🟡 | **`add-purchase-orders` reservaba `0089`–`0091` y el banco 18**; de la `0089` a la `0094` y los bancos 18–21 son ya de los círculos. Pasa a **`0095`–`0097` y bancos 22–24** en su `design.md`, `tasks.md` y `trazabilidad.csv` | Agente, antes de empezarlo |
-| 🟡 | **`F-297`**: el arnés corta la suite e2e completa a los 900 s y ya tarda 15,0 min; además la C2 y la CI se pisan en la base de e2e | Agente, con decisión del PO si cambia lo que mide C2 |
+| 🟡 | **`F-297`**, lo que queda: la C2 del arnés y la CI se pisan en la base de e2e (el plazo ya es 1.800 s, PO 6-dic) | Agente |
 | 🟡 | **`F-293`**: la RLS de la `0084` deja leer el sentido de los votos abiertos a las socias activas; la pantalla no lo pide | Agente con Fable (fase 6) |
 | 🟡 | **`F-295`**: un timeout del arnés cuenta el tiempo dormido; la corrida no lo detecta. Mitigado con la opción de la app que mantiene el equipo despierto | Agente |
 | 🟡 | ADR-003 §13.3 dice que recifra «el siguiente socio que entre»; ADR-005 Q-5, que cada empresa lo suyo. Manda ADR-005 | Agente |
@@ -137,6 +136,6 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ---
 
-*Día 13 de Ringworld · 6-dic-2026, noche (`date -u`: Sun Dec 6 20:43 UTC 2026). Comprobado el 6-dic contra el
+*Día 13 de Ringworld · 6-dic-2026, noche (`date -u`: Sun Dec 6 21:11 UTC 2026). Comprobado el 6-dic contra el
 catálogo y las migraciones de las dos bases, el banco SQL, Vitest, la e2e completa y la del círculo, el arnés, la CI
 y el bundle de producción · Dirección Técnica, Nortex Systems*

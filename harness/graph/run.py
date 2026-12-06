@@ -356,12 +356,16 @@ def soltar_cerrojo() -> None:
 # larga medida son **781 s** (`SRCH-01`, remedicion 04, intento 1), asi que 1200
 # deja un 54 % de margen sobre lo peor visto.
 #
+# F-297 (6-dic-2026): la tanda de checks es UN paso y su C2 tiene ya 1.800 s de
+# plazo por comando; con 1200 el reloj de pared mataba la corrida antes que el
+# propio plazo de C2. 2400 cubre C1 + C2 (la tanda medida, 18,7 min).
+#
 # Al vencer no se lanza una excepcion: no hay a quien lanzarsela. El hilo
 # principal esta bloqueado en el socket y no la recogeria. Se vuelca lo medido,
 # se suelta el cerrojo —F-124: un `finally` no corre con `os._exit`, igual que no
 # corre con SIGKILL, asi que se suelta A MANO aqui— y se sale.
 # -----------------------------------------------------------------------------
-PLAZO_POR_PASO = 1200
+PLAZO_POR_PASO = 2400
 
 #: Salida del proceso cuando el reloj de pared corta la corrida. Ni 0 (verde),
 #: ni 2 (escalado), ni 3 (cerrojo): quien lea el codigo tiene que poder

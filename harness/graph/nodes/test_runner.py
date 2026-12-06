@@ -141,11 +141,10 @@ def _entorno_sin_color(cmd: list) -> dict:
     return env
 
 
-# F-297 · la suite e2e completa ya tarda 15 min y 900 s la cortaba sin que fallara
-# ninguna prueba. El plazo por comando se puede subir para una corrida con
-# `HARNESS_PLAZO_COMANDO` (segundos); el valor por defecto no cambia hasta que se
-# decida entre las opciones del hallazgo.
-PLAZO_POR_COMANDO = int(os.environ.get("HARNESS_PLAZO_COMANDO") or 900)
+# F-297 · la suite e2e completa ya tarda 15-17 min y 900 s la cortaba sin que
+# fallara ninguna prueba. 1.800 s por comando desde el 6-dic-2026 (PO, opcion 1 del
+# hallazgo). `HARNESS_PLAZO_COMANDO` (segundos) lo cambia para una corrida.
+PLAZO_POR_COMANDO = int(os.environ.get("HARNESS_PLAZO_COMANDO") or 1800)
 
 
 def run_cmd(cmd: list, cwd: pathlib.Path) -> tuple:

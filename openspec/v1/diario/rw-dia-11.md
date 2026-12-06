@@ -46,3 +46,6 @@ Dos migraciones por base (`0093`, `0094`; 95 en cada una). Banco 21 verde con to
 
 Lo que se aprende: la base de e2e es una sola y la usan la CI y el arnés; un push con una C2 en marcha estropea las
 dos medidas (`F-297`).
+
+Al cierre, el PO aprueba la C5 de la 4.2 y decide el plazo de C2: 1.800 s por comando, con 2.400 s por paso en
+`run.py` para que quepa (`F-297`).

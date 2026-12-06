@@ -1,3 +1,210 @@
-/* MARCADOR. MSG-AMBITO (add-trade-circles 4.2). Lo sustituye entero la corrida del arnés. */
-.root {
+/* MSG-01-C · MSG-02-C — Ámbito de un hilo.
+ *
+ * Todo color sale de una variable del sistema de diseño; en este fichero no hay ningún
+ * valor de color escrito a mano. Donde el mock se separa del vocabulario cerrado se usa
+ * el token más cercano:
+ *   · La etiqueta de círculo del mock usa un brass más oscuro sobre el tinte de brass;
+ *     aquí va `--bw-brass` sobre `--bw-icon-tint-brass`, que es el mismo brass del sistema.
+ *   · El aviso del mock es un tinte de brass; manda la spec y va `--bw-surface-mist` con
+ *     el filete izquierdo en `--bw-brass`.
+ *   · Los botones del selector son blancos en el mock; no hay token de blanco puro, se
+ *     usa `--bw-warm-cream`.
+ */
+
+/* ── Etiqueta de ámbito (fila de la lista) ───────────────────────────────── */
+
+.scope {
+  font-family: var(--bw-font-mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.4;
+}
+
+.scope.mkt {
+  background: var(--bw-cold-white);
+  color: var(--bw-text-secondary);
+  border: 1px solid var(--bw-line-steel);
+}
+
+.scope.cir {
+  background: var(--bw-icon-tint-brass);
+  color: var(--bw-brass);
+  border: 1px solid var(--bw-brass-border-strong);
+}
+
+/* Marca «Solo lectura» de la fila. */
+.ro {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--bw-font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  color: var(--bw-input-placeholder);
+  white-space: nowrap;
+}
+
+/* ── Filtro por ámbito, encima de la lista ───────────────────────────────── */
+
+.filterBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+
+.filterLabel {
+  font-family: var(--bw-font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-hint);
+  color: var(--bw-text-secondary);
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.chip {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: var(--bw-radius);
+  border: 1px solid var(--bw-line-steel-strong);
+  background: var(--bw-warm-cream);
+  color: var(--bw-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.12s;
+}
+
+.chip:hover {
+  border-color: var(--bw-hover-border);
+  color: var(--bw-ink-steel);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--bw-deep-steel);
+  border-color: var(--bw-deep-steel);
+  color: var(--bw-warm-cream);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--bw-calibration-blue);
+  outline-offset: 1px;
+}
+
+/* ── Selector de ámbito del hilo ─────────────────────────────────────────── */
+
+.bar {
+  min-width: 0;
+}
+
+.segRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.segLabel {
+  font-size: 12px;
+  color: var(--bw-text-secondary);
+  white-space: nowrap;
+}
+
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: 4px;
+  overflow: hidden;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.segBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--bw-warm-cream);
+  color: var(--bw-text-secondary);
+  border: none;
+  border-right: 1px solid var(--bw-line-steel-strong);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s;
+}
+
+.segBtn:last-child {
+  border-right: none;
+}
+
+.segBtn[aria-pressed='true'] {
+  background: var(--bw-deep-steel);
+  color: var(--bw-warm-cream);
+}
+
+.segBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.segBtn:focus-visible {
+  outline: 2px solid var(--bw-calibration-blue);
+  outline-offset: -2px;
+}
+
+/* Punto de «sin leer» del botón. El nombre accesible lo pone su aria-label. */
+.dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bw-calibration-blue);
+  flex-shrink: 0;
+}
+
+/* ── Aviso de solo lectura ───────────────────────────────────────────────── */
+
+.notice {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--bw-surface-mist);
+  border-left: 3px solid var(--bw-brass);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--bw-ink-steel);
+  min-width: 0;
+}
+
+.noticeIcon {
+  color: var(--bw-brass);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* A 375 px de ancho el aviso encoge en vez de empujar la pantalla. */
+.noticeText {
+  min-width: 0;
 }

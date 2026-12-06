@@ -1,0 +1,50 @@
+
+==============================================================================
+· corrida arrancada 2026-12-06 18:17:37 · harness/tasks/MSG-AMBITO.json --plazo 2700
+==============================================================================
+Log de esta corrida: harness\metrics\MSG-AMBITO\MSG-AMBITO.log (F-115). Lo escribe ella, no quien la lanza.
+Plazo de pared: 2700s por paso del grafo (F-122).
+[intento 1] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/messages/ThreadScope.module.css', 'app/src/screens/messages/ThreadScope.tsx']
+  tokens in/out: 29003/8705   cache: 0.0% hit
+  coste real: $0.019147   en frio: $0.019147
+  C1: ROJO
+  C2: ROJO
+  C3: verde
+  C4: verde
+  · intento 1 ya en disco: harness\metrics\MSG-AMBITO\attempt_1.json (F-122)
+[intento 2] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/messages/ThreadScope.module.css', 'app/src/screens/messages/ThreadScope.tsx']
+  tokens in/out: 33302/3439   cache: 86.87% hit
+  coste real: $0.005613   en frio: $0.014117
+  C1: verde
+  C2: INEJECUTABLE
+  C3: verde
+  C4: verde
+  · intento 2 ya en disco: harness\metrics\MSG-AMBITO\attempt_2.json (F-122)
+[intento 3] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/messages/ThreadScope.module.css', 'app/src/screens/messages/ThreadScope.tsx']
+  tokens in/out: 32291/7499   cache: 89.59% hit
+  coste real: $0.010181   en frio: $0.018686
+  C1: verde
+  C2: INEJECUTABLE
+  C3: verde
+  C4: verde
+  · intento 3 ya en disco: harness\metrics\MSG-AMBITO\attempt_3.json (F-122)
+  CSV: 2026-12-06,MSG-AMBITO,MSG-01 · Hilos y MSG-02 · Hilo (complementos MSG-01-C y MSG-02-C),deepseek-flash,29003,8705,0.019147,1,0.5,app/src/screens/messages/ThreadScope.module.css;app/src/screens/messages/ThreadScope.tsx,0.00,no,-,-,-,apagado,FALLA 2/4 (verde: C3;C4 / rojo: C1;C2). C5 lo da el PO
+  CSV: 2026-12-06,MSG-AMBITO,MSG-01 · Hilos y MSG-02 · Hilo (complementos MSG-01-C y MSG-02-C),deepseek-flash,33302,3439,0.005613,2,0.2,app/src/screens/messages/ThreadScope.module.css;app/src/screens/messages/ThreadScope.tsx,86.87,no,C2,-,-,apagado,FALLA 3/4 (verde: C1;C3;C4 / rojo: - / INEJECUTABLE: C2). C5 lo da el PO
+  CSV: 2026-12-06,MSG-AMBITO,MSG-01 · Hilos y MSG-02 · Hilo (complementos MSG-01-C y MSG-02-C),deepseek-flash,32291,7499,0.010181,3,0.5,app/src/screens/messages/ThreadScope.module.css;app/src/screens/messages/ThreadScope.tsx,89.59,si,C2,-,-,apagado,ESCALADO 3/4 (verde: C1;C3;C4 / rojo: - / INEJECUTABLE: C2). C5 lo da el PO
+
+Artefactos de esta corrida:
+  harness\metrics\MSG-AMBITO\attempt_1.json
+  harness\metrics\MSG-AMBITO\attempt_2.json
+  harness\metrics\MSG-AMBITO\attempt_3.json
+  ⚠ Junto con las filas del CSV son la UNICA evidencia de lo que paso. Comitealos ANTES de descartar el working tree (F-115).
+
+  (Con `--corrida NOMBRE` cada corrida escribe en su propia subcarpeta y deja de pisar a la de al lado.)
+
+VEREDICTO: ESCALADO en 3 intento(s)
+ESCALADO al humano. Ultimo feedback:
+### C2 ROJO
+suite e2e COMPLETA (exit 124)
+timeout ejecutando node scripts/run-e2e-against-e2e-project.mjs

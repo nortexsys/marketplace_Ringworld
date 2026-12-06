@@ -237,6 +237,11 @@ Cinco decisiones del PO del 5-dic (`DECISIONES-V1.md`), una sola requirement (`c
   `delete` por ninguna vía de la API. La escriben las mismas RPC SECURITY DEFINER que producen el hecho
   (`decline_circle`, `cast_admission_vote`, `cast_expulsion_vote`, el cierre de votaciones, `circle_recompute_status`,
   `circle_dissolve`), en su transacción. Así el rechazo queda aunque `decline_circle` borre la fila del miembro.
+  **Como se construyó (0091, 6-dic):** los escriben disparadores sobre las tablas que cambian con cada hecho
+  (votos, votaciones, estado del círculo, fundadora que acepta), en la misma transacción, para que ningún camino se
+  olvide de avisar. Solo el rechazo lo escribe la RPC, `decline_circle`, porque borra la fila y un disparador de
+  borrado no distingue un rechazo de otra limpieza. Quién lee queda fijado al insertar (`audience`): votos y cierres,
+  las `ACTIVA` (sin la afectada); constitución y disolución, también las fundadoras propuestas.
 - **Tipos:** `RECHAZO`, `VOTO`, `VOTACION_CERRADA` (con resultado `APROBADA` o `RECHAZADA`), `ADMITIDA`,
   `CONSTITUIDO_PARCIAL`, `CONSTITUIDO_TOTAL` y `DISUELTO`. El `VOTO` guarda la empresa que vota y la votación, **nunca
   el sentido**: ni columna ni JSON con él. El sentido sigue solo en las tablas de votos (y su lectura, en `F-293`).

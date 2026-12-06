@@ -9,6 +9,8 @@
  *     qué empresas han votado. La RLS de la 0084 sí lo deja leer a las socias activas; la pantalla no lo usa (F-293).
  *   · Las acciones de ADMIN solo salen marcadas como posibles para un ADMIN (`partners-screen#1`); la base las
  *     rechaza igual a quien no lo es.
+ *   · Los avisos de círculo (0091, `circle-notifications`) llegan hechos texto; el de un voto dice quién ha votado y
+ *     nunca el sentido, porque la base no lo guarda en el aviso.
  *   · La entrega de clave por voto (T-03) se ofrece solo a un ADMIN cuya empresa votó SI a esa empresa, o
  *     aceptó la formación si es fundadora; la base lo comprueba otra vez (0088, decisión 3).
  *
@@ -98,6 +100,13 @@ export interface PartnersView {
   myOrgId: string;
   /** «<persona> recibe la clave del círculo <C>», solo para un ADMIN (0090). */
   keyNotices: string[];
+  /**
+   * Avisos de círculo de los últimos 30 días, el más reciente primero, solo para un ADMIN (0091,
+   * `circle-notifications`): rechazos, votos (sin su sentido), cierres, admisiones, constitución y disolución.
+   * Opcional hasta que el contrato de SOC-01 se amplíe (tarea 7.3): sus pruebas construyen la vista sin él.
+   * `loadPartners` siempre la rellena.
+   */
+  circleNotices?: string[];
   formations: FormationInvite[];
   keyDeliveries: KeyDelivery[];
   votes: OpenVote[];
@@ -195,6 +204,25 @@ export const PARTNERS_TEXTS = {
     },
   },
   keyNotice: (who: string, circle: string) => `${who} recibe la clave del círculo ${circle}`,
+  // Avisos de círculo (0091). Ninguno dice el sentido de un voto ni promete precios: eso llega con la clave.
+  circleNotice: {
+    RECHAZO: (org: string, circle: string) => `${org} ha rechazado entrar en «${circle}».`,
+    VOTO: (voter: string, kind: 'ADMISION' | 'EXPULSION', org: string, circle: string) =>
+      `${voter} ha votado en la ${kind === 'ADMISION' ? 'admisión' : 'expulsión'} de ${org} en «${circle}».`,
+    VOTACION_CERRADA: (kind: 'ADMISION' | 'EXPULSION', org: string, circle: string, approved: boolean) =>
+      `Votación cerrada: la ${kind === 'ADMISION' ? 'admisión' : 'expulsión'} de ${org} en «${circle}» ha sido ${
+        approved ? 'aprobada' : 'rechazada'
+      }.`,
+    ADMITIDA: (org: string, circle: string) =>
+      `${org} entra en «${circle}». Verá los precios del círculo cuando reciba su clave.`,
+    ADMITIDA_MINE: (circle: string) =>
+      `Tu empresa entra en «${circle}». Verás los precios del círculo cuando una socia te entregue su clave.`,
+    CONSTITUIDO_PARCIAL: (circle: string) =>
+      `«${circle}» queda constituido. Alguna empresa fundadora aún no ha respondido.`,
+    CONSTITUIDO_TOTAL: (circle: string) => `«${circle}» queda constituido con todas sus empresas fundadoras.`,
+    DISUELTO: (circle: string) => `«${circle}» se ha disuelto. Sus hilos quedan en solo lectura.`,
+  },
+  circleNoticeLine: (date: string, text: string) => `${date} · ${text}`,
   loading: 'Cargando tus círculos…',
 } as const;
 
@@ -277,6 +305,65 @@ async function lee<T>(q: PromiseLike<{ data: unknown; error: { message: string }
 }
 
 const FORMACION_DIAS = 30; // 0084, `circle_evaluate_expirations`
+const AVISOS_DIAS = 30; // como los avisos de clave (0090)
+
+interface FilaAviso {
+  kind: string;
+  circle_name: string;
+  org_id: string | null;
+  org_name: string | null;
+  actor_org_name: string | null;
+  motion_kind: 'ADMISION' | 'EXPULSION' | null;
+  result: 'APROBADA' | 'RECHAZADA' | null;
+  created_at: string;
+}
+
+/** Un aviso de `circle_events` hecho texto. `null` para un tipo que esta versión no conoce: no se pinta. */
+export function circleNoticeText(a: FilaAviso, myOrgId: string): string | null {
+  const T = PARTNERS_TEXTS.circleNotice;
+  const org = a.org_name ?? PARTNERS_TEXTS.none;
+  const c = a.circle_name;
+  switch (a.kind) {
+    case 'RECHAZO':
+      return T.RECHAZO(org, c);
+    case 'VOTO':
+      return a.motion_kind ? T.VOTO(a.actor_org_name ?? PARTNERS_TEXTS.none, a.motion_kind, org, c) : null;
+    case 'VOTACION_CERRADA':
+      return a.motion_kind && a.result ? T.VOTACION_CERRADA(a.motion_kind, org, c, a.result === 'APROBADA') : null;
+    case 'ADMITIDA':
+      return a.org_id === myOrgId ? T.ADMITIDA_MINE(c) : T.ADMITIDA(org, c);
+    case 'CONSTITUIDO_PARCIAL':
+      return T.CONSTITUIDO_PARCIAL(c);
+    case 'CONSTITUIDO_TOTAL':
+      return T.CONSTITUIDO_TOTAL(c);
+    case 'DISUELTO':
+      return T.DISUELTO(c);
+    default:
+      return null;
+  }
+}
+
+/**
+ * Los avisos de círculo de los últimos 30 días (0091). No se cruzan con `circles`: un ex-miembro ya no lee el
+ * círculo disuelto o del que salió, y el aviso trae su nombre copiado. La RLS deja leer solo a un ADMIN.
+ */
+async function loadCircleNotices(client: SupabaseClient, myOrgId: string): Promise<string[]> {
+  const desde = new Date(Date.now() - AVISOS_DIAS * 86_400_000).toISOString();
+  const filas = await lee<FilaAviso>(
+    client
+      .from('circle_events')
+      .select('kind,circle_name,org_id,org_name,actor_org_name,motion_kind,result,created_at')
+      .gte('created_at', desde),
+    'circle_events',
+  );
+  return filas
+    .slice()
+    .sort((x, y) => Date.parse(y.created_at) - Date.parse(x.created_at))
+    .flatMap((a) => {
+      const texto = circleNoticeText(a, myOrgId);
+      return texto ? [PARTNERS_TEXTS.circleNoticeLine(shortDate(a.created_at), texto)] : [];
+    });
+}
 
 /**
  * Todo lo que pinta SOC-01. `me.role` decide qué acciones salen como posibles; la RLS decide qué se ve.
@@ -295,6 +382,7 @@ export async function loadPartners(
     isAdmin,
     myOrgId: me.orgId,
     keyNotices: [],
+    circleNotices: [],
     formations: [],
     keyDeliveries: [],
     votes: [],
@@ -535,7 +623,9 @@ export async function loadPartners(
     .map((e) => ({ orgId: e.id, name: e.name, country: e.country }))
     .sort((x, y) => x.name.localeCompare(y.name, 'es'));
 
-  return { ...vacio, keyNotices, formations, keyDeliveries, votes, circles, candidates };
+  const circleNotices = isAdmin ? await loadCircleNotices(client, me.orgId) : [];
+
+  return { ...vacio, keyNotices, circleNotices, formations, keyDeliveries, votes, circles, candidates };
 }
 
 function ordenEstado(s: CircleStatus): number {

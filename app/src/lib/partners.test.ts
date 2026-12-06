@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import {
   PARTNERS_TEXTS,
+  circleNoticeText,
   deliveryConfirmed,
   invitationLink,
   invitableCircles,
@@ -44,6 +45,11 @@ function base(tablas: Record<string, Fila[]>, rpcs: Record<string, (a: Fila) => 
         eq(c: string, v: unknown) {
           reg.filtros.push(`${c}=${String(v)}`);
           filtros.push((r) => r[c] === v);
+          return q;
+        },
+        gte(c: string, v: string) {
+          reg.filtros.push(`${c}>=`);
+          filtros.push((r) => String(r[c]) >= v);
           return q;
         },
         in(c: string, vs: unknown[]) {
@@ -271,5 +277,82 @@ describe('acciones y utilidades', () => {
     expect(invitableCircles(v).map((c) => c.id)).toEqual(esperadas);
     expect(invitableCircles(v).map((c) => c.id)).not.toContain(ESTE);
     expect(invitableCircles({ ...v, isAdmin: false })).toEqual([]);
+  });
+});
+
+describe('loadPartners · avisos de círculo (0091, circle-notifications)', () => {
+  const haceDias = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+  const aviso = (kind: string, dias: number, extra: Fila = {}): Fila => ({
+    kind,
+    circle_name: 'Norte',
+    org_id: null,
+    org_name: null,
+    actor_org_name: null,
+    motion_kind: null,
+    result: null,
+    created_at: haceDias(dias),
+    ...extra,
+  });
+  const conAvisos = (avisos: Fila[]) => ({ ...escena(), circle_events: avisos });
+
+  it('un ADMIN los recibe hechos texto, el más reciente primero, con su fecha', async () => {
+    const avisos = [
+      aviso('RECHAZO', 5, { org_id: C, org_name: 'Kullager Gamma AB' }),
+      aviso('CONSTITUIDO_PARCIAL', 3),
+      aviso('CONSTITUIDO_TOTAL', 1),
+    ];
+    const v = await loadPartners(base(conAvisos(avisos), rpcs).client, ADMIN);
+    expect(v.circleNotices).toEqual([
+      `${shortDate(haceDias(1))} · «Norte» queda constituido con todas sus empresas fundadoras.`,
+      `${shortDate(haceDias(3))} · «Norte» queda constituido. Alguna empresa fundadora aún no ha respondido.`,
+      `${shortDate(haceDias(5))} · Kullager Gamma AB ha rechazado entrar en «Norte».`,
+    ]);
+  });
+
+  it('solo pide los de los últimos 30 días, y los más viejos no llegan', async () => {
+    const { client, selects } = base(conAvisos([aviso('DISUELTO', 40), aviso('DISUELTO', 2)]), rpcs);
+    const v = await loadPartners(client, ADMIN);
+    expect(v.circleNotices).toHaveLength(1);
+    expect(selects.find((s) => s.tabla === 'circle_events')?.filtros).toEqual(['created_at>=']);
+  });
+
+  it('un voto dice quién ha votado y nunca el sentido; el cierre da el resultado sin decir quién votó no', async () => {
+    const voto = aviso('VOTO', 1, { org_id: D, org_name: 'Łożyska Wschód', actor_org_name: 'Nordwälz Lager', motion_kind: 'ADMISION' });
+    const cierre = aviso('VOTACION_CERRADA', 0, { org_id: D, org_name: 'Łożyska Wschód', motion_kind: 'ADMISION', result: 'RECHAZADA' });
+    const { client, selects } = base(conAvisos([voto, cierre]), rpcs);
+    const v = await loadPartners(client, ADMIN);
+    expect(v.circleNotices![1]).toContain('Nordwälz Lager ha votado en la admisión de Łożyska Wschód en «Norte».');
+    expect(v.circleNotices![0]).toContain('Votación cerrada: la admisión de Łożyska Wschód en «Norte» ha sido rechazada.');
+    for (const n of v.circleNotices!) expect(n).not.toMatch(/(sí|SI|NO|a favor|en contra)/);
+    expect(selects.find((s) => s.tabla === 'circle_events')?.cols).not.toMatch(/vote/);
+  });
+
+  it('la admisión aprobada no promete precios; a la admitida le habla de «tu empresa»', () => {
+    const adm = aviso('ADMITIDA', 0, { org_id: D, org_name: 'Łożyska Wschód' }) as never;
+    expect(circleNoticeText(adm, A)).toBe('Łożyska Wschód entra en «Norte». Verá los precios del círculo cuando reciba su clave.');
+    expect(circleNoticeText(adm, D)).toBe(
+      'Tu empresa entra en «Norte». Verás los precios del círculo cuando una socia te entregue su clave.',
+    );
+  });
+
+  it('expulsión, disolución y un tipo desconocido (que no se pinta)', () => {
+    const exp = aviso('VOTACION_CERRADA', 0, { org_id: C, org_name: 'Kullager Gamma AB', motion_kind: 'EXPULSION', result: 'APROBADA' }) as never;
+    expect(circleNoticeText(exp, A)).toBe('Votación cerrada: la expulsión de Kullager Gamma AB en «Norte» ha sido aprobada.');
+    expect(circleNoticeText(aviso('DISUELTO', 0) as never, A)).toBe('«Norte» se ha disuelto. Sus hilos quedan en solo lectura.');
+    expect(circleNoticeText(aviso('OTRO', 0) as never, A)).toBeNull();
+  });
+
+  it('ningún texto habla de correo: sin proveedor no se envía nada (F-223)', () => {
+    const textos = Object.values(PARTNERS_TEXTS.circleNotice).map((f) =>
+      (f as (...a: string[]) => string)('X', 'ADMISION', 'Y', 'Z'),
+    );
+    for (const s of textos) expect(s).not.toMatch(/correo|email|mail|enviad/i);
+  });
+
+  it('un EDITOR no los pide', async () => {
+    const { client, selects } = base(conAvisos([aviso('DISUELTO', 1)]), rpcs);
+    const v = await loadPartners(client, EDITOR);
+    expect(v.circleNotices).toEqual([]);
+    expect(selects.map((s) => s.tabla)).not.toContain('circle_events');
   });
 });

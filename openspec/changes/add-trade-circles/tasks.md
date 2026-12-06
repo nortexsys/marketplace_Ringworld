@@ -158,8 +158,9 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
 - [x] 7.1 Migración: `circle_events` solo de inserción, su RLS (ADMIN de las empresas del hecho) y la escritura desde
       las RPC que producen cada hecho, en su transacción. Banco SQL: cada hecho deja su fila, el `VOTO` no guarda el
       sentido, un EDITOR y un ajeno no leen, nada se modifica. Las dos bases y paridad. **Hecho 6-dic-2026:** `0091`, disparadores sobre votos, votaciones, estado y miembro, y `decline_circle` (el rechazo borra la fila); banco `19_avisos_de_circulo.sql`.
-- [ ] 7.2 Capa de datos: `loadPartners` lee los avisos de los últimos 30 días y los da como texto de
-      `PARTNERS_TEXTS`; pruebas con la base falsa.
+- [x] 7.2 Capa de datos: `loadPartners` lee los avisos de los últimos 30 días y los da como texto de
+      `PARTNERS_TEXTS`; pruebas con la base falsa. **Hecho 6-dic-2026:** `PartnersView.circleNotices` (opcional hasta
+      la 7.3, que amplía el contrato), `PARTNERS_TEXTS.circleNotice`, `circleNoticeText`; 7 pruebas en `partners.test.ts`.
 - [ ] 7.3 Contrato en rojo de SOC-01 ampliado (Sonnet 5.5) y corrida del Coder sobre los avisos.
 - [ ] 7.4 Correo de cada aviso **cuando exista el proveedor de correo** (F-223). Bloqueada hasta entonces.
 

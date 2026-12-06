@@ -37,7 +37,11 @@ const esDeOperador = (ruta: string) => {
  */
 // `add-trade-circles` 4.2 (6-dic-2026): `lib/thread-scope.ts` lee `circle_members.suspended_since` por lo mismo, para
 // no ofrecer un hilo nuevo en un círculo en el que una de las dos está suspendida por impago del CÍRCULO.
-const esPagoDeCirculo = (rel: string) => rel === 'lib/partners.ts' || rel === 'lib/thread-scope.ts';
+// `add-trade-circles` 4.4 (6-dic-2026): `lib/operator-circles.ts` es la capa del panel del OPERADOR (ADMIN-02, cobro de
+// círculos) y lee `circle_members.suspended_since` para pintar «Suspendida por impago» del CÍRCULO. Lo que de ella usa
+// el registro (REG-00) es el tipo de empresa y el token de la URL, que no tocan cobro.
+const esPagoDeCirculo = (rel: string) =>
+  rel === 'lib/partners.ts' || rel === 'lib/thread-scope.ts' || rel === 'lib/operator-circles.ts';
 
 describe('billing-subscription (parciales)', () => {
   it('billing-subscription/trial-period#1 · el código de miembro no tiene ninguna puerta de cobro: solo el panel del Operador toca billing', () => {

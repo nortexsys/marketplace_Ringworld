@@ -205,6 +205,7 @@ export const PARTNERS_TEXTS = {
   },
   keyNotice: (who: string, circle: string) => `${who} recibe la clave del círculo ${circle}`,
   // Avisos de círculo (0091). Ninguno dice el sentido de un voto ni promete precios: eso llega con la clave.
+  circleNoticesTitle: 'Avisos de tus círculos',
   circleNotice: {
     RECHAZO: (org: string, circle: string) => `${org} ha rechazado entrar en «${circle}».`,
     VOTO: (voter: string, kind: 'ADMISION' | 'EXPULSION', org: string, circle: string) =>

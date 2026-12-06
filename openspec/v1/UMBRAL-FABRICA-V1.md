@@ -464,3 +464,24 @@ commit del contrato, porque cambió la spec (`partners-screen`), no para que pas
 contrato.
 
 *§8 ampliado el 4-dic-2026, antes de lanzar la corrida de `SOC-01`.*
+
+**Adenda del 6-dic-2026 — trigésima primera tarea (`SOC-01-AVISOS`, los avisos de círculo en Socios).**
+Orden del PO del 6-dic («Sí, lánzala»), tarea 7.3 de `add-trade-circles` (enmienda `circle-notifications` del
+5-dic). **Elegida antes de construir.** Lo que mide el arnés es **un componente**: el cuerpo de la pantalla
+(`PartnersBoard` y su CSS), rehecho entero con la zona nueva de avisos. Los diálogos de `SOC-01` no entran.
+
+**Precondición a mano, fuera de la tarea:** la migración `0091` (los hechos y quién los lee) y la capa de datos
+(`circleNotices` hechos texto en `lib/partners.ts`, tarea 7.2).
+
+**Lo que la revisión a mano de `SOC-01` (`7fe2382`) arregló en el tablero se escribe ahora en la tarea**
+(superficies `--bw-warm-cream`, chips de quién falta por votar, chip de círculo, ancho de 375 px): el Coder
+rehace el fichero entero sin ver el anterior, y sin eso la corrida mediría también la regresión de lo ya
+arreglado. Es la tarea la que se corrige, no el contrato.
+
+**El contrato de `SOC-01` se amplía, no se reescribe:** Sonnet 5.5 añade los casos de los avisos a
+`PartnersBoard.test.tsx` y a `partners.spec.ts`; lo que ya había no cambia.
+
+**Lo que NO es: un punto limpio de las cifras 7 y 8.** Comparte sesión con la migración, la capa de datos y el
+contrato, y es la segunda pasada del Coder sobre la misma pantalla.
+
+*§8 ampliado el 6-dic-2026, antes de lanzar la corrida de `SOC-01-AVISOS`.*

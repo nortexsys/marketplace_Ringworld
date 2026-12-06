@@ -104,6 +104,13 @@
    amend-msg-hilos-pestanas-y-etiqueta · pestañas y panel (montaje a mano)
    -------------------------------------------------------------------------- */
 
+/* Selector de ámbito y aviso de solo lectura (MSG-02-C, add-trade-circles 4.2), encima de las pestañas y con su
+   mismo margen lateral. */
+.scopeBar {
+  padding: 12px 28px 10px;
+  flex-shrink: 0;
+}
+
 .tablist {
   display: flex;
   gap: 4px;

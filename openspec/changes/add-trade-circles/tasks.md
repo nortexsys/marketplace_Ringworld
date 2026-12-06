@@ -142,7 +142,20 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
 ## 4. Pantallas (Coder DeepSeek-V4.1-Flash por el arnés; revisión a mano en commit aparte)
 - [x] 4.1 Socios. **Hecho y aprobado (C5) por el PO el 6-dic-2026:** `SOC-01` (`aff6004` + revisión `7fe2382`) y
       `SOC-01-AVISOS` (`36fa0d2`). Su contrato (3.x de Socios) está en `ace6985` y `c5946ef`.
-- [ ] 4.2 Lista de hilos con ámbito y selector de ámbito en el hilo.
+- [x] 4.2 Lista de hilos con ámbito y selector de ámbito en el hilo. **Hecho el 6-dic-2026, C5 pendiente del PO:**
+      migraciones `0093`/`0094` (si un hilo se escribe y por qué; banco `21`), capa de datos (`lib/thread-scope.ts`,
+      ámbito y filtro en `threads.ts`, `contactOrganization` con círculo; `26e3bd6`), montaje (`d321783`), contrato
+      de Sonnet 5.5 (`71d25de`), tarea `MSG-AMBITO` del Coder (`13151f1`, ESCALADA solo por el plazo de la e2e,
+      `F-297`; repetida a mano, 216/216). Según los complementos aprobados `MSG-01-C` y `MSG-02-C`: etiqueta de
+      ámbito y «Solo lectura» en la lista, filtro por ámbito, selector en el hilo (Mercado, círculos compartidos e
+      hilos existentes, con punto de sin leer; un ámbito sin hilo lo crea con el primer mensaje), aviso de solo
+      lectura sin campo de escribir y el ámbito en el texto de ayuda. **Para una segunda pasada del Coder (`F-296`):**
+      la revisión a mano no tocó el artefacto; el margen lateral del selector (28 px, el de las pestañas) es del
+      montaje. **Decisiones de Claude Code:** el aviso es el de la spec y no el del mock de MSG-02-C (la que sale no
+      lee nada, D-3); textos propios para «la otra empresa está suspendida» y «solo lectura» genérico; el filtro solo
+      se pinta si la empresa está en algún círculo. **Queda fuera:** las acciones de las tablas de negociación siguen
+      visibles en solo lectura (las rechaza la base); la consulta sobre una línea «solo socios» eligiendo círculo
+      (`circle-thread-scope#3`) no tiene pantalla; el e2e no llega a un círculo ACTIVO.
 - [ ] 4.3 Tarifas en INV-08 (resumen por círculo y tabla vacía con buscador; importar por columna o fichero por
       círculo; descargar), precio por círculo en la
       ficha de la línea, interruptor «solo socios», audiencia de cada círculo y del mercado; la importación de stock

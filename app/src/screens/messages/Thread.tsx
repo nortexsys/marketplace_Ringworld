@@ -482,7 +482,9 @@ export function Thread({
 
         {/* Selector de ámbito encima de las tres pestañas (ADR-004 D-9; MSG-02-C) y aviso de solo lectura. */}
         {detail && showScopeBar && shownScope && (
-          <ThreadScopeBar view={shownScope} busy={loading} onSelect={handleSelectScope} />
+          <div className={styles.scopeBar}>
+            <ThreadScopeBar view={shownScope} busy={loading} onSelect={handleSelectScope} />
+          </div>
         )}
 
         {detail && drafting && shownScope && (

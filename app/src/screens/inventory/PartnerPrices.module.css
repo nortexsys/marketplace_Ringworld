@@ -1,0 +1,11 @@
+/* INV-08 · la raíz de la pantalla, del montaje (a mano). Como `.screen` de SOC-01: scroll propio porque `.bwcnt`
+   es `overflow: hidden` (F-088, F-190), el margen interior del sistema y el fondo de contenido del aprobado. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--bw-screen-pad);
+  background: var(--bw-cold-white);
+}

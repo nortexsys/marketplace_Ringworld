@@ -161,6 +161,15 @@ export function normalizeHeader(header: string): string {
     .replace(/[^a-z0-9]/g, '');
 }
 
+/**
+ * `add-trade-circles` 4.3 (`design.md` §7; circle-price-entry #3 y #7): el fichero de stock no lleva precio. Las
+ * columnas que parecen de precio no se importan nunca (`price` no se puede elegir) y el resumen lo dice. Devuelve
+ * sus cabeceras tal cual vienen, en orden.
+ */
+export function priceColumnsOf(headers: string[]): string[] {
+  return headers.filter((h) => /^(precio|price|pvp|tarifa|importe|coste|cost)/.test(normalizeHeader(h)));
+}
+
 /** Estructura de un archivo: cabeceras normalizadas, en orden. Dos archivos con la misma comparten perfil. */
 export function headerSignature(headers: string[]): string {
   return headers.map(normalizeHeader).join('|');

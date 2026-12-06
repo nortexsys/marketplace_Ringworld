@@ -504,3 +504,20 @@ círculo…») describe un caso que ADR-004 D-3 no deja existir (la que sale no 
 montaje y el contrato.
 
 *§8 ampliado el 6-dic-2026, antes de lanzar la corrida de `MSG-AMBITO`.*
+
+**Adenda del 6-dic-2026 (noche) — trigésima tercera tarea (`INV-08`, Precios para socios).**
+Orden del PO del 6-dic («construye 4.3 y 4.4»), tarea 4.3 de `add-trade-circles`. **Elegida antes de construir.** Lo
+que mide el arnés son **dos componentes presentacionales con sus CSS** (`PartnerPricesBoard` y
+`PartnerPricesDialogs`): la pantalla INV-08 entera (avisos, audiencia, resumen, barra, tabla que abre vacía, paginación)
+y sus diálogos «Editar» e «Importar tarifa». Contrato de aspecto: el HTML aprobado `INV-08 · Precios para socios v1.0`.
+Es la pantalla más grande que se le ha dado al Coder en v1.
+
+**Precondición a mano, fuera de la tarea:** la migración `0095` (`own_tariff_rows`, las filas paginadas de la tarifa
+propia, y la columna del precio descartado en el historial del correo; banco `22`), la capa de datos
+(`lib/partner-prices.ts`: llaveros, descifrado por página, edición, importación, descarga), el montaje
+(`PartnerPrices.tsx`), el botón de INV-01 (complemento `INV-01-C`) y el aviso de precio descartado en INV-03 e INV-04.
+
+**Lo que NO es: un punto limpio de las cifras 7 y 8.** Comparte sesión con la migración, la capa de datos, el montaje
+y el contrato.
+
+*§8 ampliado el 6-dic-2026 (noche), antes de lanzar la corrida de `INV-08`.*

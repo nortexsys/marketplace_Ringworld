@@ -21,6 +21,7 @@ import {
   type IngestSender,
 } from '../../lib/ingest';
 import { errorMessage, type MemberProfile } from '../../lib/session';
+import { discardedPriceNote } from '../../lib/inventory-import';
 import styles from './IngestChannel.module.css';
 
 const EYEBROW = 'Módulo 02 · Gestión de Inventario';
@@ -327,6 +328,12 @@ export function IngestChannel({ profile, formatDate = defaultFormatDate }: Props
                             {RESULT_LABELS[ev.result]}
                           </span>
                           {why !== null && <span className={styles.why}>{why}</span>}
+                          {/* add-trade-circles 4.3 (circle-price-entry #3): el correo no trae precios y lo dice. */}
+                          {discardedPriceNote(ev.priceColumnsDiscarded) !== null && (
+                            <span className={styles.why} data-testid="ingest-discarded-price">
+                              {discardedPriceNote(ev.priceColumnsDiscarded)}
+                            </span>
+                          )}
                         </td>
                         <td className={styles.num}>
                           {ev.rowsImported === null ? '—' : ev.rowsImported.toLocaleString('es-ES')}

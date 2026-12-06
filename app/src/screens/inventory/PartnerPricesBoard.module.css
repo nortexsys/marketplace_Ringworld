@@ -1,0 +1,5 @@
+/* INV-08 · marcador: lo sustituye la corrida del arnés (harness/tasks/INV-08.json). */
+.board {
+  display: flex;
+  flex-direction: column;
+}

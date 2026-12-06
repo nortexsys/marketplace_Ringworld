@@ -276,6 +276,24 @@ export function normalizeHeader(header: string): string {
     .replace(/[^a-z0-9]/g, '');
 }
 
+/**
+ * `add-trade-circles` 4.3 (`design.md` §7; circle-price-entry #3 y #7): el fichero de stock no lleva precio. Las
+ * columnas que parecen de precio no se importan nunca (`price` no se puede elegir) y el resumen lo dice. Devuelve
+ * sus cabeceras tal cual vienen, en orden.
+ */
+export function priceColumnsOf(headers: string[]): string[] {
+  return headers.filter((h) => /^(precio|price|pvp|tarifa|importe|coste|cost)/.test(normalizeHeader(h)));
+}
+
+/** El aviso del resumen cuando el fichero traía columnas de precio (circle-price-entry #3 y #7). `null` si no. */
+export function discardedPriceNote(columns: string[] | null | undefined): string | null {
+  if (!columns || columns.length === 0) return null;
+  const nombres = columns.map((c) => `«${c}»`);
+  const lista = nombres.length === 1 ? nombres[0] : `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`;
+  const que = nombres.length === 1 ? `Se ha descartado la columna ${lista}` : `Se han descartado las columnas ${lista}`;
+  return `${que}: el fichero de stock no lleva precio. Los precios para tus socios se cargan en «Precios para socios», en Inventario.`;
+}
+
 /** Sinónimos (ya normalizados) por campo elegible. `price` no está: no se propone. */
 const SYNONYMS: Record<Exclude<PlatformField, 'ignore' | 'price'>, string[]> = {
   part_number: [

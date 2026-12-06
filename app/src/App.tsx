@@ -44,6 +44,8 @@ import { ForumCategory } from './screens/forum/ForumCategory';
 import { ForumNewThread } from './screens/forum/ForumNewThread';
 import { ForumThread } from './screens/forum/ForumThread';
 import { Inventory } from './screens/inventory/Inventory';
+import { PartnerPrices } from './screens/inventory/PartnerPrices';
+import { hasActiveCircle } from './lib/partner-prices';
 import { Visibility } from './screens/inventory/Visibility';
 import { IngestChannel } from './screens/inventory/IngestChannel';
 import { ImportResult } from './screens/inventory/ImportResult';
@@ -55,6 +57,7 @@ import {
   headerSignature,
   noValidLinesMessage,
   proposeMapping,
+  priceColumnsOf,
   readImportFile,
   runImport,
   unreadableReason,
@@ -266,6 +269,10 @@ export function App() {
    * SRCH-01/03. Se limpia al cambiar de ítem de nav.
    */
   const [visibilityOpen, setVisibilityOpen] = useState(false);
+  /** INV-08 (`Precios para socios`, `add-trade-circles` 4.3) abierta, desde INV-01. Mismo ítem de nav. */
+  const [partnerPricesOpen, setPartnerPricesOpen] = useState(false);
+  /** INV-01-C: el botón de INV-08 solo sale si la empresa está ACTIVA en algún círculo ACTIVO. */
+  const [inActiveCircle, setInActiveCircle] = useState(false);
 
   /** INV-04 (`Canal de ingestión por email`) abierta. Mismo ítem de nav que INV-01, igual que `visibilityOpen`. */
   const [ingestOpen, setIngestOpen] = useState(false);
@@ -328,7 +335,7 @@ export function App() {
         return;
       }
       setImportDraft(null);
-      setImportSummary(summary);
+      setImportSummary({ ...summary, discardedPriceColumns: priceColumnsOf(importDraft.file.headers) });
     } catch (e) {
       setImportError(errorMessage(e));
     } finally {
@@ -387,6 +394,23 @@ export function App() {
   const [hasBackup, setHasBackup] = useState(false);
   const keyedProfileId = state.status === 'authenticated' ? state.profile.id : null;
   const keyedProfileState = state.status === 'authenticated' ? state.profile.state : null;
+  /** INV-01-C: al entrar en Inventario se mira si la empresa está en algún círculo activo (un círculo se activa sin avisar). */
+  const circleOrgId = state.status === 'authenticated' ? state.profile.orgId : null;
+  useEffect(() => {
+    if (!circleOrgId || nav !== INVENTORY_NAV) return;
+    let vivo = true;
+    hasActiveCircle(supabase, circleOrgId).then(
+      (si) => {
+        if (vivo) setInActiveCircle(si);
+      },
+      () => {
+        if (vivo) setInActiveCircle(false);
+      },
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [circleOrgId, nav]);
   useEffect(() => {
     if (keyedProfileId === null || keyedProfileState === null) {
       setRecoveryNeeded(false);
@@ -587,6 +611,7 @@ export function App() {
     setBatchOpen(false);
     setFavoritesOpen(false);
     setVisibilityOpen(false);
+    setPartnerPricesOpen(false);
     setIngestOpen(false);
     setImportSummary(null);
     setImportDraft(null);
@@ -1189,6 +1214,9 @@ export function App() {
             onCancel={closeImport}
             defaultCountry={state.profile.orgCountry}
           />
+        ) : partnerPricesOpen ? (
+          /* INV-08 · Precios para socios (`add-trade-circles` 4.3): montaje a mano en `PartnerPrices.tsx`. */
+          <PartnerPrices profile={state.profile} onBack={() => setPartnerPricesOpen(false)} />
         ) : visibilityOpen ? (
           /* INV-07. Sin `now`: nada de su pantalla es relativo al reloj. */
           <Visibility profile={state.profile} />
@@ -1202,6 +1230,7 @@ export function App() {
             onOpenIngest={() => setIngestOpen(true)}
             onPickFile={(f) => void openImport(f)}
             veraView={veraInventoryView}
+            onOpenPartnerPrices={inActiveCircle ? () => setPartnerPricesOpen(true) : undefined}
           />
         )
       ) : onSocios ? (

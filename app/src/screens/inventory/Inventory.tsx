@@ -154,9 +154,15 @@ interface Props {
    * petición dos veces vuelve a aplicarse. `null` no borra nada.
    */
   veraView?: { filter: Filter; search: string } | null;
+  /**
+   * Abre INV-08 (`Precios para socios`, `add-trade-circles` 4.3; complemento INV-01-C). **Opcional a propósito**,
+   * como los demás: el montaje solo lo pasa si la empresa está ACTIVA en algún círculo ACTIVO, y sin él no se pinta
+   * el botón.
+   */
+  onOpenPartnerPrices?: (() => void) | undefined;
 }
 
-export function Inventory({ profile, now, onOpenVisibility, onPickFile, onOpenIngest, veraView }: Props) {
+export function Inventory({ profile, now, onOpenVisibility, onPickFile, onOpenIngest, veraView, onOpenPartnerPrices }: Props) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [dzError, setDzError] = useState(false);
   const [dzDrag, setDzDrag] = useState(false);
@@ -465,6 +471,12 @@ export function Inventory({ profile, now, onOpenVisibility, onPickFile, onOpenIn
               <button type="button" className={styles.btnVisibility} onClick={onOpenVisibility}>
                 <i className="ti ti-eye" aria-hidden="true" />
                 Visibilidad
+              </button>
+            )}
+            {onOpenPartnerPrices && (
+              <button type="button" className={styles.btnVisibility} onClick={onOpenPartnerPrices}>
+                <i className="ti ti-circles" aria-hidden="true" />
+                Precios para socios
               </button>
             )}
             {/* Deshabilitado, no ausente. Decisión del PO el 7-ago: es un botón

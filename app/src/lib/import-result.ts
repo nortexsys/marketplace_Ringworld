@@ -55,6 +55,11 @@ export interface ImportSummary {
    * spec de INV-03 solo pide el texto genérico, y sin motivo la pantalla se ve exactamente igual.
    */
   failReason?: string | undefined;
+  /**
+   * Cabeceras de precio que traía el fichero y se han descartado (`add-trade-circles` 4.3, circle-price-entry #7):
+   * el stock no lleva precio. Opcional: sin ellas la pantalla se ve exactamente igual.
+   */
+  discardedPriceColumns?: string[] | undefined;
   /** Las líneas importadas, en orden de archivo. La pantalla enseña SIEMPRE solo las 10 primeras. */
   sample: ImportSampleLine[];
   /** Todas las líneas fallidas, en orden de archivo. */

@@ -101,6 +101,8 @@ export interface IngestEventRow {
   result: IngestResult;
   reason: string | null;
   rowsImported: number | null;
+  /** Columnas de precio que traía el adjunto y se descartaron (`add-trade-circles` 4.3, circle-price-entry #3). */
+  priceColumnsDiscarded?: string[] | undefined;
 }
 
 /** Spec §3: las últimas 10. */
@@ -150,7 +152,7 @@ export async function removeIngestSender(id: string): Promise<void> {
 export async function fetchIngestEvents(): Promise<IngestEventRow[]> {
   const { data, error } = await supabase
     .from('ingest_events')
-    .select('id, received_at, sender_email, file_name, result, reason, rows_imported')
+    .select('id, received_at, sender_email, file_name, result, reason, rows_imported, price_columns_discarded')
     .order('received_at', { ascending: false })
     .limit(HISTORY_LIMIT);
   if (error) throw error;
@@ -163,6 +165,7 @@ export async function fetchIngestEvents(): Promise<IngestEventRow[]> {
       result: IngestResult;
       reason: string | null;
       rows_imported: number | null;
+      price_columns_discarded?: string[] | null;
     };
     return {
       id: row.id,
@@ -172,6 +175,7 @@ export async function fetchIngestEvents(): Promise<IngestEventRow[]> {
       result: row.result,
       reason: row.reason,
       rowsImported: row.rows_imported,
+      priceColumnsDiscarded: row.price_columns_discarded ?? [],
     };
   });
 }

@@ -30,6 +30,7 @@ import {
   MAX_LINES_PER_UPLOAD,
   type ParsedFile,
   type ImportLinePayload,
+  priceColumnsOf,
 } from './import-core.ts';
 import {
   MAX_MAIL_BYTES,
@@ -65,6 +66,8 @@ export interface IngestEvent {
   reason: Reason | null;
   rows_imported: number | null;
   message_id: string | null;
+  /** `add-trade-circles` 4.3 (circle-price-entry #3): columnas de precio del adjunto, descartadas. */
+  price_columns_discarded?: string[] | null;
 }
 
 export interface Deps {
@@ -101,8 +104,18 @@ export async function processNotification(n: SesNotification, deps: Deps): Promi
   let ctx: { org_id: string | null; address_id: string | null } = { org_id: null, address_id: null };
   let fileName: string | null = null;
 
+  // add-trade-circles 4.3: cabeceras de precio del adjunto; nunca se importan, el historial las nombra.
+  let discarded: string[] = [];
   const done = async (result: IngestEvent['result'], reason: Reason | null, rows: number | null): Promise<Outcome> => {
-    await deps.record({ ...base, ...ctx, file_name: fileName, result, reason, rows_imported: rows });
+    await deps.record({
+      ...base,
+      ...ctx,
+      file_name: fileName,
+      result,
+      reason,
+      rows_imported: rows,
+      ...(result === 'PROCESADO' && discarded.length > 0 ? { price_columns_discarded: discarded } : {}),
+    });
     return { result, reason, rows };
   };
 
@@ -160,6 +173,7 @@ export async function processNotification(n: SesNotification, deps: Deps): Promi
       file = parseImportText(fileName ?? 'adjunto', decodeText(toArrayBuffer(chosen.attachment.content)));
     }
     if (file === null) return await done('RECHAZADO', 'FORMATO_NO_RECONOCIDO', null);
+    discarded = priceColumnsOf(file.headers);
 
     // Solo perfiles conocidos (decisión 2): un correo no puede preguntar «¿qué es esta columna?».
     const signature = headerSignature(file.headers);

@@ -17,6 +17,7 @@ import {
   type ImportOutcome,
   type ImportSummary,
 } from '../../lib/import-result';
+import { discardedPriceNote } from '../../lib/inventory-import';
 import styles from './ImportResult.module.css';
 
 /**
@@ -154,6 +155,12 @@ export function ImportResult({ summary, onBackToInventory, onUploadCorrections, 
             <div className={styles.eyebrow}>{EYEBROW}</div>
             <h1 className={`${styles.title} ${titleClass}`}>{outcomeTitle(outcome)}</h1>
             <p className={styles.subtitle}>{outcomeSubtitle(summary)}</p>
+            {/* add-trade-circles 4.3 (circle-price-entry #7): el stock no lleva precio y el resumen lo dice. */}
+            {discardedPriceNote(summary.discardedPriceColumns) !== null && (
+              <p className={styles.subtitle} data-testid="discarded-price-note">
+                {discardedPriceNote(summary.discardedPriceColumns)}
+              </p>
+            )}
           </div>
         </header>
 

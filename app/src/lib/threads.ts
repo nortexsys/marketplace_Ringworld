@@ -1,5 +1,13 @@
 import { supabase } from './supabase';
 import { fetchUnreadThreads } from './thread-reads';
+import {
+  SCOPE_FILTER_ALL,
+  SCOPE_MARKET_KEY,
+  fetchWriteStates,
+  isReadOnly,
+  scopeTag,
+  type ThreadScopeTag,
+} from './thread-scope';
 
 /**
  * Capa de datos de MSG-01 · Lista de Hilos.
@@ -77,6 +85,16 @@ export interface ThreadSummary {
    * pudo saber, y entonces la lista no pinta indicador en vez de afirmar que está todo leído.
    */
   unread?: number;
+  /**
+   * Ámbito del hilo (ADR-004 D-9, `add-trade-circles` 4.2): «Mercado» o el nombre del círculo. Opcional para
+   * que los datos de prueba anteriores a los círculos sigan valiendo; `fetchThreadPage` lo pone siempre.
+   */
+  scope?: ThreadScopeTag;
+  /**
+   * El hilo ya no se puede escribir (círculo disuelto o suspendido, la otra salió…): marca «Solo lectura» de
+   * MSG-01-C. Ausente si no se pudo saber; entonces no se marca nada.
+   */
+  readOnly?: boolean;
 }
 
 export interface ReferenceMatch {
@@ -178,6 +196,8 @@ interface ThreadRow {
   org_high_id: string;
   state: ThreadState;
   last_item_at: string;
+  circle_id: string | null;
+  circle: { name: string } | null;
   org_low: OrgRow | null;
   org_high: OrgRow | null;
 }
@@ -192,7 +212,8 @@ interface ThreadRow {
  * con una sola FK de más (F-020), y aquí hay tres desde el primer minuto.
  */
 const COLUMNS =
-  'id, org_low_id, org_high_id, state, last_item_at, ' +
+  'id, org_low_id, org_high_id, state, last_item_at, circle_id, ' +
+  'circle:circles!threads_circle_id_fkey(name), ' +
   'org_low:organizations!threads_org_low_id_fkey(id, name, country), ' +
   'org_high:organizations!threads_org_high_id_fkey(id, name, country)';
 
@@ -207,6 +228,8 @@ export interface ThreadQuery {
   page: number;
   /** Filtra por referencia (`part_number`) en CUALQUIER elemento del hilo. */
   reference?: string | undefined;
+  /** Filtro de ámbito (MSG-01-C): `'todos'` o ausente, `'mercado'` o el id de un círculo. */
+  scope?: string | undefined;
 }
 
 /**
@@ -247,8 +270,12 @@ async function orgIdsMatching(term: string): Promise<string[]> {
  * sumen. La diferencia está comprobada en `messages.spec.ts` contra la base real,
  * porque es justo la clase de cosa que un test de unidad con mock no puede ver.
  */
-export async function fetchThreadPage({ orgId, search, page, reference }: ThreadQuery): Promise<ThreadPage> {
+export async function fetchThreadPage({ orgId, search, page, reference, scope }: ThreadQuery): Promise<ThreadPage> {
   let q = supabase.from('threads').select(COLUMNS, { count: 'exact' });
+
+  // Ámbito (MSG-01-C). Un id de círculo que no es mío no da error: la RLS no deja ver sus hilos.
+  if (scope === SCOPE_MARKET_KEY) q = q.is('circle_id', null);
+  else if (scope && scope !== SCOPE_FILTER_ALL) q = q.eq('circle_id', scope);
 
   // Búsqueda por referencia: mira TODOS los elementos, no solo el último. Los
   // metadatos en claro bastan; nunca se piden las columnas cifradas.
@@ -277,12 +304,17 @@ export async function fetchThreadPage({ orgId, search, page, reference }: Thread
   if (error) throw error;
 
   const rows = (data ?? []) as unknown as ThreadRow[];
-  const [lastItems, unread] = await Promise.all([
+  const [lastItems, unread, writeStates] = await Promise.all([
     fetchLastItems(rows.map((r) => r.id), orgId),
     // F-027 a: si falla, la lista se pinta igual, sin indicador (`null`), en vez de caerse entera.
     fetchUnreadThreads().then(
       (list) => new Map(list.map((u) => [u.threadId, u.count])),
       () => null,
+    ),
+    // Solo se pregunta por los de círculo: un hilo de mercado no lleva la marca (I-C6). Si falla, sin marca.
+    fetchWriteStates(
+      supabase,
+      rows.filter((r) => r.circle_id).map((r) => r.id),
     ),
   ]);
 
@@ -298,6 +330,10 @@ export async function fetchThreadPage({ orgId, search, page, reference }: Thread
         lastItem: lastItems.get(r.id) ?? null,
         ...(matches ? { referenceMatches: matches.get(r.id) ?? [] } : {}),
         ...(unread ? { unread: unread.get(r.id) ?? 0 } : {}),
+        scope: scopeTag(r.circle_id ?? null, r.circle?.name),
+        ...(r.circle_id && writeStates.has(r.id)
+          ? { readOnly: isReadOnly(writeStates.get(r.id) ?? null) }
+          : {}),
       };
     }),
     total: count ?? 0,

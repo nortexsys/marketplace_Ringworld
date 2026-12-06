@@ -686,6 +686,16 @@ describe('contactOrganization · "Contactar" sin hilo previo (F-211)', () => {
     expect(rpcLlamadas[1]!.args).not.toHaveProperty('p_brand');
   });
 
+  // add-trade-circles 4.2 (ADR-004 D-1): el primer mensaje de un ámbito de círculo crea el hilo de ese círculo.
+  it('con círculo, llama a open_circle_thread con el círculo; sin él (o null), a open_thread', async () => {
+    await contactOrganization(OTRA, MI_ORG, 'Hola', null, 'circulo-norte');
+    expect(rpcLlamadas[0]!.fn).toBe('open_circle_thread');
+    expect(rpcLlamadas[0]!.args).toMatchObject({ p_circle_id: 'circulo-norte', p_org_id: OTRA });
+    await contactOrganization(OTRA, MI_ORG, 'Hola', null, null);
+    expect(rpcLlamadas[1]!.fn).toBe('open_thread');
+    expect(rpcLlamadas[1]!.args).not.toHaveProperty('p_circle_id');
+  });
+
   it('un mensaje vacío no cifra ni llama a nada', async () => {
     await expect(contactOrganization(OTRA, MI_ORG, '   ')).rejects.toThrow(/vacío/);
     expect(fetchOrgRecipientsMock).not.toHaveBeenCalled();

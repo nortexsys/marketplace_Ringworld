@@ -934,6 +934,12 @@ export async function contactOrganization(
   text: string,
   /** Etiqueta del primer mensaje: la línea marcada en Comprando (PO, 20-nov-2026, `0083`). */
   tag?: { partNumber: string; brand: string } | null,
+  /**
+   * Ámbito del hilo nuevo (ADR-004 D-1, `add-trade-circles` 4.2): null o ausente, mercado (`open_thread`);
+   * el id de un círculo, ese círculo (`open_circle_thread`, `0086`). La base rechaza si las dos empresas no
+   * pueden escribir en él.
+   */
+  circleId?: string | null,
 ): Promise<string> {
   const cuerpo = text.trim();
   if (!cuerpo) throw new Error('El mensaje está vacío.');
@@ -978,7 +984,8 @@ export async function contactOrganization(
     }),
   );
 
-  const { data, error } = await supabase.rpc('open_thread', {
+  const { data, error } = await supabase.rpc(circleId ? 'open_circle_thread' : 'open_thread', {
+    ...(circleId ? { p_circle_id: circleId } : {}),
     p_org_id: otherOrgId,
     p_ciphertext: toHex(ciphertext),
     p_iv: toHex(iv),

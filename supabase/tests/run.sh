@@ -134,6 +134,8 @@ echo "· fase 1 · rendimiento de los círculos: forma del plan (0089, F-292)"
 run "$ROOT/supabase/tests/18_rendimiento_circulos.sql"
 echo "· fase 1 · avisos de círculo (0091, circle-notifications)"
 run "$ROOT/supabase/tests/19_avisos_de_circulo.sql"
+echo "· fase 1 · una empresa suspendida no vota (0092)"
+run "$ROOT/supabase/tests/20_suspendida_no_vota.sql"
 
 echo
 echo "ESQUEMA VERDE"

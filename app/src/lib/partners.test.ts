@@ -356,3 +356,41 @@ describe('loadPartners · avisos de círculo (0091, circle-notifications)', () =
     expect(selects.map((s) => s.tabla)).not.toContain('circle_events');
   });
 });
+
+describe('loadPartners · una empresa suspendida no vota, no propone y no falta (0092, PO 6-dic)', () => {
+  it('una suspendida que no ha votado no sale entre las que faltan', async () => {
+    const e = escena();
+    e.circle_admission_votes = e.circle_admission_votes.filter((v) => v.admission_id !== 'adm-c');
+    const v = await loadPartners(base(e, rpcs).client, ADMIN);
+    const adm = v.votes.find((x) => x.id === 'adm-c')!;
+    // Norte: A y D al día, B suspendida desde el 20-nov.
+    expect(adm.pendingOrgNames).toEqual(['Rodamientos Ibéricos', 'Łożyska Wschód']);
+    expect(adm.pendingOrgNames).not.toContain('Nordwälz Lager');
+  });
+
+  it('si mi empresa está suspendida, ni voto ni propongo ni expulso; salir sí', async () => {
+    const e = escena();
+    e.circle_members = e.circle_members.map((m) =>
+      m.circle_id === NORTE && m.org_id === A ? { ...m, suspended_since: '2026-12-01T00:00:00Z' } : m,
+    );
+    const v = await loadPartners(base(e, rpcs).client, ADMIN);
+    expect(v.votes.find((x) => x.id === 'adm-c')!.canVote).toBe(false);
+    const norte = v.circles.find((c) => c.id === NORTE)!;
+    expect(norte.canPropose).toBe(false);
+    expect(norte.members.some((m) => m.canExpel)).toBe(false);
+    expect(norte.canLeave).toBe(true);
+  });
+
+  it('al día, la misma empresa vota, propone y puede proponer expulsiones', async () => {
+    const v = await loadPartners(base(escena(), rpcs).client, ADMIN);
+    expect(v.votes.find((x) => x.id === 'adm-c')!.canVote).toBe(true);
+    const norte = v.circles.find((c) => c.id === NORTE)!;
+    expect(norte.canPropose).toBe(true);
+    expect(norte.members.some((m) => m.canExpel)).toBe(true);
+  });
+
+  it('las ayudas de proponer y expulsar dicen «activas y al día»', () => {
+    expect(PARTNERS_TEXTS.dialogs.propose.help).toContain('activas y al día');
+    expect(PARTNERS_TEXTS.dialogs.expel.help).toContain('activas y al día');
+  });
+});

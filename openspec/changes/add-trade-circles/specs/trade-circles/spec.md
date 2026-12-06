@@ -62,10 +62,11 @@ las demás fundadoras.
 
 ### Requirement: circle-admission
 El sistema SHALL admitir una empresa en un círculo `ACTIVO` solo por unanimidad: un ADMIN de una empresa `ACTIVA`
-la propone, cada empresa `ACTIVA` en el momento de cerrar la votación emite un voto por medio de un ADMIN, un solo
-`NO` la rechaza y el `SI` que completa la unanimidad la aprueba en la misma transacción. Cada voto SHALL guardar la
-empresa, la persona y la hora.
-[Origen: Portal, «Modelo de Círculos» y paso 4; T-04, T-27; `design.md` §3]
+y al día la propone, cada empresa `ACTIVA` y al día en el momento de cerrar la votación emite un voto por medio de un
+ADMIN, un solo `NO` la rechaza y el `SI` que completa la unanimidad la aprueba en la misma transacción. Una empresa
+suspendida en el círculo por impago SHALL NOT proponer ni votar, y no cuenta para la unanimidad. Cada voto SHALL
+guardar la empresa, la persona y la hora.
+[Origen: Portal, «Modelo de Círculos» y paso 4; T-04, T-27; `design.md` §3; enmienda PO 6-dic-2026 (suspendida no vota)]
 
 #### Scenario: admisión por unanimidad
 - GIVEN «Norte» `ACTIVO` con Alpha, Beta y Gamma, y una admisión abierta de Delta propuesta por Alpha
@@ -91,6 +92,13 @@ empresa, la persona y la hora.
 - THEN la base lo rechaza
 - AND un voto ya emitido no se puede cambiar ni borrar
 
+#### Scenario: una empresa suspendida no vota ni cuenta
+- GIVEN «Norte» `ACTIVO` con Alpha y Beta al día y Gamma suspendida por impago, y una admisión abierta de Delta
+- WHEN un ADMIN de Gamma intenta votar o proponer una admisión
+- THEN la base lo rechaza
+- AND con los `SI` de Alpha y Beta Delta queda admitida, sin esperar a Gamma
+- AND si Gamma paga con la votación aún abierta, su voto vuelve a hacer falta
+
 #### Scenario: registro del voto
 - GIVEN una admisión cerrada
 - WHEN un ADMIN de una empresa miembro consulta la votación
@@ -101,7 +109,7 @@ empresa, la persona y la hora.
 
 ### Requirement: circle-exit
 El sistema SHALL permitir que un ADMIN saque a su empresa de un círculo en cualquier momento, y que las demás
-empresas `ACTIVA` expulsen a una por unanimidad. Salir o ser expulsada SHALL dejar a la empresa en `SALIDA`, sin
+empresas `ACTIVA` y al día expulsen a una por unanimidad (una suspendida por impago no propone ni vota ni cuenta). Salir o ser expulsada SHALL dejar a la empresa en `SALIDA`, sin
 derecho de lectura sobre los hilos del círculo, y SHALL disparar la rotación de la clave y el borrado de sus precios
 en ese círculo. Una empresa readmitida SHALL recuperar sus hilos.
 [Origen: Portal, decisión 5 del 23-nov; ADR-004 D-3, D-5, Q-1; ADR-005 D-6; `design.md` §10 Q-3]
@@ -118,6 +126,7 @@ en ese círculo. Una empresa readmitida SHALL recuperar sus hilos.
 - WHEN Alpha propone expulsar a Gamma y Alpha y Beta votan `SI`
 - THEN Gamma queda en `SALIDA` con el mismo efecto que una salida
 - AND el voto de Gamma no cuenta ni se le pide
+- AND si Beta está suspendida por impago, basta el `SI` de Alpha y Beta no puede votar
 
 #### Scenario: readmisión
 - GIVEN Beta en `SALIDA` de «Norte»

@@ -180,13 +180,13 @@ export const PARTNERS_TEXTS = {
     },
     propose: {
       title: (circle: string) => `Proponer una empresa en «${circle}»`,
-      help: 'Entra si votan a favor los administradores de todas las empresas activas del círculo. Un solo «no» la rechaza.',
+      help: 'Entra si votan a favor los administradores de todas las empresas activas y al día del círculo. Un solo «no» la rechaza.',
       orgLabel: 'Empresa',
       submit: 'Proponer',
     },
     expel: {
       title: 'Proponer expulsión',
-      help: 'La expulsión necesita el voto favorable de todas las demás empresas activas del círculo. Si sale adelante, la empresa pierde los hilos del círculo y la clave se renueva.',
+      help: 'La expulsión necesita el voto favorable de todas las demás empresas activas y al día del círculo. Si sale adelante, la empresa pierde los hilos del círculo y la clave se renueva.',
       submit: 'Proponer expulsión',
     },
     leave: {
@@ -501,11 +501,15 @@ export async function loadPartners(
       orgName: nombre(m.org_id),
       proposedByOrgName: nombre(m.proposed_by_org_id),
       votedOrgNames: votantes.map(nombre),
+      // Solo cuentan y votan las ACTIVA al día: una suspendida por impago ni falta ni vota (0092, PO 6-dic).
       pendingOrgNames: porCirculo(m.circle_id)
-        .filter((x) => x.status === 'ACTIVA' && x.org_id !== m.org_id && !votantes.includes(x.org_id))
+        .filter(
+          (x) =>
+            x.status === 'ACTIVA' && x.suspended_since === null && x.org_id !== m.org_id && !votantes.includes(x.org_id),
+        )
         .map((x) => nombre(x.org_id)),
       myOrgVoted: yaVote,
-      canVote: isAdmin && !yaVote && mia?.status === 'ACTIVA' && m.org_id !== me.orgId,
+      canVote: isAdmin && !yaVote && mia?.status === 'ACTIVA' && mia.suspended_since === null && m.org_id !== me.orgId,
     });
   };
   for (const a of admisiones.filter((x) => x.status === 'ABIERTA')) {
@@ -540,6 +544,8 @@ export async function loadPartners(
       const mia = yoEn(c.id);
       const vivos = porCirculo(c.id).filter((m) => m.status !== 'SALIDA');
       const activa = mia?.status === 'ACTIVA';
+      // Proponer y expulsar, solo al día (0092): una suspendida por impago no propone ni vota.
+      const alDia = activa && mia.suspended_since === null;
       const enMarcha = c.status === 'ACTIVO' || c.status === 'SUSPENDIDO';
       const members: PartnerRow[] = vivos
         .map((m) => ({
@@ -552,7 +558,7 @@ export async function loadPartners(
           isMine: m.org_id === me.orgId,
           canExpel:
             isAdmin &&
-            activa &&
+            alDia &&
             enMarcha &&
             m.status === 'ACTIVA' &&
             m.org_id !== me.orgId &&
@@ -573,7 +579,7 @@ export async function loadPartners(
         myPaidUntil: pagado.get(c.id) ?? null,
         myStatus: mia?.status ?? 'SALIDA',
         members,
-        canPropose: isAdmin && activa && c.status === 'ACTIVO',
+        canPropose: isAdmin && alDia && c.status === 'ACTIVO',
         canLeave: isAdmin && activa && c.status !== 'DISUELTO',
       } satisfies CircleCard;
     })

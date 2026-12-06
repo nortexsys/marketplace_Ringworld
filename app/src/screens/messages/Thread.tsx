@@ -10,6 +10,7 @@ import {
   authorLabel,
   sendInquiries,
   sendMessage,
+  contactOrganization,
   type OfferContent,
   type ThreadDetail,
   type ThreadItem,
@@ -45,6 +46,9 @@ import { OfferCounterForm } from './OfferCounterForm';
 import { NegotiationTable } from './NegotiationTable';
 import { MessagesTimeline } from './MessagesTimeline';
 import { ThreadSearch } from './ThreadSearch';
+import { ThreadScopeBar } from './ThreadScope';
+import { supabase } from '../../lib/supabase';
+import { loadThreadScope, withCurrent, type ScopeOption, type ThreadScopeView } from '../../lib/thread-scope';
 import styles from './Thread.module.css';
 
 /** Las tres pestañas del hilo de una empresa, de izquierda a derecha (spec `thread-role-tabs`). */
@@ -84,6 +88,7 @@ export function Thread({
   onVeraDraftHandled,
   onCounterpartyKnown,
   initialReference,
+  onOpenThread,
 }: {
   profile: MemberProfile;
   threadId: string;
@@ -105,6 +110,12 @@ export function Thread({
    * Vendiendo llevan a lo de esa referencia, no al hilo entero. Se quita con la ✕ como cualquier búsqueda.
    */
   initialReference?: ThreadReference | null;
+  /**
+   * Abre otro hilo con la misma empresa: un botón del selector de ámbito (MSG-02-C, `add-trade-circles` 4.2) o
+   * el hilo que acaba de crear el primer mensaje de un ámbito nuevo. **Opcional**: sin él, el selector no
+   * navega.
+   */
+  onOpenThread?: (threadId: string) => void;
 }) {
   const [detail, setDetail] = useState<ThreadDetail | null>(null);
   const [items, setItems] = useState<ThreadItem[]>([]);
@@ -122,6 +133,29 @@ export function Thread({
   const [respondingId, setRespondingId] = useState<string | null>(null);
   const [counteringId, setCounteringId] = useState<string | null>(null);
   const tabsId = useId();
+  /**
+   * Ámbito del hilo (MSG-02-C, `add-trade-circles` 4.2): el selector, el aviso de solo lectura y el texto de
+   * ayuda del campo. Si no se pudo cargar, el hilo se pinta como antes de los círculos: sin selector ni aviso
+   * (la base sigue rechazando lo que no toca). `draftKey` es un ámbito elegido que todavía no tiene hilo.
+   */
+  const [scopeView, setScopeView] = useState<ThreadScopeView | null>(null);
+  const [draftKey, setDraftKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    let vivo = true;
+    setDraftKey(null);
+    loadThreadScope(supabase, threadId, profile.orgId).then(
+      (v) => {
+        if (vivo) setScopeView(v);
+      },
+      () => {
+        if (vivo) setScopeView(null);
+      },
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [threadId, profile.orgId]);
 
   /*
    * VERA prepara en Mensajes (PO, 18-nov-2026, DECISIONES-V1.md): es donde está el pie que abre el
@@ -337,6 +371,50 @@ export function Thread({
     [threadId, write, refFilter],
   );
 
+  /** La vista que se pinta: la del hilo abierto o, con un ámbito sin hilo elegido, la de ese ámbito. */
+  const shownScope = scopeView && draftKey ? withCurrent(scopeView, draftKey) : scopeView;
+  /** Con un solo ámbito de mercado no hay nada que elegir ni que decir: el hilo se ve como antes. */
+  const showScopeBar = !!scopeView && (scopeView.options.length > 1 || scopeView.current.circleId !== null);
+  const drafting = !!shownScope && draftKey !== null && shownScope.current.threadId === null;
+
+  const handleSelectScope = useCallback(
+    (option: ScopeOption) => {
+      if (option.threadId) {
+        setDraftKey(null);
+        if (option.threadId !== threadId) onOpenThread?.(option.threadId);
+        return;
+      }
+      setDraftKey(option.key);
+    },
+    [threadId, onOpenThread],
+  );
+
+  /** Primer mensaje de un ámbito sin hilo: lo crea (`open_thread` u `open_circle_thread`) y lo abre. */
+  const handleDraftSend = useCallback(
+    async (text: string): Promise<boolean> => {
+      if (!shownScope || writing.current) return false;
+      writing.current = true;
+      try {
+        const nuevo = await contactOrganization(
+          shownScope.counterpartyId,
+          profile.orgId,
+          text,
+          null,
+          shownScope.current.circleId,
+        );
+        setDraftKey(null);
+        onOpenThread?.(nuevo);
+        return true;
+      } catch (err) {
+        setError(errorMessage(err));
+        return false;
+      } finally {
+        writing.current = false;
+      }
+    },
+    [shownScope, profile.orgId, onOpenThread],
+  );
+
   const handleAction = useCallback(
     (row: NegotiationRow, action: NegotiationAction) => {
       switch (action) {
@@ -402,7 +480,19 @@ export function Thread({
 
         {loading && !detail && <div className={styles.loading}>Cargando hilo…</div>}
 
-        {detail && (
+        {/* Selector de ámbito encima de las tres pestañas (ADR-004 D-9; MSG-02-C) y aviso de solo lectura. */}
+        {detail && showScopeBar && shownScope && (
+          <ThreadScopeBar view={shownScope} busy={loading} onSelect={handleSelectScope} />
+        )}
+
+        {detail && drafting && shownScope && (
+          // Un ámbito sin hilo todavía: no hay nada que leer; el primer mensaje crea el hilo y lo abre.
+          <div className={styles.panel}>
+            <ThreadComposer onSend={handleDraftSend} placeholder={shownScope.composerPlaceholder} />
+          </div>
+        )}
+
+        {detail && !drafting && (
           <>
             <div className={styles.tablist} role="tablist" aria-label={TAB_TEXTS.tablistLabel}>
               {TABS.map((t) => (
@@ -429,10 +519,16 @@ export function Thread({
                       SIN ACUERDO incluido: escribir es lo que lo reabre (0009). Va ARRIBA, encima
                       de los mensajes (spec `thread-role-tabs`). */}
                   <ThreadSearch references={references} onPick={handlePick} />
+                  {/* Solo lectura (circle-thread-access#4): se lee entero, sin campo de escribir. */}
+                  {!shownScope?.readOnlyNotice && (
                   <ThreadComposer
                     onSend={handleSend}
                     placeholder={
-                      refFilter ? TAB_TEXTS.writeOnReference(referenceLabel(refFilter)) : TAB_TEXTS.writeGeneral
+                      refFilter
+                        ? TAB_TEXTS.writeOnReference(referenceLabel(refFilter))
+                        : showScopeBar && shownScope
+                          ? shownScope.composerPlaceholder
+                          : TAB_TEXTS.writeGeneral
                     }
                     onCreateOffer={handleCreateOffer}
                     {...(veraDraft !== undefined ? { veraDraft } : {})}
@@ -444,6 +540,7 @@ export function Thread({
                       onSubmit: handleCreateInquiry,
                     }}
                   />
+                  )}
                   <MessagesTimeline
                     entries={timeline}
                     allItems={items}

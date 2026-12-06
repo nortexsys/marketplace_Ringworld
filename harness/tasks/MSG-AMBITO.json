@@ -1,0 +1,68 @@
+{
+  "task_id": "MSG-AMBITO",
+  "screen": "MSG-01 · Hilos y MSG-02 · Hilo (complementos MSG-01-C y MSG-02-C)",
+  "goal": "Escribir las tres piezas del AMBITO de un hilo (mercado o circulo): la etiqueta de ambito de cada fila de la lista de hilos, con la marca «Solo lectura»; la barra de filtro por ambito encima de la lista; y el selector de ambito del hilo (un boton por ambito con esa empresa, con punto de sin leer) con el aviso de solo lectura. Tres componentes presentacionales en un fichero: avisan por callback y no leen ni escriben en red.",
+  "_nota_formato": "Formato congelado el dia 4 con las desviaciones de los dias 5 y 6 (component_api, literales verbatim, estado accesible) y la restriccion de scroll en `constraints` (F-198). Las `_nota_*` de `component_api` llegan al Coder (F-263).",
+  "_nota_umbral": "UMBRAL-FABRICA-V1.md §8, adenda del 6-dic-2026 (MSG-AMBITO): elegida antes de construir, tarea 4.2 de `add-trade-circles` por orden del PO del 6-dic («acabar la 4.2»). La capa de datos (`lib/thread-scope.ts`, `threads.ts`, `contactOrganization`), las migraciones 0093 y 0094 y el montaje son precondicion escrita a mano por Claude Code (`26e3bd6` y el commit de esta tarea). Comparte sesion con todo eso y con el contrato: sus cifras 7 y 8 no son limpias.",
+  "_nota_spec": "Requirement `circle-thread-scope` (escenario «un hilo por pareja y ambito»: la lista muestra el ambito de cada hilo y la pantalla del hilo ofrece un selector de ambito) y `circle-thread-access` (escenario «la que se queda conserva el hilo en solo lectura»: aviso «Cerrado por salida del circulo») de `trade-circles`; ADR-004 D-9. Lo que decide que ambitos hay, cual esta abierto, si hay algo sin leer, si el hilo es de solo lectura y con que texto YA VIENE CALCULADO en `ThreadScopeView`, `ThreadScopeTag`, `readOnly` y `ScopeFilterOption`.",
+  "_nota_wiring": "PRECONDICION escrita a mano por Claude Code, fuera de esta tarea: `ThreadList.tsx` (pinta `<ScopeTag scope readOnly>` en cada fila), `Messages.tsx` (pinta `<ScopeFilterBar>` encima de la lista y filtra), `Thread.tsx` (pinta `<ThreadScopeBar>` encima de las pestañas, quita el campo de escribir en solo lectura, abre otro hilo o crea el del ambito nuevo) y `App.tsx`. Esta tarea sustituye `ThreadScope.tsx` y `ThreadScope.module.css` ENTEROS, conservando las interfaces exportadas `ScopeTagProps`, `ScopeFilterBarProps` y `ThreadScopeBarProps` tal cual.",
+  "inputs": {
+    "spec": "openspec/changes/add-trade-circles/specs/trade-circles/spec.md",
+    "tokens": "app/src/styles/tokens.css",
+    "design_system": [
+      "§1.1",
+      "§1.4",
+      "§1.5",
+      "§3",
+      "§6.4"
+    ],
+    "style_reference": "app/src/screens/messages/ThreadList.module.css",
+    "_nota_style_reference": "`ThreadList.module.css` (MSG-01) da la fila donde va la etiqueta (`.top`: nombre de la empresa y pais en linea) y sus badges en `--bw-font-mono`. Los chips de ambito siguen los HTML aprobados MSG-01-C y MSG-02-C (`.scope`, `.scope.cir`, `.scope.mkt`, `.ro`, `.chip`, `.seg`, `.notice`) traducidos a tokens `var(--bw-...)`.",
+    "data_layer": [
+      "app/src/lib/thread-scope.ts"
+    ],
+    "_nota_data_layer": "ENTREGADA, no solo declarada. El Coder importa de `../../lib/thread-scope`: `THREAD_SCOPE_TEXTS` y los tipos `ThreadScopeTag`, `ScopeOption`, `ThreadScopeView` y `ScopeFilterOption`. NO llama a `loadThreadScope`, `loadScopeFilters`, `fetchWriteStates` ni a nada que lea o escriba en red (lo hace el montaje). NO reimplementa nada: ni que ambitos hay, ni su orden, ni cual tiene algo sin leer, ni si el hilo es de solo lectura, ni los textos.",
+    "approved_html": "openspec/design-gui/ringworld-v1/MSG-02-C · Complemento del hilo v1.0.html",
+    "_nota_approved_html": "Hay DOS aprobados: `MSG-01-C · Complemento de Hilos v1.0.html` (etiqueta de ambito en la fila, marca «Solo lectura» y fila de chips de filtro) y `MSG-02-C · Complemento del hilo v1.0.html` (selector segmentado y aviso). La barra «Solo maqueta» y las etiquetas «Nuevo» NO se reproducen: son del prototipo. El texto del aviso del mock («Tu empresa ya no esta en el circulo…») NO se usa: el aviso es `view.readOnlyNotice`, tal cual (lo manda la spec)."
+  },
+  "outputs": [
+    "app/src/screens/messages/ThreadScope.tsx",
+    "app/src/screens/messages/ThreadScope.module.css"
+  ],
+  "component_api": {
+    "_nota_literales": "REGLA DEL DIA 6 (F-048): TODO LITERAL QUE EL USUARIO VE sale de `THREAD_SCOPE_TEXTS` o de los campos de los datos que llegan por props, y se pinta TAL CUAL. No se escribe ni un texto a mano: ni rotulos, ni nombres accesibles, ni el aviso.",
+    "_nota_accesibilidad": "Todos los botones son `<button type=\"button\">`. Todo `<svg>` lleva `aria-hidden=\"true\"`. Los iconos `ti ti-*` del HTML aprobado NO se usan (no hay fuente de iconos): un `<svg>` en linea escrito a mano o nada. Los botones de los dos grupos (filtro y selector) son conmutadores: `aria-pressed` `\"true\"` en el activo y `\"false\"` en los demas; NO son pestañas (`role=\"tab\"` esta prohibido: las pestañas del hilo van justo debajo y serian dos `tablist` seguidos).",
+    "_nota_css_modules": "LAS CLASES DE UN MODULO CSS SON `string | undefined`, NUNCA `string` A SECAS (F-143): con `noUncheckedIndexedAccess`, un diccionario con valores `styles.x` es `Record<..., string | undefined>` y el `?? ''` va en el UNICO sitio donde se consume.",
+    "_nota_testids": "Los `data-testid` de esta API son contrato: se ponen EXACTOS y en el elemento que se dice. No se anaden otros con esos nombres.",
+    "app/src/screens/messages/ThreadScope.tsx": "Tres componentes exportados, sin estado propio, con las interfaces exportadas EXACTAMENTE asi (nombres de prop incluidos): `export interface ScopeTagProps { scope: ThreadScopeTag; readOnly?: boolean | undefined }`, `export interface ScopeFilterBarProps { filters: ScopeFilterOption[]; value: string; onChange: (value: string) => void }` y `export interface ThreadScopeBarProps { view: ThreadScopeView; busy: boolean; onSelect: (option: ScopeOption) => void }`. (1) `export function ScopeTag(props: ScopeTagProps)`: devuelve un fragmento con, primero, un `<span data-testid=\"thread-scope\" data-scope=\"mercado\">` si `scope.circleId === null` o `data-scope=\"circulo\"` si no, cuyo texto es `scope.label` (en un circulo, precedido de un `<svg aria-hidden=\"true\">` pequeño de dos circulos enlazados; en el mercado, sin icono); y despues, SOLO si `readOnly === true`, un `<span data-testid=\"thread-readonly-mark\">` con un `<svg aria-hidden=\"true\">` de candado y el texto `THREAD_SCOPE_TEXTS.readOnlyMark`. Con `readOnly` `false` o ausente, ese segundo span NO existe. Va DENTRO de un `<button>` (la fila de la lista): solo `<span>` y `<svg>`, nunca un `<div>`, un `<p>` ni otro boton. (2) `export function ScopeFilterBar(props: ScopeFilterBarProps)`: un `<div data-testid=\"scope-filter\">` con un `<span>` `THREAD_SCOPE_TEXTS.scopeLabel` y un `<div role=\"group\" aria-label={THREAD_SCOPE_TEXTS.filterGroupLabel}>` con un `<button>` por cada opcion de `filters`, EN SU ORDEN, cuyo texto es `f.label`, con `aria-pressed` `\"true\"` si `f.value === value` y `\"false\"` si no; al pulsar llama `onChange(f.value)` (tambien en el activo: no se filtra aqui que ya este puesto). Si `filters` esta vacia, devuelve `null`. (3) `export function ThreadScopeBar(props: ThreadScopeBarProps)`: un `<div data-testid=\"thread-scope-bar\">` con, en este orden: (a) la fila del selector: un `<span>` `THREAD_SCOPE_TEXTS.scopeLabel` y un `<div role=\"group\" aria-label={THREAD_SCOPE_TEXTS.selectorGroupLabel}>` con un `<button data-testid=\"scope-option\">` por cada opcion de `view.options`, EN SU ORDEN. Texto del boton: `o.label` (en un circulo, precedido del mismo `<svg aria-hidden=\"true\">` de dos circulos); `aria-pressed` `\"true\"` si `o.key === view.current.key` y `\"false\"` si no; `disabled` si `busy`; al pulsar llama `onSelect(o)` con el objeto tal cual (tambien si es el activo: decide el montaje). SOLO si `o.unread` es `true`, dentro del boton y despues del texto, un `<span data-testid=\"scope-unread-dot\" role=\"img\" aria-label={THREAD_SCOPE_TEXTS.unreadDot}>` vacio (el punto); sin `o.unread`, no existe. (b) SOLO si `view.readOnlyNotice` no es null: un `<div role=\"status\" data-testid=\"thread-readonly-notice\">` con un `<svg aria-hidden=\"true\">` de candado y el texto `view.readOnlyNotice` TAL CUAL; si es null, NO existe en el DOM. El componente NO pinta el campo de escribir, ni `view.composerPlaceholder`, ni el nombre de la otra empresa: eso es del montaje.",
+    "app/src/screens/messages/ThreadScope.module.css": "Las clases que use `ThreadScope.tsx`, con tokens del sistema y ni un color literal. ETIQUETA (`.scope` del aprobado): `--bw-font-mono` 10 px, padding 2px 7px, radio 2 px, `white-space: nowrap`, `display: inline-flex`, `align-items: center`, `gap: 4px`; mercado (`.scope.mkt`): fondo `--bw-cold-white`, texto `--bw-text-secondary`, borde 1 px `--bw-line-steel`; circulo (`.scope.cir`): fondo `--bw-icon-tint-brass`, texto `--bw-brass`, borde 1 px `--bw-brass-border-strong`. MARCA DE SOLO LECTURA (`.ro`): `--bw-font-mono` 9 px en mayusculas, texto `--bw-input-placeholder`, `inline-flex` con gap 3 px. FILTRO (`.table-toolbar` y `.chip` del sistema): fila con el rotulo en mayusculas pequenas `--bw-text-secondary` y los botones como chips (borde 1 px `--bw-line-steel-strong`, radio `--bw-radius`, 12 px, fondo `--bw-warm-cream`, texto `--bw-text-secondary`); el activo con fondo `--bw-deep-steel`, borde `--bw-deep-steel` y texto `--bw-warm-cream`; la fila puede partirse en varias lineas (`flex-wrap: wrap`), margen inferior 12 px. SELECTOR (`.seg` del aprobado): rotulo 12 px `--bw-text-secondary`; grupo `inline-flex` con borde 1 px `--bw-line-steel-strong` y radio 4 px, sin hueco entre botones, cada boton con padding 6px 12px, 12 px, peso 500, fondo `--bw-warm-cream`, texto `--bw-text-secondary` y separador derecho 1 px `--bw-line-steel-strong` (el ultimo sin el); el activo (`aria-pressed=\"true\"`) con fondo `--bw-deep-steel` y texto `--bw-warm-cream`; deshabilitado con `opacity: 0.6` y `cursor: default`; el punto de sin leer, 6x6 px, redondo, fondo `--bw-calibration-blue`. AVISO (`.notice` del aprobado): `display: flex`, `gap: 8px`, `align-items: flex-start`, margen 12 px arriba, padding 10px 12px, fondo `--bw-surface-mist`, borde izquierdo 3 px `--bw-brass`, radio 4 px, 13 px, `--bw-ink-steel`. A 375 PX DE ANCHO NADA SE SALE: la fila del selector y el grupo de botones se parten en varias lineas (`flex-wrap: wrap`) y el texto del aviso encoge (`min-width: 0`)."
+  },
+  "acceptance": {
+    "unit": [
+      "app/src/screens/messages/ThreadScope.test.tsx"
+    ],
+    "e2e": [
+      "app/e2e/thread-scope.spec.ts"
+    ],
+    "e2e_fuera_de_contrato": [],
+    "_nota": "Contrato escrito por Sonnet 5.5 (CLAUDE.md §3) ANTES de la corrida, en ROJO contra los marcadores de `ThreadScope.tsx`. El Coder no lo ve. Las pruebas de `ThreadList`, `Messages` y `Thread` de MSG-01/MSG-02 siguen siendo de esas pantallas y corren en la suite completa."
+  },
+  "out_of_scope": [
+    "Cargar el ambito, los botones, el filtro o el estado de escritura: lo hace `lib/thread-scope.ts`, escrito a mano.",
+    "Filtrar la lista, abrir otro hilo, crear el hilo de un ambito nuevo y quitar el campo de escribir en solo lectura: es el montaje de `Messages.tsx` y `Thread.tsx`.",
+    "El campo de escribir y su texto de ayuda: son de `ThreadComposer` (MSG-02) y del montaje.",
+    "La consulta sobre una linea «solo socios» eligiendo circulo (`circle-thread-scope#3`): es de la busqueda, no de esta tarea.",
+    "Leer o escribir en la base: los componentes avisan por callback y nada mas."
+  ],
+  "constraints": [
+    "SCROLL: la raiz de cada pantalla (`Messages.tsx`, `Thread.tsx`, fuera de esta tarea) ya hace el scroll, el margen y el fondo. Ningun componente declara `height`, `max-height` ni `overflow-y` en su raiz.",
+    "Ni un color literal: todo `var(--bw-...)`. Ningun hex, ningun rgb() ni rgba().",
+    "Sin dependencias nuevas: solo lo que ya esta en app/package.json. Los iconos son `<svg>` en linea escritos a mano.",
+    "Sin `dangerouslySetInnerHTML` y sin el tipo `any`.",
+    "Sin `window.prompt`, `window.alert` ni `window.confirm`, y sin `console.*`.",
+    "Ni red, ni `localStorage`, ni `useEffect`, ni `useState`: son componentes presentacionales sin estado.",
+    "No tocar nada fuera de los dos ficheros de `outputs`: ni `ThreadList.tsx`, ni `Messages.tsx`, ni `Thread.tsx`, ni nada de `app/src/lib/`.",
+    "No reimplementar nada de `app/src/lib/thread-scope.ts` (ver `_nota_data_layer`).",
+    "La marca en el texto es `Bearingworld.io`, nunca `Rinworld` ni `Ringworld` (CLAUDE.md §1.2)."
+  ]
+}

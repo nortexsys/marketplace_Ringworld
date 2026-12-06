@@ -35,7 +35,9 @@ const esDeOperador = (ruta: string) => {
  * el acceso de nadie, solo pinta «Al día» o «Suspendida · pago pendiente» en la tabla de un círculo. No lee
  * `billing_*` ni compara con EN PRUEBA; el resto de la regla sigue aplicándose a todo lo demás.
  */
-const esPagoDeCirculo = (rel: string) => rel === 'lib/partners.ts';
+// `add-trade-circles` 4.2 (6-dic-2026): `lib/thread-scope.ts` lee `circle_members.suspended_since` por lo mismo, para
+// no ofrecer un hilo nuevo en un círculo en el que una de las dos está suspendida por impago del CÍRCULO.
+const esPagoDeCirculo = (rel: string) => rel === 'lib/partners.ts' || rel === 'lib/thread-scope.ts';
 
 describe('billing-subscription (parciales)', () => {
   it('billing-subscription/trial-period#1 · el código de miembro no tiene ninguna puerta de cobro: solo el panel del Operador toca billing', () => {

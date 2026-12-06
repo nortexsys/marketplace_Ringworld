@@ -1075,6 +1075,11 @@ export function App() {
             onVeraDraftHandled={() => setVeraDraft(null)}
             onCounterpartyKnown={setOpenThreadCounterparty}
             initialReference={openThreadReference}
+            onOpenThread={(id) => {
+              /* Selector de ámbito (add-trade-circles 4.2): otro hilo con la misma empresa, sin filtro heredado. */
+              setOpenThreadReference(null);
+              setOpenThreadId(id);
+            }}
             onOpenCounterparty={(orgId) => {
               /* DIR-02 vive en `Empresas`: cambia el ítem de nav además de la pantalla. */
               setOpenThreadId(null);

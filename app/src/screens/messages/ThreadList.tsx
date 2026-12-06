@@ -5,6 +5,7 @@ import {
   type StateTone,
   type ThreadSummary,
 } from '../../lib/threads';
+import { ScopeTag } from './ThreadScope';
 import styles from './ThreadList.module.css';
 
 /**
@@ -74,6 +75,8 @@ export function ThreadList({
             <div className={styles.top}>
               <span className={styles.org}>{thread.counterpartyName}</span>
               <span className={styles.country}>{thread.counterpartyCountry}</span>
+              {/* Ámbito y «Solo lectura» (MSG-01-C, `add-trade-circles` 4.2). Sin el dato, nada. */}
+              {thread.scope && <ScopeTag scope={thread.scope} readOnly={thread.readOnly} />}
             </div>
             <div className={styles.tsRow}>
               {thread.unread ? (

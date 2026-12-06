@@ -485,3 +485,22 @@ arreglado. Es la tarea la que se corrige, no el contrato.
 contrato, y es la segunda pasada del Coder sobre la misma pantalla.
 
 *§8 ampliado el 6-dic-2026, antes de lanzar la corrida de `SOC-01-AVISOS`.*
+
+**Adenda del 6-dic-2026 (tarde) — trigésima segunda tarea (`MSG-AMBITO`, el ámbito de los hilos).**
+Orden del PO del 6-dic («acabar la 4.2»), tarea 4.2 de `add-trade-circles`. **Elegida antes de construir.** Lo que
+mide el arnés son **tres componentes presentacionales en un fichero** (`ThreadScope.tsx` y su CSS): la etiqueta de
+ámbito de la fila con la marca «Solo lectura», la barra de filtro de la lista y el selector de ámbito del hilo con el
+aviso de solo lectura. Contrato de aspecto: los complementos aprobados `MSG-01-C` y `MSG-02-C`.
+
+**Precondición a mano, fuera de la tarea:** las migraciones `0093` y `0094` (si un hilo se escribe y por qué, una sola
+regla con las políticas), la capa de datos (`lib/thread-scope.ts`, el ámbito en `threads.ts`, `contactOrganization`
+con círculo; `26e3bd6`) y el montaje en `ThreadList`, `Messages`, `Thread` y `App`.
+
+**Donde el aprobado y la spec discrepan, manda la spec (F-041):** el aviso de MSG-02-C («Tu empresa ya no está en el
+círculo…») describe un caso que ADR-004 D-3 no deja existir (la que sale no lee nada); el aviso es el de
+`circle-thread-access#4` y los de `design.md` §6.
+
+**Lo que NO es: un punto limpio de las cifras 7 y 8.** Comparte sesión con las migraciones, la capa de datos, el
+montaje y el contrato.
+
+*§8 ampliado el 6-dic-2026, antes de lanzar la corrida de `MSG-AMBITO`.*

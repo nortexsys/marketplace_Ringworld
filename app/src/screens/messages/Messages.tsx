@@ -4,6 +4,14 @@ import { onThreadsChanged } from '../../lib/realtime';
 import { fetchThreadPage, pageCount } from '../../lib/threads';
 import type { ThreadSummary } from '../../lib/threads';
 import { ThreadList } from './ThreadList';
+import { ScopeFilterBar } from './ThreadScope';
+import { supabase } from '../../lib/supabase';
+import {
+  SCOPE_FILTER_ALL,
+  THREAD_SCOPE_TEXTS,
+  loadScopeFilters,
+  type ScopeFilterOption,
+} from '../../lib/thread-scope';
 import styles from './Messages.module.css';
 import { formatCount } from '../../lib/format-count';
 import { SearchField } from '../../components/SearchField';
@@ -51,6 +59,25 @@ export function Messages({
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  /**
+   * Filtro por ámbito (MSG-01-C, `add-trade-circles` 4.2). Solo se pinta si mi empresa está en algún círculo:
+   * con Todos y Mercado nada más no hay nada que filtrar.
+   */
+  const [scope, setScope] = useState<string>(SCOPE_FILTER_ALL);
+  const [scopeFilters, setScopeFilters] = useState<ScopeFilterOption[]>([]);
+
+  useEffect(() => {
+    let vivo = true;
+    loadScopeFilters(supabase, profile.orgId).then(
+      (f) => {
+        if (vivo) setScopeFilters(f);
+      },
+      () => undefined,
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [profile.orgId]);
 
   /** Número de la última carga lanzada (F-250); ver `cargar`. */
   const ultimaCarga = useRef(0);
@@ -72,7 +99,12 @@ export function Messages({
     const mia = ++ultimaCarga.current;
     setLoading(true);
     setError(null);
-    fetchThreadPage({ orgId: profile.orgId, search: submittedSearch, page })
+    fetchThreadPage({
+      orgId: profile.orgId,
+      search: submittedSearch,
+      page,
+      ...(scope !== SCOPE_FILTER_ALL ? { scope } : {}),
+    })
       .then((result) => {
         if (!vivo.si || mia !== ultimaCarga.current) return;
         setThreads(result.threads);
@@ -92,7 +124,7 @@ export function Messages({
     return () => {
       vivo.si = false;
     };
-  }, [profile.orgId, submittedSearch, page]);
+  }, [profile.orgId, submittedSearch, page, scope]);
 
   useEffect(() => cargar(), [cargar]);
 
@@ -110,6 +142,8 @@ export function Messages({
 
   const pages = pageCount(total);
   const searching = submittedSearch.trim() !== '';
+  const scoped = scope !== SCOPE_FILTER_ALL;
+  const scopeLabel = scopeFilters.find((f) => f.value === scope)?.label ?? '';
 
   const handleOpenThread = (id: string) => {
     // MSG-02 existe desde el día 7. Quien decide a dónde lleva el id es el shell,
@@ -163,6 +197,17 @@ export function Messages({
         </span>
       </div>
 
+      {scopeFilters.length > 2 && (
+        <ScopeFilterBar
+          filters={scopeFilters}
+          value={scope}
+          onChange={(v) => {
+            setPage(1);
+            setScope(v);
+          }}
+        />
+      )}
+
       {loading ? (
         <div className={styles.status} role="status">
           Cargando hilos…
@@ -188,6 +233,21 @@ export function Messages({
             }}
           >
             Limpiar búsqueda
+          </button>
+        </div>
+      ) : threads.length === 0 && scoped ? (
+        // Igual que la búsqueda: un ámbito sin hilos no es «todavía no tienes ninguna conversación».
+        <div className={styles.empty}>
+          <p data-testid="scope-empty">No hay hilos en el ámbito «{scopeLabel}».</p>
+          <button
+            type="button"
+            className={styles.secondaryBtn}
+            onClick={() => {
+              setScope(SCOPE_FILTER_ALL);
+              setPage(1);
+            }}
+          >
+            {`Ver ${THREAD_SCOPE_TEXTS.filterAll.toLowerCase()}`}
           </button>
         </div>
       ) : (

@@ -140,7 +140,8 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       Tarea `harness/tasks/SOC-01.json`, `--seco` verde. Hueco de RLS del sentido del voto: `F-293`.
 
 ## 4. Pantallas (Coder DeepSeek-V4.1-Flash por el arnés; revisión a mano en commit aparte)
-- [ ] 4.1 Socios.
+- [x] 4.1 Socios. **Hecho y aprobado (C5) por el PO el 6-dic-2026:** `SOC-01` (`aff6004` + revisión `7fe2382`) y
+      `SOC-01-AVISOS` (`36fa0d2`). Su contrato (3.x de Socios) está en `ace6985` y `c5946ef`.
 - [ ] 4.2 Lista de hilos con ámbito y selector de ámbito en el hilo.
 - [ ] 4.3 Tarifas en INV-08 (resumen por círculo y tabla vacía con buscador; importar por columna o fichero por
       círculo; descargar), precio por círculo en la

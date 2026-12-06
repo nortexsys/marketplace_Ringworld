@@ -161,7 +161,9 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
 - [x] 7.2 Capa de datos: `loadPartners` lee los avisos de los últimos 30 días y los da como texto de
       `PARTNERS_TEXTS`; pruebas con la base falsa. **Hecho 6-dic-2026:** `PartnersView.circleNotices` (opcional hasta
       la 7.3, que amplía el contrato), `PARTNERS_TEXTS.circleNotice`, `circleNoticeText`; 7 pruebas en `partners.test.ts`.
-- [ ] 7.3 Contrato en rojo de SOC-01 ampliado (Sonnet 5.5) y corrida del Coder sobre los avisos.
+- [x] 7.3 Contrato en rojo de SOC-01 ampliado (Sonnet 5.5) y corrida del Coder sobre los avisos. **Hecho 6-dic-2026:**
+      tarea `SOC-01-AVISOS` (`6a180b6`), contrato `c5946ef`, Coder verde 4/4 a la primera (`36fa0d2`, 0,028 $); la
+      revisión a mano no encontró nada que corregir. C5, del PO.
 - [ ] 7.4 Correo de cada aviso **cuando exista el proveedor de correo** (F-223). Bloqueada hasta entonces.
 
 ## 6. Cierre del change

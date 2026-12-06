@@ -153,9 +153,11 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       la revisión a mano no tocó el artefacto; el margen lateral del selector (28 px, el de las pestañas) es del
       montaje. **Decisiones de Claude Code:** el aviso es el de la spec y no el del mock de MSG-02-C (la que sale no
       lee nada, D-3); textos propios para «la otra empresa está suspendida» y «solo lectura» genérico; el filtro solo
-      se pinta si la empresa está en algún círculo. **Queda fuera:** las acciones de las tablas de negociación siguen
-      visibles en solo lectura (las rechaza la base); la consulta sobre una línea «solo socios» eligiendo círculo
-      (`circle-thread-scope#3`) no tiene pantalla; el e2e no llega a un círculo ACTIVO.
+      se pinta si la empresa está en algún círculo. **Cerrado después, el mismo día:** en solo lectura
+      tampoco se ofrecen las acciones de las tablas de negociación (`f845f86`); e2e de Sonnet 5.5 con un círculo ACTIVO
+      (`thread-scope-circulo.spec.ts`, 4 de 4: selector, hilo nuevo del círculo, vista de la otra empresa y salida);
+      las cuatro comprobaciones del arnés sobre el artefacto con plazo de 1.800 s (`F-297`). La consulta sobre una
+      línea «solo socios» eligiendo círculo (`circle-thread-scope#3`) pasa a la 4.6.
 - [ ] 4.3 Tarifas en INV-08 (resumen por círculo y tabla vacía con buscador; importar por columna o fichero por
       círculo; descargar), precio por círculo en la
       ficha de la línea, interruptor «solo socios», audiencia de cada círculo y del mercado; la importación de stock
@@ -163,6 +165,10 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
 - [ ] 4.4 Registro: tipo de empresa e invitación de círculo; panel del operador: permiso de mercado y cobro de
       círculos.
 - [ ] 4.5 Métricas del arnés en `harness-metrics.csv` por pantalla.
+- [ ] 4.6 Consulta sobre una línea «solo socios»: la pantalla pide elegir el círculo cuando hay más de uno y la
+      consulta va al hilo de ese círculo (`circle-thread-scope#3`, ADR-004 D-6). Separada de la 4.2 el 6-dic-2026: su
+      entrada está en la ficha de la línea y depende del interruptor «solo socios» de la 4.3; la base ya rechaza la
+      consulta en un hilo de mercado (`16_hilos_por_circulo.sql`).
 
 ## 5. VERA (Opus 5.5)
 - [ ] 5.1 `listar_mis_hilos` con el ámbito; `navegar` a Socios; estado del precio sin importe.

@@ -141,6 +141,13 @@ def _entorno_sin_color(cmd: list) -> dict:
     return env
 
 
+# F-297 · la suite e2e completa ya tarda 15 min y 900 s la cortaba sin que fallara
+# ninguna prueba. El plazo por comando se puede subir para una corrida con
+# `HARNESS_PLAZO_COMANDO` (segundos); el valor por defecto no cambia hasta que se
+# decida entre las opciones del hallazgo.
+PLAZO_POR_COMANDO = int(os.environ.get("HARNESS_PLAZO_COMANDO") or 900)
+
+
 def run_cmd(cmd: list, cwd: pathlib.Path) -> tuple:
     """(codigo, salida). Se inyecta en `test_runner_node` para poder correr el
     grafo en seco sin arrancar npm."""
@@ -162,7 +169,7 @@ def run_cmd(cmd: list, cwd: pathlib.Path) -> tuple:
         p = subprocess.run([resolve(cmd[0]), *cmd[1:]], cwd=cwd,
                            capture_output=True, text=True,
                            encoding="utf-8", errors="replace",
-                           timeout=900, shell=False, env=env)
+                           timeout=PLAZO_POR_COMANDO, shell=False, env=env)
     except FileNotFoundError as e:
         return 127, f"no se pudo ejecutar {' '.join(cmd)}: {e}"
     except subprocess.TimeoutExpired:

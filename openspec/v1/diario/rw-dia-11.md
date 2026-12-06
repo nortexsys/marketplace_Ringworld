@@ -32,3 +32,17 @@ selector de ámbito en el hilo). Cerrada el mismo día, con la C5 pendiente del 
 
 Dos migraciones por base (`0093`, `0094`; 95 en cada una). Banco 21 verde con todos. Vitest 3.386 en verde; e2e
 216/216. Coder: 0,035 $ en tres intentos, 0 líneas tocadas a mano.
+
+## Por la noche: lo que quedaba fuera
+
+- **Solo lectura sin acciones** (`f845f86`): un hilo cerrado tampoco ofrece los botones de las tablas de negociación.
+- **e2e con un círculo ACTIVO** (Sonnet 5.5, `thread-scope-circulo.spec.ts`): el círculo se crea con service role; la
+  salida va por `leave_circle`. Dos correcciones de Sonnet antes del verde: esperar a que el hilo exista antes de ir a
+  la lista, y no confundir el botón «Mercado» del filtro con una etiqueta de fila. 4 de 4 y sin restos en la base.
+- **Veredicto del arnés sin volver a llamar al Coder**: el plazo por comando se sube con `HARNESS_PLAZO_COMANDO`. Tres
+  pasadas: la primera con dos subagentes a la vez (C1 rojo por carga), la segunda pisándose con la CI de `f845f86` en
+  la base de e2e (C2 212/216, y la CI roja por lo mismo), la tercera con la base libre: **4 de 4 en verde**.
+- La `circle-thread-scope#3` pasa a la 4.6: su entrada es la ficha de la línea y depende de la 4.3.
+
+Lo que se aprende: la base de e2e es una sola y la usan la CI y el arnés; un push con una C2 en marcha estropea las
+dos medidas (`F-297`).

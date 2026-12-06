@@ -12,8 +12,8 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 13 de Ringworld · 6-dic-2026, tarde.** La 4.2 (ámbito de los hilos) sale de la fábrica: migraciones `0093` y
-`0094`, capa de datos y montaje a mano, contrato de Sonnet y corrida del Coder, desplegada. Falta la C5 del PO.
+**Día 13 de Ringworld · 6-dic-2026, noche.** La 4.2 (ámbito de los hilos) cerrada del todo salvo la C5 del PO:
+solo lectura sin acciones de negociación, e2e con un círculo ACTIVO y las cuatro comprobaciones del arnés en verde.
 Siguiente: 4.3. Historia: `diario/rw-dia-11.md` (la mañana, en `rw-dia-10.md`).
 
 ---
@@ -28,6 +28,9 @@ Siguiente: 4.3. Historia: `diario/rw-dia-11.md` (la mañana, en `rw-dia-10.md`).
 | **El banco SQL pasa entero, con el 21** | `supabase/tests/run.sh` (6-dic) | ESQUEMA VERDE y CATÁLOGO VERDE |
 | **Cliente** | `tsc` y `vitest run` (6-dic, tras la revisión) | 3.386 en verde |
 | **e2e completa con la 4.2** | `run-e2e-against-e2e-project.mjs` sin plazo (6-dic, 18:08–18:23 UTC) | 216 de 216 en 15,0 min (`F-297`) |
+| **e2e con un círculo ACTIVO** | `thread-scope-circulo.spec.ts` sola (6-dic, 20:35 UTC) y limpieza por el MCP | 4 de 4; sin círculos ni hilos de círculo de prueba en la base |
+| **Las cuatro comprobaciones del arnés sobre `13151f1`** | Nodo de checks con `HARNESS_PLAZO_COMANDO=1800`, base libre (6-dic, noche) | 4/4 en verde en 18,7 min (`F-297`) |
+| **CI y despliegue de `f845f86`** | `gh run` (6-dic, 20:22 UTC, Playwright relanzado tras pisarse con la C2 local) | Todos los jobs en verde, desplegado |
 | **CI y despliegue de `fc01238`** | `gh run` y `curl` del bundle de `ringworld.vercel.app` (6-dic) | Todos los jobs en verde; el bundle contiene «Cerrado por salida del círculo», «Filtrar hilos por ámbito» y `thread_write_states` |
 
 ## 2 · Dónde estamos
@@ -44,9 +47,9 @@ Siguiente: 4.3. Historia: `diario/rw-dia-11.md` (la mañana, en `rw-dia-10.md`).
   - **Pantallas**: 4.1 Socios hecha y aprobada (C5, 6-dic). **4.2 hecha, C5 pendiente**: ámbito y «Solo lectura»
     en la lista, filtro por ámbito, selector en el hilo (Mercado, círculos compartidos e hilos existentes; un ámbito
     sin hilo nace con el primer mensaje), aviso de solo lectura sin campo de escribir. 4.3–4.4 pendientes.
-  - **4.2, lo que queda fuera** (tarea 4.2): las acciones de las tablas de negociación siguen visibles en solo
-    lectura (las rechaza la base); la consulta sobre una línea «solo socios» eligiendo círculo
-    (`circle-thread-scope#3`) no tiene pantalla; el e2e no llega a un círculo ACTIVO.
+  - **4.2, cerrada después**: en solo lectura no se ofrecen las acciones de negociación (`f845f86`); e2e de un
+    círculo ACTIVO (`thread-scope-circulo.spec.ts`). La consulta «solo socios» eligiendo círculo
+    (`circle-thread-scope#3`) pasa a su propia tarea, la **4.6**.
   - **Avisos de círculo**: 7.1–7.3 hechas; 7.4, el correo, bloqueada por `F-223` (sin proveedor).
   - Lado de la aplicación que la base ya espera y nadie llama: `access-request` debe insertar `org_kind` y llamar a
     `attach_circle_invitation` (4.4).
@@ -58,11 +61,12 @@ Siguiente: 4.3. Historia: `diario/rw-dia-11.md` (la mañana, en `rw-dia-10.md`).
 ## 3 · Qué toca, en este orden
 
 1. **C5 de la 4.2** (PO): se ve en producción con CIRCULO-1 (Ibéricos y Nordwälz al día). Lo que se aprueba es
-   `13151f1` + `fc01238` y las decisiones de detalle de la tarea 4.2.
+   `13151f1` + `fc01238` + `f845f86` y las decisiones de detalle de la tarea 4.2.
 2. **4.3 tarifas en INV-08** y **4.4 registro y panel del operador**: contrato en rojo (Sonnet 5.5) y Coder. La 4.3
    tiene que usar los lotes del cliente (`F-290`).
 3. **Decidir el plazo o el alcance de C2 en el arnés** (`F-297`) antes de la próxima corrida: con 900 s la suite e2e
-   completa ya no cabe y la tarea sale ESCALADA en verde.
+   completa ya no cabe; hasta decidir, `HARNESS_PLAZO_COMANDO=1800` y `--plazo 2400`. No empujar con una C2 en marcha:
+   la CI y el arnés se pisan en la base de e2e.
 4. **Renumerar `add-purchase-orders`** antes de empezarlo (§5).
 5. **Corregir ADR-003 §13.3** para que diga lo que manda ADR-005 Q-5: cada empresa recifra lo suyo.
 6. **Probar bajo la CSP un evento de Realtime entrante de otra empresa y una descarga por `blob:`** (el PO entra con
@@ -102,7 +106,7 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 |---|---|---|
 | 🟡 | **Fable 5.2 sin créditos**: la fase 6 lo necesita, también para ADR-005 §14 (`F-288`) | PO |
 | 🟡 | **`add-purchase-orders` reservaba `0089`–`0091` y el banco 18**; de la `0089` a la `0094` y los bancos 18–21 son ya de los círculos. Pasa a **`0095`–`0097` y bancos 22–24** en su `design.md`, `tasks.md` y `trazabilidad.csv` | Agente, antes de empezarlo |
-| 🟡 | **`F-297`**: el arnés corta la suite e2e completa a los 900 s y ya tarda 15,0 min | Agente, con decisión del PO si cambia lo que mide C2 |
+| 🟡 | **`F-297`**: el arnés corta la suite e2e completa a los 900 s y ya tarda 15,0 min; además la C2 y la CI se pisan en la base de e2e | Agente, con decisión del PO si cambia lo que mide C2 |
 | 🟡 | **`F-293`**: la RLS de la `0084` deja leer el sentido de los votos abiertos a las socias activas; la pantalla no lo pide | Agente con Fable (fase 6) |
 | 🟡 | **`F-295`**: un timeout del arnés cuenta el tiempo dormido; la corrida no lo detecta. Mitigado con la opción de la app que mantiene el equipo despierto | Agente |
 | 🟡 | ADR-003 §13.3 dice que recifra «el siguiente socio que entre»; ADR-005 Q-5, que cada empresa lo suyo. Manda ADR-005 | Agente |
@@ -112,8 +116,8 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ## 6 · Lo que este fichero NO sabe
 
-- **Cómo se ve la 4.2 con un círculo de verdad**: el e2e solo llega al mercado y la revisión fue de código contra los
-  aprobados; nadie ha abierto todavía en pantalla un hilo de CIRCULO-1 ni el aviso de solo lectura.
+- **Cómo se ve la 4.2 a ojos del PO con CIRCULO-1**: la e2e recorre un círculo de prueba, pero nadie ha mirado en
+  pantalla un hilo de CIRCULO-1 ni el aviso de solo lectura contra los aprobados.
 - **Si `thread_write_states` aguanta una lista llena** sin empeorar la lista de hilos: llama a `thread_write_state`
   fila a fila, como mucho 30 por página; no se ha medido.
 - **Si las decisiones de detalle de `0084`–`0094`, la enmienda §14 de ADR-005 y el contrato de la 2.1 aguantan una
@@ -130,11 +134,11 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 - **Si la marca de MGM en la EUIPO impide usar «Ringworld»**, ni si `ringworld.es` está libre de verdad.
 - **Qué ERP usan las empresas del primer círculo piloto**, ni cuál es ese círculo.
 - **La velocidad real del arnés en pantallas nuevas**: SOC-01, 3 intentos y 6,7 % tocado a mano; SOC-01-AVISOS,
-  1 intento y nada tocado; MSG-AMBITO, 3 intentos (el último solo por el plazo, `F-297`) y nada tocado
+  1 intento y nada tocado; MSG-AMBITO, 3 intentos (escalado solo por el plazo; recomprobado en verde, `F-297`) y nada tocado
   (`harness-review.csv`). Tres puntos no son una serie (`UMBRAL-FABRICA-V1.md`).
 
 ---
 
-*Día 13 de Ringworld · 6-dic-2026, tarde (`date -u`: Sun Dec 6 18:46 UTC 2026). Comprobado el 6-dic contra el
-catálogo y las migraciones de las dos bases, el banco SQL, Vitest, la e2e completa, la CI y el bundle de
-producción · Dirección Técnica, Nortex Systems*
+*Día 13 de Ringworld · 6-dic-2026, noche (`date -u`: Sun Dec 6 20:43 UTC 2026). Comprobado el 6-dic contra el
+catálogo y las migraciones de las dos bases, el banco SQL, Vitest, la e2e completa y la del círculo, el arnés, la CI
+y el bundle de producción · Dirección Técnica, Nortex Systems*

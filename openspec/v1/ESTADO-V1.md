@@ -12,9 +12,9 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Días 12 y 13 de Ringworld · 5 y 6-dic-2026.** Socios (SOC-01) sale de la fábrica y el PO la aprueba (C5). Entran
-los avisos de círculo (`0091`, `SOC-01-AVISOS`, verde a la primera) y la regla de que una empresa suspendida no vota
-(`0092`). Siguiente: 4.2. Historia: `diario/rw-dia-10.md`.
+**Día 13 de Ringworld · 6-dic-2026, tarde.** La 4.2 (ámbito de los hilos) sale de la fábrica: migraciones `0093` y
+`0094`, capa de datos y montaje a mano, contrato de Sonnet y corrida del Coder, desplegada. Falta la C5 del PO.
+Siguiente: 4.3. Historia: `diario/rw-dia-11.md` (la mañana, en `rw-dia-10.md`).
 
 ---
 
@@ -22,13 +22,13 @@ los avisos de círculo (`0091`, `SOC-01-AVISOS`, verde a la primera) y la regla 
 
 | Afirmación | Verificado contra | Resultado |
 |---|---|---|
-| **Las dos bases están en la `0092`** | `supabase_migrations.schema_migrations` por el MCP (6-dic, 12:40 UTC) | 93 en cada una; `0091_avisos_de_circulo` y `0092_suspendida_no_vota` con el mismo nombre en las dos |
-| **`0091` aplicada como en el repo** | Catálogo de las dos bases (6-dic) | `circle_events` con RLS y una sola política de SELECT; sin anon, sin escritura, fuera de Realtime; 6 disparadores; internas sin EXECUTE |
-| **`0092` aplicada como en el repo** | Catálogo de las dos bases (6-dic) | Las 6 funciones con la regla `suspended_since`; privilegios de la 0084 intactos (anon no, authenticated sí en las RPC) |
-| **El banco SQL pasa entero, con el 19 y el 20** | `supabase/tests/run.sh` (6-dic) | ESQUEMA VERDE y CATÁLOGO VERDE |
-| **Cliente** | `tsc`, `vitest run` y `test:arnes` (6-dic) | 3.314 y 3.237 en verde |
-| **CIRCULO-1 en producción** | Consulta por el MCP (6-dic) | ACTIVO; Ibéricos y Nordwälz al día; JULSA y Levante ACTIVA y suspendidas (sin pagar); avisos VOTO×2, VOTACION_CERRADA y ADMITIDA de Levante |
-| **Producción sirve los avisos de Socios** | `curl` del bundle de `ringworld.vercel.app` (6-dic) | Contiene «Avisos de tus círculos» (despliegue de `3a9648a`, CI en verde) |
+| **Las dos bases están en la `0094`** | `supabase_migrations.schema_migrations` por el MCP (6-dic, 18:50 UTC) | 95 en cada una; `0093_estado_de_escritura_del_hilo` y `0094_estado_de_escritura_en_lote` en las dos |
+| **`0093` y `0094` aplicadas como en el repo** | Catálogo de las dos bases (6-dic) | `thread_write_state(uuid)` y `thread_write_states(uuid[])`: `security definer`, `search_path` fijado, anon sin EXECUTE, authenticated sí |
+| **Paridad de migraciones** | Job de la CI en `fc01238` (6-dic) | Repo, producción y e2e coinciden |
+| **El banco SQL pasa entero, con el 21** | `supabase/tests/run.sh` (6-dic) | ESQUEMA VERDE y CATÁLOGO VERDE |
+| **Cliente** | `tsc` y `vitest run` (6-dic, tras la revisión) | 3.386 en verde |
+| **e2e completa con la 4.2** | `run-e2e-against-e2e-project.mjs` sin plazo (6-dic, 18:08–18:23 UTC) | 216 de 216 en 15,0 min (`F-297`) |
+| **CI y despliegue de `fc01238`** | `gh run` y `curl` del bundle de `ringworld.vercel.app` (6-dic) | Todos los jobs en verde; el bundle contiene «Cerrado por salida del círculo», «Filtrar hilos por ámbito» y `thread_write_states` |
 
 ## 2 · Dónde estamos
 
@@ -39,12 +39,15 @@ los avisos de círculo (`0091`, `SOC-01-AVISOS`, verde a la primera) y la regla 
 - **Documento rector: «Portal de socios habituales»** (PO, 24-nov). ADR-003 v2.4, ADR-004 y ADR-005 aceptados;
   modelo de amenazas `MODELO-AMENAZAS-1.5.md` aceptado (en v1 el E2EE no protege frente a un servidor activo, T-02).
 - **`add-trade-circles`** (`openspec/changes/add-trade-circles/tasks.md`):
-  - **Base**: `0084`–`0092`. Bancos `15`–`20`. Cada migración lleva sus decisiones de detalle para Fable.
+  - **Base**: `0084`–`0094`. Bancos `15`–`21`. Cada migración lleva sus decisiones de detalle para Fable.
   - **Cliente**: 2.1–2.3 hechas (cifrado de precios, llavero, reparto, rotación, recifrado).
-  - **Pantallas**: 4.1 Socios hecha y aprobada (C5 del PO, 6-dic). 4.2–4.4 pendientes.
-  - **Avisos de círculo** (`circle-notifications`, enmienda del 5-dic): 7.1–7.3 hechas; 7.4, el correo, bloqueada
-    por `F-223` (sin proveedor).
-  - **Enmienda del 6-dic**: una empresa suspendida por impago no vota, no propone y no cuenta (`circle-admission#6`).
+  - **Pantallas**: 4.1 Socios hecha y aprobada (C5, 6-dic). **4.2 hecha, C5 pendiente**: ámbito y «Solo lectura»
+    en la lista, filtro por ámbito, selector en el hilo (Mercado, círculos compartidos e hilos existentes; un ámbito
+    sin hilo nace con el primer mensaje), aviso de solo lectura sin campo de escribir. 4.3–4.4 pendientes.
+  - **4.2, lo que queda fuera** (tarea 4.2): las acciones de las tablas de negociación siguen visibles en solo
+    lectura (las rechaza la base); la consulta sobre una línea «solo socios» eligiendo círculo
+    (`circle-thread-scope#3`) no tiene pantalla; el e2e no llega a un círculo ACTIVO.
+  - **Avisos de círculo**: 7.1–7.3 hechas; 7.4, el correo, bloqueada por `F-223` (sin proveedor).
   - Lado de la aplicación que la base ya espera y nadie llama: `access-request` debe insertar `org_kind` y llamar a
     `attach_circle_invitation` (4.4).
 - **`add-purchase-orders`**: sin empezar; su numeración choca otra vez (§5).
@@ -54,14 +57,17 @@ los avisos de círculo (`0091`, `SOC-01-AVISOS`, verde a la primera) y la regla 
 
 ## 3 · Qué toca, en este orden
 
-1. **4.2, lista de hilos con ámbito y selector de ámbito en el hilo**: contrato en rojo (Sonnet 5.5) y Coder, como
-   SOC-01. Si la pantalla ya pasó por el Coder, lo arreglado a mano va escrito en la tarea (`F-296`).
-2. **4.3 tarifas en INV-08** y **4.4 registro y panel del operador**, por el mismo camino.
-3. **Renumerar `add-purchase-orders`** antes de empezarlo (§5).
-4. **Corregir ADR-003 §13.3** para que diga lo que manda ADR-005 Q-5: cada empresa recifra lo suyo.
-5. **Probar bajo la CSP un evento de Realtime entrante de otra empresa y una descarga por `blob:`** (el PO entra con
+1. **C5 de la 4.2** (PO): se ve en producción con CIRCULO-1 (Ibéricos y Nordwälz al día). Lo que se aprueba es
+   `13151f1` + `fc01238` y las decisiones de detalle de la tarea 4.2.
+2. **4.3 tarifas en INV-08** y **4.4 registro y panel del operador**: contrato en rojo (Sonnet 5.5) y Coder. La 4.3
+   tiene que usar los lotes del cliente (`F-290`).
+3. **Decidir el plazo o el alcance de C2 en el arnés** (`F-297`) antes de la próxima corrida: con 900 s la suite e2e
+   completa ya no cabe y la tarea sale ESCALADA en verde.
+4. **Renumerar `add-purchase-orders`** antes de empezarlo (§5).
+5. **Corregir ADR-003 §13.3** para que diga lo que manda ADR-005 Q-5: cada empresa recifra lo suyo.
+6. **Probar bajo la CSP un evento de Realtime entrante de otra empresa y una descarga por `blob:`** (el PO entra con
    dos sesiones).
-6. **Sigue esperando al PO**: el círculo piloto, el precio del complemento, el foro en los círculos, el agente de la
+7. **Sigue esperando al PO**: el círculo piloto, el precio del complemento, el foro en los círculos, el agente de la
    propiedad industrial, la compra del dominio y el proveedor de correo (7.4).
 
 ## 4 · Decisiones vivas
@@ -95,9 +101,10 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | | Qué | Quién lo quita |
 |---|---|---|
 | 🟡 | **Fable 5.2 sin créditos**: la fase 6 lo necesita, también para ADR-005 §14 (`F-288`) | PO |
-| 🟡 | **`add-purchase-orders` reservaba `0089`–`0091` y el banco 18**; de la `0089` a la `0092` y los bancos 18–20 son ya de los círculos. Pasa a **`0093`–`0095` y bancos 21–23** en su `design.md`, `tasks.md` y `trazabilidad.csv` | Agente, antes de empezarlo |
+| 🟡 | **`add-purchase-orders` reservaba `0089`–`0091` y el banco 18**; de la `0089` a la `0094` y los bancos 18–21 son ya de los círculos. Pasa a **`0095`–`0097` y bancos 22–24** en su `design.md`, `tasks.md` y `trazabilidad.csv` | Agente, antes de empezarlo |
+| 🟡 | **`F-297`**: el arnés corta la suite e2e completa a los 900 s y ya tarda 15,0 min | Agente, con decisión del PO si cambia lo que mide C2 |
 | 🟡 | **`F-293`**: la RLS de la `0084` deja leer el sentido de los votos abiertos a las socias activas; la pantalla no lo pide | Agente con Fable (fase 6) |
-| 🟡 | **`F-295`**: un timeout del arnés cuenta el tiempo dormido; la corrida no lo detecta. Mitigado el 6-dic con la opción de la app que mantiene el equipo despierto | Agente |
+| 🟡 | **`F-295`**: un timeout del arnés cuenta el tiempo dormido; la corrida no lo detecta. Mitigado con la opción de la app que mantiene el equipo despierto | Agente |
 | 🟡 | ADR-003 §13.3 dice que recifra «el siguiente socio que entre»; ADR-005 Q-5, que cada empresa lo suyo. Manda ADR-005 | Agente |
 | 🟡 | `F-290`: falta que la 4.3 use los lotes del cliente | Agente |
 | 🟡 | Forma jurídica de la spin-off y cesión del código de la base | PO, con asesor legal |
@@ -105,28 +112,29 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ## 6 · Lo que este fichero NO sabe
 
-- **Si la CI de `a57b537` (la `0092`) despliega en verde**: estaba en marcha al cerrar; su contenido visible son las
-  ayudas «activas y al día» de proponer y expulsar.
-- **Si las decisiones de detalle de `0084`–`0092`, la enmienda §14 de ADR-005 y el contrato de la 2.1 aguantan una
+- **Cómo se ve la 4.2 con un círculo de verdad**: el e2e solo llega al mercado y la revisión fue de código contra los
+  aprobados; nadie ha abierto todavía en pantalla un hilo de CIRCULO-1 ni el aviso de solo lectura.
+- **Si `thread_write_states` aguanta una lista llena** sin empeorar la lista de hilos: llama a `thread_write_state`
+  fila a fila, como mucho 30 por página; no se ha medido.
+- **Si las decisiones de detalle de `0084`–`0094`, la enmienda §14 de ADR-005 y el contrato de la 2.1 aguantan una
   revisión de seguridad**: los escribió Opus. Van a Fable 5.2 (fase 6).
-- **Por qué Vercel bloqueó el 4-dic** (`TEAM_ACCESS_REQUIRED`) **y qué lo desbloqueó**: el 6-dic despliega.
 - **Si la clave de CIRCULO-1 se genera y reparte bien en producción**: `key_rotation_pending` sigue a `true` y
   ninguna socia ha abierto todavía la tarifa (4.3).
 - **Cuánto tarda con TARIFA la búsqueda en modo «contiene» o solo por marca** en producción real (unos 3 s en e2e).
 - **Si el puente (ADR-003 D-4) puede cargar tarifas**: ningún ADR dice si recibe la CK del círculo.
-- **Si el arnés sabe trabajar con complementos `-C`**, ni si enseñarle el fichero actual al Coder sería mejor que
-  escribir lo arreglado en la tarea (`F-296`).
-- **Si los trabajos de `pg_cron` de los círculos (vencimientos, rotación, y desde la `0092` el cierre de votaciones
-  tras una suspensión) hacen lo que deben** en una base real: el banco llama a las funciones, no espera a la hora.
+- **Si enseñarle el fichero actual al Coder sería mejor que escribir lo arreglado en la tarea** (`F-296`).
+- **Si los trabajos de `pg_cron` de los círculos (vencimientos, rotación, cierre de votaciones tras una suspensión)
+  hacen lo que deben** en una base real: el banco llama a las funciones, no espera a la hora.
 - **A quién se envuelve la clave de un pedido directo** con el ámbito por usuario encendido.
 - **Si con la CSP llega un evento de Realtime de otra empresa y funcionan las descargas por `blob:`**.
 - **Si la marca de MGM en la EUIPO impide usar «Ringworld»**, ni si `ringworld.es` está libre de verdad.
 - **Qué ERP usan las empresas del primer círculo piloto**, ni cuál es ese círculo.
 - **La velocidad real del arnés en pantallas nuevas**: SOC-01, 3 intentos y 6,7 % tocado a mano; SOC-01-AVISOS,
-  1 intento y nada tocado (`harness-review.csv`). Dos puntos no son una serie (`UMBRAL-FABRICA-V1.md`).
+  1 intento y nada tocado; MSG-AMBITO, 3 intentos (el último solo por el plazo, `F-297`) y nada tocado
+  (`harness-review.csv`). Tres puntos no son una serie (`UMBRAL-FABRICA-V1.md`).
 
 ---
 
-*Días 12 y 13 de Ringworld · 5 y 6-dic-2026 (`date -u`: Sun Dec 6 12:44 UTC 2026). Comprobado el 6-dic contra el
-catálogo y las migraciones de las dos bases, el banco SQL, Vitest, CIRCULO-1 en producción y el bundle de
+*Día 13 de Ringworld · 6-dic-2026, tarde (`date -u`: Sun Dec 6 18:46 UTC 2026). Comprobado el 6-dic contra el
+catálogo y las migraciones de las dos bases, el banco SQL, Vitest, la e2e completa, la CI y el bundle de
 producción · Dirección Técnica, Nortex Systems*

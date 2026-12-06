@@ -5,7 +5,9 @@ import {
   type BillingState,
   type BillingStatusEvent,
 } from '../../lib/admin-billing';
+import type { OrgCirclesView } from '../../lib/operator-circles';
 import styles from './BillingDetailPanel.module.css';
+import { CircleBillingSection, MarketAccessSection } from './OperatorCircles';
 
 interface Props {
   row: BillingRow;
@@ -20,6 +22,21 @@ interface Props {
   onMarkPaid: () => void;
   onSuspend: () => void;
   onReactivate: () => void;
+  /**
+   * `add-trade-circles` 4.4: permiso de mercado y cobro de círculos de la organización. Opcional para no romper el
+   * contrato de ADMIN-02: las dos secciones (del Coder, `OperatorCircles.tsx`) solo se pintan si llega `circles`.
+   */
+  circles?: {
+    view: OrgCirclesView;
+    busy: boolean;
+    /** De qué sección son `error` y `done`: la otra no los pinta. */
+    scope: 'market' | 'billing';
+    error: string | null;
+    done: string | null;
+    today: string;
+    onSetAccess: (access: boolean, note: string) => void;
+    onConfirm: (circleId: string, date: string, note: string) => void;
+  };
 }
 
 const STATE_CLASS: Record<BillingState, string | undefined> = {
@@ -76,6 +93,7 @@ export function BillingDetailPanel({
   onMarkPaid,
   onSuspend,
   onReactivate,
+  circles,
 }: Props) {
   return (
     <aside aria-label="Detalle de organización" aria-busy={loading} className={styles.panel}>
@@ -137,6 +155,26 @@ export function BillingDetailPanel({
               </li>
             ))}
           </ul>
+        )}
+
+        {circles !== undefined && (
+          <>
+            <MarketAccessSection
+              view={circles.view}
+              busy={circles.busy}
+              error={circles.scope === 'market' ? circles.error : null}
+              done={circles.scope === 'market' ? circles.done : null}
+              onSetAccess={circles.onSetAccess}
+            />
+            <CircleBillingSection
+              view={circles.view}
+              busy={circles.busy}
+              error={circles.scope === 'billing' ? circles.error : null}
+              done={circles.scope === 'billing' ? circles.done : null}
+              today={circles.today}
+              onConfirm={circles.onConfirm}
+            />
+          </>
         )}
       </div>
 

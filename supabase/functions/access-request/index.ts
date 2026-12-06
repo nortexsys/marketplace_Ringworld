@@ -47,6 +47,7 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const COUNTRY = /^[A-Z]{2}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_PER_HOUR = 20;
+const INVITATION_INVALID = 'El enlace de invitación no es válido o ha caducado. Pide otro a la empresa que te invitó.';
 
 function json(status: number, body: Record<string, unknown>): Response {
   return new Response(JSON.stringify(body), {
@@ -132,6 +133,14 @@ Deno.serve(async (req: Request) => {
   const invalid = problem(form);
   if (invalid) return json(400, { error: invalid });
 
+  // add-trade-circles 4.4 (0087): el tipo declarado y, si viene, el token de la invitación de un círculo.
+  const orgKind = body.org_kind === undefined ? 'DISTRIBUIDOR' : text(body.org_kind);
+  if (orgKind !== 'DISTRIBUIDOR' && orgKind !== 'OTRA') return json(400, { error: 'Tipo de empresa no válido.' });
+  const circleInvitation = body.circle_invitation === undefined ? '' : text(body.circle_invitation);
+  if (circleInvitation !== '' && !/^[A-Za-z0-9_-]{16,200}$/.test(circleInvitation)) {
+    return json(400, { error: INVITATION_INVALID });
+  }
+
   // Freno 1 · una solicitud pendiente por email.
   const { data: pending, error: pendingError } = await db
     .from('registration_requests')
@@ -166,10 +175,24 @@ Deno.serve(async (req: Request) => {
       country: form.country,
       applicant_phone: form.phone,
       website: form.website,
+      org_kind: orgKind,
     })
     .select('id, submitted_at')
     .single();
   if (insertError || !created) return json(500, { error: 'No se pudo enviar la solicitud.' });
+
+  // El token se canjea al enviar (0087, decisión 1): un enlace usado, caducado o de un círculo que ya no admite se
+  // rechaza antes de que el operador vea nada. Si no vale, la solicitud recién creada se borra: no queda a medias.
+  if (circleInvitation !== '') {
+    const { error: attachError } = await db.rpc('attach_circle_invitation', {
+      p_request_id: created.id,
+      p_token: circleInvitation,
+    });
+    if (attachError) {
+      await db.from('registration_requests').delete().eq('id', created.id);
+      return json(400, { error: INVITATION_INVALID });
+    }
+  }
 
   return json(200, { id: created.id, submitted_at: created.submitted_at });
 });

@@ -578,7 +578,19 @@ export async function functionError(error: unknown, fallback: string): Promise<E
   return new Error(fallback);
 }
 
-export async function submitAccessRequest(form: AccessRequestForm): Promise<SubmittedAccessRequest> {
+/**
+ * `add-trade-circles` 4.4 (design §3.4 y §4): el tipo declarado y, si se llegó con el enlace de un círculo, su token
+ * (`?invitacion=`). Opcional: sin él la solicitud es la de siempre, una distribuidora sin invitación.
+ */
+export interface AccessRequestCircle {
+  orgKind: 'DISTRIBUIDOR' | 'OTRA';
+  circleInvitation: string | null;
+}
+
+export async function submitAccessRequest(
+  form: AccessRequestForm,
+  circle?: AccessRequestCircle,
+): Promise<SubmittedAccessRequest> {
   const clean = trimmed(form);
   const { data, error } = await supabase.functions.invoke('access-request', {
     body: {
@@ -589,6 +601,8 @@ export async function submitAccessRequest(form: AccessRequestForm): Promise<Subm
       country: clean.country,
       phone: clean.phone,
       website: clean.website,
+      ...(circle ? { org_kind: circle.orgKind } : {}),
+      ...(circle?.circleInvitation ? { circle_invitation: circle.circleInvitation } : {}),
     },
   });
   if (error) throw await functionError(error, 'No se pudo enviar la solicitud.');

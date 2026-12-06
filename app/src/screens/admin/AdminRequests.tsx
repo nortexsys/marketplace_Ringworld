@@ -15,6 +15,8 @@ import {
   type RequestState,
 } from '../../lib/admin-requests';
 import { errorMessage, type OperatorProfile } from '../../lib/session';
+import { fetchRequestCircle, type OrgKind, type RequestCircleView, setRequestOrgKind } from '../../lib/operator-circles';
+import { supabase } from '../../lib/supabase';
 import { RequestDetailPanel } from './RequestDetailPanel';
 import type { LinkView } from './RequestLinkSection';
 import { RequestsTable } from './RequestsTable';
@@ -67,6 +69,9 @@ export function AdminRequests({ operator }: { operator: OperatorProfile }) {
   const [selectedRow, setSelectedRow] = useState<RequestRow | null>(null);
   const [history, setHistory] = useState<RequestEvent[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  /** `add-trade-circles` 4.4: tipo de empresa e invitación de círculo de la solicitud abierta. */
+  const [circle, setCircle] = useState<RequestCircleView | null>(null);
+  const [circleToken, setCircleToken] = useState(0);
 
   // ── La decisión en curso ────────────────────────────────────────────────────
   const [rejecting, setRejecting] = useState(false);
@@ -135,6 +140,33 @@ export function AdminRequests({ operator }: { operator: OperatorProfile }) {
       cancelled = true;
     };
   }, [selectedId]);
+
+  useEffect(() => {
+    setCircle(null);
+    if (selectedId === null) return;
+    let cancelled = false;
+    fetchRequestCircle(supabase, selectedId)
+      .then((v) => {
+        if (!cancelled) setCircle(v);
+      })
+      .catch(() => {
+        // Sin la vista, la sección dice que no la tiene; la revisión sigue.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId, circleToken]);
+
+  const handleChangeKind = (kind: OrgKind) => {
+    if (selectedRow === null) return;
+    const id = selectedRow.id;
+    setActionBusy(true);
+    setActionError(null);
+    setRequestOrgKind(supabase, id, kind)
+      .then(() => setCircleToken((t) => t + 1))
+      .catch((e: unknown) => setActionError(errorMessage(e)))
+      .finally(() => setActionBusy(false));
+  };
 
   // El estado del enlace se pide al abrir una solicitud aprobada. Si acaba de
   // generarse aquí mismo, el enlace en claro manda y NO se pisa con un estado sin él.
@@ -377,6 +409,8 @@ export function AdminRequests({ operator }: { operator: OperatorProfile }) {
             onClose={handleClose}
             link={link}
             onGenerateLink={handleGenerateLink}
+            circle={circle}
+            onChangeKind={handleChangeKind}
           />
         )}
       </div>

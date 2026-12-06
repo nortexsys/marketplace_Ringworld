@@ -45,6 +45,7 @@ import { ForumNewThread } from './screens/forum/ForumNewThread';
 import { ForumThread } from './screens/forum/ForumThread';
 import { Inventory } from './screens/inventory/Inventory';
 import { PartnerPrices } from './screens/inventory/PartnerPrices';
+import { circleInvitationFrom, dropCircleInvitationFromUrl } from './lib/operator-circles';
 import { hasActiveCircle } from './lib/partner-prices';
 import { Visibility } from './screens/inventory/Visibility';
 import { IngestChannel } from './screens/inventory/IngestChannel';
@@ -513,8 +514,17 @@ export function App() {
    * en `sessionStorage` (`lib/access-request.ts`): sobrevive a una recarga y muere
    * con la pestaña, que es lo que promete la pantalla de un solo uso.
    */
+  /**
+   * `add-trade-circles` 4.4: el enlace de invitación de un círculo (`/?invitacion=<token>`, Socios) abre la solicitud
+   * de acceso con el token, que la función `access-request` canjea al enviar.
+   */
+  const [circleInvitation, setCircleInvitation] = useState<string | null>(() =>
+    typeof window === 'undefined' ? null : circleInvitationFrom(window.location.search),
+  );
   const [requestingAccess, setRequestingAccess] = useState(
-    () => typeof window !== 'undefined' && window.location.hash === '#solicitud-de-registro',
+    () =>
+      typeof window !== 'undefined' &&
+      (window.location.hash === '#solicitud-de-registro' || circleInvitationFrom(window.location.search) !== null),
   );
   const [waitingRequest, setWaitingRequest] = useState<SubmittedAccessRequest | null>(loadWaitingRequest);
 
@@ -662,7 +672,10 @@ export function App() {
     if (requestingAccess) {
       return (
         <AccessRequest
+          circleInvitation={circleInvitation}
           onSubmitted={(request) => {
+            dropCircleInvitationFromUrl();
+            setCircleInvitation(null);
             saveWaitingRequest(request);
             setWaitingRequest(request);
           }}

@@ -6,6 +6,8 @@ import {
   type RequestRow,
   type RequestState,
 } from '../../lib/admin-requests';
+import type { OrgKind, RequestCircleView } from '../../lib/operator-circles';
+import { RequestCircleSection } from './OperatorCircles';
 import { RequestLinkSection, type LinkView } from './RequestLinkSection';
 import styles from './RequestDetailPanel.module.css';
 
@@ -32,6 +34,12 @@ interface Props {
    */
   link?: LinkView;
   onGenerateLink?: () => void;
+  /**
+   * `add-trade-circles` 4.4: tipo de empresa e invitación de círculo de la solicitud. Opcional por la misma razón
+   * que el enlace: la sección (`RequestCircleSection`, del Coder) solo se pinta si llega `onChangeKind`.
+   */
+  circle?: RequestCircleView | null;
+  onChangeKind?: (kind: OrgKind) => void;
 }
 
 /**
@@ -78,6 +86,8 @@ export function RequestDetailPanel({
   onClose,
   link,
   onGenerateLink,
+  circle,
+  onChangeKind,
 }: Props) {
   const canConfirmReject = isValidRejectionReason(rejectReason);
 
@@ -151,6 +161,10 @@ export function RequestDetailPanel({
 
         {row.state === 'INVITED_APPROVED' && link !== undefined && onGenerateLink !== undefined && (
           <RequestLinkSection link={link} busy={actionBusy} onGenerate={onGenerateLink} />
+        )}
+
+        {onChangeKind !== undefined && (
+          <RequestCircleSection view={circle ?? null} busy={actionBusy} onChangeKind={onChangeKind} />
         )}
 
         <div className={styles.section}>

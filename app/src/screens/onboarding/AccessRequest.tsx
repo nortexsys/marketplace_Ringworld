@@ -11,7 +11,9 @@ import {
   submitAccessRequest,
 } from '../../lib/access-request';
 import type { AccessRequestField, AccessRequestForm, SubmittedAccessRequest } from '../../lib/access-request';
+import { type OrgKind } from '../../lib/operator-circles';
 import styles from './AccessRequest.module.css';
+import { OrgKindField } from './OrgKindField';
 
 /**
  * REG-00 — FSR · Formulario de Solicitud de Registro (Ruta 00.2).
@@ -40,11 +42,19 @@ import styles from './AccessRequest.module.css';
 export function AccessRequest({
   onSubmitted,
   onHaveInvitation,
+  circleInvitation = null,
 }: {
   onSubmitted: (request: SubmittedAccessRequest) => void;
   onHaveInvitation: () => void;
+  /**
+   * `add-trade-circles` 4.4: el token del enlace de invitación de un círculo (`?invitacion=`), que el montaje lee de
+   * la URL. Opcional: sin él la solicitud es la de siempre.
+   */
+  circleInvitation?: string | null;
 }) {
   const [form, setForm] = useState<AccessRequestForm>(EMPTY_ACCESS_REQUEST);
+  /** `add-trade-circles` 4.4: el tipo declarado (design §4); el operador lo confirma al revisar. */
+  const [orgKind, setOrgKind] = useState<OrgKind>('DISTRIBUIDOR');
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<AccessRequestField, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -78,7 +88,7 @@ export function AccessRequest({
     // Un reintento borra el alert anterior.
     setSubmitError(null);
     try {
-      const result = await submitAccessRequest(form);
+      const result = await submitAccessRequest(form, { orgKind, circleInvitation });
       onSubmitted(result);
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'No se pudo enviar la solicitud.');
@@ -179,6 +189,14 @@ export function AccessRequest({
                 </div>
               );
             })}
+
+            {/* add-trade-circles 4.4: tipo de empresa y aviso de invitación (OrgKindField, del Coder). */}
+            <OrgKindField
+              value={orgKind}
+              invited={circleInvitation !== null}
+              disabled={submitting}
+              onChange={setOrgKind}
+            />
 
             {submitError !== null && (
               <p className={styles.alert} role="alert">

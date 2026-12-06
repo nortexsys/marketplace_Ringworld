@@ -521,3 +521,20 @@ propia, y la columna del precio descartado en el historial del correo; banco `22
 y el contrato.
 
 *§8 ampliado el 6-dic-2026 (noche), antes de lanzar la corrida de `INV-08`.*
+
+**Adenda del 6-dic-2026 (noche) — trigésima cuarta tarea (`OPER-CIRCULOS`, tipo de empresa, permiso de mercado y
+cobro de círculos).** Orden del PO del 6-dic («construye 4.3 y 4.4»), tarea 4.4 de `add-trade-circles`. **Elegida antes
+de construir.** Lo que mide el arnés son **cuatro piezas presentacionales con sus CSS** que el montaje inserta en
+pantallas existentes: `OrgKindField` (REG-00) y `RequestCircleSection`, `MarketAccessSection` y `CircleBillingSection`
+(ADMIN-01 y ADMIN-02). **No hay HTML aprobado de v1** para ellas: el contrato de aspecto son los HTML aprobados del MVP
+de las tres pantallas que las acogen (decisión de Claude Code, pendiente del PO).
+
+**Precondición a mano, fuera de la tarea:** la capa de datos (`lib/operator-circles.ts`), el tipo y el token en
+`lib/access-request.ts` y en la función `access-request` (canjea `attach_circle_invitation` y borra la solicitud si el
+enlace no vale), y los montajes (`AccessRequest.tsx`, `App.tsx`, `RequestDetailPanel.tsx`, `AdminRequests.tsx`,
+`BillingDetailPanel.tsx`, `AdminBilling.tsx`). La base ya lo tenía (`0084`, `0087`): sin migración.
+
+**Lo que NO es: un punto limpio de las cifras 7 y 8.** Comparte sesión con la capa de datos, los montajes, `INV-08` y
+el contrato.
+
+*§8 ampliado el 6-dic-2026 (noche), antes de lanzar la corrida de `OPER-CIRCULOS`.*

@@ -20,6 +20,14 @@ import {
   type BillingStatusEvent,
 } from '../../lib/admin-billing';
 import type { OperatorProfile } from '../../lib/session';
+import {
+  confirmCirclePayment,
+  fetchOrgCircles,
+  OPERATOR_CIRCLES_TEXTS,
+  type OrgCirclesView,
+  setOrgMarketAccess,
+} from '../../lib/operator-circles';
+import { supabase } from '../../lib/supabase';
 import { BillingDetailPanel } from './BillingDetailPanel';
 import { BillingTable } from './BillingTable';
 import { PaymentModal } from './PaymentModal';
@@ -86,6 +94,13 @@ export function AdminBilling({ operator }: Props) {
   const [paymentNote, setPaymentNote] = useState('');
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [paymentBusy, setPaymentBusy] = useState(false);
+  /** `add-trade-circles` 4.4: permiso de mercado y cobro de círculos de la organización abierta. */
+  const [orgCircles, setOrgCircles] = useState<OrgCirclesView | null>(null);
+  const [circlesBusy, setCirclesBusy] = useState(false);
+  const [circlesError, setCirclesError] = useState<string | null>(null);
+  const [circlesDone, setCirclesDone] = useState<string | null>(null);
+  /** De qué sección es el último aviso: cada una pinta solo el suyo. */
+  const [circlesScope, setCirclesScope] = useState<'market' | 'billing'>('market');
 
   // Descarta respuestas de una selección que ya no es la actual.
   const requestRef = useRef(0);
@@ -104,6 +119,8 @@ export function AdminBilling({ operator }: Props) {
     };
   }, []);
 
+  const selectedIdRef = useRef<string | null>(null);
+  selectedIdRef.current = selectedId;
   const selectedRow = selectedId === null ? null : (rows.find((row) => row.orgId === selectedId) ?? null);
 
   const reloadDetail = async (orgId: string) => {
@@ -136,6 +153,16 @@ export function AdminBilling({ operator }: Props) {
     setContactEmail(null);
     setActionError(null);
     setDetailLoading(true);
+    setOrgCircles(null);
+    setCirclesError(null);
+    setCirclesDone(null);
+    fetchOrgCircles(supabase, row.orgId)
+      .then((v) => {
+        if (requestRef.current === seq) setOrgCircles(v);
+      })
+      .catch((error: unknown) => {
+        if (requestRef.current === seq) setCirclesError(errorMessage(error));
+      });
 
     Promise.all([
       fetchBillingPayments(row.orgId),
@@ -154,6 +181,31 @@ export function AdminBilling({ operator }: Props) {
         setActionError(errorMessage(error));
         setDetailLoading(false);
       });
+  };
+
+  /** Escribe, recarga la vista de círculos de la organización y deja el aviso. */
+  const circlesAction = async (
+    scope: 'market' | 'billing',
+    orgId: string,
+    action: () => Promise<void>,
+    done: string,
+  ) => {
+    setCirclesScope(scope);
+    setCirclesBusy(true);
+    setCirclesError(null);
+    setCirclesDone(null);
+    try {
+      await action();
+      const v = await fetchOrgCircles(supabase, orgId);
+      if (selectedIdRef.current === orgId) {
+        setOrgCircles(v);
+        setCirclesDone(done);
+      }
+    } catch (error) {
+      if (selectedIdRef.current === orgId) setCirclesError(errorMessage(error));
+    } finally {
+      setCirclesBusy(false);
+    }
   };
 
   const handleCloseDetail = () => {
@@ -320,6 +372,34 @@ export function AdminBilling({ operator }: Props) {
           onMarkPaid={() => openPaymentModal(selectedRow)}
           onSuspend={handleSuspend}
           onReactivate={() => openPaymentModal(selectedRow)}
+          {...(orgCircles !== null
+            ? {
+                circles: {
+                  view: orgCircles,
+                  busy: circlesBusy,
+                  scope: circlesScope,
+                  error: circlesError,
+                  done: circlesDone,
+                  today: todayIso(new Date()),
+                  onSetAccess: (access: boolean, note: string) =>
+                    void circlesAction(
+                      'market',
+                      selectedRow.orgId,
+                      () => setOrgMarketAccess(supabase, selectedRow.orgId, access, note),
+                      OPERATOR_CIRCLES_TEXTS.marketDone(access),
+                    ),
+                  onConfirm: (circleId: string, date: string, note: string) =>
+                    void circlesAction(
+                      'billing',
+                      selectedRow.orgId,
+                      () => confirmCirclePayment(supabase, { circleId, orgId: selectedRow.orgId, date, note }),
+                      OPERATOR_CIRCLES_TEXTS.paymentDone(
+                        orgCircles.circles.find((c) => c.circleId === circleId)?.circleName ?? '',
+                      ),
+                    ),
+                },
+              }
+            : {})}
         />
       ) : null}
 

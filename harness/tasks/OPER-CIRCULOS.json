@@ -1,0 +1,76 @@
+{
+  "task_id": "OPER-CIRCULOS",
+  "screen": "REG-00 + ADMIN-01 + ADMIN-02 · Tipo de empresa, invitación de círculo, permiso de mercado y cobro de círculos (piezas nuevas de v1)",
+  "goal": "Escribir cuatro piezas que el montaje ya inserta en pantallas existentes: (1) `OrgKindField`, el grupo «Tipo de empresa» del formulario de solicitud de acceso (REG-00), con dos radios y el aviso de invitación de círculo; (2) `RequestCircleSection`, la sección «Tipo de empresa y círculo» del panel de detalle de una solicitud (ADMIN-01), con el selector del tipo mientras está en revisión, la invitación y la nota de mercado; (3) `MarketAccessSection`, la sección «Permiso de mercado» del panel de detalle de una organización (ADMIN-02), con su estado, una nota, el botón de conceder o retirar y el historial; (4) `CircleBillingSection`, la sección «Círculos y su cobro» del mismo panel, con la tabla de círculos de la empresa y el formulario en línea para registrar un pago.",
+  "_nota_formato": "Formato congelado el dia 4 con las desviaciones de los dias 5 y 6 (component_api, literales verbatim, estado accesible) y la restriccion de scroll en `constraints` (F-198). Las `_nota_*` de `component_api` llegan al Coder (F-263).",
+  "_nota_umbral": "UMBRAL-FABRICA-V1.md §8, adenda del 6-dic-2026, noche (OPER-CIRCULOS): elegida antes de construir, tarea 4.4 de `add-trade-circles` por orden del PO del 6-dic («construye 4.3 y 4.4»). La capa de datos (`lib/operator-circles.ts`), el cambio de `lib/access-request.ts` y de la función `access-request`, y el montaje (`AccessRequest.tsx`, `App.tsx`, `RequestDetailPanel.tsx`, `AdminRequests.tsx`, `BillingDetailPanel.tsx`, `AdminBilling.tsx`) son precondición escrita a mano por Claude Code. Comparte sesión con todo eso, con INV-08 y con el contrato: sus cifras 7 y 8 no son limpias.",
+  "_nota_spec": "Requirements `market-access` (el tipo lo declara el formulario y lo confirma el operador; `OTRA` nace sin mercado; el operador concede o retira con registro), `circle-subscription` (el operador registra el pago de una empresa en un círculo; un año desde la fecha; suspendida por impago) y `third-party-invitation` (el enlace de un círculo lleva a la solicitud de acceso) de `trade-circles`. Diseño: `openspec/changes/add-trade-circles/design.md` §3.4 y §4.",
+  "_nota_wiring": "PRECONDICIÓN escrita a mano por Claude Code, fuera de esta tarea: `AccessRequest.tsx` (estado del tipo, lo envía), `App.tsx` (lee `?invitacion=` y lo pasa), `RequestDetailPanel.tsx` + `AdminRequests.tsx` (cargan la vista de la solicitud y cambian el tipo), `BillingDetailPanel.tsx` + `AdminBilling.tsx` (cargan la vista de la organización, conceden o retiran el permiso y registran pagos; cada sección recibe solo SU error y SU aviso). Esta tarea sustituye ENTEROS `OrgKindField.tsx`, `OrgKindField.module.css`, `OperatorCircles.tsx` y `OperatorCircles.module.css`, conservando TAL CUAL las interfaces exportadas `OrgKindFieldProps`, `RequestCircleSectionProps`, `MarketAccessSectionProps` y `CircleBillingSectionProps` y los nombres de las funciones exportadas de los marcadores.",
+  "inputs": {
+    "spec": "openspec/changes/add-trade-circles/specs/trade-circles/spec.md",
+    "tokens": "app/src/styles/tokens.css",
+    "design_system": [
+      "§1.1",
+      "§1.4",
+      "§1.5",
+      "§6.4"
+    ],
+    "style_reference": "app/src/screens/admin/RequestDetailPanel.module.css",
+    "_nota_style_reference": "Las tres secciones del operador viven DENTRO de los paneles laterales de ADMIN-01 y ADMIN-02: copian su ritmo (`RequestDetailPanel.module.css`: `.section`, `.sectionLabel` en mayúsculas pequeñas, `.historyList`; `BillingDetailPanel.module.css`: `.sectionTitle`, `.history`, `.hint`, `.stateBadge`, botones `.primary`/`.secondary`). `OrgKindField` vive en el formulario de REG-00 y copia sus campos (`app/src/screens/onboarding/AccessRequest.module.css`).",
+    "data_layer": [
+      "app/src/lib/operator-circles.ts"
+    ],
+    "_nota_data_layer": "ENTREGADA, no solo declarada. El Coder importa de `../../lib/operator-circles`: `OPERATOR_CIRCLES_TEXTS`, `ORG_KIND_OPTIONS` y los tipos `OrgKind`, `RequestCircleView`, `OrgCirclesView`, `CircleBillingRow` y `MarketAccessEvent`. NO llama a `fetchRequestCircle`, `setRequestOrgKind`, `fetchOrgCircles`, `setOrgMarketAccess`, `confirmCirclePayment`, `validateCirclePayment` ni a nada que lea o escriba en red (lo hace el montaje). NO reimplementa nada: ni el estado de un círculo, ni su tono, ni la fecha de pagado, ni si se puede cobrar, ni los textos.",
+    "approved_html": [
+      "openspec/design-gui/specs y html aprobados/REG-00 · FSR v1.0.html",
+      "openspec/design-gui/specs y html aprobados/ADMIN-01 · ADMIN v1.0.html",
+      "openspec/design-gui/specs y html aprobados/ADMIN-02 · ADMIN v1.0.html"
+    ],
+    "_nota_approved_html": "NO HAY HTML APROBADO de v1 para estas piezas (`openspec/design-gui/ringworld-v1/` no las dibuja): decisión de Claude Code del 6-dic, pendiente del PO. La referencia visual son los HTML aprobados del MVP de las tres pantallas que las acogen: el grupo de radios sigue los campos del formulario de REG-00, y las secciones siguen las secciones del panel lateral de ADMIN-01 y ADMIN-02 (rótulo de sección, lista de historial, badge de estado, botones del pie). No se inventa layout nuevo: una sección más del panel, con el mismo aspecto que las que ya tiene."
+  },
+  "outputs": [
+    "app/src/screens/onboarding/OrgKindField.tsx",
+    "app/src/screens/onboarding/OrgKindField.module.css",
+    "app/src/screens/admin/OperatorCircles.tsx",
+    "app/src/screens/admin/OperatorCircles.module.css"
+  ],
+  "component_api": {
+    "_nota_literales": "REGLA DEL DÍA 6 (F-048): TODO LITERAL QUE EL USUARIO VE sale de `OPERATOR_CIRCLES_TEXTS`, de `ORG_KIND_OPTIONS` o de los campos de las vistas que llegan por props, y se pinta TAL CUAL. No se escribe ni un texto a mano: ni rótulos, ni nombres accesibles, ni avisos.",
+    "_nota_accesibilidad": "Todos los botones son `<button type=\"button\">`. Todo `<svg>` lleva `aria-hidden=\"true\"`. Los radios son `<input type=\"radio\">` dentro de su `<label>`. Cada campo de texto, fecha o select tiene su nombre accesible por `aria-label` con el texto indicado. Los avisos de error van en `role=\"alert\"` y los de hecho en `role=\"status\"`.",
+    "_nota_css_modules": "LAS CLASES DE UN MODULO CSS SON `string | undefined`, NUNCA `string` A SECAS (F-143): con `noUncheckedIndexedAccess`, un diccionario con valores `styles.x` es `Record<..., string | undefined>` y el `?? ''` va en el UNICO sitio donde se consume.",
+    "_nota_ocupado": "Con `busy` (o `disabled` en `OrgKindField`) a `true`, TODOS los controles de acción están `disabled`: el select del tipo, el botón del permiso, los botones «Confirmar pago», «Registrar pago». «Cancelar» del formulario de pago NUNCA se deshabilita. En `OrgKindField` el `disabled` va en el `<fieldset>`, que deshabilita los radios.",
+    "_nota_testids": "Los `data-testid` de esta API son contrato: se ponen EXACTOS y en el elemento indicado.",
+    "app/src/screens/onboarding/OrgKindField.tsx": "export function OrgKindField(props: OrgKindFieldProps). Raíz: `<fieldset data-testid=\"org-kind-field\" disabled={disabled}>` con `<legend>{T.kindLegend}</legend>`. Por cada opción de `ORG_KIND_OPTIONS`, en ese orden: `<label data-testid=\"org-kind-option\" data-kind={o.value}>` que contiene `<input type=\"radio\" name=\"org_kind\" value={o.value} checked={value === o.value} onChange={() => onChange(o.value)}>`, el `o.label` y debajo el `o.help` en un `<span>`. Después `<p>{T.kindHelp}</p>`. Si `invited`: `<p role=\"status\" data-testid=\"org-kind-invited\">{T.invitedNotice}</p>`; si no, nada. Sin estado propio.",
+    "app/src/screens/onboarding/OrgKindField.module.css": "Mismo aspecto que los campos de `AccessRequest.module.css`: leyenda como sus rótulos, cada opción una tarjeta seleccionable con borde `var(--bw-border)` que pasa a `var(--bw-accent)` (o el token de acento del sistema) cuando su radio está marcado (`:has(input:checked)`), ayuda en texto secundario y pequeño. El aviso de invitación como un aviso informativo con tokens. Sin `height` ni `overflow`.",
+    "app/src/screens/admin/OperatorCircles.tsx": "Tres funciones exportadas, sin estado salvo el del formulario de pago. `RequestCircleSection(props)`: si `view` es `null` devuelve `null`. Si no, `<section data-testid=\"request-circle\" aria-label={T.requestSectionTitle}>` con un rótulo `{T.requestSectionTitle}`; `<p data-testid=\"request-circle-invitation\">{view.invitation}</p>`; si `view.kindEditable`: `<select data-testid=\"request-kind-select\" aria-label={T.requestKindLabel} value={view.kind} disabled={busy} onChange={(e) => onChangeKind(e.target.value as OrgKind)}>` con una `<option value={o.value}>{o.label}</option>` por opción de `ORG_KIND_OPTIONS`; si no: `<p data-testid=\"request-kind\">` con el `label` de la opción de `ORG_KIND_OPTIONS` cuyo `value` es `view.kind`, y `<p>{T.requestKindLocked}</p>`; al final `<p data-testid=\"request-market-note\">{view.marketNote}</p>`. — `MarketAccessSection(props)`: `<section data-testid=\"market-access\">` con `<h3>{T.marketTitle}</h3>`; una línea con `{view.kindLabel}` y un badge `<span data-testid=\"market-state\" data-access={view.marketAccess ? 'true' : 'false'}>{view.marketLabel}</span>`; `<input type=\"text\" data-testid=\"market-note\" aria-label={T.marketNoteLabel} placeholder={T.marketNotePlaceholder}>` controlado por estado local; `<button type=\"button\" data-testid=\"market-toggle\" disabled={busy} onClick={() => onSetAccess(!view.marketAccess, nota)}>` con el texto `view.marketAccess ? T.marketRevoke : T.marketGrant`, y al pulsarlo la nota local se vacía; `<h4>{T.marketHistoryTitle}</h4>`; si `view.marketEvents` está vacío `<p data-testid=\"market-history-empty\">{T.marketHistoryEmpty}</p>`, si no `<ul aria-label={T.marketHistoryTitle}>` con un `<li data-testid=\"market-event\" key={e.id}>{e.text}</li>` por evento, en el orden recibido; si `error !== null` `<p role=\"alert\" data-testid=\"market-error\">{error}</p>`; si `done !== null` `<p role=\"status\" data-testid=\"market-done\">{done}</p>`. — `CircleBillingSection(props)`: `<section data-testid=\"circle-billing\">` con `<h3>{T.circlesTitle}</h3>`; si `view.circles` está vacío `<p data-testid=\"circle-billing-empty\">{T.circlesEmpty}</p>`; si no, una `<table>` con cabeceras `T.colCircle`, `T.colState`, `T.colPaidUntil` y `T.colActions` (esta última solo para lectores: clase de ocultación visual), y por cada círculo, en el orden recibido, `<tr data-testid=\"circle-billing-row\" data-circle-id={c.circleId}>` con: el `c.circleName`; `<span data-testid=\"circle-state\" data-tone={c.tone}>{c.stateLabel}</span>`; el `c.paidUntil`; y, SOLO si `c.canConfirm`, `<button type=\"button\" data-testid=\"circle-confirm\" aria-label={T.confirmPaymentLabel(c.circleName)} disabled={busy}>{T.confirmPayment}</button>`. Pulsarlo abre, justo debajo de esa fila, `<tr data-testid=\"circle-payment-form\" data-circle-id={c.circleId}>` (uno solo abierto a la vez) con `<input type=\"date\" aria-label={T.paymentDateLabel} max={today}>` que empieza en `today`, `<input type=\"text\" aria-label={T.paymentNoteLabel}>` que empieza vacío, `<button type=\"button\" data-testid=\"circle-payment-submit\" disabled={busy}>{T.paymentSubmit}</button>` que llama `onConfirm(c.circleId, fecha, nota)` y cierra el formulario, y `<button type=\"button\" data-testid=\"circle-payment-cancel\">{T.paymentCancel}</button>` que lo cierra sin llamar a nada. El componente NO valida la fecha ni la nota (lo hace el montaje y el error vuelve por `error`). Si `error !== null` `<p role=\"alert\" data-testid=\"circle-billing-error\">{error}</p>`; si `done !== null` `<p role=\"status\" data-testid=\"circle-billing-done\">{done}</p>`.",
+    "app/src/screens/admin/OperatorCircles.module.css": "Las secciones copian `RequestDetailPanel.module.css` y `BillingDetailPanel.module.css` (márgenes, rótulo de sección, listas, badges y botones), traducidos a `var(--bw-...)`. El badge de `circle-state` por tono: `ok` con los tokens de éxito, `warn` con los de aviso, `neutral` con los neutros; el de `market-state` con éxito si `data-access=\"true\"` y neutro si no. La tabla, compacta, con `overflow-x: auto` en su contenedor si hace falta. Sin `height`, `max-height` ni `overflow-y`."
+  },
+  "acceptance": {
+    "unit": [
+      "app/src/screens/onboarding/OrgKindField.test.tsx",
+      "app/src/screens/admin/OperatorCircles.test.tsx"
+    ],
+    "e2e": [
+      "app/e2e/operator-circles.spec.ts"
+    ],
+    "e2e_fuera_de_contrato": [],
+    "_nota": "Contrato escrito por Sonnet 5.5 (CLAUDE.md §3) ANTES de la corrida, en ROJO contra los marcadores de `OrgKindField.tsx` y `OperatorCircles.tsx`. El Coder no lo ve. Las pruebas de `AccessRequest`, `RequestDetailPanel`, `AdminRequests`, `BillingDetailPanel` y `AdminBilling` siguen siendo de esas pantallas y corren en la suite completa."
+  },
+  "out_of_scope": [
+    "Leer el token de la URL, enviar la solicitud o canjear la invitación: lo hacen `App.tsx`, `lib/access-request.ts` y la función `access-request`.",
+    "Cargar la vista de la solicitud o de la organización, cambiar el tipo, conceder o retirar el permiso y registrar un pago: lo hacen `lib/operator-circles.ts` y los montajes de ADMIN-01 y ADMIN-02.",
+    "Validar la fecha o la nota del pago: `validateCirclePayment`, en el montaje.",
+    "El panel de socios (SOC-01) y la invitación desde él: son de otras tareas."
+  ],
+  "constraints": [
+    "SCROLL: los paneles laterales (fuera de esta tarea) ya hacen el scroll. Ningún componente declara `height`, `max-height` ni `overflow-y` en su raíz.",
+    "Ni un color literal: todo `var(--bw-...)`. Ningún hex, ningún rgb() ni rgba().",
+    "Sin dependencias nuevas: solo lo que ya está en app/package.json. Los iconos, si hay, son `<svg>` en línea escritos a mano.",
+    "Sin `dangerouslySetInnerHTML` y sin el tipo `any`.",
+    "Sin `window.prompt`, `window.alert` ni `window.confirm`, y sin `console.*`.",
+    "Ni red, ni `localStorage`, ni `useEffect`. `OrgKindField` y `RequestCircleSection` no tienen estado propio; `MarketAccessSection` solo la nota; `CircleBillingSection` solo el formulario de pago abierto, su fecha y su nota.",
+    "No tocar nada fuera de los cuatro ficheros de `outputs`: ni los montajes, ni `App.tsx`, ni nada de `app/src/lib/` ni de `supabase/`.",
+    "No reimplementar nada de `app/src/lib/operator-circles.ts` (ver `_nota_data_layer`).",
+    "La marca en el texto es `Bearingworld.io`, nunca `Rinworld` ni `Ringworld` (CLAUDE.md §1.2)."
+  ]
+}

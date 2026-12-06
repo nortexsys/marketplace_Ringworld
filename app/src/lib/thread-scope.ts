@@ -168,6 +168,15 @@ export function withCurrent(view: ThreadScopeView, key: string): ThreadScopeView
   };
 }
 
+/**
+ * Un hilo en solo lectura no ofrece acciones en sus tablas de negociación (`circle-thread-access#4`: las consultas y
+ * ofertas pendientes se muestran sin cambiar de estado). Las filas siguen ahí; solo se quitan sus botones. La base
+ * las rechazaría de todos modos (`0086`, decisión 2).
+ */
+export function withoutActions<R extends { actions: readonly unknown[] }>(rows: R[]): R[] {
+  return rows.map((r) => (r.actions.length === 0 ? r : { ...r, actions: [] }));
+}
+
 // -----------------------------------------------------------------------------
 // Consultas
 // -----------------------------------------------------------------------------

@@ -48,7 +48,13 @@ import { MessagesTimeline } from './MessagesTimeline';
 import { ThreadSearch } from './ThreadSearch';
 import { ThreadScopeBar } from './ThreadScope';
 import { supabase } from '../../lib/supabase';
-import { loadThreadScope, withCurrent, type ScopeOption, type ThreadScopeView } from '../../lib/thread-scope';
+import {
+  loadThreadScope,
+  withCurrent,
+  withoutActions,
+  type ScopeOption,
+  type ThreadScopeView,
+} from '../../lib/thread-scope';
 import styles from './Thread.module.css';
 
 /** Las tres pestañas del hilo de una empresa, de izquierda a derecha (spec `thread-role-tabs`). */
@@ -361,7 +367,12 @@ export function Thread({
   const nowDate = now ?? new Date();
 
   const references = useMemo(() => threadReferences(items), [items]);
-  const tables = negotiationRows(items, { viewerOrgId: profile.orgId, now: nowDate });
+  const allTables = negotiationRows(items, { viewerOrgId: profile.orgId, now: nowDate });
+  // Solo lectura (circle-thread-access#4): las filas se ven, sus acciones no. `scopeView` y no `shownScope`: el aviso
+  // es del hilo abierto, no de un ámbito sin hilo elegido en el selector.
+  const tables = scopeView?.readOnlyNotice
+    ? { ...allTables, cliente: withoutActions(allTables.cliente), proveedor: withoutActions(allTables.proveedor) }
+    : allTables;
   const timeline = useMemo(() => messageTimeline(items, refFilter), [items, refFilter]);
 
   const handleSend = useCallback(

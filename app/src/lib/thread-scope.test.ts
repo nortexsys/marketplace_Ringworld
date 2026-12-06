@@ -11,6 +11,7 @@ import {
   scopeTag,
   sortScopeOptions,
   withCurrent,
+  withoutActions,
 } from './thread-scope';
 
 /**
@@ -264,5 +265,20 @@ describe('thread-scope · filtro de la lista (MSG-01-C)', () => {
     expect(llamadas).toEqual([['thread_write_states', { p_ids: ['h1', 'h2'] }]]);
     expect([...m.entries()]).toEqual([['h1', 'SALIDA']]);
     expect((await fetchWriteStates(client, [])).size).toBe(0);
+  });
+});
+
+describe('thread-scope · solo lectura en las tablas de negociación (circle-thread-access#4)', () => {
+  it('quita las acciones de cada fila y deja las filas', () => {
+    const filas = [
+      { id: 'a', actions: ['aceptar', 'rechazar'] },
+      { id: 'b', actions: [] as string[] },
+    ];
+    const sin = withoutActions(filas);
+    expect(sin.map((f) => [f.id, f.actions.length])).toEqual([
+      ['a', 0],
+      ['b', 0],
+    ]);
+    expect(filas[0]!.actions).toHaveLength(2);
   });
 });

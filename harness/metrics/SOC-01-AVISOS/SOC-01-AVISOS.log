@@ -1,0 +1,25 @@
+
+==============================================================================
+· corrida arrancada 2026-12-06 12:49:20 · harness/tasks/SOC-01-AVISOS.json --plazo 2700
+==============================================================================
+Log de esta corrida: harness\metrics\SOC-01-AVISOS\SOC-01-AVISOS.log (F-115). Lo escribe ella, no quien la lanza.
+Plazo de pared: 2700s por paso del grafo (F-122).
+[intento 1] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/partners/PartnersBoard.module.css', 'app/src/screens/partners/PartnersBoard.tsx']
+  tokens in/out: 37108/13973   cache: 0.0% hit
+  coste real: $0.027900   en frio: $0.027900
+  C1: verde
+  C2: verde
+  C3: verde
+  C4: verde
+  · intento 1 ya en disco: harness\metrics\SOC-01-AVISOS\attempt_1.json (F-122)
+  CSV: 2026-12-06,SOC-01-AVISOS,SOC-01 · Socios,deepseek-flash,37108,13973,0.027900,1,0.7,app/src/screens/partners/PartnersBoard.module.css;app/src/screens/partners/PartnersBoard.tsx,0.00,no,-,-,si,apagado,PASA 4/4 (verde: C1;C2;C3;C4 / rojo: -). C5 lo da el PO
+
+Artefactos de esta corrida:
+  harness\metrics\SOC-01-AVISOS\attempt_1.json
+  ⚠ Junto con las filas del CSV son la UNICA evidencia de lo que paso. Comitealos ANTES de descartar el working tree (F-115).
+
+  (Con `--corrida NOMBRE` cada corrida escribe en su propia subcarpeta y deja de pisar a la de al lado.)
+
+VEREDICTO: VERDE en 1 intento(s)
+Quedan C5 (¿lo mantendrias?) y la revision del PO: no los da el grafo.

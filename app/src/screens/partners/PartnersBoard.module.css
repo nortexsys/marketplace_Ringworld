@@ -1,217 +1,211 @@
-/* SOC-01 · Socios. Todo color sale de los tokens del sistema: ni un hex aquí. */
+/* SOC-01 · Socios. Superficies en --bw-warm-cream; --bw-cold-white no se usa aquí.
+   Ningún color literal: todo sale del vocabulario de tokens (design-system §1). */
 
 .eyebrow {
-  margin: 0 0 8px;
   font-family: var(--bw-font-title);
   font-weight: 600;
   font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 1.5px;
+  letter-spacing: var(--bw-ls-eyebrow);
   color: var(--bw-brass);
+  margin: 0 0 8px;
 }
 
 .title {
-  margin: 0 0 4px;
   font-family: var(--bw-font-title);
   font-weight: 700;
-  font-size: 24px;
-  line-height: 1.2;
-  letter-spacing: 0.3px;
+  font-size: var(--bw-size-title);
   color: var(--bw-deep-steel);
+  letter-spacing: var(--bw-ls-title);
+  line-height: 1.2;
+  margin: 0 0 4px;
 }
 
 .intro {
-  margin: 0 0 22px;
-  max-width: 640px;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--bw-size-subtitle);
   color: var(--bw-text-secondary);
+  line-height: 1.5;
+  max-width: 640px;
+  margin: 0 0 22px;
 }
 
-/* Aviso de clave: el `.notice` del HTML aprobado. */
+/* Avisos de clave: el .notice del HTML aprobado. */
 .notice {
-  margin-bottom: 14px;
-  padding: 10px 14px;
   border-left: 3px solid var(--bw-brass);
-  border-radius: 0 4px 4px 0;
-  background: var(--bw-tag-bg);
-  font-size: 13px;
+  background: var(--bw-icon-tint-brass);
+  padding: 10px 14px;
+  font-size: var(--bw-size-input);
+  line-height: 1.5;
   color: var(--bw-ink-steel);
+  border-radius: 0 4px 4px 0;
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
 }
 
+/* Barra de acciones de ADMIN. */
 .toolbar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
 }
 
-/* ── Botones del sistema ──────────────────────────────────────────────── */
-
-.btnPri {
+.btnPrimary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 7px 14px;
   background: var(--bw-calibration-blue);
+  color: var(--bw-warm-cream);
   border: none;
   border-radius: var(--bw-radius);
   font-family: var(--bw-font-body);
-  font-size: 13px;
+  font-size: var(--bw-size-input);
   font-weight: 600;
-  color: var(--bw-warm-cream);
-  cursor: pointer;
   white-space: nowrap;
+  cursor: pointer;
 }
 
-.btnPri:hover:not(:disabled) {
-  opacity: 0.9;
+.btnPrimary:hover:not(:disabled) {
+  background: var(--bw-primary-dark);
 }
 
-.btnPri:disabled {
-  background: var(--bw-line-steel-strong);
-  color: var(--bw-input-placeholder);
+.btnPrimary:disabled {
+  background: var(--bw-chip-active-border);
   cursor: not-allowed;
 }
 
-.btnSec {
+.btnSecondary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 7px 12px;
   background: var(--bw-warm-cream);
   border: 1px solid var(--bw-line-steel-strong);
   border-radius: var(--bw-radius);
-  font-family: var(--bw-font-body);
-  font-size: 13px;
-  font-weight: 500;
   color: var(--bw-ink-steel);
-  cursor: pointer;
+  font-family: var(--bw-font-body);
+  font-size: var(--bw-size-input);
+  font-weight: 500;
   white-space: nowrap;
+  cursor: pointer;
 }
 
-.btnSec:hover:not(:disabled) {
+.btnSecondary:hover:not(:disabled) {
   border-color: var(--bw-hover-border);
   color: var(--bw-deep-steel);
 }
 
-.btnSec:disabled {
-  border-color: var(--bw-line-steel);
-  color: var(--bw-hint-steel);
+.btnSecondary:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
-.btnDng {
+.btnDanger {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 7px 12px;
   background: var(--bw-warm-cream);
   border: 1px solid var(--bw-badge-danger-border);
   border-radius: var(--bw-radius);
-  font-family: var(--bw-font-body);
-  font-size: 13px;
-  font-weight: 500;
   color: var(--bw-sensitive-text);
-  cursor: pointer;
+  font-family: var(--bw-font-body);
+  font-size: var(--bw-size-input);
+  font-weight: 500;
   white-space: nowrap;
+  cursor: pointer;
 }
 
-.btnDng:hover:not(:disabled) {
+.btnDanger:hover:not(:disabled) {
   background: var(--bw-tint-danger);
 }
 
-.btnDng:disabled {
-  border-color: var(--bw-line-steel);
-  color: var(--bw-hint-steel);
+.btnDanger:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
-/* ── Títulos de sección ───────────────────────────────────────────────── */
-
-.sectionTitle {
-  margin: 24px 0 10px;
-  font-family: var(--bw-font-title);
-  font-weight: 700;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--bw-text-secondary);
+.btnSmall {
+  padding: 4px 9px;
+  font-size: var(--bw-size-label);
 }
 
-/* ── Tarjeta de lo pendiente (`.inv-card`) ────────────────────────────── */
-
-.invCard {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
-  padding: 14px 18px;
-  background: var(--bw-warm-cream);
-  border: 1px solid var(--bw-line-steel);
-  border-radius: 8px;
-}
-
-.invText {
-  /* Base de 220 px, pero puede encoger: a 375 px la tarjeta mide menos y el texto se salía. */
-  flex: 1 1 220px;
-  min-width: 0;
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--bw-ink-steel);
-  text-align: left;
-}
-
-/* A 375 px el botón largo de entregar la clave salía de la tarjeta: puede partirse. */
-.invCard > button {
+/* El botón de entregar la clave es largo: puede partirse en varias líneas. */
+.deliverButton {
+  flex: 0 1 auto;
   max-width: 100%;
   white-space: normal;
   text-align: left;
 }
 
-.invActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.sectionTitle {
+  font-family: var(--bw-font-title);
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-divider);
+  color: var(--bw-text-secondary);
+  margin: 24px 0 10px;
 }
 
-/* ── Tablas ───────────────────────────────────────────────────────────── */
+/* Tarjetas de «Pendiente de ti». */
+.invCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--bw-warm-cream);
+  border: 1px solid var(--bw-line-steel);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 10px;
+}
 
+.invText {
+  flex: 1 1 220px;
+  min-width: 0;
+  font-size: var(--bw-size-input);
+  color: var(--bw-ink-steel);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.invActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Tabla de votaciones, como la de SentOffersTable. */
 .tableWrap {
-  overflow-x: auto;
   background: var(--bw-warm-cream);
   border: 1px solid var(--bw-line-steel);
   border-radius: 6px;
-}
-
-/* La tabla de empresas vive DENTRO de la tarjeta del círculo: sin caja doble. */
-.tableWrapFlat {
-  background: transparent;
-  border: none;
-  border-top: 1px solid var(--bw-line-steel);
-  border-radius: 0;
+  overflow-x: auto;
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--bw-size-input);
 }
 
 .th {
-  padding: 9px 14px;
   background: var(--bw-surface-mist);
-  border-bottom: 1px solid var(--bw-line-steel);
+  padding: 9px 14px;
+  text-align: left;
   font-family: var(--bw-font-title);
   font-weight: 600;
   font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
-  text-align: left;
+  letter-spacing: var(--bw-ls-divider);
   color: var(--bw-text-secondary);
+  border-bottom: 1px solid var(--bw-line-steel);
   white-space: nowrap;
 }
 
@@ -222,177 +216,212 @@
   vertical-align: middle;
 }
 
-.table tbody tr:hover td {
+.table tbody tr:last-child .td {
+  border-bottom: none;
+}
+
+.row:hover .td {
   background: var(--bw-row-hover-tint);
 }
 
-.mono {
-  font-family: var(--bw-font-mono);
-  font-size: 12px;
-}
-
-.muted {
-  color: var(--bw-input-placeholder);
-}
-
-.note {
-  margin: 8px 0 0;
-  font-family: var(--bw-font-mono);
-  font-size: 10px;
-  line-height: 1.5;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: var(--bw-text-secondary);
-}
-
-/* ── Badges ───────────────────────────────────────────────────────────── */
-
 .badge {
-  display: inline-block;
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-hint);
   padding: 2px 7px;
   border-radius: 2px;
-  font-family: var(--bw-font-mono);
-  font-size: 10px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   white-space: nowrap;
+  display: inline-block;
+}
+
+/* En la cabecera del círculo los badges pueden partirse en varias líneas. */
+.headerBadge {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .badgeOk {
   background: var(--bw-badge-success-bg);
-  border: 1px solid var(--bw-badge-success-border);
   color: var(--bw-success-dark);
+  border: 1px solid var(--bw-badge-success-border);
 }
 
 .badgeWarn {
   background: var(--bw-badge-warning-bg);
-  border: 1px solid var(--bw-badge-warning-border);
   color: var(--bw-warning-dark);
+  border: 1px solid var(--bw-badge-warning-border);
 }
 
 .badgeInfo {
   background: var(--bw-chip-active-bg);
-  border: 1px solid var(--bw-chip-active-border);
   color: var(--bw-calibration-blue);
+  border: 1px solid var(--bw-chip-active-border);
 }
 
 .badgeNeu {
   background: var(--bw-badge-neutral-bg);
-  border: 1px solid var(--bw-badge-neutral-border);
   color: var(--bw-ink-steel-soft);
+  border: 1px solid var(--bw-badge-neutral-border);
 }
 
-/* ── Chips de «Han votado» (`.voto.hecho`) ────────────────────────────── */
-
-.voteList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.vote {
+/* Chip de círculo: mono pequeño, latón. */
+.scope {
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  padding: 2px 7px;
+  border-radius: 2px;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 8px;
-  border: 1px solid var(--bw-badge-success-border);
-  border-radius: 10px;
-  background: var(--bw-badge-success-bg);
-  font-size: 11px;
-  color: var(--bw-success-dark);
 }
 
-/* Las que aún no han votado (`.voto` sin `.hecho` en el aprobado). */
-.votePending {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border: 1px solid var(--bw-line-steel);
-  border-radius: 10px;
-  font-size: 11px;
-  color: var(--bw-text-secondary);
-}
-
-/* El círculo en la tabla de votaciones (`.scope.cir` del aprobado). */
-.scope {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 6px;
-  border: 1px solid var(--bw-brass-border-strong);
-  border-radius: 2px;
+.cir {
   background: var(--bw-icon-tint-brass);
+  color: var(--bw-brass);
+  border: 1px solid var(--bw-brass-border-strong);
+}
+
+/* «Han votado»: chips verdes de quien ya votó, grises de quien falta. */
+.votos {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.voto {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--bw-line-steel);
+  color: var(--bw-text-secondary);
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.hecho {
+  border-color: var(--bw-badge-success-border);
+  color: var(--bw-success-dark);
+  background: var(--bw-badge-success-bg);
+}
+
+.votesNote {
   font-family: var(--bw-font-mono);
   font-size: 10px;
-  color: var(--bw-brass);
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-hint);
+  color: var(--bw-text-secondary);
+  line-height: 1.5;
+  margin: 6px 0 0;
 }
 
-/* ── Tarjeta de círculo (`.circ-card`) ────────────────────────────────── */
+/* Avisos de círculo: informativos y discretos, sin colores de peligro ni de éxito. */
+.circleNotices {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 
+.circleNotice {
+  border-left: 3px solid var(--bw-line-steel-strong);
+  background: var(--bw-surface-mist);
+  padding: 8px 12px;
+  font-size: var(--bw-size-label);
+  line-height: 1.5;
+  color: var(--bw-text-secondary);
+  border-radius: 0 4px 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  font-size: var(--bw-size-input);
+  color: var(--bw-text-secondary);
+  line-height: 1.5;
+  margin: 0 0 10px;
+}
+
+/* Tarjeta de círculo. */
 .circCard {
-  margin-bottom: 16px;
-  overflow: hidden;
   background: var(--bw-warm-cream);
   border: 1px solid var(--bw-line-steel);
   border-radius: 8px;
+  margin-bottom: 16px;
+  overflow: hidden;
 }
 
-/* La variante apagada del círculo disuelto. */
-.circCardOff {
+.circCardDissolved {
   background: var(--bw-surface-mist);
 }
 
-.circHead {
+.circHd {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
   padding: 14px 18px;
   border-bottom: 1px solid var(--bw-divider-mist);
 }
 
-.circHeading {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.circId {
+  min-width: 0;
 }
 
 .circName {
-  margin: 0;
   font-family: var(--bw-font-title);
   font-weight: 700;
   font-size: 15px;
   color: var(--bw-deep-steel);
+  letter-spacing: 0.02em;
+  margin: 0 0 2px;
 }
 
-.circCardOff .circName {
+.circCardDissolved .circName {
   color: var(--bw-text-secondary);
 }
 
 .circMeta {
-  margin: 0;
-  font-size: 12px;
+  font-size: var(--bw-size-label);
   color: var(--bw-text-secondary);
-}
-
-.circBadges {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-/* «Tu suscripción al día hasta …» desbordaba la cabecera a 375 px. */
-.circBadges .badge {
-  white-space: normal;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .circActs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
   margin-left: auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Tabla de empresas dentro de la tarjeta. */
+.membersWrap {
+  overflow-x: auto;
+}
+
+.members {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--bw-size-input);
+}
+
+.members tbody tr:last-child .td {
+  border-bottom: none;
+}
+
+.mono {
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-label);
+}
+
+.muted {
+  color: var(--bw-input-placeholder);
 }

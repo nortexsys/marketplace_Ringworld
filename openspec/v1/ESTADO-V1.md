@@ -12,8 +12,8 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 13 de Ringworld · 6-dic-2026, noche.** La 4.2 (ámbito de los hilos) cerrada del todo salvo la C5 del PO:
-solo lectura sin acciones de negociación, e2e con un círculo ACTIVO y las cuatro comprobaciones del arnés en verde.
+**Día 13 de Ringworld · 6-dic-2026, noche.** La 4.2 (ámbito de los hilos) cerrada y aprobada por el PO (C5): solo
+lectura sin acciones de negociación, e2e con un círculo ACTIVO y las cuatro comprobaciones del arnés en verde.
 Siguiente: 4.3. Historia: `diario/rw-dia-11.md` (la mañana, en `rw-dia-10.md`).
 
 ---
@@ -44,7 +44,7 @@ Siguiente: 4.3. Historia: `diario/rw-dia-11.md` (la mañana, en `rw-dia-10.md`).
 - **`add-trade-circles`** (`openspec/changes/add-trade-circles/tasks.md`):
   - **Base**: `0084`–`0094`. Bancos `15`–`21`. Cada migración lleva sus decisiones de detalle para Fable.
   - **Cliente**: 2.1–2.3 hechas (cifrado de precios, llavero, reparto, rotación, recifrado).
-  - **Pantallas**: 4.1 Socios hecha y aprobada (C5, 6-dic). **4.2 hecha, C5 pendiente**: ámbito y «Solo lectura»
+  - **Pantallas**: 4.1 Socios hecha y aprobada (C5, 6-dic). **4.2 hecha y aprobada (C5, 6-dic)**: ámbito y «Solo lectura»
     en la lista, filtro por ámbito, selector en el hilo (Mercado, círculos compartidos e hilos existentes; un ámbito
     sin hilo nace con el primer mensaje), aviso de solo lectura sin campo de escribir. 4.3–4.4 pendientes.
   - **4.2, cerrada después**: en solo lectura no se ofrecen las acciones de negociación (`f845f86`); e2e de un
@@ -60,18 +60,16 @@ Siguiente: 4.3. Historia: `diario/rw-dia-11.md` (la mañana, en `rw-dia-10.md`).
 
 ## 3 · Qué toca, en este orden
 
-1. **C5 de la 4.2** (PO): se ve en producción con CIRCULO-1 (Ibéricos y Nordwälz al día). Lo que se aprueba es
-   `13151f1` + `fc01238` + `f845f86` y las decisiones de detalle de la tarea 4.2.
-2. **4.3 tarifas en INV-08** y **4.4 registro y panel del operador**: contrato en rojo (Sonnet 5.5) y Coder. La 4.3
+1. **4.3 tarifas en INV-08** y **4.4 registro y panel del operador**: contrato en rojo (Sonnet 5.5) y Coder. La 4.3
    tiene que usar los lotes del cliente (`F-290`).
-3. **Decidir el plazo o el alcance de C2 en el arnés** (`F-297`) antes de la próxima corrida: con 900 s la suite e2e
+2. **Decidir el plazo o el alcance de C2 en el arnés** (`F-297`) antes de la próxima corrida: con 900 s la suite e2e
    completa ya no cabe; hasta decidir, `HARNESS_PLAZO_COMANDO=1800` y `--plazo 2400`. No empujar con una C2 en marcha:
    la CI y el arnés se pisan en la base de e2e.
-4. **Renumerar `add-purchase-orders`** antes de empezarlo (§5).
-5. **Corregir ADR-003 §13.3** para que diga lo que manda ADR-005 Q-5: cada empresa recifra lo suyo.
-6. **Probar bajo la CSP un evento de Realtime entrante de otra empresa y una descarga por `blob:`** (el PO entra con
+3. **Renumerar `add-purchase-orders`** antes de empezarlo (§5).
+4. **Corregir ADR-003 §13.3** para que diga lo que manda ADR-005 Q-5: cada empresa recifra lo suyo.
+5. **Probar bajo la CSP un evento de Realtime entrante de otra empresa y una descarga por `blob:`** (el PO entra con
    dos sesiones).
-7. **Sigue esperando al PO**: el círculo piloto, el precio del complemento, el foro en los círculos, el agente de la
+6. **Sigue esperando al PO**: el círculo piloto, el precio del complemento, el foro en los círculos, el agente de la
    propiedad industrial, la compra del dominio y el proveedor de correo (7.4).
 
 ## 4 · Decisiones vivas

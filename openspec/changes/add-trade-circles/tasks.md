@@ -142,7 +142,7 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
 ## 4. Pantallas (Coder DeepSeek-V4.1-Flash por el arnés; revisión a mano en commit aparte)
 - [x] 4.1 Socios. **Hecho y aprobado (C5) por el PO el 6-dic-2026:** `SOC-01` (`aff6004` + revisión `7fe2382`) y
       `SOC-01-AVISOS` (`36fa0d2`). Su contrato (3.x de Socios) está en `ace6985` y `c5946ef`.
-- [x] 4.2 Lista de hilos con ámbito y selector de ámbito en el hilo. **Hecho el 6-dic-2026, C5 pendiente del PO:**
+- [x] 4.2 Lista de hilos con ámbito y selector de ámbito en el hilo. **Hecho y aprobado (C5) por el PO el 6-dic-2026:**
       migraciones `0093`/`0094` (si un hilo se escribe y por qué; banco `21`), capa de datos (`lib/thread-scope.ts`,
       ámbito y filtro en `threads.ts`, `contactOrganization` con círculo; `26e3bd6`), montaje (`d321783`), contrato
       de Sonnet 5.5 (`71d25de`), tarea `MSG-AMBITO` del Coder (`13151f1`, ESCALADA solo por el plazo de la e2e,

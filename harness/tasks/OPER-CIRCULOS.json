@@ -21,12 +21,8 @@
       "app/src/lib/operator-circles.ts"
     ],
     "_nota_data_layer": "ENTREGADA, no solo declarada. El Coder importa de `../../lib/operator-circles`: `OPERATOR_CIRCLES_TEXTS`, `ORG_KIND_OPTIONS` y los tipos `OrgKind`, `RequestCircleView`, `OrgCirclesView`, `CircleBillingRow` y `MarketAccessEvent`. NO llama a `fetchRequestCircle`, `setRequestOrgKind`, `fetchOrgCircles`, `setOrgMarketAccess`, `confirmCirclePayment`, `validateCirclePayment` ni a nada que lea o escriba en red (lo hace el montaje). NO reimplementa nada: ni el estado de un círculo, ni su tono, ni la fecha de pagado, ni si se puede cobrar, ni los textos.",
-    "approved_html": [
-      "openspec/design-gui/specs y html aprobados/REG-00 · FSR v1.0.html",
-      "openspec/design-gui/specs y html aprobados/ADMIN-01 · ADMIN v1.0.html",
-      "openspec/design-gui/specs y html aprobados/ADMIN-02 · ADMIN v1.0.html"
-    ],
-    "_nota_approved_html": "NO HAY HTML APROBADO de v1 para estas piezas (`openspec/design-gui/ringworld-v1/` no las dibuja): decisión de Claude Code del 6-dic, pendiente del PO. La referencia visual son los HTML aprobados del MVP de las tres pantallas que las acogen: el grupo de radios sigue los campos del formulario de REG-00, y las secciones siguen las secciones del panel lateral de ADMIN-01 y ADMIN-02 (rótulo de sección, lista de historial, badge de estado, botones del pie). No se inventa layout nuevo: una sección más del panel, con el mismo aspecto que las que ya tiene."
+    "approved_html": "openspec/design-gui/specs y html aprobados/ADMIN-02 · ADMIN v1.0.html",
+    "_nota_approved_html": "NO HAY HTML APROBADO de v1 para estas piezas (`openspec/design-gui/ringworld-v1/` no las dibuja): decisión de Claude Code del 6-dic, pendiente del PO. La referencia visual son los HTML aprobados del MVP de las tres pantallas que las acogen: el grupo de radios sigue los campos del formulario de REG-00, y las secciones siguen las secciones del panel lateral de ADMIN-01 y ADMIN-02 (rótulo de sección, lista de historial, badge de estado, botones del pie). No se inventa layout nuevo: una sección más del panel, con el mismo aspecto que las que ya tiene. El arnés carga un solo HTML: el de ADMIN-02, que acoge dos de las cuatro piezas. Las otras dos siguen `openspec/design-gui/specs y html aprobados/REG-00 · FSR v1.0.html` (el formulario) y `openspec/design-gui/specs y html aprobados/ADMIN-01 · ADMIN v1.0.html` (el panel de la solicitud), que tienen el mismo panel lateral y los mismos campos."
   },
   "outputs": [
     "app/src/screens/onboarding/OrgKindField.tsx",

@@ -137,9 +137,17 @@ def check_idiomatic(files: dict, allowed_outputs: list, dependencies: set) -> di
         #     tres lineas mas abajo: REG-05 salio con *"dependencia nueva ` `"*.
         #     Toda sentencia real lleva frontera detras: `import x`, `import 'y'`,
         #     `import(`, `import{`.
+        #
+        # 4 · (INV-08, 7-dic) Ni con `\b` a los dos lados basta: `data-testid="tariff-import"`
+        #     tiene frontera delante (el guion) y detras (la comilla), y el Coder salio
+        #     tres veces con *"dependencia nueva `tariff-table`"*. Una sentencia de
+        #     verdad empieza linea (`import ... from '…'`, `export ... from '…'`,
+        #     `import '…'`) o es un `import('…')` dinamico; lo demas es texto.
         codigo = name.endswith((".ts", ".tsx"))
-        for m in re.finditer(r"""(?:\bimport\b[^'"]*|\bfrom\s*)['"]([^'"]+)['"]""",
-                             clean if codigo else ""):
+        for m in re.finditer(
+                r"""(?m)(?:^[ \t]*(?:import|export)\b[^'";]*?\bfrom\s*"""
+                r"""|^[ \t]*import\s*|\bimport\s*\(\s*)['"]([^'"]+)['"]""",
+                clean if codigo else ""):
             mod = m.group(1)
             if mod.startswith(".") or mod.startswith("/"):
                 continue

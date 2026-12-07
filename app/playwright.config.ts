@@ -7,6 +7,18 @@ import './e2e/env';
 import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/test';
 import { ALPHA_STORAGE } from './e2e/fixtures';
 
+/*
+ * ⚠ NUNCA CONTRA PRODUCCIÓN (7-dic). `app/.env` apunta `VITE_SUPABASE_URL` a `troxminloxkjwihwfevs`, que desde el
+ * 28-nov es la producción de Ringworld (`CLAUDE.md`, cabecera). Un `npx playwright test` a secas la usaba: la
+ * siembra (`fixture.setup.ts`) y el reposo (`restore.teardown.ts`) escribían allí con la service key. La suite va
+ * contra `bearingworld-e2e` con `npm run e2e:e2e-project` (F-149), que sobrescribe las tres variables.
+ */
+if ((process.env.VITE_SUPABASE_URL ?? '').includes('troxminloxkjwihwfevs')) {
+  throw new Error(
+    'Playwright apunta a la base de PRODUCCIÓN (troxminloxkjwihwfevs). Usa `npm run e2e:e2e-project`.',
+  );
+}
+
 const isCI = !!process.env.CI;
 
 const reporter: PlaywrightTestConfig['reporter'] = isCI

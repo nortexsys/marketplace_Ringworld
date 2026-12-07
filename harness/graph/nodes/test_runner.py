@@ -165,15 +165,35 @@ def run_cmd(cmd: list, cwd: pathlib.Path) -> tuple:
         # y tsc miran `FORCE_COLOR`. `strip_ansi` de abajo se queda igualmente
         # como red: `npx` no propaga el entorno a todo lo que arranca.
         env = _entorno_sin_color(cmd)
-        p = subprocess.run([resolve(cmd[0]), *cmd[1:]], cwd=cwd,
-                           capture_output=True, text=True,
-                           encoding="utf-8", errors="replace",
-                           timeout=PLAZO_POR_COMANDO, shell=False, env=env)
+        p = subprocess.Popen([resolve(cmd[0]), *cmd[1:]], cwd=cwd,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                             encoding="utf-8", errors="replace", shell=False, env=env)
     except FileNotFoundError as e:
         return 127, f"no se pudo ejecutar {' '.join(cmd)}: {e}"
+    # ⚠ F-300 · `subprocess.run(..., timeout=)` mata SOLO al hijo directo y luego espera a
+    # que se cierren las tuberias. En Windows los nietos (`cmd` → Playwright → workers ->
+    # `vite preview`) las tienen abiertas, asi que el plazo vencia y el arnes esperaba
+    # para siempre: OPER-CIRCULOS se quedo 9 h colgada el 7-dic con la suite en marcha.
+    # Al vencer se mata el arbol entero y se recoge lo que haya.
+    try:
+        out, err = p.communicate(timeout=PLAZO_POR_COMANDO)
     except subprocess.TimeoutExpired:
-        return 124, f"timeout ejecutando {' '.join(cmd)}"
-    return p.returncode, strip_ansi((p.stdout or "") + (p.stderr or ""))
+        _matar_arbol(p)
+        try:
+            out, err = p.communicate(timeout=60)
+        except subprocess.TimeoutExpired:
+            out, err = "", ""
+        return 124, f"timeout ejecutando {' '.join(cmd)}\n" + _tail(strip_ansi((out or "") + (err or "")))
+    return p.returncode, strip_ansi((out or "") + (err or ""))
+
+
+def _matar_arbol(p: subprocess.Popen) -> None:
+    """Mata el proceso y todos sus descendientes (F-300)."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"],
+                       capture_output=True, timeout=60)
+    else:
+        p.kill()
 
 
 def _tail(text: str, lines: int = 40) -> str:

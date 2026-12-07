@@ -1,4 +1,101 @@
-/* REG-00 · marcador: lo sustituye la corrida del arnés (harness/tasks/OPER-CIRCULOS.json). */
+/* Grupo «Tipo de empresa» del formulario de solicitud de acceso (REG-00).
+   Mismo aspecto que los campos de AccessRequest.module.css, con los tokens del
+   sistema. Nota de tokens: el enunciado sugiere `var(--bw-border)` y
+   `var(--bw-accent)`, que no existen en el vocabulario cerrado; se usan los más
+   cercanos: `--bw-line-steel-strong` (borde de control) y
+   `--bw-calibration-blue` (acento del sistema). */
+
 .field {
+  margin: 0 0 18px;
+  padding: 0;
   border: none;
+  min-width: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: 9px;
+  font-size: var(--bw-size-label);
+  font-weight: 600;
+  letter-spacing: var(--bw-ls-label);
+  color: var(--bw-ink-steel);
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: var(--bw-pad-radio);
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: 5px;
+  background: var(--bw-warm-cream);
+  cursor: pointer;
+  transition:
+    border-color 0.12s,
+    background 0.12s;
+}
+
+.option:hover {
+  border-color: var(--bw-hover-border);
+}
+
+.option:has(input:checked) {
+  border-color: var(--bw-calibration-blue);
+  background: var(--bw-chip-active-bg);
+}
+
+.optionHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--bw-size-input);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--bw-input-text);
+}
+
+.optionHead input {
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--bw-calibration-blue);
+  cursor: pointer;
+}
+
+.optionHelp {
+  padding-left: 22px;
+  font-size: var(--bw-size-hint);
+  line-height: 1.5;
+  color: var(--bw-text-secondary);
+}
+
+.help {
+  margin: 8px 0 0;
+  font-size: var(--bw-size-hint);
+  line-height: 1.5;
+  color: var(--bw-input-placeholder);
+}
+
+.invited {
+  margin: 10px 0 0;
+  padding: 8px 11px;
+  border: 1px solid var(--bw-brass-border);
+  border-radius: 5px;
+  background: var(--bw-tag-bg);
+  font-size: var(--bw-size-input);
+  line-height: 1.5;
+  color: var(--bw-ink-steel);
+}
+
+.field:disabled .option {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.field:disabled .option:hover {
+  border-color: var(--bw-line-steel-strong);
+}
+
+.field:disabled .optionHead input {
+  cursor: not-allowed;
 }

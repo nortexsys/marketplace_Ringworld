@@ -1,4 +1,370 @@
-/* ADMIN-01/02 · marcador: lo sustituye la corrida del arnés (harness/tasks/OPER-CIRCULOS.json). */
+/* Secciones de ADMIN-01 y ADMIN-02: tipo de empresa y círculo, permiso de
+   mercado y cobro de los círculos. Copia la forma de RequestDetailPanel y
+   BillingDetailPanel, traducida al vocabulario cerrado de tokens. Sin `height`,
+   `max-height` ni `overflow-y`: el scroll lo hacen los paneles que las montan. */
+
 .section {
-  display: block;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--bw-divider-mist);
+}
+
+.section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.sectionTitle {
+  margin: 0 0 9px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-brand);
+  color: var(--bw-input-placeholder);
+}
+
+/* ── Solicitud: invitación, tipo y nota de mercado ──────────────────────── */
+
+.invitation {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--bw-ink-steel);
+}
+
+.select {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: 5px;
+  background: var(--bw-warm-cream);
+  font-family: var(--bw-font-body);
+  font-size: var(--bw-size-input);
+  color: var(--bw-input-text);
+  outline: none;
+  transition: border-color 0.12s;
+}
+
+.select:focus {
+  border-color: var(--bw-calibration-blue);
+  box-shadow: var(--bw-focus-halo);
+}
+
+.select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.kindValue {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bw-ink-steel);
+}
+
+.hint {
+  margin: 0 0 10px;
+  font-size: var(--bw-size-hint);
+  line-height: 1.5;
+  color: var(--bw-input-placeholder);
+}
+
+.marketNote {
+  margin: 10px 0 0;
+  padding: 8px 11px;
+  border: 1px solid var(--bw-brass-border);
+  border-radius: 5px;
+  background: var(--bw-tag-bg);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--bw-ink-steel);
+}
+
+/* ── Permiso de mercado ──────────────────────────────────────────────────── */
+
+.kindLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--bw-ink-steel);
+}
+
+.kindLabel {
+  font-weight: 500;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border: 1px solid var(--bw-badge-neutral-border);
+  border-radius: 2px;
+  background: var(--bw-badge-neutral-bg);
+  font-family: var(--bw-font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-hint);
+  color: var(--bw-ink-steel-soft);
+  white-space: nowrap;
+}
+
+.badge[data-access='true'] {
+  border-color: var(--bw-badge-success-border);
+  background: var(--bw-badge-success-bg);
+  color: var(--bw-success-dark);
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: var(--bw-pad-input);
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: 5px;
+  background: var(--bw-warm-cream);
+  font-family: var(--bw-font-body);
+  font-size: var(--bw-size-input);
+  color: var(--bw-input-text);
+  outline: none;
+  transition: border-color 0.12s;
+}
+
+.input:focus {
+  border-color: var(--bw-calibration-blue);
+  box-shadow: var(--bw-focus-halo);
+}
+
+.input::placeholder {
+  color: var(--bw-input-placeholder);
+}
+
+.primary {
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 5px;
+  background: var(--bw-calibration-blue);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bw-warm-cream);
+  cursor: pointer;
+  transition: opacity 0.12s;
+}
+
+.primary:hover:not(:disabled) {
+  opacity: 0.87;
+}
+
+.primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.historyTitle {
+  margin: 16px 0 8px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-brand);
+  color: var(--bw-input-placeholder);
+}
+
+.historyEmpty {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--bw-steel-mist);
+}
+
+.historyList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyItem {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--bw-divider-mist);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--bw-steel-mist);
+}
+
+.historyItem:last-child {
+  border-bottom: none;
+}
+
+.error {
+  margin: 10px 0 0;
+  padding: 8px 11px;
+  border: 1px solid var(--bw-badge-danger-border);
+  border-radius: 5px;
+  background: var(--bw-sensitive-bg);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--bw-sensitive-text);
+}
+
+.done {
+  margin: 10px 0 0;
+  padding: 8px 11px;
+  border: 1px solid var(--bw-badge-success-border);
+  border-radius: 5px;
+  background: var(--bw-badge-success-bg);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--bw-success-dark);
+}
+
+/* ── Círculos y su cobro ─────────────────────────────────────────────────── */
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--bw-line-steel);
+  border-radius: var(--bw-radius);
+  background: var(--bw-cold-white);
+}
+
+.table {
+  width: 100%;
+  min-width: max-content;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: 7px 10px;
+  text-align: left;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-divider);
+  color: var(--bw-steel-mist);
+  background: var(--bw-surface-mist);
+  border-bottom: 1px solid var(--bw-line-steel);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 8px 10px;
+  font-size: var(--bw-size-input);
+  color: var(--bw-ink-steel);
+  border-bottom: 1px solid var(--bw-divider-mist);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.mono {
+  font-family: var(--bw-font-mono);
+  font-size: 10px;
+  color: var(--bw-steel-mist);
+}
+
+.stateBadge {
+  display: inline-block;
+  padding: 2px 7px;
+  border: 1px solid var(--bw-badge-neutral-border);
+  border-radius: 2px;
+  background: var(--bw-badge-neutral-bg);
+  font-family: var(--bw-font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-hint);
+  color: var(--bw-ink-steel-soft);
+  white-space: nowrap;
+}
+
+.stateBadge[data-tone='ok'] {
+  border-color: var(--bw-badge-success-border);
+  background: var(--bw-badge-success-bg);
+  color: var(--bw-success-dark);
+}
+
+.stateBadge[data-tone='warn'] {
+  border-color: var(--bw-badge-warning-border);
+ 背景: var(--bw-badge-warning-bg);
+  color: var(--bw-warning);
+}
+
+.primarySmall {
+  height: 26px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 4px;
+  background: var(--bw-signal-green);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--bw-warm-cream);
+  cursor: pointer;
+  transition: opacity 0.12s;
+  white-space: nowrap;
+}
+
+.primarySmall:hover:not(:disabled) {
+  opacity: 0.87;
+}
+
+.primarySmall:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.plainSmall {
+  height: 26px;
+  padding: 0 11px;
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: 4px;
+  background: none;
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--bw-steel-mist);
+  cursor: pointer;
+  transition:
+    border-color 0.12s,
+    color 0.12s;
+  white-space: nowrap;
+}
+
+.plainSmall:hover {
+  border-color: var(--bw-hover-border);
+  color: var(--bw-ink-steel);
+}
+
+.formRow td {
+  padding: 8px 10px 10px;
+  background: var(--bw-surface-mist);
+  white-space: normal;
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.form .input {
+  flex: 1 1 140px;
+  width: auto;
+  margin-bottom: 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  padding: 0;
+  margin: -1px;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

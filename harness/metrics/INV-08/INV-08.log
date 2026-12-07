@@ -1,0 +1,226 @@
+
+==============================================================================
+· corrida arrancada 2026-12-07 00:11:09 · harness/tasks/INV-08.json
+==============================================================================
+Log de esta corrida: harness\metrics\INV-08\INV-08.log (F-115). Lo escribe ella, no quien la lanza.
+Plazo de pared: 2400s por paso del grafo (F-122).
+[intento 1] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/inventory/PartnerPricesBoard.module.css', 'app/src/screens/inventory/PartnerPricesBoard.tsx', 'app/src/screens/inventory/PartnerPricesDialogs.module.css', 'app/src/screens/inventory/PartnerPricesDialogs.tsx']
+  tokens in/out: 40368/28700   cache: 0.0% hit
+  coste real: $0.046550   en frio: $0.046550
+  C1: ROJO
+  C2: ROJO
+  C3: verde
+  C4: ROJO
+  · intento 1 ya en disco: harness\metrics\INV-08\attempt_1.json (F-122)
+[intento 2] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/inventory/PartnerPricesBoard.module.css', 'app/src/screens/inventory/PartnerPricesBoard.tsx', 'app/src/screens/inventory/PartnerPricesDialogs.module.css', 'app/src/screens/inventory/PartnerPricesDialogs.tsx']
+  tokens in/out: 58362/56649   cache: 69.09% hit
+  coste real: $0.073633   en frio: $0.085487
+  C1: ROJO
+  C2: ROJO
+  C3: verde
+  C4: ROJO
+  · intento 2 ya en disco: harness\metrics\INV-08\attempt_2.json (F-122)
+[intento 3] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/inventory/PartnerPricesBoard.module.css', 'app/src/screens/inventory/PartnerPricesBoard.tsx', 'app/src/screens/inventory/PartnerPricesDialogs.module.css', 'app/src/screens/inventory/PartnerPricesDialogs.tsx']
+  tokens in/out: 58477/26629   cache: 69.83% hit
+  coste real: $0.037493   en frio: $0.049498
+  C1: ROJO
+  C2: ROJO
+  C3: verde
+  C4: ROJO
+  · intento 3 ya en disco: harness\metrics\INV-08\attempt_3.json (F-122)
+  CSV: 2026-12-07,INV-08,INV-08 · Precios para socios (pantalla nueva de v1),deepseek-flash,40368,28700,0.046550,1,1.2,app/src/screens/inventory/PartnerPricesBoard.module.css;app/src/screens/inventory/PartnerPricesBoard.tsx;app/src/screens/inventory/PartnerPricesDialogs.module.css;app/src/screens/inventory/PartnerPricesDialogs.tsx,0.00,no,-,-,-,apagado,FALLA 1/4 (verde: C3 / rojo: C1;C2;C4). C5 lo da el PO
+  CSV: 2026-12-07,INV-08,INV-08 · Precios para socios (pantalla nueva de v1),deepseek-flash,58362,56649,0.073633,2,3.7,app/src/screens/inventory/PartnerPricesBoard.module.css;app/src/screens/inventory/PartnerPricesBoard.tsx;app/src/screens/inventory/PartnerPricesDialogs.module.css;app/src/screens/inventory/PartnerPricesDialogs.tsx,69.09,no,-,-,-,apagado,FALLA 1/4 (verde: C3 / rojo: C1;C2;C4). C5 lo da el PO
+  CSV: 2026-12-07,INV-08,INV-08 · Precios para socios (pantalla nueva de v1),deepseek-flash,58477,26629,0.037493,3,1.4,app/src/screens/inventory/PartnerPricesBoard.module.css;app/src/screens/inventory/PartnerPricesBoard.tsx;app/src/screens/inventory/PartnerPricesDialogs.module.css;app/src/screens/inventory/PartnerPricesDialogs.tsx,69.83,si,-,-,-,apagado,ESCALADO 1/4 (verde: C3 / rojo: C1;C2;C4). C5 lo da el PO
+
+Artefactos de esta corrida:
+  harness\metrics\INV-08\attempt_1.json
+  harness\metrics\INV-08\attempt_2.json
+  harness\metrics\INV-08\attempt_3.json
+  ⚠ Junto con las filas del CSV son la UNICA evidencia de lo que paso. Comitealos ANTES de descartar el working tree (F-115).
+
+  (Con `--corrida NOMBRE` cada corrida escribe en su propia subcarpeta y deja de pisar a la de al lado.)
+
+VEREDICTO: ESCALADO en 3 intento(s)
+ESCALADO al humano. Ultimo feedback:
+### C1 ROJO
+npm run test:arnes (exit 1)
+52 fallo(s) en total, no solo el ultimo. Lista completa:
+  - src/screens/admin/OperatorCircles.test.tsx > RequestCircleSection > la raíz es una section request-circle con aria-label y rótulo del título
+  - src/screens/admin/OperatorCircles.test.tsx > RequestCircleSection > pinta la invitación y la nota de mercado de la vista tal cual
+  - src/screens/admin/OperatorCircles.test.tsx > RequestCircleSection > editable: un select con aria-label, el valor de la vista y una opción por ORG_KIND_OPTIONS
+  - src/screens/admin/OperatorCircles.test.tsx > RequestCircleSection > cambiar el select llama a onChangeKind una vez con el valor elegido
+  - src/screens/admin/OperatorCircles.test.tsx > RequestCircleSection > busy deshabilita el select; sin busy está habilitado
+  - src/screens/admin/OperatorCircles.test.tsx > RequestCircleSection > no editable: el rótulo de la opción y el aviso de bloqueo, sin select
+  - src/screens/admin/OperatorCircles.test.tsx > RequestCircleSection > no editable con DISTRIBUIDOR muestra el rótulo de DISTRIBUIDOR
+  - src/screens/admin/OperatorCircles.test.tsx > MarketAccessSection > la raíz es una section market-access con h3 del título
+  - src/screens/admin/OperatorCircles.test.tsx > MarketAccessSection > muestra el tipo (kindLabel) y el badge con la etiqueta y data-access=false
+  - src/screens/admin/OperatorCircles.test.tsx > MarketAccessSection > con permiso: badge data-access=true y botón de retirar
+  - src/screens/admin/OperatorCircles.test.tsx > MarketAccessSection > sin permiso: el botón dice conceder y es un button type=button
+  - src/screens/admin/OperatorCircles.test.tsx > MarketAccessSection > la nota es un input de texto con aria-label y placeholder, vacía al inicio
+  - src/screens/admin/OperatorCircles.test.tsx > MarketAccessSection > conceder sin permiso: onSetAccess(true, nota) y la nota se vacía
+  - src/screens/admin/OperatorCircles.test.tsx > MarketAccessSection > retirar con permiso: onSetAccess(false, nota) y la nota se vacía
+  - src/screens/admin/OperatorCircles.test.tsx > MarketAccessSection > sin escribir nota, la nota que se envía es la cadena vacía
+  - src/screens/admin/OperatorCircles.test.tsx > MarketAccessSection > busy deshabilita el botón y no llama a nada; sin busy está habilitado
+  - src/screens/admin/OperatorCircles.test.tsx > MarketAccessSection > sin eventos: el estado vacío del historial y ninguna lista
+  - src/screens/admin/OperatorCircles.test.tsx > MarketAccessSection > con eventos: una lista con nombre y un li por evento, en el orden recibido, sin el vacío
+  - src/screens/admin/OperatorCircles.test.tsx > MarketAccessSection > error: un role=alert con el mensaje; sin error no hay alerta
+  - src/screens/admin/OperatorCircles.test.tsx > MarketAccessSection > done: un role=status con el aviso; sin done no hay status
+  - src/screens/admin/OperatorCircles.test.tsx > CircleBillingSection > la raíz es una section circle-billing con h3 del título
+  - src/screens/admin/OperatorCircles.test.tsx > CircleBillingSection > sin círculos: el estado vacío y ninguna tabla
+  - src/screens/admin/OperatorCircles.test.tsx > CircleBillingSection > con círculos: una tabla con las cuatro cabeceras y sin el estado vacío
+  - src/screens/admin/OperatorCircles.test.tsx > CircleBillingSection > una fila por círculo, en el orden recibido, con data-circle-id
+  - src/screens/admin/OperatorCircles.test.tsx > CircleBillingSection > cada fila pinta nombre, estado con su tono y fecha de pagado
+  - src/screens/admin/OperatorCircles.test.tsx > CircleBillingSection > circle-confirm solo aparece en las filas con canConfirm, con su nombre accesible y texto
+  - src/screens/admin/OperatorCircles.test.tsx > CircleBillingSection > pulsar confirmar abre justo debajo de esa fila su formulario, con fecha=today y nota vacía
+  - src/screens/admin/OperatorCircles.test.tsx > CircleBillingSection > el formulario de la segunda fila se abre debajo de la segunda
+  - src/screens/admin/OperatorCircles.test.tsx > CircleBillingSection > registrar llama a onConfirm(circleId, fecha, nota) con lo escrito y cierra el formulario
+  - src/screens/admin/OperatorCircles.test.tsx > CircleBillingSection > registrar sin tocar nada envía today y nota vacía
+  - ...y 22 mas
+
+--- ultimas lineas de la salida ---
+      data-testid="org-kind-field"
+    />
+  </div>
+</body>
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:109:15
+ ❯ src/screens/onboarding/OrgKindField.test.tsx:127:28
+    125|     renderField({ disabled: false });
+    126|     expect(screen.getByTestId('org-kind-field')).toBeEnabled();
+    127|     for (const r of screen.getAllByRole('radio')) expect(r).toBeEnable…
+       |                            ^
+    128|   });
+    129|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/52]⎯
+
+ FAIL  src/screens/onboarding/OrgKindField.test.tsx > OrgKindField > sin estado propio: tras clicar sin que el padre cambie value, el marcado no se mueve
+TestingLibraryElementError: Unable to find an element by: [data-testid="org-kind-option"]
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <fieldset
+      data-testid="org-kind-field"
+    />
+  </div>
+</body>
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:109:15
+ ❯ src/screens/onboarding/OrgKindField.test.tsx:132:24
+    130|   it('sin estado propio: tras clicar sin que el padre cambie value, el…
+    131|     renderField({ value: 'DISTRIBUIDOR' });
+    132|     const opt = screen.getAllByTestId('org-kind-option').find((e) => e…
+       |                        ^
+    133|     await userEvent.click(within(opt).getByRole('radio'));
+    134|     const radios = screen.getAllByRole('radio') as HTMLInputElement[];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[52/52]⎯
+
+### C2 ROJO
+suite e2e COMPLETA (exit 1) · 6 fallo(s) SI son de este artefacto:
+  · e2e\operator-circles.spec.ts:29:3 › OPER-CIRCULOS · REG-00 · tipo de empresa e invitación › el formulario muestra el grupo «Tipo de empresa» con sus dos opciones y sin aviso de invitación
+  · e2e\operator-circles.spec.ts:46:3 › OPER-CIRCULOS · REG-00 · tipo de empresa e invitación › se puede cambiar el tipo (solo en el formulario, sin enviar)
+  · e2e\operator-circles.spec.ts:55:3 › OPER-CIRCULOS · REG-00 · tipo de empresa e invitación › con /?invitacion=<token> se abre directamente la solicitud con el aviso de invitación
+  · e2e\operator-circles.spec.ts:84:3 › OPER-CIRCULOS · ADMIN-01 · la solicitud, con su tipo de empresa › al abrir una solicitud aparece la sección «Tipo de empresa y círculo» con su invitación y su nota
+  · e2e\operator-circles.spec.ts:115:3 › OPER-CIRCULOS · ADMIN-02 · permiso de mercado y cobro de círculos › al abrir una organización aparecen las dos secciones con datos de la vista
+  · e2e\partner-prices.spec.ts:128:3 › INV-08 · Precios para socios › con un círculo activo la pantalla abre con el resumen y la tabla vacía
+      174 |
+      175 |     // Al abrir, el montaje ha sincronizado el llavero y rotado la clave: se puede escribir en el círculo.
+    > 176 |     await expect(page.getByTestId('tariff-import')).toBeEnabled();
+          |                                                     ^
+      177 |     await expect(page.getByTestId('partner-prices-notice')).toHaveCount(0);
+      178 |     await expect(page.getByTestId('partner-prices-error')).toHaveCount(0);
+      179 |     await expect
+        at C:\Users\admin\proyectos\06_01_MarketPlace_RingWorld\app\e2e\partner-prices.spec.ts:176:53
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\partner-prices-INV-08-·-Pr-ad1a2-el-resumen-y-la-tabla-vacía-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\partner-prices-INV-08-·-Pr-ad1a2-el-resumen-y-la-tabla-vacía-chromium\error-context.md
+
+    Error Context: test-results\partner-prices-INV-08-·-Pr-ad1a2-el-resumen-y-la-tabla-vacía-chromium\error-context.md
+
+  6 failed
+    [chromium] › e2e\operator-circles.spec.ts:29:3 › OPER-CIRCULOS · REG-00 · tipo de empresa e invitación › el formulario muestra el grupo «Tipo de empresa» con sus dos opciones y sin aviso de invitación 
+    [chromium] › e2e\operator-circles.spec.ts:46:3 › OPER-CIRCULOS · REG-00 · tipo de empresa e invitación › se puede cambiar el tipo (solo en el formulario, sin enviar) 
+    [chromium] › e2e\operator-circles.spec.ts:55:3 › OPER-CIRCULOS · REG-00 · tipo de empresa e invitación › con /?invitacion=<token> se abre directamente la solicitud con el aviso de invitación 
+    [chromium] › e2e\operator-circles.spec.ts:84:3 › OPER-CIRCULOS · ADMIN-01 · la solicitud, con su tipo de empresa › al abrir una solicitud aparece la sección «Tipo de empresa y círculo» con su invitación y su nota 
+    [chromium] › e2e\operator-circles.spec.ts:115:3 › OPER-CIRCULOS · ADMIN-02 · permiso de mercado y cobro de círculos › al abrir una organización aparecen las dos secciones con datos de la vista 
+    [chromium] › e2e\partner-prices.spec.ts:128:3 › INV-08 · Precios para socios › con un círculo activo la pantalla abre con el resumen y la tabla vacía 
+  1 skipped
+  2 did not run
+  223 passed (24.2m)
+(node:23756) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node.EXE --trace-deprecation ...` to show where the warning was created)
+npm notice run bearingworld-app@0.1.0 e2e
+npm notice run playwright test
+[WebServer] npm notice run bearingworld-app@0.1.0 build
+[WebServer] npm notice run tsc -p tsconfig.build.json && vite build
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] npm notice run bearingworld-app@0.1.0 preview
+[WebServer] npm notice run vite preview
+
+### C4 ROJO
+app/src/screens/inventory/PartnerPricesBoard.tsx: dependencia nueva `
+              className={styles.btnPri}
+              disabled={busy || !canWriteAny}
+              onClick={onImport}
+            >
+              <svg aria-hidden=`. Solo lo que ya esta en package.json
+app/src/screens/inventory/PartnerPricesBoard.tsx: dependencia nueva `tariff-table`. Solo lo que ya esta en package.json
+app/src/screens/inventory/PartnerPricesDialogs.tsx: dependencia nueva ` };
+
+export interface PartnerPricesDialogsProps {
+  dialog: PartnerPricesDialog | null;
+  view: PartnerPricesView;
+  busy: boolean;
+  error: string | null;
+  importResult: string | null;
+  onClose: () => void;
+  onSave: (drafts: PriceDraft[]) => void;
+  onImport: (file: File, layout: ImportLayout, mode: ImportMode) => void;
+}
+
+
+function cls(...names: (string | undefined)[]): string {
+  return names.filter((n): n is string => !!n).join(`. Solo lo que ya esta en package.json
+app/src/screens/inventory/PartnerPricesDialogs.tsx: dependencia nueva `
+          view={view}
+          busy={busy}
+          error={error}
+          importResult={importResult}
+          onClose={onClose}
+          onImport={onImport}
+        `. Solo lo que ya esta en package.json
+app/src/screens/inventory/PartnerPricesDialogs.tsx: dependencia nueva ` className={styles.modal}>
+      <h2 id=`. Solo lo que ya esta en package.json
+app/src/screens/inventory/PartnerPricesDialogs.tsx: dependencia nueva ` className={styles.modalTitle}>
+        {PARTNER_PRICES_TEXTS.importTitle}
+      <`. Solo lo que ya esta en package.json
+app/src/screens/inventory/PartnerPricesDialogs.tsx: dependencia nueva `
+            value=`. Solo lo que ya esta en package.json
+app/src/screens/inventory/PartnerPricesDialogs.tsx: dependencia nueva `
+            value=`. Solo lo que ya esta en package.json
+app/src/screens/inventory/PartnerPricesDialogs.tsx: dependencia nueva `
+            value=`. Solo lo que ya esta en package.json
+app/src/screens/inventory/PartnerPricesDialogs.tsx: dependencia nueva `
+            value=`. Solo lo que ya esta en package.json
+app/src/screens/inventory/PartnerPricesDialogs.tsx: dependencia nueva `>
+        {PARTNER_PRICES_TEXTS.importChoose}
+      <`. Solo lo que ya esta en package.json
+app/src/screens/inventory/PartnerPricesDialogs.tsx: dependencia nueva `
+        type=`. Solo lo que ya esta en package.json
+app/src/screens/inventory/PartnerPricesDialogs.tsx: dependencia nueva ` className={styles.hint}>
+          {importResult}
+        <`. Solo lo que ya esta en package.json

@@ -58,6 +58,7 @@ async function borrarCirculo(db: SupabaseClient, id: string) {
   await paso('circle_prices', db.from('circle_prices').delete().eq('circle_id', id));
   await paso('circle_key_wraps', db.from('circle_key_wraps').delete().eq('circle_id', id));
   await paso('circle_keys', db.from('circle_keys').delete().eq('circle_id', id));
+  await paso('circle_formation_acceptances', db.from('circle_formation_acceptances').delete().eq('circle_id', id));
   await paso('circle_members', db.from('circle_members').delete().eq('circle_id', id));
   await paso('circles', db.from('circles').delete().eq('id', id));
   if (fallos.length > 0) throw new Error(`Limpieza incompleta del círculo ${id}: ${fallos.join(' · ')}`);
@@ -152,6 +153,22 @@ test.describe.serial('INV-08 · Precios para socios', () => {
       })),
     );
     if (eMiembros) throw new Error(`No se pudieron crear los miembros del círculo: ${eMiembros.message}`);
+    // Una fundadora solo es legítima con su aceptación de la formación (`app.circle_org_legit`, 0084): sin ella
+    // `circle_public_keys` no la devuelve y nadie puede rotar la clave. La deja `create_circle`/`accept_circle_formation`.
+    const { data: admins, error: eAdmins } = await db
+      .from('members')
+      .select('id,org_id')
+      .in('org_id', [ALPHA_ORG, NORDWALZ_ORG])
+      .eq('role', 'ADMIN')
+      .eq('state', 'ACTIVE');
+    if (eAdmins) throw new Error(`No se pudieron leer los administradores: ${eAdmins.message}`);
+    const aceptan = [ALPHA_ORG, NORDWALZ_ORG].map((org_id) => {
+      const m = ((admins ?? []) as { id: string; org_id: string }[]).find((a) => a.org_id === org_id);
+      if (!m) throw new Error(`La organización ${org_id} no tiene administrador activo`);
+      return { circle_id: circleId, org_id, member_id: m.id };
+    });
+    const { error: eAcepta } = await db.from('circle_formation_acceptances').insert(aceptan);
+    if (eAcepta) throw new Error(`No se pudieron crear las aceptaciones del círculo: ${eAcepta.message}`);
 
     await irAInventario(page);
     await expect(entrada(page)).toBeVisible();

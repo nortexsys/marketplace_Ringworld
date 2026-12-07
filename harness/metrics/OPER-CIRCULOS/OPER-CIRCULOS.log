@@ -1,0 +1,25 @@
+
+==============================================================================
+· corrida arrancada 2026-12-07 01:42:15 · harness/tasks/OPER-CIRCULOS.json
+==============================================================================
+Log de esta corrida: harness\metrics\OPER-CIRCULOS\OPER-CIRCULOS.log (F-115). Lo escribe ella, no quien la lanza.
+Plazo de pared: 2400s por paso del grafo (F-122).
+[intento 1] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/admin/OperatorCircles.module.css', 'app/src/screens/admin/OperatorCircles.tsx', 'app/src/screens/onboarding/OrgKindField.module.css', 'app/src/screens/onboarding/OrgKindField.tsx']
+  tokens in/out: 33662/14431   cache: 0.0% hit
+  coste real: $0.027416   en frio: $0.027416
+  C1: ROJO
+  C2: ROJO
+  C3: verde
+  C4: verde
+  · intento 1 ya en disco: harness\metrics\OPER-CIRCULOS\attempt_1.json (F-122)
+[intento 2] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/admin/OperatorCircles.module.css', 'app/src/screens/admin/OperatorCircles.tsx', 'app/src/screens/onboarding/OrgKindField.module.css', 'app/src/screens/onboarding/OrgKindField.tsx']
+  tokens in/out: 40951/6657   cache: 81.89% hit
+  coste real: $0.010414   en frio: $0.020274
+  C1: verde
+  C2: INEJECUTABLE
+  C3: verde
+  C4: verde
+  · intento 2 ya en disco: harness\metrics\OPER-CIRCULOS\attempt_2.json (F-122)
+[intento 3] llamando a deepseek-flash (timeout 300s por llamada) ...

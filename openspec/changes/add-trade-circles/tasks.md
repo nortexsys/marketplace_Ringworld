@@ -158,12 +158,17 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       (`thread-scope-circulo.spec.ts`, 4 de 4: selector, hilo nuevo del círculo, vista de la otra empresa y salida);
       las cuatro comprobaciones del arnés sobre el artefacto con plazo de 1.800 s (`F-297`). La consulta sobre una
       línea «solo socios» eligiendo círculo (`circle-thread-scope#3`) pasa a la 4.6.
-- [ ] 4.3 Tarifas en INV-08 (resumen por círculo y tabla vacía con buscador; importar por columna o fichero por
+- [x] 4.3 Tarifas en INV-08 (resumen por círculo y tabla vacía con buscador; importar por columna o fichero por
       círculo; descargar), precio por círculo en la
       ficha de la línea, interruptor «solo socios», audiencia de cada círculo y del mercado; la importación de stock
       y el correo descartan el precio (`design.md` §7).
-- [ ] 4.4 Registro: tipo de empresa e invitación de círculo; panel del operador: permiso de mercado y cobro de
+      Hecho el 7-dic (`1754e7a`, `21d817b`, `1df5c3a`; F-298), **salvo el precio en la ficha de la línea de
+      Inventario**: el HTML aprobado `INV-01-C` deja INV-01 «sin cambios» y no la dibuja; el «Editar» de INV-08 da un
+      precio por círculo de cada referencia y marca. Decide el PO.
+- [x] 4.4 Registro: tipo de empresa e invitación de círculo; panel del operador: permiso de mercado y cobro de
       círculos.
+      Hecho el 7-dic (`a7acde3` y la corrida de OPER-CIRCULOS; F-300). Sin HTML aprobado de v1: la referencia son los
+      HTML del MVP de REG-00, ADMIN-01 y ADMIN-02 (decisión de Claude Code pendiente del PO).
 - [ ] 4.5 Métricas del arnés en `harness-metrics.csv` por pantalla.
 - [ ] 4.6 Consulta sobre una línea «solo socios»: la pantalla pide elegir el círculo cuando hay más de uno y la
       consulta va al hilo de ese círculo (`circle-thread-scope#3`, ADR-004 D-6). Separada de la 4.2 el 6-dic-2026: su

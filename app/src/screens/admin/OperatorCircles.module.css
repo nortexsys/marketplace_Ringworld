@@ -291,7 +291,7 @@
 
 .stateBadge[data-tone='warn'] {
   border-color: var(--bw-badge-warning-border);
- 背景: var(--bw-badge-warning-bg);
+  background: var(--bw-badge-warning-bg);
   color: var(--bw-warning);
 }
 

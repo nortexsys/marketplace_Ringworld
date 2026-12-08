@@ -162,9 +162,9 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       círculo; descargar), precio por círculo en la
       ficha de la línea, interruptor «solo socios», audiencia de cada círculo y del mercado; la importación de stock
       y el correo descartan el precio (`design.md` §7).
-      Hecho el 7-dic (`1754e7a`, `21d817b`, `1df5c3a`; F-298), **salvo el precio en la ficha de la línea de
-      Inventario**: el HTML aprobado `INV-01-C` deja INV-01 «sin cambios» y no la dibuja; el «Editar» de INV-08 da un
-      precio por círculo de cada referencia y marca. Decide el PO.
+      Hecho el 7-dic (`1754e7a`, `21d817b`, `1df5c3a`; F-298). El precio en la ficha de la línea se da por cubierto
+      con el «Editar» de INV-08, que da un precio por círculo de cada referencia y marca; INV-01 queda sin cambios,
+      como en el aprobado `INV-01-C`. Cerrada por el PO el 8-dic-2026 («el Editar de INV-08 lo cubre, 4.3 cerrada»).
 - [x] 4.4 Registro: tipo de empresa e invitación de círculo; panel del operador: permiso de mercado y cobro de
       círculos.
       Hecho el 7-dic (`a7acde3` y la corrida de OPER-CIRCULOS; F-300). Sin HTML aprobado de v1: la referencia son los

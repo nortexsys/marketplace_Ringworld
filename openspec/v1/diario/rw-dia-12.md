@@ -33,6 +33,10 @@ pendiente del PO y una pieza de la 4.3 pendiente de su decisión.
 
 ## Pendiente del PO
 
-- C5 de INV-08 y de REG-00, ADMIN-01 y ADMIN-02.
-- El precio por círculo en la ficha de la línea de Inventario: la spec lo pide; el HTML aprobado `INV-01-C` no lo dibuja.
+- C5 de REG-00, ADMIN-01 y ADMIN-02.
 - Que los HTML del MVP sirvan de referencia de la 4.4 a falta de un HTML aprobado de v1.
+
+## Cierre de la 4.3 (8-dic)
+
+El PO: «el Editar de INV-08 lo cubre, 4.3 cerrada». El precio por círculo de la ficha de la línea queda cubierto por
+INV-08 e INV-01 sigue sin cambios. Es también la C5 de INV-08.

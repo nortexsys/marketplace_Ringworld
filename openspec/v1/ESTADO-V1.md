@@ -44,8 +44,8 @@ arnés (F-298, F-300) y una guarda contra correr Playwright en producción (F-29
 - **`add-trade-circles`** (`openspec/changes/add-trade-circles/tasks.md`):
   - **Base**: `0084`–`0095`. Bancos `15`–`22`.
   - **Cliente**: 2.1–2.3 hechas.
-  - **Pantallas**: 4.1 y 4.2 hechas y aprobadas (C5). **4.3 hecha** (`21d817b`, `1df5c3a`) salvo la ficha de la línea
-    (§3). **4.4 hecha** (`5dfaac0`, `d2f0432`). C5 de las dos, pendiente. 4.5 (métricas por pantalla) y 4.6 abiertas.
+  - **Pantallas**: 4.1 y 4.2 hechas y aprobadas (C5). **4.3 cerrada** (`21d817b`, `1df5c3a`; PO, 8-dic: «el Editar de
+    INV-08 lo cubre, 4.3 cerrada»). **4.4 hecha** (`5dfaac0`, `d2f0432`), C5 pendiente. 4.5 (métricas por pantalla) y 4.6 abiertas.
   - **Avisos de círculo**: 7.1–7.3 hechas; 7.4, el correo, bloqueada por `F-223` (sin proveedor).
 - **`add-purchase-orders`**: sin empezar; su numeración choca otra vez (§5).
 - **HTML de v1 aprobados** (PO, 3-dic) en `openspec/design-gui/ringworld-v1/`: SOC-01, INV-08, PED-01, PED-02 y los
@@ -53,18 +53,15 @@ arnés (F-298, F-300) y una guarda contra correr Playwright en producción (F-29
 
 ## 3 · Qué toca, en este orden
 
-1. **C5 del PO** de INV-08 y de las piezas nuevas de REG-00, ADMIN-01 y ADMIN-02.
-2. **Decisión del PO: el precio por círculo en la ficha de la línea de Inventario** (`circle-pricing`, «precio en la
-   ficha de la línea»). El aprobado `INV-01-C` deja INV-01 «sin cambios» y no la dibuja; el «Editar» de INV-08 ya da un
-   precio por círculo de cada referencia y marca. O se da por cubierto, o hace falta un HTML.
-3. **Decisión del PO: referencia de la 4.4.** Se usaron los HTML del MVP de REG-00, ADMIN-01 y ADMIN-02 (decisión de
+1. **C5 del PO** de las piezas nuevas de REG-00, ADMIN-01 y ADMIN-02 (4.4).
+2. **Decisión del PO: referencia de la 4.4.** Se usaron los HTML del MVP de REG-00, ADMIN-01 y ADMIN-02 (decisión de
    Claude Code).
-4. **Un contrato en rojo a la vez en el árbol** (F-298): commitear el contrato y correr su tarea antes del siguiente,
+3. **Un contrato en rojo a la vez en el árbol** (F-298): commitear el contrato y correr su tarea antes del siguiente,
    o que C1 corra solo los unitarios de la tarea. Falta decidir cuál.
-5. **Renumerar `add-purchase-orders`** antes de empezarlo (§5).
-6. **Corregir ADR-003 §13.3** para que diga lo que manda ADR-005 Q-5: cada empresa recifra lo suyo.
-7. **Probar bajo la CSP un evento de Realtime entrante de otra empresa y una descarga por `blob:`**.
-8. **Sigue esperando al PO**: el círculo piloto, el precio del complemento, el foro en los círculos, el agente de la
+4. **Renumerar `add-purchase-orders`** antes de empezarlo (§5).
+5. **Corregir ADR-003 §13.3** para que diga lo que manda ADR-005 Q-5: cada empresa recifra lo suyo.
+6. **Probar bajo la CSP un evento de Realtime entrante de otra empresa y una descarga por `blob:`**.
+7. **Sigue esperando al PO**: el círculo piloto, el precio del complemento, el foro en los círculos, el agente de la
    propiedad industrial, la compra del dominio y el proveedor de correo (7.4).
 
 ## 4 · Decisiones vivas

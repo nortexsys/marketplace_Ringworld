@@ -1,0 +1,38 @@
+# Ringworld · día 14 · 6-dic noche a 8-dic-2026
+
+Una sesión de Opus 5.5 con un encargo del PO: «construye 4.3 y 4.4» (`add-trade-circles`). Las dos hechas, con la C5
+pendiente del PO y una pieza de la 4.3 pendiente de su decisión.
+
+## Lo hecho
+
+- **4.3 · INV-08 Precios para socios.** Precondición a mano (`1754e7a`: `0095 own_tariff_rows` y
+  `ingest_events.price_columns_discarded`, banco 22, `lib/partner-prices.ts`, montaje, botón en INV-01 y descarte del
+  precio en INV-03 e INV-04). Contrato de Sonnet 5.5 (`d843913`: 93 de unidad, 4 e2e). Coder (`21d817b`, ESCALADO en 3
+  intentos, 0,158 $). Revisión a mano (`1df5c3a`): **ninguna línea del Coder tocada**; se arregló el contrato.
+- **4.4 · registro y panel del operador.** Precondición a mano (`a7acde3`: `lib/operator-circles.ts`, `access-request`
+  con `org_kind` y `attach_circle_invitation`, REG-00, ADMIN-01 y ADMIN-02). Contrato de Sonnet 5.5 (`b02f445`: 57 de
+  unidad, 7 e2e). Coder (`5dfaac0`, intento 2). Revisión a mano (`d2f0432`): una línea, `背景:` por `background:`.
+- **El arnés**, tres arreglos: C4 ya no confunde un `data-testid` con un `import` (`716488c`, F-298); al vencer el plazo
+  se mata el árbol de procesos (`360de5e`, F-300); Playwright se niega a correr contra producción (`716488c`, F-299).
+- CI verde en `360de5e`, Playwright y los dos despliegues incluidos.
+
+## Lo que se aprende
+
+- **Los tres rojos de INV-08 no eran del Coder** (F-298). C1 cayó por el contrato en rojo de OPER-CIRCULOS, que se
+  commiteó antes de correr INV-08: con `test:arnes` corriendo todos los unitarios, dos contratos en rojo a la vez
+  hacen imposible un verde. C2, por un fixture sin `circle_formation_acceptances`. C4, por un falso positivo del
+  detector. Su artefacto era 4/4.
+- **Un `npx playwright test` a secas sembró la demo en producción** (F-299). `app/.env` apunta a
+  `troxminloxkjwihwfevs`; la siembra y el reposo corrieron allí y pararon en la comprobación final. Producción es aún la
+  demo heredada (14 organizaciones, ninguna nueva desde el 10-oct), y lo escrito es la siembra. Ya no puede pasar.
+- **El plazo de F-297 no cortaba nada en Windows** (F-300): OPER-CIRCULOS se quedó 9 h colgada con la suite e2e
+  fallando a un test por minuto. Por qué fallaba entera aquella noche no se sabe: tras reponer la demo de e2e, su spec
+  pasa sola.
+- DeepSeek escribió una propiedad CSS en chino (`背景:`): ningún check la caza, porque un CSS inválido no rompe ni tsc
+  ni Vitest ni el e2e. Solo la vio la revisión a mano.
+
+## Pendiente del PO
+
+- C5 de INV-08 y de REG-00, ADMIN-01 y ADMIN-02.
+- El precio por círculo en la ficha de la línea de Inventario: la spec lo pide; el HTML aprobado `INV-01-C` no lo dibuja.
+- Que los HTML del MVP sirvan de referencia de la 4.4 a falta de un HTML aprobado de v1.

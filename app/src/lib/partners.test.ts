@@ -267,12 +267,19 @@ describe('acciones y utilidades', () => {
     expect(JSON.stringify(PARTNERS_TEXTS)).not.toMatch(/\bRing?world/i);
     expect(invitationMailto('x@y.test', 'Acme', 'Norte', invitationLink('https://a', 'tok'))).toMatch(/^mailto:x%40y\.test\?subject=/);
   });
-  it('se invita desde un círculo formándose o activo en el que mi empresa está activa, y solo un ADMIN', async () => {
+  it('se invita solo desde un círculo activo en el que mi empresa está activa y al día, y solo un ADMIN (0096)', async () => {
     const { client } = base(escena(), rpcs);
     const v = await loadPartners(client, ADMIN);
     const esperadas = v.circles
-      .filter((c) => c.myStatus === 'ACTIVA' && (c.status === 'ACTIVO' || c.status === 'FORMANDOSE'))
+      .filter((c) => c.myStatus === 'ACTIVA' && c.status === 'ACTIVO' && !c.members.some((m) => m.isMine && m.paymentOk === false))
       .map((c) => c.id);
+    const formandose = { ...v, circles: v.circles.map((c) => ({ ...c, status: 'FORMANDOSE' as const })) };
+    expect(invitableCircles(formandose)).toEqual([]);
+    const suspendida = {
+      ...v,
+      circles: v.circles.map((c) => ({ ...c, members: c.members.map((m) => (m.isMine ? { ...m, paymentOk: false } : m)) })),
+    };
+    expect(invitableCircles(suspendida)).toEqual([]);
     expect(esperadas.length).toBeGreaterThan(0);
     expect(invitableCircles(v).map((c) => c.id)).toEqual(esperadas);
     expect(invitableCircles(v).map((c) => c.id)).not.toContain(ESTE);

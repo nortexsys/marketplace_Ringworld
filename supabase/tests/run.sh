@@ -140,6 +140,8 @@ echo "· fase 1 · estado de escritura del hilo (0093-0094, ADR-004 D-9)"
 run "$ROOT/supabase/tests/21_estado_de_escritura_del_hilo.sql"
 echo "· fase 1 · filas de la tarifa propia para INV-08 (0095)"
 run "$ROOT/supabase/tests/22_filas_de_la_tarifa.sql"
+echo "· fase 1 · revisión de seguridad de los círculos (0096, F-301 a F-304)"
+run "$ROOT/supabase/tests/23_revision_seguridad_circulos.sql"
 
 echo
 echo "ESQUEMA VERDE"

@@ -316,13 +316,14 @@ describe('invitar a una empresa', () => {
     expect(circulos().tagName).toBe('SELECT');
   });
 
+  // 0096 · F-301 (PO, 9-dic-2026, «Solo invitar con el círculo activo»): un círculo que se está formando ya no es
+  // invitable. Cambio a mano de Claude Code (Opus 5.5) sobre el contrato de SOC-01.
   it('el select ofrece solo los círculos invitables, en su orden, con el id como valor y el primero seleccionado', () => {
     abrir();
     const opciones = within(circulos()).getAllByRole('option');
     expect(opciones.map((o) => [o.textContent?.trim(), o.getAttribute('value')])).toEqual([
       ['Norte', 'c-norte'],
       ['Sur', 'c-sur'],
-      ['Formándose', 'c-form'],
     ]);
     expect(circulos()).toHaveValue('c-norte');
   });
@@ -375,9 +376,9 @@ describe('invitar a una empresa', () => {
     const { onInvite } = abrir();
     await user.type(nombre(), 'Empresa Nueva SL');
     await user.type(correo(), 'ana@empresa.com');
-    await user.selectOptions(circulos(), 'c-form');
+    await user.selectOptions(circulos(), 'c-sur');
     await user.click(boton(T.dialogs.invite.submit));
-    expect(onInvite).toHaveBeenCalledWith('c-form', 'Empresa Nueva SL', 'ana@empresa.com');
+    expect(onInvite).toHaveBeenCalledWith('c-sur', 'Empresa Nueva SL', 'ana@empresa.com');
   });
 
   it('busy deshabilita enviar', async () => {

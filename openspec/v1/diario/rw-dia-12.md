@@ -75,3 +75,19 @@ Claude Code le dio el detalle de cada pendiente y el PO respondió de una vez:
 - Fable 5.2: entra cuando existan la API, el MCP y el puente; si hace falta otra revisión de seguridad, Opus 5.5.
   Claude Code la recomienda antes de meter datos reales (`0084`–`0095`); queda la pregunta al PO.
 - El tema jurídico, mucho más adelante.
+
+## Migración 0096: los hallazgos de la revisión de seguridad (9-dic)
+
+El PO eligió para F-301 «Solo invitar con el círculo activo». Banco `23_revision_seguridad_circulos.sql` primero, en
+rojo en su primera aserción (F-303); después la `0096`, que parte de la última definición de cada función (`0087`,
+`0092`) y cambia solo lo necesario: invitar y canjear exigen círculo ACTIVO e invitante al día, `circle_admit_invited`
+pierde la rama de fundadora y comprueba que quien firmó sigue siendo ADMIN, `circle_close_motions` gana un segundo
+argumento para que la caducidad no cierre expulsiones, y la política de votos de admisión excluye a la candidata.
+
+Cayó el `15b`, que invitaba desde Sur (en formación): ahora comprueba que eso falla. En el cliente, `invitableCircles`
+filtra por círculo ACTIVO, mi empresa ACTIVA y sin impago; no se apoyó en `canPropose` porque las vistas a mano de los
+tests de pantalla no lo traen coherente. El contrato de SOC-01 (`PartnersDialogs.test.tsx` y `e2e/partners.spec.ts`)
+se adaptó a mano, con nota: el e2e ya no puede invitar desde su círculo, que no sale de FORMANDOSE por la UI.
+
+Aplicada en e2e (Socios y operador: 18 verdes, 1 saltado) y en producción, que no tenía ninguna invitación de círculo.
+Mismo `md5(prosrc)` en las dos; paridad correcta. `add-purchase-orders` pasa a `0097`–`0099` y bancos 24–26.

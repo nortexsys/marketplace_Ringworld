@@ -126,7 +126,9 @@ reset role;
 select public.t15b_como('15bb0000-0000-4000-8000-000000000001');  -- aA
 select set_config('t15b.norte', (select token from public.issue_circle_invitation('15bc0000-0000-4000-8000-000000000001')), false);
 select set_config('t15b.norte2', (select token from public.issue_circle_invitation('15bc0000-0000-4000-8000-000000000001')), false);
-select set_config('t15b.sur', (select token from public.issue_circle_invitation('15bc0000-0000-4000-8000-000000000002')), false);
+-- 0096 · F-301: desde Sur, que se está formando, ya no se invita (PO, 9-dic-2026).
+select public.t15b_falla($q$select public.issue_circle_invitation('15bc0000-0000-4000-8000-000000000002')$q$,
+  'F-301: invitar desde un círculo que se está formando');
 select set_config('t15b.viejo', (select token from public.issue_circle_invitation('15bc0000-0000-4000-8000-000000000003')), false);
 reset role;
 do $$
@@ -160,7 +162,6 @@ select public.t15b_solicitud('15bd0000-0000-4000-8000-000000000003', 'Eta Tardia
 
 set local role service_role;
 select public.attach_circle_invitation('15bd0000-0000-4000-8000-000000000001', public.t15b_t('norte'));
-select public.attach_circle_invitation('15bd0000-0000-4000-8000-000000000002', public.t15b_t('sur'));
 reset role;
 
 -- Caducado: el segundo de Norte se envejece ocho días.
@@ -267,11 +268,10 @@ begin
            where admission_id = adm.id and voter_org_id = '15ba0000-0000-4000-8000-000000000001') = 'SI',
     'Alpha ya cuenta como SI, y nadie más ha votado';
 
-  -- Zeta, fundadora PROPUESTA de Sur, que se está formando.
-  assert (select (status, via)::text from public.circle_members
-           where circle_id = '15bc0000-0000-4000-8000-000000000002' and org_id = z) = '(PROPUESTA,FUNDADORA)',
-    'Zeta queda fundadora PROPUESTA en Sur';
-  raise notice 'OK · third-party-invitation#1-#2: OTRA sin mercado; PROPUESTA con el SI de la invitante, o fundadora';
+  -- Zeta, sin invitación (desde Sur, que se forma, ya no se invita: 0096, F-301), no entra en ningún círculo.
+  assert not exists (select 1 from public.circle_members where org_id = z),
+    'Zeta, sin invitación, no está en ningún círculo';
+  raise notice 'OK · third-party-invitation#1-#2: OTRA sin mercado; PROPUESTA con el SI de la invitante';
 end
 $$;
 

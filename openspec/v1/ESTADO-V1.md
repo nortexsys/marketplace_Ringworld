@@ -29,6 +29,7 @@ pendiente, apaga el foro fuera del MERCADO y retrasa Fable. Historia: `diario/rw
 | **`add-purchase-orders` renumerado** | `git grep` de `0089`–`0091` y de los bancos 18–20 en el repositorio (9-dic) | Ninguna referencia que quede |
 | **ADR-003 §13.3 contra el código** | `app/src/lib/circle-reencrypt.ts` y `screens/inventory/PartnerPrices.tsx` (9-dic) | Cada empresa recifra lo suyo al abrir INV-08 |
 | **Revisión de seguridad de `0084`–`0095`** | Opus 5.5 aparte, solo lectura, catálogo de e2e; Claude Code relee H-1 a H-4 en el `.sql` (9-dic) | Sin fugas de precio ni de clave por RLS; cuatro hallazgos reales, F-301 a F-304 (`revisiones/`) |
+| **`0096` (F-301 a F-304) aplicada** | `run.sh` entero en verde con el banco 23; `md5(prosrc)` igual en e2e y producción; `has_function_privilege`; `paridad-migraciones.mjs`; e2e de Socios y operador contra e2e, 18 verdes y 1 saltado (9-dic) | Cerrados los cuatro; producción no tenía invitaciones de círculo |
 | **Foro sin guardia de mercado** | `grep` de `market` en las migraciones del foro y en `app/src` (9-dic) | Ninguna guardia: lo que pide la decisión del foro está sin construir |
 
 ## 2 · Dónde estamos
@@ -40,14 +41,14 @@ pendiente, apaga el foro fuera del MERCADO y retrasa Fable. Historia: `diario/rw
 - **Documento rector: «Portal de socios habituales»** (PO, 24-nov). ADR-003 v2.4, ADR-004 y ADR-005 aceptados;
   modelo de amenazas `MODELO-AMENAZAS-1.5.md` aceptado (en v1 el E2EE no protege frente a un servidor activo, T-02).
 - **`add-trade-circles`** (`openspec/changes/add-trade-circles/tasks.md`):
-  - **Base**: `0084`–`0095`. Bancos `15`–`22`.
+  - **Base**: `0084`–`0096`. Bancos `15`–`23`.
   - **Cliente**: 2.1–2.3 hechas.
   - **Pantallas**: 4.1 y 4.2 hechas y aprobadas (C5). **4.3 cerrada** (`21d817b`, `1df5c3a`; PO, 8-dic: «el Editar de
     INV-08 lo cubre, 4.3 cerrada»). **4.4 cerrada** (`5dfaac0`, `d2f0432`; C5 del PO,
     9-dic: «Approve C5»). 4.5 (métricas por pantalla) y 4.6 abiertas.
   - **Foro**: global, sin guardia de permiso de mercado en la base ni en el cliente (búsqueda del 9-dic).
   - **Avisos de círculo**: 7.1–7.3 hechas; 7.4, el correo, pendiente con el proveedor de correo (PO, 9-dic).
-- **`add-purchase-orders`**: sin empezar; renumerado el 9-dic a las migraciones `0096`–`0098` y los bancos 23–25.
+- **`add-purchase-orders`**: sin empezar; renumerado otra vez el 9-dic a las migraciones `0097`–`0099` y los bancos 24–26.
 - **Arnés**: C1 corre el typecheck y solo los unitarios de la tarea (F-298, PO 9-dic).
 - **HTML de v1 aprobados** (PO, 3-dic) en `openspec/design-gui/ringworld-v1/`: SOC-01, INV-08, PED-01, PED-02 y los
   complementos `-C`. No hay HTML de v1 de REG-00, ADMIN-01 ni ADMIN-02.
@@ -56,15 +57,11 @@ pendiente, apaga el foro fuera del MERCADO y retrasa Fable. Historia: `diario/rw
 
 El piloto no para nada (PO, 9-dic). Lo que se puede construir:
 
-1. **Lo primero, los hallazgos de la revisión de seguridad** (9-dic), con banco en rojo, migración y
-   paridad, Opus a mano: **F-301** (la invitada en formación recibe la v1 sin las demás; media), **F-304** (una
-   suspendida invita; baja), **F-303** (la admitida lee quién la vetó; baja) y **F-302** (la caducidad diaria deja de
-   cerrar expulsiones, PO 9-dic). Su migración toma la `0096`: `add-purchase-orders` corre otra vez su numeración.
-2. **Foro solo para el MERCADO** (PO, 9-dic; Q-1 de `add-trade-circles`): guardia en la base (RLS y RPC del foro con
+1. **Foro solo para el MERCADO** (PO, 9-dic; Q-1 de `add-trade-circles`): guardia en la base (RLS y RPC del foro con
    el permiso de mercado), banco en rojo primero, y que el cliente no ofrezca el foro a quien no lo tiene. Opus, a mano.
-3. **4.6 · consulta sobre una línea «solo socios»** eligiendo el círculo (`circle-thread-scope#3`).
-4. **4.5 · métricas por pantalla** en `harness-metrics.csv`.
-5. **`add-purchase-orders`**, desde la 1.1 (`0096`, banco `23_pedidos.sql`).
+2. **4.6 · consulta sobre una línea «solo socios»** eligiendo el círculo (`circle-thread-scope#3`).
+3. **4.5 · métricas por pantalla** en `harness-metrics.csv`.
+4. **`add-purchase-orders`**, desde la 1.1 (`0097`, banco `24_pedidos.sql`).
 
 ## 4 · Decisiones vivas
 
@@ -113,8 +110,8 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
   pantalla un hilo de CIRCULO-1 ni el aviso de solo lectura contra los aprobados.
 - **Si `thread_write_states` aguanta una lista llena** sin empeorar la lista de hilos: llama a `thread_write_state`
   fila a fila, como mucho 30 por página; no se ha medido.
-- **Si las decisiones de detalle de `0084`–`0095`, la enmienda §14 de ADR-005 y el contrato de la 2.1 aguantan una
-  revisión de seguridad**: los escribió Opus y solo ADR-005 tuvo revisión aparte (30-nov). Fable entra más tarde.
+- **Si la `0096` y el cifrado del cliente (enmienda §14 de ADR-005, contrato de la 2.1) aguantan otra mirada**: la
+  revisión del 9-dic fue de la base hasta la `0095`, y la `0096` la escribió el mismo Opus que la arregla. Fable, más tarde.
 - **Si la clave de CIRCULO-1 se genera y reparte bien en producción**: la 4.3 la rota al abrir INV-08 (probado en e2e
   con un círculo de prueba), pero ninguna socia ha abierto todavía INV-08 en producción.
 - **Por qué la suite e2e completa falló entera** en la corrida de OPER-CIRCULOS (7-dic, 01:45–11:05): tras reponer la

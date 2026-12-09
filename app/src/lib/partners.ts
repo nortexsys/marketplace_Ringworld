@@ -237,10 +237,15 @@ export function shortDate(iso: string | null): string {
   return `${d.getDate()}-${MESES[d.getMonth()]}-${d.getFullYear()}`;
 }
 
-/** Los círculos desde los que puedo invitar a un tercero (0087, decisión 2): formándose o activo, mi empresa ACTIVA. */
+/**
+ * Los círculos desde los que puedo invitar a un tercero: ADMIN, el círculo ACTIVO y mi empresa ACTIVA y al día (0096:
+ * F-301, no se invita desde un círculo que se forma; F-304, una suspendida no invita). La base lo exige igual.
+ */
 export function invitableCircles(view: PartnersView): CircleCard[] {
   if (!view.isAdmin) return [];
-  return view.circles.filter((c) => c.myStatus === 'ACTIVA' && (c.status === 'FORMANDOSE' || c.status === 'ACTIVO'));
+  return view.circles.filter(
+    (c) => c.status === 'ACTIVO' && c.myStatus === 'ACTIVA' && !c.members.some((m) => m.isMine && m.paymentOk === false),
+  );
 }
 
 export { isValidEmail } from './invitations';

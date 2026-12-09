@@ -8,7 +8,8 @@ import { ALPHA, BETA, GAMMA, haveCreds, haveGammaCreds, NO_SESSION, signIn, topN
  *
  * LO QUE ES ALCANZABLE POR LA UI (medido contra la base e2e y las migraciones 0084-0090):
  *   · Crear un círculo proponiendo a otras empresas, aceptar y rechazar la formación, ver «Tus círculos»
- *     con sus empresas, invitar a un tercero (enlace de alta + mailto) y salir de un círculo.
+ *     con sus empresas, invitar a un tercero (enlace de alta + mailto; desde la 0096 solo desde un círculo ACTIVO, así que aquí se
+ *     comprueba que desde uno que se forma no se ofrece) y salir de un círculo.
  *   · Un círculo NO pasa de FORMANDOSE por la UI: se activa cuando dos empresas ACTIVA tienen la suscripción
  *     del círculo al día (`app.circle_recompute_status`), y esa suscripción solo la confirma el Operador con
  *     `confirm_circle_payment`, sin pantalla en la app. Sin círculo ACTIVO no hay `propose_admission` ni
@@ -166,31 +167,27 @@ test.describe('Socios · formación, aceptación, invitación y salida de un cí
     }
   });
 
-  test('ALPHA ve a BETA como Activa en su círculo, e invita a un tercero: enlace de alta y correo', async ({ browser }) => {
+  // 0096 · F-301 (PO, 9-dic-2026, «Solo invitar con el círculo activo»): desde un círculo que se forma ya no se invita,
+  // y este no sale de FORMANDOSE por la UI (cabecera). Cambio a mano de Claude Code (Opus 5.5) sobre el contrato de
+  // SOC-01: el enlace de alta y el correo los cubren `PartnersDialogs.test.tsx` y el banco `15b`.
+  test('ALPHA ve a BETA como Activa en su círculo, y desde él, que se está formando, no se le ofrece invitar', async ({ browser }) => {
     const { ctx, page } = await entrarEnSocios(browser, ALPHA);
     try {
       const card = tarjeta(page);
       await expect(filaDe(card, BETA.org)).toContainText('Activa');
+      await expect(card.getByText('Formándose', { exact: true })).toBeVisible();
 
-      await page.getByRole('button', { name: 'Invitar a una empresa', exact: true }).click();
-      const dialogo = page.getByRole('dialog', { name: 'Invitar a una empresa', exact: true });
-      await expect(dialogo).toBeVisible();
-      const enviar = dialogo.getByRole('button', { name: 'Enviar invitación', exact: true });
-      await expect(enviar).toBeDisabled();
-      await dialogo.getByLabel('Nombre de la empresa').fill('Empresa Invitada E2E');
-      await dialogo.getByLabel('Email de contacto').fill('no-es-un-correo');
-      await expect(enviar).toBeDisabled();
-      await dialogo.getByLabel('Email de contacto').fill('invitada-e2e@example.test');
-      await dialogo.getByLabel('Círculo', { exact: true }).selectOption({ label: NOMBRE });
-      await expect(enviar).toBeEnabled();
-      await enviar.click();
-
-      const enlace = dialogo.getByTestId('partners-invitation-link');
-      await expect(enlace).toContainText('?invitacion=');
-      await expect(enviar).toHaveCount(0);
-      await expect(dialogo.getByRole('link', { name: 'Abrir en el correo' })).toHaveAttribute('href', /^mailto:/);
-      await dialogo.getByRole('button', { name: 'Cancelar', exact: true }).click();
-      await expect(page.getByRole('dialog')).toHaveCount(0);
+      const invitar = page.getByRole('button', { name: 'Invitar a una empresa', exact: true });
+      await expect(invitar).toBeVisible();
+      if (await invitar.isEnabled()) {
+        // ALPHA está en otro círculo activo: se puede invitar, pero no desde este.
+        await invitar.click();
+        const dialogo = page.getByRole('dialog', { name: 'Invitar a una empresa', exact: true });
+        await expect(dialogo).toBeVisible();
+        await expect(dialogo.getByLabel('Círculo', { exact: true }).locator('option', { hasText: NOMBRE })).toHaveCount(0);
+        await dialogo.getByRole('button', { name: 'Cancelar', exact: true }).click();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+      }
     } finally {
       await ctx.close();
     }

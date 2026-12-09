@@ -90,6 +90,8 @@ Reutiliza el alta heredada (`0028`, `0040`, `0041`). El ADMIN de una empresa del
 unificado; la solicitud lleva `origin_circle_id` e `invited_by_org_id`; **la aprueba el operador, como hoy**, y al
 aprobarla la empresa queda `PROPUESTA` en el círculo: si el círculo está `FORMANDOSE`, como fundadora que tiene que
 aceptar; si está `ACTIVO`, con una admisión abierta a nombre de la empresa que invitó, que cuenta como su `SI`.
+**Enmienda del 9-dic-2026 (`F-301`, PO «Solo invitar con el círculo activo»; `0096`):** solo se invita desde un
+círculo `ACTIVO` y por una empresa ACTIVA y al día (`F-304`); la rama de fundadora por invitación desaparece.
 El tipo de empresa lo declara el formulario y lo confirma el operador; una `OTRA` nace sin permiso de mercado.
 
 ## 4 · Tipo de empresa y permiso de mercado

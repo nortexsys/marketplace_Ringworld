@@ -107,3 +107,18 @@ Banco `24_foro_solo_mercado.sql` en rojo (la socia sin mercado veía 45 filas de
 
 Lo publicado por una empresa a la que después se le retira el permiso sigue visible para el mercado, con su nombre:
 lo elegí sin preguntar y el PO lo confirmó («Dejarlo visible»). `add-purchase-orders` pasa a `0098`–`0100` y bancos 25–27.
+
+## 4.6: la consulta sobre una línea «solo socios» (9-dic)
+
+«Sí, sigue». La base ya aceptaba la consulta en un círculo (`create_circle_inquiry`, banco 16) y la rechazaba en el
+mercado; faltaba la pantalla. El mapa del flujo dio dos cosas: ninguna consulta de SRCH-01 traía `partners_only` (las
+líneas «solo socios» de un socio salían y, al consultarlas, la base respondía «ya no está publicada»), y «Crear
+consulta» en un hilo de círculo iba por `create_inquiry`, de mercado. Además, `partners_only` no basta para saber si
+una línea admite mercado: cuentan `market_inventory_hidden`, `market_access`, `inventory_scope` y la tarifa.
+
+Por eso la `0098` crea `inquiry_scopes`, invoker, que pregunta a las mismas funciones que usan las dos RPC de consulta
+(banco 25 en rojo y después verde; la primera versión pasaba los argumentos de `thread_scope_writable` en otro orden y
+el banco lo cazó). Capa de datos (`lib/inquiry-scopes.ts`, `sendInquiries` con círculo) y montaje a mano; contrato de
+Sonnet 5.5 (35 unitarios y un e2e con dos círculos reales); el Coder escribió la insignia y el diálogo, verde en dos
+intentos por 0,019 USD. El artefacto no necesitó retoque de comportamiento. En la suite completa falló una vez
+`AppSettingsNav.test.tsx` y sola pasa tres de tres: es inestable bajo carga, no de esta tarea.

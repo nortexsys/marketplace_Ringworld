@@ -171,10 +171,16 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       HTML del MVP de REG-00, ADMIN-01 y ADMIN-02. C5 aprobada por el PO el 9-dic-2026 («Approve C5»), a la
       pregunta de si aprobaba la C5 de la 4.4 con los HTML del MVP como referencia.
 - [ ] 4.5 Métricas del arnés en `harness-metrics.csv` por pantalla.
-- [ ] 4.6 Consulta sobre una línea «solo socios»: la pantalla pide elegir el círculo cuando hay más de uno y la
+- [x] 4.6 Consulta sobre una línea «solo socios»: la pantalla pide elegir el círculo cuando hay más de uno y la
       consulta va al hilo de ese círculo (`circle-thread-scope#3`, ADR-004 D-6). Separada de la 4.2 el 6-dic-2026: su
       entrada está en la ficha de la línea y depende del interruptor «solo socios» de la 4.3; la base ya rechaza la
       consulta en un hilo de mercado (`16_hilos_por_circulo.sql`).
+      Hecho el 9-dic (`b6b49ed`, `eb6141d` y la corrida de SRCH-CIRCULO). **Decisiones de Claude Code:** la base dice
+      en qué ámbitos se consulta cada línea (`inquiry_scopes`, `0098`, banco `25`) en vez de que el cliente mire
+      `partners_only`, que no basta; la entrada es SRCH-01 (insignia y diálogo del aprobado `SRCH-01-C`), con un
+      círculo se va a él sin preguntar; y «Crear consulta» en un hilo de círculo pasa a ir a ese círculo (antes iba
+      al mercado). La columna «Precio de socio» y «Pedir» del mismo aprobado son de `add-purchase-orders`. C5 la da
+      el PO.
 
 ## 5. VERA (Opus 5.5)
 - [ ] 5.1 `listar_mis_hilos` con el ámbito; `navegar` a Socios; estado del precio sin importe.

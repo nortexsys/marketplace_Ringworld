@@ -13,7 +13,7 @@ export interface InquiryCircleModalProps {
 
 /**
  * La insignia «Solo socios» de una línea que no admite consulta de mercado y sí la de algún círculo
- * (`partners-only-lines`, `circle-thread-scope#3`). Va dentro de una celda de tabla, junto a la marca:
+ * (`circle-thread-scope#3`). Va dentro de una celda de tabla, junto a la marca:
  * por eso es un `<span>` y nunca un `<div>`. El texto sale de `INQUIRY_SCOPE_TEXTS`, tal cual.
  */
 export function PartnersOnlyBadge() {

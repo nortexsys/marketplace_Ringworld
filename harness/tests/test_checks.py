@@ -547,6 +547,9 @@ def test_metricas_guardan_el_artefacto():
           rec["sources"] == {"a.tsx": "contenido real"}, str(rec.get("sources")))
 
 
+TAREA_C1 = {"acceptance": {"unit": ["app/src/screens/messages/ThreadList.test.tsx"]}}
+
+
 def test_estado_de_check():
     """F-033 · `rojo` e `inejecutable` dejan de ser la misma casilla.
 
@@ -567,7 +570,7 @@ def test_estado_de_check():
     def runner_fijo(code, out):
         return lambda cmd, cwd: (code, out)
 
-    c1 = _check_c1(runner_fijo(127, "'npm' no se reconoce como un comando"))
+    c1 = _check_c1(TAREA_C1, runner_fijo(127, "'npm' no se reconoce como un comando"))
     check("npm fuera del PATH -> INEJECUTABLE", c1["estado"] == "inejecutable", c1["estado"])
     check("y sigue contando como fallo para decidir (F-015)", c1["ok"] is False)
 
@@ -583,7 +586,7 @@ def test_estado_de_check():
     check("una tarea sin tests declarados -> INEJECUTABLE",
           sin_contrato["estado"] == "inejecutable", sin_contrato["estado"])
 
-    c1v = _check_c1(runner_fijo(0, "ok"))
+    c1v = _check_c1(TAREA_C1, runner_fijo(0, "ok"))
     check("y lo verde sigue siendo verde", c1v["estado"] == "verde" and c1v["ok"])
 
     # La columna del CSV y el texto de `resultado`, que es lo que alguien lee.
@@ -659,12 +662,12 @@ def test_el_feedback_no_esconde_fallos():
         relleno,
         "src/screens/messages/ThreadList.tsx(11,3): error TS2322: Type 'string | undefined' is not assignable to type 'string'.",
     ])
-    c1 = _check_c1(runner_fijo(2, tsc))
+    c1 = _check_c1(TAREA_C1, runner_fijo(2, tsc))
     check("con tsc lista los errores de los dos extremos",
           "ThreadList.tsx(7,3)" in c1["detail"] and "ThreadList.tsx(11,3)" in c1["detail"])
 
     # Y la salida que no reconoce: recorte a secas, sin cabecera que mienta.
-    c1x = _check_c1(runner_fijo(2, "algo peto y no se parece a nada conocido"))
+    c1x = _check_c1(TAREA_C1, runner_fijo(2, "algo peto y no se parece a nada conocido"))
     check("una salida irreconocible no se adorna con un inventario vacio",
           "fallo(s) en total" not in c1x["detail"], c1x["detail"])
     check("y el recorte sigue estando", "algo peto" in c1x["detail"])
@@ -717,12 +720,12 @@ def test_fuera_de_contrato_no_puntua():
     check("⚠ ningun fichero medido lleva ya un describe rotulado a mano",
           not con_rotulo, str(con_rotulo))
 
-    # 3 · Y C1 mide la suite del arnés, no la del producto.
+    # 3 · Y C1 mide con la config del arnés, no con la del producto.
     vistos = []
-    _check_c1(lambda cmd, cwd: (vistos.append(cmd), (0, ""))[1])
+    _check_c1(TAREA_C1, lambda cmd, cwd: (vistos.append(cmd), (0, ""))[1])
     check("C1 lanza typecheck y una suite", len(vistos) == 2, str(vistos))
     check("⚠ y la suite es `test:arnes`, no `npm test`",
-          vistos[-1] == ["npm", "run", "test:arnes"], str(vistos[-1]))
+          vistos[-1][:3] == ["npm", "run", "test:arnes"], str(vistos[-1]))
 
     arnes = ROOT / "app" / "vitest.config.arnes.ts"
     check("`vitest.config.arnes.ts` existe y excluye el patron",
@@ -734,6 +737,34 @@ def test_fuera_de_contrato_no_puntua():
     en_exclude = base.split("exclude:")[1].split("]")[0] if "exclude:" in base else ""
     check("⚠ y `vitest.config.ts` NO los excluye: la CI mide el producto entero",
           "fuera-de-contrato" not in en_exclude, en_exclude.strip())
+
+
+def test_c1_solo_corre_los_unitarios_de_la_tarea():
+    """F-298 · C1 corre los unitarios de la tarea, no la suite entera (PO, 9-dic).
+
+    INV-08 escalo con 52 rojos de C1 que eran todos del contrato en rojo de
+    OPER-CIRCULOS, commiteado antes. Con la suite entera, dos contratos en rojo
+    en el arbol hacen imposible un verde."""
+    print("\nF-298 · C1 solo corre los unitarios de la tarea")
+    vistos = []
+    corre = lambda cmd, cwd: (vistos.append(cmd), (0, ""))[1]
+
+    tarea = {"acceptance": {"unit": ["app/src/screens/a/A.test.tsx",
+                                     "app/src/screens/b/B.test.tsx"]}}
+    c1 = _check_c1(tarea, corre)
+    check("primero el typecheck del proyecto entero",
+          vistos[0] == ["npm", "run", "typecheck"], str(vistos[0]))
+    check("⚠ despues SOLO los ficheros de la tarea, rebajados a app/",
+          vistos[1] == ["npm", "run", "test:arnes", "--",
+                        str(pathlib.Path("src/screens/a/A.test.tsx")),
+                        str(pathlib.Path("src/screens/b/B.test.tsx"))], str(vistos[1]))
+    check("y en verde", c1["ok"] and c1["estado"] == "verde", c1["detail"])
+
+    vistos.clear()
+    c1n = _check_c1({"acceptance": {"e2e": ["app/e2e/x.spec.ts"]}}, corre)
+    check("sin unitarios declarados: solo typecheck, y nunca la suite entera",
+          vistos == [["npm", "run", "typecheck"]], str(vistos))
+    check("y lo dice", "no declara unitarios" in c1n["detail"], c1n["detail"])
 
 
 def test_important_no_es_un_import():
@@ -2317,6 +2348,7 @@ def main() -> int:
     test_estado_de_check()
     test_el_feedback_no_esconde_fallos()
     test_fuera_de_contrato_no_puntua()
+    test_c1_solo_corre_los_unitarios_de_la_tarea()
     test_important_no_es_un_import()
     test_transporte_no_gasta_intento()
     test_dos_corridas_no_caben_a_la_vez()

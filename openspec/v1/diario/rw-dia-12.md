@@ -43,3 +43,8 @@ INV-08 e INV-01 sigue sin cambios. Es también la C5 de INV-08.
 ## C5 de la 4.4 (9-dic)
 
 El PO: «Approve C5», a la pregunta de si aprobaba la C5 de la 4.4 con los HTML del MVP como referencia. 4.4 cerrada.
+
+## C1 del arnés (9-dic)
+
+El PO elige que C1 corra solo los unitarios de la tarea («Solo unitarios tarea»). Cierra F-298: un contrato en rojo de
+otra tarea ya no tumba C1. Lo de al lado lo siguen mirando el typecheck, la suite e2e entera de C2 y la CI.

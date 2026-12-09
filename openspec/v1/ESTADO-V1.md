@@ -54,12 +54,10 @@ arnés (F-298, F-300) y una guarda contra correr Playwright en producción (F-29
 
 ## 3 · Qué toca, en este orden
 
-1. **Un contrato en rojo a la vez en el árbol** (F-298): commitear el contrato y correr su tarea antes del siguiente,
-   o que C1 corra solo los unitarios de la tarea. Falta decidir cuál.
-2. **Renumerar `add-purchase-orders`** antes de empezarlo (§5).
-3. **Corregir ADR-003 §13.3** para que diga lo que manda ADR-005 Q-5: cada empresa recifra lo suyo.
-4. **Probar bajo la CSP un evento de Realtime entrante de otra empresa y una descarga por `blob:`**.
-5. **Sigue esperando al PO**: el círculo piloto, el precio del complemento, el foro en los círculos, el agente de la
+1. **Renumerar `add-purchase-orders`** antes de empezarlo (§5).
+2. **Corregir ADR-003 §13.3** para que diga lo que manda ADR-005 Q-5: cada empresa recifra lo suyo.
+3. **Probar bajo la CSP un evento de Realtime entrante de otra empresa y una descarga por `blob:`**.
+4. **Sigue esperando al PO**: el círculo piloto, el precio del complemento, el foro en los círculos, el agente de la
    propiedad industrial, la compra del dominio y el proveedor de correo (7.4).
 
 ## 4 · Decisiones vivas
@@ -99,7 +97,6 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | 🟡 | **`F-293`**: la RLS de la `0084` deja leer el sentido de los votos abiertos a las socias activas; la pantalla no lo pide | Agente con Fable (fase 6) |
 | 🟡 | **`F-295`**: un timeout del arnés cuenta el tiempo dormido; la corrida no lo detecta. Mitigado con la opción de la app que mantiene el equipo despierto | Agente |
 | 🟡 | ADR-003 §13.3 dice que recifra «el siguiente socio que entre»; ADR-005 Q-5, que cada empresa lo suyo. Manda ADR-005 | Agente |
-| 🟡 | **`F-298`**: dos contratos en rojo a la vez dejan C1 en rojo para cualquier tarea; falta la regla | Agente |
 | 🟡 | Forma jurídica de la spin-off y cesión del código de la base | PO, con asesor legal |
 | 🟡 | `F-286` punto 2 sigue abierto | Agente |
 

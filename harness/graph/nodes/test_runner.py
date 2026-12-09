@@ -8,8 +8,8 @@ MVP; si algun dia hace falta juicio, se decidira con datos de fallo delante.
 La rubrica es la de SP-1 (`findings-register.md`, notas de la puerta). Cuatro
 criterios automaticos; **C5 ("¿lo mantendrias?") es del PO y no lo da una maquina**.
 
-  C1  compila            npm run typecheck + npm test (la suite entera: la pantalla
-                         nueva tampoco puede romper las 98 que ya estaban)
+  C1  compila            npm run typecheck (el proyecto entero) + los unitarios
+                         de la tarea, `acceptance.unit` (F-298, PO 9-dic-2026)
   C2  renderiza          los tests de aceptacion, escritos ANTES por Claude Code
   C3  tokens             checks.check_palette
   C4  React idiomatico   checks.check_idiomatic
@@ -315,25 +315,35 @@ def _rojo(check_id: str, detail: str, code: int = 0, out: str = "") -> dict:
     return {"id": check_id, "ok": False, "estado": estado, "detail": detail}
 
 
-def _check_c1(runner) -> dict:
+def _check_c1(task, runner) -> dict:
     code, out = runner(["npm", "run", "typecheck"], APP)
     if code != 0:
         return _rojo("C1", _detalle(f"npm run typecheck (exit {code})", out), code, out)
-    # `test:arnes`, no `test`: la suite entera MENOS los
-    # `*.fuera-de-contrato.test.*` (`vitest.config.arnes.ts`). Son tests
-    # obligatorios del producto que ninguna tarea del corpus le pide al Coder
-    # —Realtime, el cableado entre pantallas—, y hasta el 28-ago se le puntuaban:
-    # tres de los seis rojos de MSG-01 en la corrida de ese dia, y encima los que
-    # dominaban el recorte del feedback. F-116 / B-011, opcion (b) del PO.
+    # ⚠ F-298 · SOLO LOS UNITARIOS DE LA TAREA, no la suite entera (PO, 9-dic-2026:
+    # «Solo unitarios tarea»).
     #
-    # ⚠ Lo que NO cambia es por que C1 corre la suite entera y no solo la
-    # pantalla: eso es F-070, y sigue en pie. Se quita lo que nadie encargo, no
-    # lo de al lado.
-    code, out = runner(["npm", "run", "test:arnes"], APP)
+    # Hasta el 8-dic C1 corria `test:arnes` entero para que una pantalla nueva no
+    # rompiera las de al lado (F-070). Pero el metodo deja en el arbol contratos en
+    # ROJO contra esqueletos, y con dos a la vez ninguna tarea podia salir verde:
+    # INV-08 escalo con 52 rojos que eran todos del contrato de OPER-CIRCULOS.
+    #
+    # Lo que F-070 protegia sigue cubierto por otro sitio: el typecheck de arriba es
+    # del proyecto entero, C2 corre la suite e2e ENTERA (D-09-03 a) y la CI corre
+    # todos los unitarios en cada commit que no sea `[skip ci]`.
+    #
+    # `test:arnes` y no `vitest` a secas: su config sigue sacando los
+    # `*.fuera-de-contrato.*` (F-116 / B-011), aunque ninguna tarea los declare.
+    unit = (task.get("acceptance") or {}).get("unit") or []
+    if not unit:
+        return {"id": "C1", "ok": True, "estado": VERDE,
+                "detail": "typecheck limpio; la tarea no declara unitarios"}
+    rel = [str(pathlib.Path(p).relative_to("app")) for p in unit]
+    code, out = runner(["npm", "run", "test:arnes", "--", *rel], APP)
     if code != 0:
-        return _rojo("C1", _detalle(f"npm run test:arnes (exit {code})", out), code, out)
+        return _rojo("C1", _detalle(f"npm run test:arnes de la tarea (exit {code})", out),
+                     code, out)
     return {"id": "C1", "ok": True, "estado": VERDE,
-            "detail": "typecheck limpio y suite de unidad en verde"}
+            "detail": f"typecheck limpio y unitarios de la tarea en verde ({len(unit)} fichero(s))"}
 
 
 # -----------------------------------------------------------------------------
@@ -731,7 +741,7 @@ def test_runner_node(state: HarnessState, runner=run_cmd) -> dict:
             print(f"  checks: turno tomado tras {espera:.0f}s de espera "
                   f"(no es tiempo del Coder ni de los checks)")
         checks = [
-            _check_c1(runner),
+            _check_c1(task, runner),
             _check_c2(task, runner),
             check_palette(files, tokens),
             check_idiomatic(files, task["outputs"], _dependencies()),

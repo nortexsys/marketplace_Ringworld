@@ -12,9 +12,10 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 14 de Ringworld · 8 y 9-dic-2026.** La 4.3 (INV-08) y la 4.4 (registro y panel del operador) cerradas con la C5
-del PO. C1 del arnés corre solo los unitarios de la tarea (F-298, PO). `add-purchase-orders` renumerado, ADR-003 §13.3
-corregido y la CSP probada con Realtime entrante y descarga `blob:`. Historia: `diario/rw-dia-12.md`.
+**Día 15 de Ringworld · 9-dic-2026.** La 4.3 y la 4.4 cerradas con la C5 del PO. C1 del arnés corre solo los
+unitarios de la tarea (F-298). `add-purchase-orders` renumerado, ADR-003 §13.3 corregido y la CSP probada con Realtime
+entrante y descarga `blob:`. El PO ordena que el piloto y sus asuntos propios no paren el desarrollo, deja el correo
+pendiente, apaga el foro fuera del MERCADO y retrasa Fable. Historia: `diario/rw-dia-12.md`.
 
 ---
 
@@ -22,18 +23,12 @@ corregido y la CSP probada con Realtime entrante y descarga `blob:`. Historia: `
 
 | Afirmación | Verificado contra | Resultado |
 |---|---|---|
-| **CI de `360de5e`** | `gh run` 47799742539 (7-dic, 10:24 UTC) | Todos los jobs en verde: esquema, arnés, app, paridad de migraciones, Playwright y los dos despliegues |
-| **Despliegue de `360de5e`** | `curl` del bundle de `ringworld.vercel.app` (8-dic, 10:15 UTC) | Contiene «Precios para socios», «Importar tarifa», `own_tariff_rows`, «Tipo de empresa», `set_org_market_access` y `confirm_circle_payment`; sin `背景` |
-| **Paridad de migraciones con la `0095`** | Job de paridad de esa CI | Repo, producción y e2e coinciden |
-| **Cliente** | `npm run test:arnes` (7-dic, con los dos artefactos) | 3.521 en verde, 143 saltados; `tsc` limpio |
-| **INV-08 sin tocar el artefacto del Coder** | `vitest` de sus dos ficheros y `partner-prices.spec.ts` contra e2e (7-dic) | 93/93 y 7/7, con el fixture arreglado (F-298) |
-| **OPER-CIRCULOS** | `vitest` de sus dos ficheros y `operator-circles.spec.ts` contra e2e (7-dic) | 57/57 y 10/10 (1 saltado) |
-| **C4 tras el arreglo** | `check_idiomatic` sobre los ocho ficheros del Coder y `harness/tests/test_checks.py` (7-dic) | En verde; la prueba de INV-08 añadida |
-| **El plazo mata el árbol** | `run_cmd` con un nieto que hereda las tuberías (7-dic) | Vuelve en 3,5 s con `124` (F-300) |
-| **Playwright no corre contra producción** | `npx playwright test --list` con `app/.env` (7-dic) | Error; `e2e:e2e-project` lista 232 tests |
-| **CSP con Realtime entrante y descarga `blob:`** | Build contra e2e servida con las cabeceras de `vercel.json` (solo cambia el host de Supabase en `connect-src`) y `report-uri`; Playwright con Beta enviando a Alpha y «Exportar resumen» de SRCH-02 (9-dic) | Alpha recibe el mensaje sin recargar; descarga correcta; 0 violaciones |
-| **C1 solo con los unitarios de la tarea** | `harness/tests/test_checks.py` y `npm run test:arnes --` con los dos ficheros de OPER-CIRCULOS (9-dic) | Todas en verde; corre 2 ficheros y 57 tests |
-| **Producción tras la siembra accidental** | MCP `supabase-prod` (7-dic) | 14 organizaciones, ninguna desde el 10-oct; ningún círculo `ZZ e2e%` (F-299) |
+| **CI de `b3f3137`** (C1 solo con los unitarios de la tarea) | `gh run` 48295635551 (9-dic) | `success` |
+| **C1 nuevo** | `harness/tests/test_checks.py` y `npm run test:arnes --` con los dos ficheros de OPER-CIRCULOS (9-dic) | Todo en verde; corre 2 ficheros y 57 tests |
+| **CSP con Realtime entrante y descarga `blob:`** | Build contra e2e con las cabeceras de `vercel.json` (solo cambia el host de Supabase) y `report-uri`; Playwright: Beta envía a Alpha, y «Exportar resumen» de SRCH-02 (9-dic) | Alpha recibe sin recargar; descarga correcta; 0 violaciones |
+| **`add-purchase-orders` renumerado** | `git grep` de `0089`–`0091` y de los bancos 18–20 en el repositorio (9-dic) | Ninguna referencia que quede |
+| **ADR-003 §13.3 contra el código** | `app/src/lib/circle-reencrypt.ts` y `screens/inventory/PartnerPrices.tsx` (9-dic) | Cada empresa recifra lo suyo al abrir INV-08 |
+| **Foro sin guardia de mercado** | `grep` de `market` en las migraciones del foro y en `app/src` (9-dic) | Ninguna guardia: lo que pide la decisión del foro está sin construir |
 
 ## 2 · Dónde estamos
 
@@ -49,15 +44,24 @@ corregido y la CSP probada con Realtime entrante y descarga `blob:`. Historia: `
   - **Pantallas**: 4.1 y 4.2 hechas y aprobadas (C5). **4.3 cerrada** (`21d817b`, `1df5c3a`; PO, 8-dic: «el Editar de
     INV-08 lo cubre, 4.3 cerrada»). **4.4 cerrada** (`5dfaac0`, `d2f0432`; C5 del PO,
     9-dic: «Approve C5»). 4.5 (métricas por pantalla) y 4.6 abiertas.
-  - **Avisos de círculo**: 7.1–7.3 hechas; 7.4, el correo, bloqueada por `F-223` (sin proveedor).
+  - **Foro**: global, sin guardia de permiso de mercado en la base ni en el cliente (búsqueda del 9-dic).
+  - **Avisos de círculo**: 7.1–7.3 hechas; 7.4, el correo, pendiente con el proveedor de correo (PO, 9-dic).
 - **`add-purchase-orders`**: sin empezar; renumerado el 9-dic a las migraciones `0096`–`0098` y los bancos 23–25.
+- **Arnés**: C1 corre el typecheck y solo los unitarios de la tarea (F-298, PO 9-dic).
 - **HTML de v1 aprobados** (PO, 3-dic) en `openspec/design-gui/ringworld-v1/`: SOC-01, INV-08, PED-01, PED-02 y los
   complementos `-C`. No hay HTML de v1 de REG-00, ADMIN-01 ni ADMIN-02.
 
 ## 3 · Qué toca, en este orden
 
-1. **Sigue esperando al PO**: el círculo piloto, el precio del complemento, el foro en los círculos, el agente de la
-   propiedad industrial, la compra del dominio y el proveedor de correo (7.4).
+El piloto no para nada (PO, 9-dic). Lo que se puede construir:
+
+1. **Foro solo para el MERCADO** (PO, 9-dic; Q-1 de `add-trade-circles`): guardia en la base (RLS y RPC del foro con
+   el permiso de mercado), banco en rojo primero, y que el cliente no ofrezca el foro a quien no lo tiene. Opus, a mano.
+2. **4.6 · consulta sobre una línea «solo socios»** eligiendo el círculo (`circle-thread-scope#3`).
+3. **4.5 · métricas por pantalla** en `harness-metrics.csv`.
+4. **`add-purchase-orders`**, desde la 1.1 (`0096`, banco `23_pedidos.sql`).
+5. **¿Revisión de seguridad con Opus 5.5 antes de datos reales?** Propuesta de Claude Code al PO el 9-dic, sin
+   respuesta: `0084`–`0095` (RLS, privilegios, reparto y rotación de la clave del círculo, tarifa de la 4.3).
 
 ## 4 · Decisiones vivas
 
@@ -80,8 +84,10 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
   de compra se adjunta en la ficha del pedido** (PO, 3-dic); **INV-07 no se aplica entre socias** (1-dic); **el pedido
   es registro fiscal** (`add-purchase-orders` Q-1, Q-6).
 - **Una aprobación del PO se cita y tiene que nombrar lo aprobado** (`F-287`).
-- **Ciberseguridad con Fable 5.2**: ADR-005 §14, el modelo de amenazas y las decisiones de detalle de `0084`–`0092`
-  van a la fase 6.
+- **Fable 5.2 entra cuando existan la API, el MCP y el puente** (PO, 9-dic). Hasta entonces, otra revisión de
+  seguridad la hace Opus 5.5 si Claude Code la propone y el PO la llama.
+- **El piloto, la marca, el dominio y el precio de Círculos son del PO y no paran el desarrollo** (PO, 9-dic).
+- **Sin foro de círculo: el foro solo existe en el MERCADO** (PO, 9-dic; Q-1 de `add-trade-circles`).
 - **Coder DeepSeek-V4.1-Flash; tests que lo evalúan, Sonnet 5.5** (PO, 25-nov).
 - **Supabase solo por `supabase-e2e` y `supabase-prod` de `.mcp.json`**; el conector de claude.ai, inactivo (`F-289`).
 - **Commits por `git-ops`**; un hook bloquea commit y push en el hilo principal.
@@ -90,11 +96,12 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 | | Qué | Quién lo quita |
 |---|---|---|
-| 🟡 | **Fable 5.2 sin créditos**: la fase 6 lo necesita, también para ADR-005 §14 (`F-288`) | PO |
+| 🟡 | **Proveedor de correo**, y con él la 7.4: pendiente; el PO le pasa la aplicación de Hetzner a un agente aparte | PO |
+| 🟡 | **Piloto, marca, dominio y precio de Círculos**: del PO, sin bloquear el desarrollo | PO |
 | 🟡 | **`F-297`**, lo que queda: la C2 del arnés y la CI se pisan en la base de e2e (el plazo ya es 1.800 s, PO 6-dic) | Agente |
-| 🟡 | **`F-293`**: la RLS de la `0084` deja leer el sentido de los votos abiertos a las socias activas; la pantalla no lo pide | Agente con Fable (fase 6) |
+| 🟡 | **`F-293`**: la RLS de la `0084` deja leer el sentido de los votos abiertos a las socias activas; la pantalla no lo pide | Agente (en la revisión de seguridad) |
 | 🟡 | **`F-295`**: un timeout del arnés cuenta el tiempo dormido; la corrida no lo detecta. Mitigado con la opción de la app que mantiene el equipo despierto | Agente |
-| 🟡 | Forma jurídica de la spin-off y cesión del código de la base | PO, con asesor legal |
+| 🟡 | Forma jurídica de la spin-off y cesión del código: mucho más adelante (PO, 9-dic) | PO, con asesor legal |
 | 🟡 | `F-286` punto 2 sigue abierto | Agente |
 
 ## 6 · Lo que este fichero NO sabe
@@ -103,8 +110,8 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
   pantalla un hilo de CIRCULO-1 ni el aviso de solo lectura contra los aprobados.
 - **Si `thread_write_states` aguanta una lista llena** sin empeorar la lista de hilos: llama a `thread_write_state`
   fila a fila, como mucho 30 por página; no se ha medido.
-- **Si las decisiones de detalle de `0084`–`0094`, la enmienda §14 de ADR-005 y el contrato de la 2.1 aguantan una
-  revisión de seguridad**: los escribió Opus. Van a Fable 5.2 (fase 6).
+- **Si las decisiones de detalle de `0084`–`0095`, la enmienda §14 de ADR-005 y el contrato de la 2.1 aguantan una
+  revisión de seguridad**: los escribió Opus y solo ADR-005 tuvo revisión aparte (30-nov). Fable entra más tarde.
 - **Si la clave de CIRCULO-1 se genera y reparte bien en producción**: la 4.3 la rota al abrir INV-08 (probado en e2e
   con un círculo de prueba), pero ninguna socia ha abierto todavía INV-08 en producción.
 - **Por qué la suite e2e completa falló entera** en la corrida de OPER-CIRCULOS (7-dic, 01:45–11:05): tras reponer la
@@ -116,14 +123,15 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 - **Si los trabajos de `pg_cron` de los círculos (vencimientos, rotación, cierre de votaciones tras una suspensión)
   hacen lo que deben** en una base real: el banco llama a las funciones, no espera a la hora.
 - **A quién se envuelve la clave de un pedido directo** con el ámbito por usuario encendido.
-- **Si la marca de MGM en la EUIPO impide usar «Ringworld»**, ni si `ringworld.es` está libre de verdad.
-- **Qué ERP usan las empresas del primer círculo piloto**, ni cuál es ese círculo.
+- **Si la marca de MGM en la EUIPO impide usar «Ringworld»**, ni si `ringworld.es` está libre de verdad (del PO).
+- **Qué empresas harán el piloto ni qué ERP usan**: aún no hay ninguna (PO, 9-dic).
+- **Por qué `demo:reset:e2e-project` falló el 9-dic** («Nordwälz Lager (2)»): la reposición de Playwright pasó justo
+  después y el reposo la dejó congelada.
 - **La velocidad real del arnés en pantallas nuevas**: SOC-01, 3 intentos y 6,7 % tocado a mano; SOC-01-AVISOS,
   1 intento y nada tocado; MSG-AMBITO, 3 intentos (escalado solo por el plazo) y nada tocado; INV-08, 3 intentos
   (escalado por el arnés y el contrato, F-298) y nada tocado; OPER-CIRCULOS, 2 intentos y una línea (`harness-review.csv`). Tres puntos no son una serie (`UMBRAL-FABRICA-V1.md`).
 
 ---
 
-*Día 14 de Ringworld · 8-dic-2026 (`date -u`: Tue Dec 8 10:09 UTC 2026). Comprobado el 7-dic contra la CI de
-`360de5e`, Vitest, los e2e de INV-08 y OPER-CIRCULOS contra e2e, el arnés y producción por el MCP · Dirección Técnica,
-Nortex Systems*
+*Día 15 de Ringworld · 9-dic-2026 (`date -u`: Wed Dec 9 14:11 UTC 2026). Comprobado el 9-dic contra la CI de
+`b3f3137`, el arnés, Playwright contra e2e con la CSP servida y el código · Dirección Técnica, Nortex Systems*

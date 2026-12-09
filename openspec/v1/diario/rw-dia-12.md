@@ -1,4 +1,4 @@
-# Ringworld · día 14 · 6-dic noche a 8-dic-2026
+# Ringworld · días 14 y 15 · 6-dic noche a 9-dic-2026
 
 Una sesión de Opus 5.5 con un encargo del PO: «construye 4.3 y 4.4» (`add-trade-circles`). Las dos hechas, con la C5
 pendiente del PO y una pieza de la 4.3 pendiente de su decisión.
@@ -60,3 +60,18 @@ otra tarea ya no tumba C1. Lo de al lado lo siguen mirando el typecheck, la suit
   resumen» de SRCH-02 descarga su CSV. Cero violaciones. La prueba fue temporal y no se commitea.
 - La siembra de e2e no se reponía (`demo:reset:e2e-project`: «Nordwälz Lager (2)»); la reposición del propio Playwright
   sí pasó, y el reposo al terminar la dejó congelada.
+
+## Decisiones del PO sobre sus pendientes (9-dic)
+
+Claude Code le dio el detalle de cada pendiente y el PO respondió de una vez:
+
+- El piloto: «no tengo empresas con que probar, es ya un tema comercial»; «El piloto no puede paralizar el resto de
+  los desarrollos».
+- El correo: «dejalo en pendiente. Pasaré a un agente específico la aplicacion heztner».
+- La marca, el dominio y el precio de Círculos: son suyos y no paralizan nada.
+- El foro: «No quiero foro para un circulo. los foros se apagan para todos menos para MERCADO». Al anotarlo se vio
+  que la Q-1 de `add-trade-circles` (sin permiso de mercado no hay foro) no tiene guardia ni en la base ni en el
+  cliente: pasa a ser lo primero de §3.
+- Fable 5.2: entra cuando existan la API, el MCP y el puente; si hace falta otra revisión de seguridad, Opus 5.5.
+  Claude Code la recomienda antes de meter datos reales (`0084`–`0095`); queda la pregunta al PO.
+- El tema jurídico, mucho más adelante.

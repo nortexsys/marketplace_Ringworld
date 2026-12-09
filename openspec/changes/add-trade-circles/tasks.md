@@ -168,7 +168,8 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
 - [x] 4.4 Registro: tipo de empresa e invitación de círculo; panel del operador: permiso de mercado y cobro de
       círculos.
       Hecho el 7-dic (`a7acde3` y la corrida de OPER-CIRCULOS; F-300). Sin HTML aprobado de v1: la referencia son los
-      HTML del MVP de REG-00, ADMIN-01 y ADMIN-02 (decisión de Claude Code pendiente del PO).
+      HTML del MVP de REG-00, ADMIN-01 y ADMIN-02. C5 aprobada por el PO el 9-dic-2026 («Approve C5»), a la
+      pregunta de si aprobaba la C5 de la 4.4 con los HTML del MVP como referencia.
 - [ ] 4.5 Métricas del arnés en `harness-metrics.csv` por pantalla.
 - [ ] 4.6 Consulta sobre una línea «solo socios»: la pantalla pide elegir el círculo cuando hay más de uno y la
       consulta va al hilo de ese círculo (`circle-thread-scope#3`, ADR-004 D-6). Separada de la 4.2 el 6-dic-2026: su

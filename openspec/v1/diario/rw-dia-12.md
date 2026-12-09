@@ -33,10 +33,13 @@ pendiente del PO y una pieza de la 4.3 pendiente de su decisión.
 
 ## Pendiente del PO
 
-- C5 de REG-00, ADMIN-01 y ADMIN-02.
-- Que los HTML del MVP sirvan de referencia de la 4.4 a falta de un HTML aprobado de v1.
+- Nada de la 4.3 ni de la 4.4: las dos cerradas (ver abajo).
 
 ## Cierre de la 4.3 (8-dic)
 
 El PO: «el Editar de INV-08 lo cubre, 4.3 cerrada». El precio por círculo de la ficha de la línea queda cubierto por
 INV-08 e INV-01 sigue sin cambios. Es también la C5 de INV-08.
+
+## C5 de la 4.4 (9-dic)
+
+El PO: «Approve C5», a la pregunta de si aprobaba la C5 de la 4.4 con los HTML del MVP como referencia. 4.4 cerrada.

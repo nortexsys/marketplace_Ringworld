@@ -1,1 +1,164 @@
-/* MARCADOR de la tarea SRCH-CIRCULO: lo sustituye el Coder. */
+/* Insignia «Solo socios»: vive DENTRO de una celda de tabla, junto a la marca, así que no puede
+   romper la línea ni añadir caja propia más allá del padding. */
+.badge {
+  font-family: var(--bw-font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 2px;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+/* El `neu` del sistema (§6.4), con los neutros de superficie clara de §1.4. */
+.neu {
+  background: var(--bw-surface-mist);
+  color: var(--bw-text-secondary);
+  border: 1px solid var(--bw-line-steel);
+}
+
+/* Igual que el `.overlay` de InquiryFormModal: fijo, sobre el sidebar y con el mismo velo. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bw-sidebar-overlay);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* El diálogo es lo único que puede llevar scroll vertical (constraint de la tarea). Sin sombra:
+   el sistema no tiene token de sombra, y no se inventa un color. */
+.modal {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bw-cold-white);
+  border-radius: 10px;
+  padding: 26px 28px;
+}
+
+.modal-title {
+  font-family: var(--bw-font-title);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--bw-ink-steel);
+  margin: 0 0 8px;
+}
+
+.modal-body {
+  font-size: 14px;
+  color: var(--bw-text-secondary);
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+
+/* Cada círculo donde la consulta se aceptaría. El estado elegido va por `data-checked`, no por una
+   clase condicional: el componente solo pone el dato, el módulo pinta. */
+.radio-opt {
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: 3px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--bw-ink-steel);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.radio-opt[data-checked='true'] {
+  border-color: var(--bw-calibration-blue);
+  background: var(--bw-icon-tint-blue);
+}
+
+.radio-opt input {
+  flex-shrink: 0;
+  accent-color: var(--bw-calibration-blue);
+}
+
+.icon {
+  flex-shrink: 0;
+  color: var(--bw-brass);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+/* `.btn-sec` del sistema (§6.4). No hay token de blanco puro: se usa el neutro claro más cercano. */
+.btn-sec {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: var(--bw-surface-mist);
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: 3px;
+  color: var(--bw-ink-steel);
+  font-family: var(--bw-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-sec:hover {
+  border-color: var(--bw-hover-border);
+  color: var(--bw-deep-steel);
+}
+
+/* `.btn-pri` del sistema (§6.4). */
+.btn-pri {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: var(--bw-calibration-blue);
+  color: var(--bw-cold-white);
+  border: none;
+  border-radius: 3px;
+  font-family: var(--bw-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-pri:hover {
+  opacity: 0.9;
+}
+
+.btn-pri:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* A 375 px de ancho no queda hueco para 26 px de padding a cada lado en el cuerpo del diálogo. */
+@media (max-width: 420px) {
+  .modal {
+    padding: 20px 18px;
+  }
+
+  .modal-actions {
+    justify-content: stretch;
+  }
+
+  .btn-sec,
+  .btn-pri {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "attempt": 1,
+  "task": "SRCH-CIRCULO",
+  "screen": "SRCH-01 · Búsqueda (complemento SRCH-01-C): consulta sobre una línea «solo socios»",
+  "model": "deepseek-flash",
+  "finish_reason": "stop",
+  "api_calls": 1,
+  "truncated_at": [],
+  "tokens_in": 24042,
+  "tokens_out": 5995,
+  "cache_hit": 0,
+  "cache_miss": 24042,
+  "cache_hit_pct": 0.0,
+  "seconds": 19.6,
+  "cost_usd": 0.014407,
+  "cost_usd_cold_equivalent": 0.014407,
+  "price_table": {
+    "in_hit": 0.006,
+    "in_miss": 0.3,
+    "out": 1.2,
+    "date": "2026-11-25"
+  },
+  "files": [
+    "app/src/screens/search/InquiryCircleChoice.module.css",
+    "app/src/screens/search/InquiryCircleChoice.tsx"
+  ],
+  "sources": {
+    "app/src/screens/search/InquiryCircleChoice.module.css": "/* Insignia «Solo socios»: vive DENTRO de una celda de tabla, junto a la marca, así que no puede\n   romper la línea ni añadir caja propia más allá del padding. */\n.badge {\n  font-family: var(--bw-font-mono);\n  font-size: 10px;\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n  padding: 2px 7px;\n  border-radius: 2px;\n  white-space: nowrap;\n  display: inline-block;\n}\n\n/* El `neu` del sistema (§6.4), con los neutros de superficie clara de §1.4. */\n.neu {\n  background: var(--bw-surface-mist);\n  color: var(--bw-text-secondary);\n  border: 1px solid var(--bw-line-steel);\n}\n\n/* Igual que el `.overlay` de InquiryFormModal: fijo, sobre el sidebar y con el mismo velo. */\n.overlay {\n  position: fixed;\n  inset: 0;\n  background: var(--bw-sidebar-overlay);\n  z-index: 200;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 20px;\n}\n\n/* El diálogo es lo único que puede llevar scroll vertical (constraint de la tarea). Sin sombra:\n   el sistema no tiene token de sombra, y no se inventa un color. */\n.modal {\n  box-sizing: border-box;\n  width: 100%;\n  max-width: 480px;\n  max-height: 90vh;\n  overflow-y: auto;\n  background: var(--bw-cold-white);\n  border-radius: 10px;\n  padding: 26px 28px;\n}\n\n.modal-title {\n  font-family: var(--bw-font-title);\n  font-weight: 700;\n  font-size: 16px;\n  color: var(--bw-ink-steel);\n  margin: 0 0 8px;\n}\n\n.modal-body {\n  font-size: 14px;\n  color: var(--bw-text-secondary);\n  line-height: 1.6;\n  margin: 0 0 18px;\n}\n\n/* Cada círculo donde la consulta se aceptaría. El estado elegido va por `data-checked`, no por una\n   clase condicional: el componente solo pone el dato, el módulo pinta. */\n.radio-opt {\n  border: 1px solid var(--bw-line-steel-strong);\n  border-radius: 3px;\n  padding: 12px 14px;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  cursor: pointer;\n  margin-bottom: 8px;\n  font-size: 13px;\n  color: var(--bw-ink-steel);\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n\n.radio-opt[data-checked='true'] {\n  border-color: var(--bw-calibration-blue);\n  background: var(--bw-icon-tint-blue);\n}\n\n.radio-opt input {\n  flex-shrink: 0;\n  accent-color: var(--bw-calibration-blue);\n}\n\n.icon {\n  flex-shrink: 0;\n  color: var(--bw-brass);\n}\n\n.modal-actions {\n  display: flex;\n  gap: 10px;\n  justify-content: flex-end;\n  margin-top: 8px;\n  flex-wrap: wrap;\n}\n\n/* `.btn-sec` del sistema (§6.4). No hay token de blanco puro: se usa el neutro claro más cercano. */\n.btn-sec {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 7px 12px;\n  background: var(--bw-surface-mist);\n  border: 1px solid var(--bw-line-steel-strong);\n  border-radius: 3px;\n  color: var(--bw-ink-steel);\n  font-family: var(--bw-font-body);\n  font-size: 13px;\n  font-weight: 500;\n  cursor: pointer;\n  white-space: nowrap;\n}\n\n.btn-sec:hover {\n  border-color: var(--bw-hover-border);\n  color: var(--bw-deep-steel);\n}\n\n/* `.btn-pri` del sistema (§6.4). */\n.btn-pri {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 7px 14px;\n  background: var(--bw-calibration-blue);\n  color: var(--bw-cold-white);\n  border: none;\n  border-radius: 3px;\n  font-family: var(--bw-font-body);\n  font-size: 13px;\n  font-weight: 600;\n  cursor: pointer;\n  white-space: nowrap;\n}\n\n.btn-pri:hover {\n  opacity: 0.9;\n}\n\n.btn-pri:disabled {\n  opacity: 0.6;\n  cursor: not-allowed;\n}\n\n/* A 375 px de ancho no queda hueco para 26 px de padding a cada lado en el cuerpo del diálogo. */\n@media (max-width: 420px) {\n  .modal {\n    padding: 20px 18px;\n  }\n\n  .modal-actions {\n    justify-content: stretch;\n  }\n\n  .btn-sec,\n  .btn-pri {\n    flex: 1 1 auto;\n    justify-content: center;\n  }\n}",
+    "app/src/screens/search/InquiryCircleChoice.tsx": "import { useEffect, useId, useState } from 'react';\n\nimport { INQUIRY_SCOPE_TEXTS, type InquiryCircle } from '../../lib/inquiry-scopes';\n\nimport styles from './InquiryCircleChoice.module.css';\n\nexport interface InquiryCircleModalProps {\n  orgName: string;\n  circles: InquiryCircle[];\n  onChoose: (circleId: string) => void;\n  onCancel: () => void;\n}\n\n/**\n * La insignia «Solo socios» de una línea que no admite consulta de mercado y sí la de algún círculo\n * (`partners-only-lines`, `circle-thread-scope#3`). Va dentro de una celda de tabla, junto a la marca:\n * por eso es un `<span>` y nunca un `<div>`. El texto sale de `INQUIRY_SCOPE_TEXTS`, tal cual.\n */\nexport function PartnersOnlyBadge() {\n  return (\n    <span data-testid=\"partners-only-badge\" className={`${styles.badge ?? ''} ${styles.neu ?? ''}`}>\n      {INQUIRY_SCOPE_TEXTS.partnersOnlyBadge}\n    </span>\n  );\n}\n\n/**\n * «¿En qué círculo consultas?» (SRCH-01-C): la empresa dueña de la línea comparte varios círculos con la\n * que consulta y la consulta tiene que ir al hilo de uno de ellos. Presentacional: elige y avisa por\n * callback; quién abre el diálogo y qué se hace con el círculo elegido es del montaje de la pantalla.\n */\nexport function InquiryCircleModal({ orgName, circles, onChoose, onCancel }: InquiryCircleModalProps) {\n  const titleId = useId();\n  const radioGroupName = useId();\n  const [chosen, setChosen] = useState<string>(circles[0]?.circleId ?? '');\n\n  useEffect(() => {\n    const handleKeyDown = (event: KeyboardEvent) => {\n      if (event.key === 'Escape') onCancel();\n    };\n    document.addEventListener('keydown', handleKeyDown);\n    return () => document.removeEventListener('keydown', handleKeyDown);\n  }, [onCancel]);\n\n  return (\n    <div className={styles.overlay ?? ''}>\n      <div\n        role=\"dialog\"\n        aria-modal=\"true\"\n        aria-labelledby={titleId}\n        data-testid=\"inquiry-circle-dialog\"\n        className={styles.modal ?? ''}\n      >\n        <h2 id={titleId} className={styles['modal-title'] ?? ''}>\n          {INQUIRY_SCOPE_TEXTS.chooseTitle}\n        </h2>\n        <p className={styles['modal-body'] ?? ''}>{INQUIRY_SCOPE_TEXTS.chooseBody(orgName)}</p>\n        <div role=\"radiogroup\" aria-label={INQUIRY_SCOPE_TEXTS.chooseGroupLabel}>\n          {circles.map((circle) => (\n            <label\n              key={circle.circleId}\n              data-testid=\"circle-option\"\n              data-checked={chosen === circle.circleId ? 'true' : 'false'}\n              className={styles['radio-opt'] ?? ''}\n            >\n              <input\n                type=\"radio\"\n                name={radioGroupName}\n                value={circle.circleId}\n                checked={chosen === circle.circleId}\n                onChange={() => setChosen(circle.circleId)}\n              />\n              <svg\n                aria-hidden=\"true\"\n                className={styles.icon ?? ''}\n                width=\"14\"\n                height=\"14\"\n                viewBox=\"0 0 24 24\"\n                fill=\"none\"\n                stroke=\"currentColor\"\n                strokeWidth=\"1.5\"\n              >\n                <circle cx=\"9\" cy=\"12\" r=\"6\" />\n                <circle cx=\"15\" cy=\"12\" r=\"6\" />\n              </svg>\n              {circle.name}\n            </label>\n          ))}\n        </div>\n        <div className={styles['modal-actions'] ?? ''}>\n          <button type=\"button\" className={styles.btnSec ?? ''} onClick={onCancel}>\n            {INQUIRY_SCOPE_TEXTS.cancel}\n          </button>\n          <button\n            type=\"button\"\n            className={styles.btnPri ?? ''}\n            disabled={circles.length === 0}\n            onClick={() => {\n              if (chosen !== '') onChoose(chosen);\n            }}\n          >\n            {INQUIRY_SCOPE_TEXTS.submit}\n          </button>\n        </div>\n      </div>\n    </div>\n  );\n}"
+  },
+  "checks": [
+    {
+      "id": "C1",
+      "ok": true,
+      "estado": "verde",
+      "detail": "typecheck limpio y unitarios de la tarea en verde (1 fichero(s))"
+    },
+    {
+      "id": "C2",
+      "ok": false,
+      "estado": "rojo",
+      "detail": "suite e2e COMPLETA (exit 1) · 1 fallo(s) SI son de este artefacto:\n  · e2e\\backup-passphrase.spec.ts:94:3 › REG-06 · frase de seguridad · ADMIN en REGISTERED › tras recargar no hay huella de la contraseña: se cierra la sesión y se pide entrar de nuevo\n    Timeout: 15000ms\n    Error: element(s) not found\n\n    Call log:\n      - Expect \"toBeVisible\" with timeout 15000ms\n      - waiting for getByText('Por seguridad, vuelve a iniciar sesión para crear tu frase de seguridad.')\n\n\n       98 |     await page.reload();\n       99 |     await page.getByRole('button', { name: 'Entendido, crear mi frase de seguridad' }).click();\n    > 100 |     await expect(page.getByText('Por seguridad, vuelve a iniciar sesión para crear tu frase de seguridad.')).toBeVisible();\n          |                                                                                                              ^\n      101 |     await expect(page.getByLabel('Correo electrónico')).toBeVisible();\n      102 |     await expect(page.getByRole('heading', { level: 1, name: TITULO })).toHaveCount(0);\n      103 |   });\n        at C:\\Users\\admin\\proyectos\\06_01_MarketPlace_RingWorld\\app\\e2e\\backup-passphrase.spec.ts:100:110\n\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results\\backup-passphrase-REG-06-·-362ef-n-y-se-pide-entrar-de-nuevo-chromium\\test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: test-results\\backup-passphrase-REG-06-·-362ef-n-y-se-pide-entrar-de-nuevo-chromium\\error-context.md\n\n  1 failed\n    [chromium] › e2e\\backup-passphrase.spec.ts:94:3 › REG-06 · frase de seguridad · ADMIN en REGISTERED › tras recargar no hay huella de la contraseña: se cierra la sesión y se pide entrar de nuevo \n  1 skipped\n  231 passed (18.4m)\n(node:27096) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.\n(Use `node.EXE --trace-deprecation ...` to show where the warning was created)\nnpm notice run bearingworld-app@0.1.0 e2e\nnpm notice run playwright test\n[WebServer] npm notice run bearingworld-app@0.1.0 build\n[WebServer] npm notice run tsc -p tsconfig.build.json && vite build\n[WebServer] [plugin builtin:vite-reporter] \n[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:\n[WebServer] - Using dynamic import() to code-split the application\n[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n[WebServer] npm notice run bearingworld-app@0.1.0 preview\n[WebServer] npm notice run vite preview"
+    },
+    {
+      "id": "C3",
+      "ok": true,
+      "detail": "sin colores literales",
+      "estado": "verde"
+    },
+    {
+      "id": "C4",
+      "ok": true,
+      "detail": "reglas mecanicas en verde",
+      "estado": "verde"
+    }
+  ],
+  "escalated_to_human": false,
+  "model_served": "deepseek-flash",
+  "corrida": "-",
+  "reviewer": "apagado"
+}

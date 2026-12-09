@@ -1,0 +1,36 @@
+
+==============================================================================
+· corrida arrancada 2026-12-09 22:13:29 · harness/tasks/SRCH-CIRCULO.json
+==============================================================================
+Log de esta corrida: harness\metrics\SRCH-CIRCULO\SRCH-CIRCULO.log (F-115). Lo escribe ella, no quien la lanza.
+Plazo de pared: 2400s por paso del grafo (F-122).
+[intento 1] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/search/InquiryCircleChoice.module.css', 'app/src/screens/search/InquiryCircleChoice.tsx']
+  tokens in/out: 24042/5995   cache: 0.0% hit
+  coste real: $0.014407   en frio: $0.014407
+  C1: verde
+  C2: ROJO
+  C3: verde
+  C4: verde
+  · intento 1 ya en disco: harness\metrics\SRCH-CIRCULO\attempt_1.json (F-122)
+[intento 2] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/search/InquiryCircleChoice.module.css', 'app/src/screens/search/InquiryCircleChoice.tsx']
+  tokens in/out: 27138/2905   cache: 88.2% hit
+  coste real: $0.004590   en frio: $0.011627
+  C1: verde
+  C2: verde
+  C3: verde
+  C4: verde
+  · intento 2 ya en disco: harness\metrics\SRCH-CIRCULO\attempt_2.json (F-122)
+  CSV: 2026-12-09,SRCH-CIRCULO,SRCH-01 · Búsqueda (complemento SRCH-01-C): consulta sobre una línea «solo socios»,deepseek-flash,24042,5995,0.014407,1,0.3,app/src/screens/search/InquiryCircleChoice.module.css;app/src/screens/search/InquiryCircleChoice.tsx,0.00,no,-,-,-,apagado,FALLA 3/4 (verde: C1;C3;C4 / rojo: C2). C5 lo da el PO
+  CSV: 2026-12-09,SRCH-CIRCULO,SRCH-01 · Búsqueda (complemento SRCH-01-C): consulta sobre una línea «solo socios»,deepseek-flash,27138,2905,0.004590,2,0.3,app/src/screens/search/InquiryCircleChoice.module.css;app/src/screens/search/InquiryCircleChoice.tsx,88.20,no,-,-,no,apagado,PASA 4/4 (verde: C1;C2;C3;C4 / rojo: -). C5 lo da el PO
+
+Artefactos de esta corrida:
+  harness\metrics\SRCH-CIRCULO\attempt_1.json
+  harness\metrics\SRCH-CIRCULO\attempt_2.json
+  ⚠ Junto con las filas del CSV son la UNICA evidencia de lo que paso. Comitealos ANTES de descartar el working tree (F-115).
+
+  (Con `--corrida NOMBRE` cada corrida escribe en su propia subcarpeta y deja de pisar a la de al lado.)
+
+VEREDICTO: VERDE en 2 intento(s)
+Quedan C5 (¿lo mantendrias?) y la revision del PO: no los da el grafo.

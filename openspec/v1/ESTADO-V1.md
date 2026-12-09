@@ -12,9 +12,9 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 14 de Ringworld · 8-dic-2026.** La 4.3 (INV-08, precios para socios) y la 4.4 (registro y panel del operador)
-hechas, con CI verde y desplegadas; las dos esperan la C5 del PO, y la 4.3 una decisión suya (§3). Tres arreglos del
-arnés (F-298, F-300) y una guarda contra correr Playwright en producción (F-299). Historia: `diario/rw-dia-12.md`.
+**Día 14 de Ringworld · 8 y 9-dic-2026.** La 4.3 (INV-08) y la 4.4 (registro y panel del operador) cerradas con la C5
+del PO. C1 del arnés corre solo los unitarios de la tarea (F-298, PO). `add-purchase-orders` renumerado, ADR-003 §13.3
+corregido y la CSP probada con Realtime entrante y descarga `blob:`. Historia: `diario/rw-dia-12.md`.
 
 ---
 
@@ -31,6 +31,8 @@ arnés (F-298, F-300) y una guarda contra correr Playwright en producción (F-29
 | **C4 tras el arreglo** | `check_idiomatic` sobre los ocho ficheros del Coder y `harness/tests/test_checks.py` (7-dic) | En verde; la prueba de INV-08 añadida |
 | **El plazo mata el árbol** | `run_cmd` con un nieto que hereda las tuberías (7-dic) | Vuelve en 3,5 s con `124` (F-300) |
 | **Playwright no corre contra producción** | `npx playwright test --list` con `app/.env` (7-dic) | Error; `e2e:e2e-project` lista 232 tests |
+| **CSP con Realtime entrante y descarga `blob:`** | Build contra e2e servida con las cabeceras de `vercel.json` (solo cambia el host de Supabase en `connect-src`) y `report-uri`; Playwright con Beta enviando a Alpha y «Exportar resumen» de SRCH-02 (9-dic) | Alpha recibe el mensaje sin recargar; descarga correcta; 0 violaciones |
+| **C1 solo con los unitarios de la tarea** | `harness/tests/test_checks.py` y `npm run test:arnes --` con los dos ficheros de OPER-CIRCULOS (9-dic) | Todas en verde; corre 2 ficheros y 57 tests |
 | **Producción tras la siembra accidental** | MCP `supabase-prod` (7-dic) | 14 organizaciones, ninguna desde el 10-oct; ningún círculo `ZZ e2e%` (F-299) |
 
 ## 2 · Dónde estamos
@@ -48,16 +50,13 @@ arnés (F-298, F-300) y una guarda contra correr Playwright en producción (F-29
     INV-08 lo cubre, 4.3 cerrada»). **4.4 cerrada** (`5dfaac0`, `d2f0432`; C5 del PO,
     9-dic: «Approve C5»). 4.5 (métricas por pantalla) y 4.6 abiertas.
   - **Avisos de círculo**: 7.1–7.3 hechas; 7.4, el correo, bloqueada por `F-223` (sin proveedor).
-- **`add-purchase-orders`**: sin empezar; su numeración choca otra vez (§5).
+- **`add-purchase-orders`**: sin empezar; renumerado el 9-dic a las migraciones `0096`–`0098` y los bancos 23–25.
 - **HTML de v1 aprobados** (PO, 3-dic) en `openspec/design-gui/ringworld-v1/`: SOC-01, INV-08, PED-01, PED-02 y los
   complementos `-C`. No hay HTML de v1 de REG-00, ADMIN-01 ni ADMIN-02.
 
 ## 3 · Qué toca, en este orden
 
-1. **Renumerar `add-purchase-orders`** antes de empezarlo (§5).
-2. **Corregir ADR-003 §13.3** para que diga lo que manda ADR-005 Q-5: cada empresa recifra lo suyo.
-3. **Probar bajo la CSP un evento de Realtime entrante de otra empresa y una descarga por `blob:`**.
-4. **Sigue esperando al PO**: el círculo piloto, el precio del complemento, el foro en los círculos, el agente de la
+1. **Sigue esperando al PO**: el círculo piloto, el precio del complemento, el foro en los círculos, el agente de la
    propiedad industrial, la compra del dominio y el proveedor de correo (7.4).
 
 ## 4 · Decisiones vivas
@@ -92,11 +91,9 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | | Qué | Quién lo quita |
 |---|---|---|
 | 🟡 | **Fable 5.2 sin créditos**: la fase 6 lo necesita, también para ADR-005 §14 (`F-288`) | PO |
-| 🟡 | **`add-purchase-orders` reservaba `0089`–`0091` y el banco 18**; de la `0089` a la `0095` y los bancos 18–22 son ya de los círculos. Pasa a **`0096`–`0098` y bancos 23–25** en su `design.md`, `tasks.md` y `trazabilidad.csv` | Agente, antes de empezarlo |
 | 🟡 | **`F-297`**, lo que queda: la C2 del arnés y la CI se pisan en la base de e2e (el plazo ya es 1.800 s, PO 6-dic) | Agente |
 | 🟡 | **`F-293`**: la RLS de la `0084` deja leer el sentido de los votos abiertos a las socias activas; la pantalla no lo pide | Agente con Fable (fase 6) |
 | 🟡 | **`F-295`**: un timeout del arnés cuenta el tiempo dormido; la corrida no lo detecta. Mitigado con la opción de la app que mantiene el equipo despierto | Agente |
-| 🟡 | ADR-003 §13.3 dice que recifra «el siguiente socio que entre»; ADR-005 Q-5, que cada empresa lo suyo. Manda ADR-005 | Agente |
 | 🟡 | Forma jurídica de la spin-off y cesión del código de la base | PO, con asesor legal |
 | 🟡 | `F-286` punto 2 sigue abierto | Agente |
 

@@ -18,13 +18,13 @@ evalúan.** Va después de `add-trade-circles`: el pedido directo necesita su es
 
 ## 1. Base de datos (Opus 5.5, `xhigh` en RLS; a mano)
 Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CLAUDE.md` cabecera), catálogo.
-- [ ] 1.1 `0089`: `orders`, `order_keys`, `order_events`, origen oferta por trigger, `set_order_status`,
-      `set_order_number`, guardia de reversión en `0007`, `order_counts`, `orders_seen_at`. Banco: `18_pedidos.sql`
+- [ ] 1.1 `0096`: `orders`, `order_keys`, `order_events`, origen oferta por trigger, `set_order_status`,
+      `set_order_number`, guardia de reversión en `0007`, `order_counts`, `orders_seen_at`. Banco: `23_pedidos.sql`
       (I-4, I-6, estados, carrera T-20, números, eventos T-26 e I-1, visibilidad P-3).
-- [ ] 1.2 `0090`: `create_direct_order` con guardia de destinatarios. Banco: `19_pedido_directo.sql` (T-11,
+- [ ] 1.2 `0097`: `create_direct_order` con guardia de destinatarios. Banco: `24_pedido_directo.sql` (T-11,
       I-K6, I-K11, T-35).
-- [ ] 1.3 `0091`: bucket privado, políticas de `storage.objects`, `order_attachments` y sus claves. Banco:
-      `20_adjuntos_pedido.sql` (T-41).
+- [ ] 1.3 `0098`: bucket privado, políticas de `storage.objects`, `order_attachments` y sus claves. Banco:
+      `25_adjuntos_pedido.sql` (T-41).
 - [ ] 1.4 Privilegios de todo lo nuevo en `06_privilegios_asserts.sql` (T-22) y `search_path` (T-21).
 
 ## 2. Criptografía en el cliente (Opus 5.5, `xhigh`; a mano)

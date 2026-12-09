@@ -48,3 +48,15 @@ El PO: «Approve C5», a la pregunta de si aprobaba la C5 de la 4.4 con los HTML
 
 El PO elige que C1 corra solo los unitarios de la tarea («Solo unitarios tarea»). Cierra F-298: un contrato en rojo de
 otra tarea ya no tumba C1. Lo de al lado lo siguen mirando el typecheck, la suite e2e entera de C2 y la CI.
+
+## Lo siguiente del estado (9-dic)
+
+- **`add-purchase-orders` renumerado**: migraciones `0089`–`0091` pasan a `0096`–`0098` y los bancos 18–20 a 23–25, en
+  `design.md`, `tasks.md` y `trazabilidad.csv`. Ninguna otra referencia en el repositorio.
+- **ADR-003 corregido** en §13.3 y en la fila de §13 sobre el precio del inventario: tras una salida cada empresa recifra
+  solo lo suyo (ADR-005 D-6, Q-5), hoy al abrir «Precios para socios»; al entrar una empresa no se rota (D-7).
+- **CSP con Realtime entrante y descarga `blob:`**: build contra e2e servida con las cabeceras de `vercel.json` (solo
+  cambia el host de Supabase) y un `report-uri`. Beta envía un mensaje y Alpha lo recibe sin recargar; «Exportar
+  resumen» de SRCH-02 descarga su CSV. Cero violaciones. La prueba fue temporal y no se commitea.
+- La siembra de e2e no se reponía (`demo:reset:e2e-project`: «Nordwälz Lager (2)»); la reposición del propio Playwright
+  sí pasó, y el reposo al terminar la dejó congelada.

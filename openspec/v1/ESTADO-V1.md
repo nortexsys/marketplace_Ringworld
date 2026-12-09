@@ -58,7 +58,8 @@ El piloto no para nada (PO, 9-dic). Lo que se puede construir:
 
 1. **Lo primero, los hallazgos de la revisión de seguridad** (9-dic), con banco en rojo, migración y
    paridad, Opus a mano: **F-301** (la invitada en formación recibe la v1 sin las demás; media), **F-304** (una
-   suspendida invita; baja), **F-303** (la admitida lee quién la vetó; baja). **F-302** espera al PO (§5). Su migración toma la `0096`: `add-purchase-orders` corre otra vez su numeración.
+   suspendida invita; baja), **F-303** (la admitida lee quién la vetó; baja) y **F-302** (la caducidad diaria deja de
+   cerrar expulsiones, PO 9-dic). Su migración toma la `0096`: `add-purchase-orders` corre otra vez su numeración.
 2. **Foro solo para el MERCADO** (PO, 9-dic; Q-1 de `add-trade-circles`): guardia en la base (RLS y RPC del foro con
    el permiso de mercado), banco en rojo primero, y que el cliente no ofrezca el foro a quien no lo tiene. Opus, a mano.
 3. **4.6 · consulta sobre una línea «solo socios»** eligiendo el círculo (`circle-thread-scope#3`).
@@ -101,7 +102,6 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | 🟡 | **Proveedor de correo**, y con él la 7.4: pendiente; el PO le pasa la aplicación de Hetzner a un agente aparte | PO |
 | 🟡 | **Piloto, marca, dominio y precio de Círculos**: del PO, sin bloquear el desarrollo | PO |
 | 🟡 | **`F-297`**, lo que queda: la C2 del arnés y la CI se pisan en la base de e2e (el plazo ya es 1.800 s, PO 6-dic) | Agente |
-| 🟠 | **`F-302`**: tras la `0092`, con dos empresas al día una expulsa a la otra; opciones: mínimo de votantes al día, o que la caducidad no cierre expulsiones | PO |
 | 🟡 | **`F-293`**: las socias activas leen el sentido de los votos; en una votación abierta solo hay SÍ (un NO la cierra), así que el impacto es menor | Agente |
 | 🟡 | **`F-295`**: un timeout del arnés cuenta el tiempo dormido; la corrida no lo detecta. Mitigado con la opción de la app que mantiene el equipo despierto | Agente |
 | 🟡 | Forma jurídica de la spin-off y cesión del código: mucho más adelante (PO, 9-dic) | PO, con asesor legal |

@@ -389,6 +389,6 @@ fallback P-256.
 | [F-299](findings/F-299.md) | 2026-12-07 | `INFRA` | Un `npx playwright test` a secas sembraba la demo en producción (`app/.env` apunta a `troxminloxkjwihwfevs`) | CERRADO con la guarda de `playwright.config.ts` |
 | [F-300](findings/F-300.md) | 2026-12-07 | `HARNESS` | El plazo de C2 mataba solo al hijo y esperaba a los nietos de Playwright: OPER-CIRCULOS colgada 9 h | CERRADO: se mata el árbol |
 | [F-301](findings/F-301.md) | 2026-12-09 | `DESIGN` | Una empresa invitada por una sola fundadora mientras el círculo se forma recibe la clave v1 sin que las demás la acepten | ABIERTO |
-| [F-302](findings/F-302.md) | 2026-12-09 | `SPEC-GAP` | Tras la 0092, con solo dos empresas al día, el SÍ de una basta para expulsar a la otra | ABIERTO |
+| [F-302](findings/F-302.md) | 2026-12-09 | `SPEC-GAP` | Tras la 0092, con solo dos empresas al día, el SÍ de una basta para expulsar a la otra | DECIDIDO (PO 9-dic: la caducidad no cierra expulsiones), sin construir |
 | [F-303](findings/F-303.md) | 2026-12-09 | `DESIGN` | La candidata, una vez admitida, puede leer quién la vetó en una admisión anterior | ABIERTO |
 | [F-304](findings/F-304.md) | 2026-12-09 | `DESIGN` | Una empresa suspendida en un círculo sigue pudiendo invitar a un tercero, y la invitación lleva su SÍ | ABIERTO |

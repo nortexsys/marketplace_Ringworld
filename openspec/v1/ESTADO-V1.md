@@ -28,6 +28,7 @@ pendiente, apaga el foro fuera del MERCADO y retrasa Fable. Historia: `diario/rw
 | **CSP con Realtime entrante y descarga `blob:`** | Build contra e2e con las cabeceras de `vercel.json` (solo cambia el host de Supabase) y `report-uri`; Playwright: Beta envía a Alpha, y «Exportar resumen» de SRCH-02 (9-dic) | Alpha recibe sin recargar; descarga correcta; 0 violaciones |
 | **`add-purchase-orders` renumerado** | `git grep` de `0089`–`0091` y de los bancos 18–20 en el repositorio (9-dic) | Ninguna referencia que quede |
 | **ADR-003 §13.3 contra el código** | `app/src/lib/circle-reencrypt.ts` y `screens/inventory/PartnerPrices.tsx` (9-dic) | Cada empresa recifra lo suyo al abrir INV-08 |
+| **Revisión de seguridad de `0084`–`0095`** | Opus 5.5 aparte, solo lectura, catálogo de e2e; Claude Code relee H-1 a H-4 en el `.sql` (9-dic) | Sin fugas de precio ni de clave por RLS; cuatro hallazgos reales, F-301 a F-304 (`revisiones/`) |
 | **Foro sin guardia de mercado** | `grep` de `market` en las migraciones del foro y en `app/src` (9-dic) | Ninguna guardia: lo que pide la decisión del foro está sin construir |
 
 ## 2 · Dónde estamos
@@ -55,13 +56,14 @@ pendiente, apaga el foro fuera del MERCADO y retrasa Fable. Historia: `diario/rw
 
 El piloto no para nada (PO, 9-dic). Lo que se puede construir:
 
-1. **Foro solo para el MERCADO** (PO, 9-dic; Q-1 de `add-trade-circles`): guardia en la base (RLS y RPC del foro con
+1. **Lo primero, los hallazgos de la revisión de seguridad** (9-dic), con banco en rojo, migración y
+   paridad, Opus a mano: **F-301** (la invitada en formación recibe la v1 sin las demás; media), **F-304** (una
+   suspendida invita; baja), **F-303** (la admitida lee quién la vetó; baja). **F-302** espera al PO (§5). Su migración toma la `0096`: `add-purchase-orders` corre otra vez su numeración.
+2. **Foro solo para el MERCADO** (PO, 9-dic; Q-1 de `add-trade-circles`): guardia en la base (RLS y RPC del foro con
    el permiso de mercado), banco en rojo primero, y que el cliente no ofrezca el foro a quien no lo tiene. Opus, a mano.
-2. **4.6 · consulta sobre una línea «solo socios»** eligiendo el círculo (`circle-thread-scope#3`).
-3. **4.5 · métricas por pantalla** en `harness-metrics.csv`.
-4. **`add-purchase-orders`**, desde la 1.1 (`0096`, banco `23_pedidos.sql`).
-5. **¿Revisión de seguridad con Opus 5.5 antes de datos reales?** Propuesta de Claude Code al PO el 9-dic, sin
-   respuesta: `0084`–`0095` (RLS, privilegios, reparto y rotación de la clave del círculo, tarifa de la 4.3).
+3. **4.6 · consulta sobre una línea «solo socios»** eligiendo el círculo (`circle-thread-scope#3`).
+4. **4.5 · métricas por pantalla** en `harness-metrics.csv`.
+5. **`add-purchase-orders`**, desde la 1.1 (`0096`, banco `23_pedidos.sql`).
 
 ## 4 · Decisiones vivas
 
@@ -99,7 +101,8 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | 🟡 | **Proveedor de correo**, y con él la 7.4: pendiente; el PO le pasa la aplicación de Hetzner a un agente aparte | PO |
 | 🟡 | **Piloto, marca, dominio y precio de Círculos**: del PO, sin bloquear el desarrollo | PO |
 | 🟡 | **`F-297`**, lo que queda: la C2 del arnés y la CI se pisan en la base de e2e (el plazo ya es 1.800 s, PO 6-dic) | Agente |
-| 🟡 | **`F-293`**: la RLS de la `0084` deja leer el sentido de los votos abiertos a las socias activas; la pantalla no lo pide | Agente (en la revisión de seguridad) |
+| 🟠 | **`F-302`**: tras la `0092`, con dos empresas al día una expulsa a la otra; opciones: mínimo de votantes al día, o que la caducidad no cierre expulsiones | PO |
+| 🟡 | **`F-293`**: las socias activas leen el sentido de los votos; en una votación abierta solo hay SÍ (un NO la cierra), así que el impacto es menor | Agente |
 | 🟡 | **`F-295`**: un timeout del arnés cuenta el tiempo dormido; la corrida no lo detecta. Mitigado con la opción de la app que mantiene el equipo despierto | Agente |
 | 🟡 | Forma jurídica de la spin-off y cesión del código: mucho más adelante (PO, 9-dic) | PO, con asesor legal |
 | 🟡 | `F-286` punto 2 sigue abierto | Agente |

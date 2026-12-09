@@ -322,7 +322,31 @@ export async function resetDemo({ url, serviceKey, seed, reanchor = true, log = 
    * otro commit (`cancel-in-progress`)—. Sin esto la base de e2e se quedaba rota y TODAS las
    * corridas siguientes fallaban aquí hasta que alguien repusiera la fila a mano. Solo crea las
    * que faltan: las que existen no se tocan.
+   *
+   * Y desde `0086` (`threads_pair_scope_uniq`, un hilo por par y ámbito) hay un segundo modo de
+   * romperse: con el hilo de demo ausente, una prueba que escribe a esa empresa crea un hilo de
+   * mercado NUEVO para el mismo par, y la reposición choca con él. Pasó el 9-dic-2026 (run
+   * 48417255945, cancelado). Antes de reponer se borran esos intrusos: solo hilos de MERCADO
+   * (`circle_id` nulo) de los pares de demo cuyo hilo de demo falta, nunca uno de `HILO_IDS`;
+   * sus elementos y lecturas caen en cascada.
    */
+  const { data: presentes, error: ePresentes } = await db.from('threads').select('id').in('id', HILO_IDS);
+  orLanza('leyendo qué hilos de demo existen', { error: ePresentes });
+  const existen = new Set((presentes ?? []).map((t) => t.id));
+  for (const h of HILOS.filter((x) => !existen.has(x.id))) {
+    const [low, high] = ALPHA_ORG < h.orgAlta ? [ALPHA_ORG, h.orgAlta] : [h.orgAlta, ALPHA_ORG];
+    orLanza(
+      `quitando el hilo de mercado que ocupa el sitio del hilo de demo ${h.id}`,
+      await db
+        .from('threads')
+        .delete()
+        .eq('org_low_id', low)
+        .eq('org_high_id', high)
+        .is('circle_id', null)
+        .not('id', 'in', `(${HILO_IDS.join(',')})`),
+    );
+  }
+
   orLanza(
     'reponiendo las filas de los hilos de demo que falten',
     await db.from('threads').upsert(

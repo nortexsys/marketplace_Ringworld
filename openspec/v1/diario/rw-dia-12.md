@@ -105,5 +105,5 @@ Banco `24_foro_solo_mercado.sql` en rojo (la socia sin mercado veía 45 filas de
 `navigate` no entra en el foro sin permiso (tampoco si lo pide VERA). Pruebas nuevas en
 `session.foro-mercado.test.tsx`. Ninguna empresa de las dos bases estaba sin mercado. e2e del foro y Socios: 28 verdes.
 
-Queda una elección hecha sin preguntar: lo publicado por una empresa a la que después se le retira el permiso sigue
-visible para el mercado, con su nombre. `add-purchase-orders` pasa a `0098`–`0100` y bancos 25–27.
+Lo publicado por una empresa a la que después se le retira el permiso sigue visible para el mercado, con su nombre:
+lo elegí sin preguntar y el PO lo confirmó («Dejarlo visible»). `add-purchase-orders` pasa a `0098`–`0100` y bancos 25–27.

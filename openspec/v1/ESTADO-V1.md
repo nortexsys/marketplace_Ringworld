@@ -116,7 +116,6 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 - **Si los trabajos de `pg_cron` de los círculos (vencimientos, rotación, cierre de votaciones tras una suspensión)
   hacen lo que deben** en una base real: el banco llama a las funciones, no espera a la hora.
 - **A quién se envuelve la clave de un pedido directo** con el ámbito por usuario encendido.
-- **Si con la CSP llega un evento de Realtime de otra empresa y funcionan las descargas por `blob:`**.
 - **Si la marca de MGM en la EUIPO impide usar «Ringworld»**, ni si `ringworld.es` está libre de verdad.
 - **Qué ERP usan las empresas del primer círculo piloto**, ni cuál es ese círculo.
 - **La velocidad real del arnés en pantallas nuevas**: SOC-01, 3 intentos y 6,7 % tocado a mano; SOC-01-AVISOS,

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { initials, type MemberProfile } from '../lib/session';
+import { hasForum, initials, type MemberProfile } from '../lib/session';
 import { VeraPanel, type VeraAgent } from './VeraPanel';
 import styles from './AppShell.module.css';
 
@@ -22,6 +22,11 @@ const BRAND_TEXTS = [
   'CONNECT · TRADE · SECURE',
   'INDUSTRIAL INTELLIGENCE NETWORK',
 ] as const;
+
+/** Si el ítem sale en la navegación de ese perfil: «Foros» solo con permiso de mercado (PO 9-dic-2026, `0097`). */
+export function showsNavItem(label: string, profile: Pick<MemberProfile, 'marketAccess'>): boolean {
+  return label !== 'Foros' || hasForum(profile);
+}
 
 /** El índice del ítem con ese nombre, o 0 (Panel) si no existe. */
 export function navIndexOf(label: string): number {
@@ -101,7 +106,7 @@ export function AppShell({
         <img className={styles.bwnavlogo} src="/intentologo.png" alt="Bearingworld.io" />
         <div className={styles.bwnavdiv} />
         <nav className={styles.bwnavitems} aria-label="Navegación principal">
-          {NAV_ITEMS.map((item, i) => (
+          {NAV_ITEMS.map((item, i) => !showsNavItem(item.label, profile) ? null : (
             <button
               key={item.label}
               className={`${styles.bwnavitem} ${i === active ? styles.act : ''}`}
@@ -145,7 +150,7 @@ export function AppShell({
             </button>
           </div>
           <nav className={styles.bwsbnav} aria-label="Navegación lateral">
-            {NAV_ITEMS.map((item, i) => (
+            {NAV_ITEMS.map((item, i) => !showsNavItem(item.label, profile) ? null : (
               <button
                 key={item.label}
                 className={`${styles.bwsbitem} ${i === active ? styles.act : ''}`}

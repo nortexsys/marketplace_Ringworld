@@ -19,6 +19,16 @@ export interface MemberProfile {
    * sin él, la búsqueda arranca en «Cualquiera» y no en un continente inventado.
    */
   orgContinent?: string;
+  /**
+   * `organizations.market_access` (0084). Sin permiso de mercado no hay foro (PO 9-dic-2026, `0097`): la base lo
+   * impide y el cliente no lo ofrece. Opcional para no obligar a cada perfil de prueba a traerlo: sin él, con mercado.
+   */
+  marketAccess?: boolean;
+}
+
+/** Si la empresa del perfil tiene foro: solo el MERCADO lo tiene (PO 9-dic-2026, `0097`). */
+export function hasForum(profile: Pick<MemberProfile, 'marketAccess'>): boolean {
+  return profile.marketAccess !== false;
 }
 
 /**
@@ -173,7 +183,7 @@ export async function loadProfile(userId: string, email: string): Promise<State>
   const { data, error } = await supabase
     .from('members')
     .select(
-      'id, email, full_name, role, state, org_id, organizations!members_org_id_fkey(name, country, continent, status)',
+      'id, email, full_name, role, state, org_id, organizations!members_org_id_fkey(name, country, continent, status, market_access)',
     )
     .eq('id', userId)
     .maybeSingle();
@@ -194,6 +204,7 @@ export async function loadProfile(userId: string, email: string): Promise<State>
     country: string;
     continent?: string;
     status?: string;
+    market_access?: boolean;
   } | null;
   const suspended = isOrgSuspended(org?.status) && !isRevoked(data.state as string);
   return {
@@ -208,6 +219,7 @@ export async function loadProfile(userId: string, email: string): Promise<State>
       orgName: org?.name ?? '—',
       orgCountry: org?.country ?? '—',
       ...(org?.continent ? { orgContinent: org.continent } : {}),
+      ...(org?.market_access === false ? { marketAccess: false } : {}),
     },
   };
 }

@@ -91,3 +91,19 @@ se adaptó a mano, con nota: el e2e ya no puede invitar desde su círculo, que n
 
 Aplicada en e2e (Socios y operador: 18 verdes, 1 saltado) y en producción, que no tenía ninguna invitación de círculo.
 Mismo `md5(prosrc)` en las dos; paridad correcta. `add-purchase-orders` pasa a `0097`–`0099` y bancos 24–26.
+
+## Migración 0097: el foro solo para el MERCADO (9-dic)
+
+«Pues sigue»: lo siguiente del estado. En el catálogo de e2e ninguna de las diez políticas del foro miraba
+`market_access`; las vistas son `security_invoker` y `forum_create_thread` no es definer, así que basta con las
+políticas. De paso se comprobó que el cliente no puede darse el permiso: `market_access` tiene UPDATE de columna para
+`authenticated`, pero `guard_organization_columns` lo rechaza.
+
+Banco `24_foro_solo_mercado.sql` en rojo (la socia sin mercado veía 45 filas del foro); la `0097` crea
+`app.is_market_member()` y la pone en las diez políticas; verde, con los rechazos por RLS. Cliente: el perfil trae
+`market_access` en la misma consulta, `hasForum` y `showsNavItem` esconden «Foros» en las dos navegaciones, y
+`navigate` no entra en el foro sin permiso (tampoco si lo pide VERA). Pruebas nuevas en
+`session.foro-mercado.test.tsx`. Ninguna empresa de las dos bases estaba sin mercado. e2e del foro y Socios: 28 verdes.
+
+Queda una elección hecha sin preguntar: lo publicado por una empresa a la que después se le retira el permiso sigue
+visible para el mercado, con su nombre. `add-purchase-orders` pasa a `0098`–`0100` y bancos 25–27.

@@ -142,6 +142,8 @@ echo "· fase 1 · filas de la tarifa propia para INV-08 (0095)"
 run "$ROOT/supabase/tests/22_filas_de_la_tarifa.sql"
 echo "· fase 1 · revisión de seguridad de los círculos (0096, F-301 a F-304)"
 run "$ROOT/supabase/tests/23_revision_seguridad_circulos.sql"
+echo "· fase 1 · el foro solo existe en el mercado (0097)"
+run "$ROOT/supabase/tests/24_foro_solo_mercado.sql"
 
 echo
 echo "ESQUEMA VERDE"

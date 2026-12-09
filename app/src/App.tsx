@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSession } from './lib/session';
+import { hasForum, useSession } from './lib/session';
 import { supabase } from './lib/supabase';
 import { createProxyCall } from './lib/vera';
 import { describeCriteria, describeManualChanges, removedFilters, type DirectoryView, type DraftRequest, type ForumDraft, type ForumThreadText, type InventoryView, type Screen, type VeraDraft } from './lib/vera-tools';
@@ -612,6 +612,8 @@ export function App() {
   };
 
   const navigate = (index: number) => {
+    // Sin permiso de mercado no hay foro (PO 9-dic-2026, `0097`): ni desde la navegación ni desde VERA.
+    if (index === FOROS_NAV && state.status === 'authenticated' && !hasForum(state.profile)) return;
     setNav(index);
     setOpenThreadId(null);
     setForumCategorySlug(null);
@@ -744,7 +746,7 @@ export function App() {
   const onSelling = nav === SELLING_NAV;
   const onEmpresas = nav === EMPRESAS_NAV;
   const onSocios = nav === SOCIOS_NAV;
-  const onForos = nav === FOROS_NAV;
+  const onForos = nav === FOROS_NAV && !(state.status === 'authenticated' && !hasForum(state.profile));
 
   /* PANEL-01 §5 dice `Agente de busqueda` para el Panel, igual que SRCH-01 y
    * VND-01. Comprobado en la spec, no supuesto. */

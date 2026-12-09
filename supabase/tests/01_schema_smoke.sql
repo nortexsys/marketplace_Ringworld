@@ -4097,6 +4097,12 @@ drop function public.f146_canaria();
 --     oculte elementos (ámbito de visibilidad) es lo que tiene que pasar, porque un miembro no puede
 --     tener «sin leer» lo que no puede ver. No escribe nada. `13_hilos_sin_leer.sql` lo prueba como
 --     miembro. Auditada a mano el 18-nov-2026.
+--   · `inquiry_scopes` (0098, tarea 4.6 de `add-trade-circles`) — lee `inventory_lines` y `circles` bajo RLS, y su
+--     resultado ES la respuesta a quien llama: en qué ámbitos se aceptaría su consulta sobre cada línea. No es un
+--     guardia ni escribe: lo que decide lo deciden `app.line_visible_in_scope` y `app.thread_scope_writable`, que
+--     son definer, y la escritura la vuelven a comprobar `create_inquiry` y `create_circle_inquiry`. Que la RLS
+--     oculte una línea o un círculo es lo que tiene que pasar. `25_ambitos_de_consulta.sql` lo prueba como miembro.
+--     Auditada a mano el 9-dic-2026.
 create or replace function app.f155_detector() returns text
   language sql security definer set search_path to 'pg_catalog','public' as $detector$
   select string_agg(n.nspname || '.' || p.proname, ', ' order by n.nspname || '.' || p.proname)
@@ -4122,7 +4128,8 @@ create or replace function app.f155_detector() returns text
            'public.forum_create_thread',
            'app.guard_forum_post_delete',
            'public.mark_thread_read',
-           'public.unread_threads')
+           'public.unread_threads',
+           'public.inquiry_scopes')
      and exists (
            select 1
              from pg_class c

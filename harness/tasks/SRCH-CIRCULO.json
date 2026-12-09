@@ -1,0 +1,68 @@
+{
+  "task_id": "SRCH-CIRCULO",
+  "screen": "SRCH-01 · Búsqueda (complemento SRCH-01-C): consulta sobre una línea «solo socios»",
+  "goal": "Escribir las dos piezas de la consulta sobre una línea «solo socios»: la insignia «Solo socios» que va junto a la marca en la fila de resultados, y el diálogo «¿En qué círculo consultas?» que pide elegir el círculo cuando la empresa comparte varios con la dueña de la línea. Dos componentes presentacionales en un fichero: avisan por callback y no leen ni escriben en red.",
+  "_nota_formato": "Mismo formato que MSG-AMBITO y OPER-CIRCULOS (component_api, literales verbatim, estado accesible, restricción de scroll).",
+  "_nota_umbral": "UMBRAL-FABRICA-V1.md §8, adenda del 9-dic-2026 (SRCH-CIRCULO): elegida antes de construir, tarea 4.6 de `add-trade-circles` por orden del PO del 9-dic («Sí, sigue»). La capa de datos (`lib/inquiry-scopes.ts`, `sendInquiries` con círculo), la migración 0098 (`inquiry_scopes`) y el montaje (`PartSearch.tsx`, `ResultsTable.tsx`, `Thread.tsx`) son precondición escrita a mano por Claude Code. Comparte sesión con todo eso y con el contrato: sus cifras 7 y 8 no son limpias.",
+  "_nota_spec": "Requirement `circle-thread-scope`, escenario «consulta sobre una línea solo para socios» de `trade-circles`: la pantalla pide elegir entre los círculos y la consulta va al hilo elegido. Qué líneas son «solo socios» y en qué círculos se puede consultar YA VIENE CALCULADO (`inquiry_scopes`, 0098, y `lib/inquiry-scopes.ts`): el diálogo solo recibe los círculos y devuelve el elegido.",
+  "_nota_wiring": "PRECONDICIÓN escrita a mano por Claude Code, fuera de esta tarea: `ResultsTable.tsx` pinta `<PartnersOnlyBadge />` detrás de la marca en las filas «solo socios»; `PartSearch.tsx` abre `<InquiryCircleModal>` antes del formulario de consulta cuando la fila es «solo socios» con varios círculos, y con el círculo elegido abre el formulario de siempre (`InquiryFormModal`). Esta tarea sustituye `InquiryCircleChoice.tsx` e `InquiryCircleChoice.module.css` ENTEROS, conservando los exports `PartnersOnlyBadge`, `InquiryCircleModal` e `InquiryCircleModalProps` tal cual.",
+  "inputs": {
+    "spec": "openspec/changes/add-trade-circles/specs/trade-circles/spec.md",
+    "tokens": "app/src/styles/tokens.css",
+    "design_system": [
+      "§1.1",
+      "§1.4",
+      "§1.5",
+      "§3",
+      "§6.4"
+    ],
+    "style_reference": "app/src/screens/messages/InquiryFormModal.module.css",
+    "_nota_style_reference": "`InquiryFormModal.module.css` da el fondo del diálogo (`.overlay`: fijo, `--bw-sidebar-overlay`, z-index 200, centrado) que usa el formulario de consulta que viene justo después: el diálogo de esta tarea usa el mismo fondo para que el paso de uno a otro no salte. La insignia va junto a `.brandBadge` de `ResultsTable.module.css`.",
+    "data_layer": [
+      "app/src/lib/inquiry-scopes.ts"
+    ],
+    "_nota_data_layer": "ENTREGADA, no solo declarada. El Coder importa de `../../lib/inquiry-scopes`: `INQUIRY_SCOPE_TEXTS` y el tipo `InquiryCircle`. NO llama a `loadInquiryScopes` ni a nada que lea o escriba en red (lo hace el montaje). NO reimplementa nada: ni qué línea es «solo socios», ni en qué círculos se consulta, ni su orden, ni los textos.",
+    "approved_html": "openspec/design-gui/ringworld-v1/SRCH-01-C · Complemento de busqueda Pedir v1.0.html",
+    "_nota_approved_html": "Del aprobado SOLO entran la insignia `Solo socios` (`.badge.neu`) de la primera fila y el diálogo `mConsultar` («¿En qué círculo consultas?», `.modal`, `.modal-title`, `.modal-body`, `.radio-opt`, `.modal-actions`). NO entran: la columna «Precio de socio», el botón y el diálogo «Pedir» (son de `add-purchase-orders`), la barra «Solo maqueta» ni las etiquetas «Nuevo». Los iconos `ti ti-*` NO se usan: `<svg>` en línea o nada."
+  },
+  "outputs": [
+    "app/src/screens/search/InquiryCircleChoice.tsx",
+    "app/src/screens/search/InquiryCircleChoice.module.css"
+  ],
+  "component_api": {
+    "_nota_literales": "REGLA DEL DÍA 6 (F-048): TODO LITERAL QUE EL USUARIO VE sale de `INQUIRY_SCOPE_TEXTS` o de las props, y se pinta TAL CUAL. Ni un texto a mano: ni rótulos, ni nombres accesibles, ni el cuerpo del diálogo.",
+    "_nota_accesibilidad": "Todos los botones son `<button type=\"button\">`. Todo `<svg>` lleva `aria-hidden=\"true\"`. Los círculos son radios nativos (`<input type=\"radio\">`) dentro de su `<label>`, agrupados en un `role=\"radiogroup\"`.",
+    "_nota_css_modules": "LAS CLASES DE UN MÓDULO CSS SON `string | undefined`, NUNCA `string` A SECAS (F-143): el `?? ''` va en el único sitio donde se consume.",
+    "_nota_testids": "Los `data-testid` de esta API son contrato: se ponen EXACTOS y en el elemento que se dice. No se añaden otros con esos nombres.",
+    "app/src/screens/search/InquiryCircleChoice.tsx": "Dos componentes exportados y una interfaz, EXACTAMENTE así (nombres de prop incluidos): `export interface InquiryCircleModalProps { orgName: string; circles: InquiryCircle[]; onChoose: (circleId: string) => void; onCancel: () => void }`. (1) `export function PartnersOnlyBadge()`: un `<span data-testid=\"partners-only-badge\">` con el texto `INQUIRY_SCOPE_TEXTS.partnersOnlyBadge` y nada más. Va DENTRO de una celda de tabla junto a la marca: solo un `<span>`, nunca un `<div>`. (2) `export function InquiryCircleModal(props: InquiryCircleModalProps)`: un `<div>` de fondo (overlay) que contiene un `<div role=\"dialog\" aria-modal=\"true\" aria-labelledby={id del título} data-testid=\"inquiry-circle-dialog\">` con, en este orden: (a) un `<h2>` con `id` (de `useId`) y el texto `INQUIRY_SCOPE_TEXTS.chooseTitle`; (b) un `<p>` con `INQUIRY_SCOPE_TEXTS.chooseBody(orgName)` TAL CUAL; (c) un `<div role=\"radiogroup\" aria-label={INQUIRY_SCOPE_TEXTS.chooseGroupLabel}>` con, por cada círculo de `circles` EN SU ORDEN, un `<label data-testid=\"circle-option\">` que contiene un `<input type=\"radio\">` (mismo `name` para todos, `value` = `circleId`), un `<svg aria-hidden=\"true\">` pequeño de dos círculos enlazados y el texto `name`; el elegido al abrir es el PRIMERO; el `<label>` del elegido lleva `data-checked=\"true\"` y los demás `data-checked=\"false\"`; (d) la fila de acciones: `<button type=\"button\">` `INQUIRY_SCOPE_TEXTS.cancel`, que llama `onCancel()`, y `<button type=\"button\">` `INQUIRY_SCOPE_TEXTS.submit`, que llama `onChoose(circleId del elegido)` una vez; con `circles` vacía, este último está `disabled` y no llama a nada. `Escape` en el documento llama `onCancel()` (un `useEffect` que añade y quita el listener). Se permite `useState` para el elegido y `useId`; nada más de estado.",
+    "app/src/screens/search/InquiryCircleChoice.module.css": "Las clases que use `InquiryCircleChoice.tsx`, con tokens del sistema y ni un color literal. INSIGNIA (`.badge.neu` del aprobado): `--bw-font-mono` 10 px en mayúsculas, `letter-spacing` 0.05em, padding 2px 7px, radio 2 px, `white-space: nowrap`, `display: inline-block`, fondo `--bw-surface-mist`, texto `--bw-text-secondary`, borde 1 px `--bw-line-steel`. FONDO: igual que `.overlay` de `InquiryFormModal.module.css` (fijo, `inset: 0`, `--bw-sidebar-overlay`, z-index 200, flex centrado, padding 20 px). DIÁLOGO (`.modal`): fondo `--bw-cold-white`, radio 10 px, padding 26px 28px, `max-width: 480px`, ancho 100 %, sin sombra (no hay token de sombra). TÍTULO (`.modal-title`): `--bw-font-title`, 700, 16 px, `--bw-ink-steel`, margen inferior 8 px. CUERPO (`.modal-body`): 14 px, `--bw-text-secondary`, `line-height: 1.6`, margen inferior 18 px. OPCIÓN (`.radio-opt`): borde 1 px `--bw-line-steel-strong`, radio 3 px, padding 12px 14px, `display: flex`, `align-items: center`, gap 10 px, `cursor: pointer`, margen inferior 8 px, 13 px, `--bw-ink-steel`; la elegida (`[data-checked=\"true\"]`) con borde `--bw-calibration-blue` y fondo `--bw-icon-tint-blue`; el icono en `--bw-brass`. ACCIONES (`.modal-actions`): flex, gap 10 px, `justify-content: flex-end`, margen superior 8 px; cancelar como `.btn-sec` y consultar como `.btn-pri` del sistema (§6.4), el primario deshabilitado con `opacity: 0.6`. A 375 PX DE ANCHO NADA SE SALE."
+  },
+  "acceptance": {
+    "unit": [
+      "app/src/screens/search/InquiryCircleChoice.test.tsx"
+    ],
+    "e2e": [
+      "app/e2e/search-circulo.spec.ts"
+    ],
+    "e2e_fuera_de_contrato": [],
+    "_nota": "Contrato escrito por Sonnet 5.5 (CLAUDE.md §3) ANTES de la corrida, en ROJO contra los marcadores de `InquiryCircleChoice.tsx`. El Coder no lo ve. Las pruebas de `PartSearch`, `ResultsTable` y `Thread` siguen siendo de esas pantallas y corren en la suite completa."
+  },
+  "out_of_scope": [
+    "Cargar los ámbitos de consulta o decidir qué línea es «solo socios»: lo hace `lib/inquiry-scopes.ts` con `inquiry_scopes` (0098), escrito a mano.",
+    "La cola de consultas de SRCH-01, cuándo se abre el diálogo y el envío al círculo: es el montaje de `PartSearch.tsx` y `sendInquiries`.",
+    "El formulario de consulta (cantidad y notas): es `InquiryFormModal`/`InquiryForm` de MSG-03, sin cambios.",
+    "La columna «Precio de socio» y «Pedir»: son de `add-purchase-orders`.",
+    "Leer o escribir en la base: los componentes avisan por callback y nada más."
+  ],
+  "constraints": [
+    "SCROLL: ningún componente declara `height`, `max-height` ni `overflow-y` en su raíz salvo el diálogo, que puede llevar `max-height: 90vh` y `overflow-y: auto` como `InquiryFormModal`.",
+    "Ni un color literal: todo `var(--bw-...)`. Ningún hex, ningún rgb() ni rgba().",
+    "Sin dependencias nuevas: solo lo que ya está en app/package.json. Los iconos son `<svg>` en línea escritos a mano.",
+    "Sin `dangerouslySetInnerHTML` y sin el tipo `any`.",
+    "Sin `window.prompt`, `window.alert` ni `window.confirm`, y sin `console.*`.",
+    "Ni red ni `localStorage`. Solo `useState`, `useId` y un `useEffect` para `Escape`.",
+    "No tocar nada fuera de los dos ficheros de `outputs`: ni `PartSearch.tsx`, ni `ResultsTable.tsx`, ni nada de `app/src/lib/`.",
+    "No reimplementar nada de `app/src/lib/inquiry-scopes.ts` (ver `_nota_data_layer`).",
+    "La marca en el texto es `Bearingworld.io`, nunca `Rinworld` ni `Ringworld` (CLAUDE.md §1.2)."
+  ]
+}

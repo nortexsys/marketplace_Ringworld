@@ -500,6 +500,14 @@ describe('sendInquiries · "Consultar Seleccionados" (GAP-004, Plan §3 día 10)
     expect(rpcLlamadas).toHaveLength(0);
   });
 
+  it('con círculo, la consulta va por create_circle_inquiry con ese círculo (add-trade-circles 4.6)', async () => {
+    const resultados = await enviar([linea({ lineId: 'l-1', circleId: 'c-norte' })]);
+    expect(resultados).toEqual([{ lineId: 'l-1', distributorOrgId: NORDWALZ, ok: true }]);
+    expect(rpcLlamadas).toHaveLength(1);
+    expect(rpcLlamadas[0]!.fn).toBe('create_circle_inquiry');
+    expect(rpcLlamadas[0]!.args).toMatchObject({ p_circle_id: 'c-norte', p_line_id: 'l-1', p_quantity: 800 });
+  });
+
   it('ANCLA · una línea llama a create_inquiry con su id y una CEK por destinatario, incluida la propia', async () => {
     const resultados = await enviar([linea({ lineId: 'l-1' })]);
 

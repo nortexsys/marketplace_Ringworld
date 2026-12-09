@@ -144,6 +144,8 @@ echo "· fase 1 · revisión de seguridad de los círculos (0096, F-301 a F-304)
 run "$ROOT/supabase/tests/23_revision_seguridad_circulos.sql"
 echo "· fase 1 · el foro solo existe en el mercado (0097)"
 run "$ROOT/supabase/tests/24_foro_solo_mercado.sql"
+echo "· fase 1 · en qué ámbitos se consulta una línea (0098)"
+run "$ROOT/supabase/tests/25_ambitos_de_consulta.sql"
 
 echo
 echo "ESQUEMA VERDE"

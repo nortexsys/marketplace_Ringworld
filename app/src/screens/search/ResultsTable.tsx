@@ -11,6 +11,7 @@ import {
   type Sort,
   type SortColumn,
 } from '../../lib/search';
+import { PartnersOnlyBadge } from './InquiryCircleChoice';
 import styles from './ResultsTable.module.css';
 
 interface Props {
@@ -26,6 +27,11 @@ interface Props {
   onContact: (orgId: string) => void;
   /** Contactar la empresa de la fila (abre el hilo, o el primer mensaje si no hay). Sin él el botón queda apagado con su motivo. */
   onContactOrganization?: ((orgId: string, reference?: { partNumber: string; brand: string }) => void) | undefined;
+  /**
+   * Las líneas «solo socios» de la página (`lib/inquiry-scopes.ts`, add-trade-circles 4.6): llevan la insignia
+   * junto a la marca (SRCH-01-C). Montaje a mano de Claude Code.
+   */
+  partnersOnlyIds?: ReadonlySet<string> | undefined;
 }
 
 /**
@@ -65,6 +71,7 @@ export function ResultsTable({
   onConsult,
   onContact,
   onContactOrganization,
+  partnersOnlyIds,
 }: Props) {
   const nowValue = now ?? new Date();
 
@@ -152,6 +159,7 @@ export function ResultsTable({
                   </td>
                   <td className={styles.td}>
                     <span className={styles.brandBadge}>{row.brand}</span>
+                    {partnersOnlyIds?.has(row.id) && <> <PartnersOnlyBadge /></>}
                   </td>
                   <td className={styles.td}>
                     <span

@@ -143,11 +143,11 @@ ADR-003 D-12 y T-41. **[nuevo]** en lo que D-12 dejaba al PRD:
 
 ## 8 · Lo que exige el método
 
-- **Migraciones** después de las de `add-trade-circles` (0084–0095, bancos 15–22) y de la revisión de seguridad de los círculos (`0096`, banco 23) y del foro solo para el mercado (`0097`, banco 24); renumerado por tercera vez el 9-dic-2026: `0098` pedidos, claves, eventos, origen oferta,
-  números y estados; `0099` pedido directo; `0100` adjuntos y bucket. Cada una: banco en rojo, migración, verde,
+- **Migraciones** después de las de `add-trade-circles` (0084–0095, bancos 15–22) y de la revisión de seguridad de los círculos (`0096`, banco 23), del foro solo para el mercado (`0097`, banco 24) y de los ámbitos de consulta (`0098`, banco 25); renumerado por cuarta vez el 9-dic-2026: `0099` pedidos, claves, eventos, origen oferta,
+  números y estados; `0100` pedido directo; `0101` adjuntos y bucket. Cada una: banco en rojo, migración, verde,
   paridad en e2e y producción, catálogo (`CLAUDE.md`, cabecera).
-- **Banco SQL**: `25_pedidos.sql` (origen, I-4, I-6, estados, carrera, números, eventos, visibilidad, reversión),
-  `26_pedido_directo.sql` (I-K6, I-K11, T-11, T-35, destinatarios), `27_adjuntos_pedido.sql` (políticas de
+- **Banco SQL**: `26_pedidos.sql` (origen, I-4, I-6, estados, carrera, números, eventos, visibilidad, reversión),
+  `27_pedido_directo.sql` (I-K6, I-K11, T-11, T-35, destinatarios), `28_adjuntos_pedido.sql` (políticas de
   `storage.objects`, T-41). Privilegios en `06_privilegios_asserts.sql` (T-22) y `search_path` en el aserto de T-21
   que pone `add-trade-circles`.
 - **Carrera** en el banco con dos sesiones (`dblink` o dos conexiones del runner) y en E4 con k6.

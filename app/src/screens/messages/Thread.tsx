@@ -328,8 +328,19 @@ export function Thread({
       if (writing.current) return 'Hay otra operación en curso. Inténtalo de nuevo.';
       writing.current = true;
       try {
+        // En un hilo de círculo, la consulta va a ese círculo (circle-thread-scope#3, add-trade-circles 4.6):
+        // `create_inquiry` es de mercado y la dejaría en otro hilo, o la rechazaría si la línea es «solo socios».
+        const ambito = scopeView && draftKey ? withCurrent(scopeView, draftKey) : scopeView;
         const [resultado] = await sendInquiries(
-          [{ lineId: line.id, distributorOrgId: detail.counterpartyId, quantity: draft.quantity, notes: draft.notes }],
+          [
+            {
+              lineId: line.id,
+              distributorOrgId: detail.counterpartyId,
+              quantity: draft.quantity,
+              notes: draft.notes,
+              ...(ambito?.current.circleId ? { circleId: ambito.current.circleId } : {}),
+            },
+          ],
           profile.orgId,
         );
         if (!resultado?.ok) return resultado?.error ?? 'No se pudo enviar la consulta.';
@@ -341,7 +352,7 @@ export function Thread({
         writing.current = false;
       }
     },
-    [detail, profile.orgId, reload],
+    [detail, profile.orgId, reload, scopeView, draftKey],
   );
 
   const handleOutOfStock = useCallback(

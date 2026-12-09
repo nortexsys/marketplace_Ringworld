@@ -538,3 +538,19 @@ enlace no vale), y los montajes (`AccessRequest.tsx`, `App.tsx`, `RequestDetailP
 el contrato.
 
 *§8 ampliado el 6-dic-2026 (noche), antes de lanzar la corrida de `OPER-CIRCULOS`.*
+
+**Adenda del 9-dic-2026 — trigésima quinta tarea (`SRCH-CIRCULO`, la consulta sobre una línea «solo socios»).**
+Orden del PO del 9-dic («Sí, sigue»), tarea 4.6 de `add-trade-circles` (`circle-thread-scope#3`). **Elegida antes de
+construir.** Lo que mide el arnés son **dos piezas presentacionales con su CSS** que el montaje inserta en SRCH-01: la
+insignia «Solo socios» de la fila de resultados y el diálogo «¿En qué círculo consultas?». Contrato de aspecto: el HTML
+aprobado `SRCH-01-C · Complemento de busqueda Pedir v1.0`, solo la insignia y el diálogo `mConsultar` (la columna
+«Precio de socio» y «Pedir» son de `add-purchase-orders`).
+
+**Precondición a mano, fuera de la tarea:** la migración `0098` (`inquiry_scopes`, banco `25`), la capa de datos
+(`lib/inquiry-scopes.ts` y `sendInquiries` con círculo) y el montaje (`PartSearch.tsx`, `ResultsTable.tsx`, y
+`Thread.tsx`, donde «Crear consulta» en un hilo de círculo pasa a ir a ese círculo).
+
+**Lo que NO es: un punto limpio de las cifras 7 y 8.** Comparte sesión con la migración, la capa de datos, el montaje
+y el contrato, y es la tarea más pequeña de las de los círculos.
+
+*§8 ampliado el 9-dic-2026, antes de lanzar la corrida de `SRCH-CIRCULO`.*

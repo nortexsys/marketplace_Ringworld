@@ -26,8 +26,11 @@ import {
 } from '../../lib/search';
 import { INQUIRY_FORM_TEXTS, type InquiryDraft } from '../../lib/inquiry-form';
 import { sendInquiries, type InquiryOutcome } from '../../lib/thread-detail';
+import { inquiryPlan, isPartnersOnly, loadInquiryScopes, type LineScopes } from '../../lib/inquiry-scopes';
+import { supabase } from '../../lib/supabase';
 import { FavoriteConfirmDialog } from '../../components/FavoriteConfirmDialog';
 import { InquiryFormModal } from '../messages/InquiryFormModal';
+import { InquiryCircleModal } from './InquiryCircleChoice';
 import { PartKeyGrid } from './PartKeyGrid';
 import { PartSearchForm } from './PartSearchForm';
 import { Pager } from './Pager';
@@ -58,6 +61,8 @@ interface ConsultQueue {
   index: number;
   omitidas: number;
   outcomes: InquiryOutcome[];
+  /** El círculo elegido para la fila actual, si es «solo socios» con varios (add-trade-circles 4.6). */
+  circleId?: string | undefined;
 }
 
 /**
@@ -95,6 +100,12 @@ export function PartSearch({
 
   const [selection, setSelection] = useState<OffersSelection | null>(null);
   const [offersPage, setOffersPage] = useState<OffersPage | null>(null);
+  /**
+   * Los ámbitos de consulta de las líneas de la página (`inquiry_scopes`, 0098; add-trade-circles 4.6): la insignia
+   * «Solo socios» y a qué círculo va la consulta. Si la carga falla, mapa vacío: todo se consulta como siempre y la
+   * base rechaza lo que no valga.
+   */
+  const [scopes, setScopes] = useState<Map<string, LineScopes>>(new Map());
   const [offersLoading, setOffersLoading] = useState(false);
   const [offersError, setOffersError] = useState(false);
   const [sort, setSort] = useState<Sort | null>(null);
@@ -204,6 +215,14 @@ export function PartSearch({
         const p = await fetchOffers({ orgId: profile.orgId, memberId: profile.id, criteria: searched, selection: sel, page });
         if (mia !== lastOffers.current) return;
         setOffersPage(p);
+        let ambitos = new Map<string, LineScopes>();
+        try {
+          ambitos = await loadInquiryScopes(supabase, p.rows.map((r) => r.id));
+        } catch {
+          /* sin ámbitos: se consulta como antes y la base decide */
+        }
+        if (mia !== lastOffers.current) return;
+        setScopes(ambitos);
       } catch {
         if (mia !== lastOffers.current) return;
         setOffersError(true);
@@ -313,7 +332,7 @@ export function PartSearch({
         await finishQueue(q, outcomes);
         return;
       }
-      setQueue({ ...q, index: q.index + 1, outcomes });
+      setQueue({ ...q, index: q.index + 1, outcomes, circleId: undefined });
     },
     [finishQueue],
   );
@@ -324,10 +343,12 @@ export function PartSearch({
       const fila = queue.rows[queue.index];
       if (!fila) return;
       setConsulting(true);
+      const plan = inquiryPlan(scopes.get(fila.id));
+      const circleId = queue.circleId ?? (plan.kind === 'circle' ? plan.circleId : null);
       let resultado: InquiryOutcome;
       try {
         const [r] = await sendInquiries(
-          [{ lineId: fila.id, distributorOrgId: fila.orgId, quantity: draft.quantity, notes: draft.notes }],
+          [{ lineId: fila.id, distributorOrgId: fila.orgId, quantity: draft.quantity, notes: draft.notes, ...(circleId ? { circleId } : {}) }],
           profile.orgId,
         );
         resultado = r ?? { lineId: fila.id, distributorOrgId: fila.orgId, ok: false, error: 'No hubo respuesta del envío.' };
@@ -339,7 +360,7 @@ export function PartSearch({
       if (resultado.ok) await advance(queue, [...queue.outcomes, resultado]);
       else setFailed(resultado);
     },
-    [queue, consulting, profile.orgId, advance],
+    [queue, consulting, profile.orgId, advance, scopes],
   );
 
   const cancelCurrent = useCallback(() => {
@@ -348,6 +369,8 @@ export function PartSearch({
   }, [queue, consulting, failed, advance]);
 
   const filaActual = queue ? (queue.rows[queue.index] ?? null) : null;
+  const planActual = filaActual ? inquiryPlan(scopes.get(filaActual.id)) : null;
+  const partnersOnlyIds = new Set((offersPage?.rows ?? []).filter((r) => isPartnersOnly(scopes.get(r.id))).map((r) => r.id));
   const duplicada = failed?.error === INQUIRY_FORM_TEXTS.duplicateWarning;
   const pageRows = offersPage?.rows ?? [];
   const allRowsSelected = pageRows.length > 0 && pageRows.every((r) => selectedRows.has(r.id));
@@ -554,6 +577,7 @@ export function PartSearch({
                     onConsult={(lineId) => consultRows(new Set([lineId]))}
                     onContact={handleContact}
                     onContactOrganization={onContactOrganization}
+                    partnersOnlyIds={partnersOnlyIds}
                   />
                   <Pager
                     page={offersPage.page}
@@ -582,7 +606,17 @@ export function PartSearch({
         />
       )}
 
-      {queue && filaActual && (
+      {queue && filaActual && planActual?.kind === 'choose' && queue.circleId === undefined && (
+        // «Solo socios» con varios círculos compartidos: primero el círculo (SRCH-01-C), después el formulario.
+        <InquiryCircleModal
+          key={`circulo-${filaActual.id}`}
+          orgName={filaActual.orgName}
+          circles={planActual.circles}
+          onChoose={(circleId) => setQueue({ ...queue, circleId })}
+          onCancel={cancelCurrent}
+        />
+      )}
+      {queue && filaActual && !(planActual?.kind === 'choose' && queue.circleId === undefined) && (
         <InquiryFormModal
           key={filaActual.id}
           index={queue.index}

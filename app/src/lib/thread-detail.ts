@@ -791,6 +791,12 @@ export interface InquiryLine {
   quantity: number;
   /** Notas del formulario (MSG-03 §3.2, máx. 300), ya recortadas; `null`/ausentes = sin notas. */
   notes?: string | null;
+  /**
+   * El círculo al que va la consulta (`create_circle_inquiry`, 0086), o nulo/ausente para el mercado
+   * (`create_inquiry`). Una línea «solo socios» solo admite el de un círculo que la pareja comparta
+   * (`circle-thread-scope#3`; `lib/inquiry-scopes.ts`).
+   */
+  circleId?: string | null;
 }
 
 export interface InquiryOutcome {
@@ -895,13 +901,16 @@ export async function sendInquiries(lines: InquiryLine[], ownOrgId: string): Pro
         }),
       );
 
-      const { error } = await supabase.rpc('create_inquiry', {
+      const comun = {
         p_line_id: linea.lineId,
         p_ciphertext: toHex(ciphertext),
         p_iv: toHex(iv),
         p_keys: claves,
         p_quantity: linea.quantity,
-      });
+      };
+      const { error } = linea.circleId
+        ? await supabase.rpc('create_circle_inquiry', { p_circle_id: linea.circleId, ...comun })
+        : await supabase.rpc('create_inquiry', comun);
       if (error) throw error;
 
       resultados.push({ lineId: linea.lineId, distributorOrgId: linea.distributorOrgId, ok: true });

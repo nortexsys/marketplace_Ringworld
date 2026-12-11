@@ -232,6 +232,25 @@ do $$ begin
   raise notice 'OK · order-states#3: la devolución exige número y documento; los eventos solo dicen el tipo (I-1)';
 end $$;
 
+-- ── 0102 · order_recipients: quién recibe la clave de un adjunto ──────────────────────────────────────────────
+select public.t28_como('3');
+do $$ begin
+  assert (select array_agg(member_id::text order by member_id) from public.order_recipients('28f00000-0000-4000-8000-000000000001'))
+         = array['28b00000-0000-4000-8000-000000000001','28b00000-0000-4000-8000-000000000002','28b00000-0000-4000-8000-000000000003'],
+    'order_recipients debía dar los tres destinatarios de P1';
+  assert not exists (select 1 from public.order_recipients('28f00000-0000-4000-8000-000000000002')),
+    'order_recipients de un pedido que aB no ve debía salir vacío';
+end $$;
+reset role;
+select public.t28_como('5');
+do $$ begin
+  assert not exists (select 1 from public.order_recipients('28f00000-0000-4000-8000-000000000001')),
+    'Gamma ve los destinatarios de un pedido ajeno';
+  assert not has_function_privilege('anon', 'public.order_recipients(uuid)', 'EXECUTE'), 'anon ejecuta order_recipients';
+  raise notice 'OK · 0102: order_recipients solo para quien ve el pedido';
+end $$;
+reset role;
+
 -- ── order-privileges ─────────────────────────────────────────────────────────────────────────────────────────
 do $$
 declare t text;

@@ -88,6 +88,33 @@
     }
   },
   {
+    "name": "listar_mis_pedidos",
+    "description": "Lista los pedidos del usuario, como cliente (compras) y como proveedor (ventas). IMPORTANTE: devuelve SOLO METADATOS EN CLARO — empresa, referencia y marca, cantidad, estado (En curso, Entregado, Cancelado, Devuelto), fecha, Nº de pedido del cliente, Envío número del proveedor y número de devolución. NO devuelve precio, importe, divisa, condiciones ni adjuntos: van cifrados extremo a extremo y no los tienes; si te los piden, di «no tengo ese dato» y que los vea en la pantalla Pedidos. Llámala para '¿qué pedidos tengo en curso?', '¿le he entregado ya lo de Anadolu?', '¿qué pedido es el PO-2026-0412?', '¿cuántas devoluciones tengo?'. No cambia ningún pedido: marcar, cancelar o poner un número lo hace el usuario en la ficha.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "estado": {
+          "type": "string",
+          "enum": ["En curso", "Entregado", "Cancelado", "Devuelto"],
+          "description": "Filtra por estado del pedido."
+        },
+        "contraparte": {
+          "type": "string",
+          "description": "Filtra por nombre de la otra empresa, total o parcial."
+        },
+        "referencia": {
+          "type": "string",
+          "description": "Filtra por referencia (part number), total o parcial."
+        },
+        "numero": {
+          "type": "string",
+          "description": "Filtra por cualquiera de los tres números del pedido (Nº de pedido, Envío número o devolución), total o parcial."
+        }
+      },
+      "required": []
+    }
+  },
+  {
     "name": "navegar",
     "description": "Lleva al usuario a una pantalla de la aplicación. Llámala cuando lo pida explícitamente ('llévame a mi inventario', 'abre los hilos') y también después de una búsqueda, para que vea los resultados en la tabla. No pide confirmación: navegar es reversible. Con 'Empresas' puedes pasar además 'pais' (código ISO de dos letras: PL, DE, ES…) para dejar el Directorio filtrado por ese país cuando el usuario pida las organizaciones de un país; si dudas del código del país, no lo inventes: pregunta.",
     "input_schema": {

@@ -1,4 +1,5 @@
 import type { MemberProfile } from './session';
+import { ORDER_STATUS_LABEL, orderMetadataRows, type OrderStatus } from './orders';
 import { ZONES, countryName, leadTimeLabel, quantityLabel, type Zone } from './search';
 import {
   PART_KEYS_PAGE_SIZE,
@@ -45,6 +46,7 @@ export const TOOL_NAMES = [
   'buscar_en_catalogo',
   'consultar_mi_inventario',
   'listar_mis_hilos',
+  'listar_mis_pedidos',
   'navegar',
   'preparar_consulta',
   'preparar_oferta',
@@ -909,6 +911,66 @@ function prepararOferta(input: unknown, ctx: ToolContext): ToolResult {
   };
 }
 
+const ESTADOS_PEDIDO: Record<string, OrderStatus> = {
+  'en curso': 'EN_CURSO',
+  en_curso: 'EN_CURSO',
+  entregado: 'ENTREGADO',
+  cancelado: 'CANCELADO',
+  devuelto: 'DEVUELTO',
+};
+
+/**
+ * Los pedidos del usuario, SOLO con lo que viaja en claro (`add-purchase-orders` 5.1; design §7; T-45): papel,
+ * empresa, referencia y marca, cantidad, estado, fecha y los tres números. Ni precio, ni importe, ni divisa, ni
+ * condiciones, ni adjuntos: van cifrados y esta herramienta ni los pide (`orderMetadataRows` no descifra).
+ */
+async function listarMisPedidos(input: unknown, ctx: ToolContext): Promise<ToolResult> {
+  const estadoTexto = texto(input, 'estado').toLowerCase();
+  const estado = estadoTexto ? ESTADOS_PEDIDO[estadoTexto] : undefined;
+  if (estadoTexto && !estado) {
+    return {
+      content: `«${estadoTexto}» no es un estado de pedido. Los que hay: En curso, Entregado, Cancelado, Devuelto.`,
+      isError: true,
+    };
+  }
+  const contraparte = texto(input, 'contraparte').toLowerCase();
+  const referencia = texto(input, 'referencia').toLowerCase();
+  const numero = texto(input, 'numero').toLowerCase();
+
+  const todas = await orderMetadataRows(ctx.profile.orgId);
+  const filas = todas.filter(
+    (o) =>
+      (!estado || o.status === estado) &&
+      (!contraparte || o.counterpartyName.toLowerCase().includes(contraparte)) &&
+      (!referencia || o.partNumber.toLowerCase().includes(referencia)) &&
+      (!numero ||
+        [o.customerOrderNumber, o.shipmentNumber, o.returnNumber].some((n) => !!n && n.toLowerCase().includes(numero))),
+  );
+
+  const lineas = filas.slice(0, MAX_FILAS).map((o) =>
+    [
+      o.role === 'CLIENTE' ? `compra a ${o.counterpartyName}` : `venta a ${o.counterpartyName}`,
+      `${o.partNumber} (${o.brand})`,
+      o.quantity === null ? 'cantidad no indicada' : `${o.quantity} uds`,
+      ORDER_STATUS_LABEL[o.status],
+      `del ${o.createdAt.slice(0, 10)}`,
+      o.customerOrderNumber ? `Nº de pedido ${o.customerOrderNumber}` : 'sin Nº de pedido',
+      o.shipmentNumber ? `Envío número ${o.shipmentNumber}` : 'sin Envío número',
+      ...(o.returnNumber ? [`devolución ${o.returnNumber}`] : []),
+    ].join(' · '),
+  );
+
+  return {
+    content: [
+      recorte(lineas.length, filas.length, 'pedido', 'pedidos'),
+      ...lineas,
+      'Solo metadatos: el precio, el importe, la divisa, las condiciones y los adjuntos de los pedidos van cifrados y NO los tienes. Si te preguntan por un precio o un importe, di «no tengo ese dato» y que lo vea en la pantalla Pedidos.',
+      'Ninguna herramienta cambia un pedido: si el usuario quiere marcarlo, cancelarlo o poner un número, que lo haga él en la ficha.',
+    ].join('\n'),
+    isError: false,
+  };
+}
+
 async function navegar(input: unknown, ctx: ToolContext): Promise<ToolResult> {
   const destino = texto(input, 'pantalla');
   const pais = texto(input, 'pais');
@@ -993,6 +1055,8 @@ export async function runTool(
         return await consultarMiInventario(input, ctx);
       case 'listar_mis_hilos':
         return await listarMisHilos(input, ctx);
+      case 'listar_mis_pedidos':
+        return await listarMisPedidos(input, ctx);
       case 'navegar':
         return await navegar(input, ctx);
       case 'preparar_consulta':

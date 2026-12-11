@@ -677,6 +677,7 @@ export async function savePrices(
     await uploadCirclePrices(client, ckVigente(session, d.circleId), {
       circleId: d.circleId,
       ownerOrgId: session.me.orgId,
+      memberId: session.me.memberId,
       rows: [{ partKey: a.partKey, brandKey: a.brandKey, price: { amount, currency: d.currency, unit: PRICE_UNIT } }],
     });
   }
@@ -898,6 +899,7 @@ export async function applyTariffImport(
     escritos += await uploadCirclePrices(client, ck, {
       circleId: c.circleId,
       ownerOrgId: session.me.orgId,
+      memberId: session.me.memberId,
       rows: c.rows,
     });
     let quitar = c.cleared;

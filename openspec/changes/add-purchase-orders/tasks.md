@@ -32,8 +32,8 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       `search_path`, `orders` en Realtime) y paridad cuadrada. La regla M pasa de 13 a 18 tablas.
 
 ## 2. Criptografía en el cliente (Opus 5.5, `xhigh`; a mano)
-- [ ] 2.1 Vectores y unitarios primero (Sonnet 5.5): I-K8, frescura (T-13), cifrado de ficheros.
-- [ ] 2.2 `crypto.ts`: cifrar y descifrar un fichero; contenido del pedido directo; comprobación del proveedor con
+- [x] 2.1 Vectores y unitarios primero (Sonnet 5.5): I-K8, frescura (T-13), cifrado de ficheros.
+- [x] 2.2 `crypto.ts`: cifrar y descifrar un fichero; contenido del pedido directo; comprobación del proveedor con
       su registro local de `updated_at`.
 
 ## 3. Contrato en rojo (Sonnet 5.5, antes del Coder)

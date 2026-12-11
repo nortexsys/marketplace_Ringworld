@@ -26,6 +26,7 @@ import {
   wrapCircleKey,
 } from './circle-crypto';
 import { type SessionKeyPair, toHex } from './crypto';
+import { recordPriceWrites } from './price-freshness';
 
 /** F-290: la `0088` rechaza más de 5.000 filas por llamada. */
 export const WRITE_BATCH = 5000;
@@ -46,7 +47,13 @@ async function rpc<T>(client: SupabaseClient, nombre: string, args?: Record<stri
 export async function uploadCirclePrices(
   client: SupabaseClient,
   ck: CircleKey,
-  a: { circleId: string; ownerOrgId: string; rows: { partKey: string; brandKey: string; price: Price }[] },
+  a: {
+    circleId: string;
+    ownerOrgId: string;
+    rows: { partKey: string; brandKey: string; price: Price }[];
+    /** Quien escribe: con él, el navegador recuerda la marca de cada fila (T-13, `price-freshness.ts`). */
+    memberId?: string;
+  },
 ): Promise<number> {
   if (a.circleId !== ck.circleId) {
     throw new Error(`La tarifa es del círculo ${a.circleId} y la clave, del ${ck.circleId}.`);
@@ -77,6 +84,10 @@ export async function uploadCirclePrices(
       p_rows,
     });
     total += Number(escritas ?? 0);
+  }
+  if (a.memberId) {
+    // add-purchase-orders 2.2: el registro local con el que el proveedor detecta una copia anterior al pedido.
+    await recordPriceWrites(a.memberId, a.circleId, a.rows, marca);
   }
   return total;
 }

@@ -1,0 +1,347 @@
+/* «Precio de socio», «Pedir» y el diálogo del pedido directo (SRCH-01-C).
+   Todo color sale del vocabulario de tokens del sistema: ni un hex, ni un rgb(), ni un rgba()
+   suelto. */
+
+/* ── Celda «Precio de socio» ─────────────────────────────────────────────── */
+
+/* Vive DENTRO de una celda de tabla: no añade caja propia más allá del contenido. */
+.root {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--bw-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* La segunda línea de precio del aprobado: 4 px de margen superior. */
+.line + .line {
+  margin-top: 4px;
+}
+
+/* `.scope.cir` del aprobado: insignia del círculo, en mono y sin romper la línea. */
+.circle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--bw-font-mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  white-space: nowrap;
+  max-width: 100%;
+  background: var(--bw-tag-bg);
+  /* El aprobado usa #8A6A2E; no hay token para ese tono: el más cercano es el brass. */
+  color: var(--bw-brass);
+  border: 1px solid var(--bw-tag-border);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--bw-brass);
+}
+
+/* El precio vigente: mono 600, en tinta, con el candado de «descifrado en tu navegador». */
+.price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--bw-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bw-deep-steel);
+  overflow-wrap: anywhere;
+}
+
+.lock {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--bw-signal-green);
+}
+
+/* Aviso de precio pendiente de actualizar: el badge de aviso del sistema. */
+.stale {
+  display: inline-block;
+  font-family: var(--bw-font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 2px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  background: var(--bw-badge-warning-bg);
+  color: var(--bw-warning-dark);
+  border: 1px solid var(--bw-badge-warning-border);
+}
+
+/* «Sin precio en este círculo»: texto atenuado, sin caja. */
+.none {
+  font-size: 12px;
+  color: var(--bw-input-placeholder);
+  overflow-wrap: anywhere;
+}
+
+/* ── Botón «Pedir»: `.btn-pri` del sistema (§6.4) ─────────────────────────── */
+
+.orderBtn,
+.btnPri {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: var(--bw-calibration-blue);
+  color: var(--bw-cold-white);
+  border: none;
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.orderBtn:hover,
+.btnPri:hover {
+  opacity: 0.9;
+}
+
+.btnPri:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Diálogo ─────────────────────────────────────────────────────────────── */
+
+/* Igual que el `.overlay` de InquiryFormModal: fijo y con el mismo velo. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bw-sidebar-overlay);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* Lo único que puede llevar scroll vertical. Sin sombra: el sistema no tiene token de sombra. */
+.modal {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bw-cold-white);
+  border-radius: 10px;
+  padding: 26px 28px;
+}
+
+.title {
+  font-family: var(--bw-font-title);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--bw-deep-steel);
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.body {
+  font-size: 14px;
+  color: var(--bw-text-secondary);
+  line-height: 1.6;
+  margin: 0 0 18px;
+  overflow-wrap: anywhere;
+}
+
+.group {
+  border: none;
+  padding: 0;
+  margin: 0 0 14px;
+  min-width: 0;
+}
+
+.field {
+  margin-bottom: 14px;
+  min-width: 0;
+}
+
+.label {
+  display: block;
+  padding: 0;
+  font-size: var(--bw-size-label);
+  font-weight: 500;
+  letter-spacing: var(--bw-ls-label);
+  color: var(--bw-deep-steel);
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+/* Cada círculo donde se puede pedir. El estado elegido va por `data-checked`, no por una clase
+   condicional: el componente solo pone el dato, el módulo pinta. */
+.radioOpt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: 6px;
+  padding: 9px 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--bw-ink-steel);
+  cursor: pointer;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.radioOpt[data-checked='true'] {
+  border-color: var(--bw-calibration-blue);
+  background: var(--bw-icon-tint-blue);
+}
+
+.radioOpt input {
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--bw-calibration-blue);
+}
+
+.optionName {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* El precio del círculo, a la derecha y en mono 600. */
+.radioPrice {
+  margin-left: auto;
+  font-family: var(--bw-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bw-deep-steel);
+  overflow-wrap: anywhere;
+}
+
+/* Campo de texto: no hay token de blanco puro, se usa el neutro claro más cercano. */
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--bw-pad-input);
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-body);
+  font-size: var(--bw-size-input);
+  color: var(--bw-input-text);
+  background: var(--bw-surface-mist);
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--bw-calibration-blue);
+  box-shadow: var(--bw-focus-halo);
+}
+
+.input::placeholder {
+  color: var(--bw-input-placeholder);
+}
+
+/* Aviso de stock: informa, no bloquea. */
+.stockWarning {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--bw-warning-dark);
+  overflow-wrap: anywhere;
+}
+
+.optional {
+  color: var(--bw-input-placeholder);
+  font-weight: 400;
+}
+
+.hint {
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-hint);
+  color: var(--bw-steel-mist);
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--bw-error-text);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+/* `.btn-sec` del sistema (§6.4). */
+.btnSec {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: var(--bw-surface-mist);
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: var(--bw-radius);
+  color: var(--bw-ink-steel);
+  font-family: var(--bw-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btnSec:hover {
+  border-color: var(--bw-hover-border);
+  color: var(--bw-deep-steel);
+}
+
+/* A 375 px de ancho no queda hueco para 26 px de padding a cada lado en el cuerpo del diálogo. */
+@media (max-width: 420px) {
+  .overlay {
+    padding: 12px;
+  }
+
+  .modal {
+    padding: 20px 18px;
+  }
+
+  .actions {
+    justify-content: stretch;
+  }
+
+  .btnSec,
+  .btnPri {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}

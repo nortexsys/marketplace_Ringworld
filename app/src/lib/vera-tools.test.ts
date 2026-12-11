@@ -71,6 +71,12 @@ vi.mock('./threads', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./threads')>()),
   fetchThreadPage: (...a: unknown[]) => fetchThreadPage(...a),
 }));
+// listar_mis_pedidos (add-purchase-orders 5.1): sin este mock la herramienta salía a la red y en la CI, sin base,
+// se colgaba hasta el timeout de 5 s. Sus tests propios están en vera-tools.pedidos.test.ts.
+vi.mock('./orders', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./orders')>()),
+  orderMetadataRows: async () => [],
+}));
 
 let navegadoA: Screen[] = [];
 let criteriosEscritos: PartSearchCriteria[] = [];

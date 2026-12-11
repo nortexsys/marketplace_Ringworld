@@ -37,17 +37,20 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       su registro local de `updated_at`.
 
 ## 3. Contrato en rojo (Sonnet 5.5, antes del Coder)
-- [ ] 3.1 Playwright con dos empresas: aceptar → pedido, pedido directo, entregar, cancelar, devolver, adjuntos,
+- [x] 3.1 Playwright con dos empresas: aceptar → pedido, pedido directo, entregar, cancelar, devolver, adjuntos,
       aviso, Realtime, reversión bloqueada.
-- [ ] 3.2 Vitest de Pedidos, su ficha, «Pedir» y el Panel.
-- [ ] 3.3 Rojo comprobado contra e2e; commit del contrato con `[skip ci]` y el motivo (`CLAUDE.md` §1.6).
+- [x] 3.2 Vitest de Pedidos, su ficha, «Pedir» y el Panel.
+- [x] 3.3 Rojo comprobado contra e2e; commit del contrato con `[skip ci]` y el motivo (`CLAUDE.md` §1.6).
 
 ## 4. Pantallas (Coder DeepSeek-V4.1-Flash por el arnés; revisión a mano en commit aparte)
-- [ ] 4.1 Pedidos (lista, buscador, filtros) y entrada del menú con el aviso.
-- [ ] 4.2 Ficha del pedido: números, estados, adjuntos, historial, marcas del proveedor.
-- [ ] 4.3 «Pedir» desde la línea de una socia.
-- [ ] 4.4 Bloque de pedidos del Panel.
-- [ ] 4.5 Métricas del arnés en `harness-metrics.csv` por pantalla.
+- [x] 4.1 Pedidos (lista, buscador, filtros) y entrada del menú con el aviso. Hecho el 11-dic (`PED-01`; `dce7d58`, `813de73`).
+- [x] 4.2 Ficha del pedido: números, estados, adjuntos, historial, marcas del proveedor. Hecho el 11-dic (`PED-02`;
+      `0104`, `58bbb62`, `1babf58`).
+- [x] 4.3 «Pedir» desde la línea de una socia. Hecho el 11-dic (`SRCH-PEDIR`; `64a77e1`, `e780063`). La e2e del pedido
+      directo queda en `test.skip`: la demo no tiene un círculo con tarifa (las CK nacen en el navegador).
+- [x] 4.4 Bloque de pedidos del Panel. Hecho el 11-dic (`PANEL-PEDIDOS`, verde en el intento 3).
+- [x] 4.5 Métricas del arnés en `harness-metrics.csv` por pantalla. Hecho el 11-dic: las cuatro tareas tienen su fila
+      por intento; resumen en `metricas-por-pantalla.md` (12 intentos, 0,25 USD, 1 de 4 sin escalar). Falta la C5 del PO.
 
 ## 5. VERA (Opus 5.5)
 - [x] 5.1 `listar_mis_pedidos` y `navegar` a Pedidos. Hecho el 11-dic: la herramienta sobre `orderMetadataRows`

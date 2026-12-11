@@ -1,0 +1,67 @@
+
+==============================================================================
+· corrida arrancada 2026-12-11 20:11:15 · harness/tasks/PED-01.json
+==============================================================================
+Log de esta corrida: harness\metrics\PED-01\PED-01.log (F-115). Lo escribe ella, no quien la lanza.
+Plazo de pared: 2400s por paso del grafo (F-122).
+[intento 1] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/orders/OrdersList.module.css', 'app/src/screens/orders/OrdersList.tsx']
+  tokens in/out: 36989/18670   cache: 0.0% hit
+  coste real: $0.033501   en frio: $0.033501
+  C1: ROJO
+  C2: ROJO
+  C3: verde
+  C4: verde
+  · intento 1 ya en disco: harness\metrics\PED-01\attempt_1.json (F-122)
+[intento 2] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/orders/OrdersList.module.css', 'app/src/screens/orders/OrdersList.tsx']
+  tokens in/out: 45313/7775   cache: 81.35% hit
+  coste real: $0.012086   en frio: $0.022924
+  C1: ROJO
+  C2: ROJO
+  C3: verde
+  C4: verde
+  · intento 2 ya en disco: harness\metrics\PED-01\attempt_2.json (F-122)
+[intento 3] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/orders/OrdersList.module.css', 'app/src/screens/orders/OrdersList.tsx']
+  tokens in/out: 44757/9275   cache: 96.38% hit
+  coste real: $0.011875   en frio: $0.024557
+  C1: ROJO
+  C2: ROJO
+  C3: verde
+  C4: verde
+  · intento 3 ya en disco: harness\metrics\PED-01\attempt_3.json (F-122)
+  CSV: 2026-12-11,PED-01,PED-01 · Pedidos: la lista de compras y ventas,deepseek-flash,36989,18670,0.033501,1,0.9,app/src/screens/orders/OrdersList.module.css;app/src/screens/orders/OrdersList.tsx,0.00,no,-,-,-,apagado,FALLA 2/4 (verde: C3;C4 / rojo: C1;C2). C5 lo da el PO
+  CSV: 2026-12-11,PED-01,PED-01 · Pedidos: la lista de compras y ventas,deepseek-flash,45313,7775,0.012086,2,0.3,app/src/screens/orders/OrdersList.module.css;app/src/screens/orders/OrdersList.tsx,81.35,no,-,-,-,apagado,FALLA 2/4 (verde: C3;C4 / rojo: C1;C2). C5 lo da el PO
+  CSV: 2026-12-11,PED-01,PED-01 · Pedidos: la lista de compras y ventas,deepseek-flash,44757,9275,0.011875,3,0.4,app/src/screens/orders/OrdersList.module.css;app/src/screens/orders/OrdersList.tsx,96.38,si,-,-,-,apagado,ESCALADO 2/4 (verde: C3;C4 / rojo: C1;C2). C5 lo da el PO
+
+Artefactos de esta corrida:
+  harness\metrics\PED-01\attempt_1.json
+  harness\metrics\PED-01\attempt_2.json
+  harness\metrics\PED-01\attempt_3.json
+  ⚠ Junto con las filas del CSV son la UNICA evidencia de lo que paso. Comitealos ANTES de descartar el working tree (F-115).
+
+  (Con `--corrida NOMBRE` cada corrida escribe en su propia subcarpeta y deja de pisar a la de al lado.)
+
+VEREDICTO: ESCALADO en 3 intento(s)
+ESCALADO al humano. Ultimo feedback:
+### C1 ROJO
+npm run typecheck (exit 2)
+1 fallo(s) en total, no solo el ultimo. Lista completa:
+  - src/lib/vera.real.test.ts(117,7): error TS2741: Property 'Pedidos' is missing in type '{ Panel: "Panel"; Vendiendo: "Vendiendo"; Comprando: "Comprando"; Hilos: "Hilos"; Inventario: "Inventario"; Empresas: "Empresas"; Foros: "Foros"; }' but required in type 'Record<"Inventario" | "Panel" | "Vendiendo" | "Comprando" | "Hilos" | "Pedidos" | "Empresas" | "Foros", NavLabel>'.
+
+--- ultimas lineas de la salida ---
+src/lib/vera.real.test.ts(117,7): error TS2741: Property 'Pedidos' is missing in type '{ Panel: "Panel"; Vendiendo: "Vendiendo"; Comprando: "Comprando"; Hilos: "Hilos"; Inventario: "Inventario"; Empresas: "Empresas"; Foros: "Foros"; }' but required in type 'Record<"Inventario" | "Panel" | "Vendiendo" | "Comprando" | "Hilos" | "Pedidos" | "Empresas" | "Foros", NavLabel>'.
+npm notice run bearingworld-app@0.1.0 typecheck
+npm notice run tsc --noEmit
+
+### C2 ROJO
+suite e2e COMPLETA (exit 1)
+Error: Process from config.webServer was not able to start. Exit code: 2
+
+(node:35096) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node.EXE --trace-deprecation ...` to show where the warning was created)
+npm notice run bearingworld-app@0.1.0 e2e
+npm notice run playwright test
+[WebServer] npm notice run bearingworld-app@0.1.0 build
+[WebServer] npm notice run tsc -p tsconfig.build.json && vite build

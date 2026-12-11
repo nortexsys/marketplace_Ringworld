@@ -1,0 +1,467 @@
+/* PED-01 · Pedidos. Superficies en --bw-warm-cream sobre el fondo del shell.
+   Ningún color literal: todo sale del vocabulario de tokens (design-system §1).
+   Nota: el aprobado pide «--bw-text-muted» para los contadores de pestaña; ese token no
+   existe en el vocabulario, se usa el más cercano, --bw-text-secondary. */
+
+.eyebrow {
+  font-family: var(--bw-font-title);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-eyebrow);
+  color: var(--bw-brass);
+  margin: 0 0 8px;
+}
+
+.title {
+  font-family: var(--bw-font-title);
+  font-weight: 700;
+  font-size: var(--bw-size-title);
+  color: var(--bw-deep-steel);
+  letter-spacing: var(--bw-ls-title);
+  line-height: 1.2;
+  margin: 0 0 4px;
+}
+
+.subtitle {
+  font-size: var(--bw-size-subtitle);
+  color: var(--bw-text-secondary);
+  line-height: 1.5;
+  max-width: 640px;
+  margin: 0 0 22px;
+}
+
+/* Barra de cifrado de extremo a extremo. */
+.e2ee {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 14px;
+  padding: 6px 10px;
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-brand);
+  color: var(--bw-signal-green);
+  background: var(--bw-tint-oferta);
+  border: 1px solid var(--bw-badge-success-border);
+  border-radius: 5px;
+}
+
+/* ── Pestañas por papel ─────────────────────────────────────────────────── */
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--bw-line-steel);
+  margin-bottom: 14px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  margin-bottom: -1px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-family: var(--bw-font-body);
+  font-size: var(--bw-size-input);
+  font-weight: 500;
+  color: var(--bw-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--bw-ink-steel);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--bw-calibration-blue);
+  outline-offset: -2px;
+}
+
+.tabActive {
+  color: var(--bw-ink-steel);
+  border-bottom-color: var(--bw-calibration-blue);
+}
+
+.cnt {
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  color: var(--bw-text-secondary);
+}
+
+.nuevos {
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  font-weight: 600;
+  color: var(--bw-calibration-blue);
+}
+
+/* ── Barra de filtros y búsqueda ────────────────────────────────────────── */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--bw-line-steel-strong);
+  background: var(--bw-warm-cream);
+  color: var(--bw-text-secondary);
+  font-family: var(--bw-font-body);
+  font-size: var(--bw-size-label);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--bw-hover-border);
+  color: var(--bw-ink-steel);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--bw-calibration-blue);
+  outline-offset: 1px;
+}
+
+.chipActive {
+  background: var(--bw-chip-active-bg);
+  border-color: var(--bw-chip-active-border);
+  color: var(--bw-primary-dark);
+}
+
+.toolbarRight {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search {
+  position: relative;
+  width: 280px;
+  max-width: 100%;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 7px 32px 7px 10px;
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: var(--bw-radius);
+  background: var(--bw-warm-cream);
+  font-family: var(--bw-font-body);
+  font-size: var(--bw-size-input);
+  color: var(--bw-input-text);
+  outline: none;
+}
+
+.searchInput:focus {
+  border-color: var(--bw-calibration-blue);
+  box-shadow: var(--bw-focus-halo);
+}
+
+.searchInput::placeholder {
+  color: var(--bw-input-placeholder);
+}
+
+.clearBtn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  background: none;
+  border: none;
+  color: var(--bw-input-placeholder);
+  cursor: pointer;
+}
+
+.clearBtn:hover {
+  color: var(--bw-danger-light);
+}
+
+.clearBtn:focus-visible {
+  outline: 2px solid var(--bw-calibration-blue);
+  outline-offset: 1px;
+}
+
+/* ── Estados de la lista ────────────────────────────────────────────────── */
+
+.status {
+  font-size: var(--bw-size-input);
+  color: var(--bw-text-secondary);
+  line-height: 1.5;
+  margin: 0 0 10px;
+}
+
+.errorMsg {
+  border-left: 3px solid var(--bw-error-text);
+  background: var(--bw-tint-danger);
+  padding: 10px 14px;
+  font-size: var(--bw-size-input);
+  line-height: 1.5;
+  color: var(--bw-error-text);
+  border-radius: 0 4px 4px 0;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  font-size: var(--bw-size-input);
+  color: var(--bw-text-secondary);
+  line-height: 1.5;
+  margin: 0 0 10px;
+}
+
+/* ── Tabla ──────────────────────────────────────────────────────────────── */
+
+/* La tarjeta es el único contenedor con scroll: a 375px la tabla se desplaza
+   en horizontal dentro de ella y la página no se desborda. */
+.tableWrap {
+  background: var(--bw-warm-cream);
+  border: 1px solid var(--bw-line-steel);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: var(--bw-size-input);
+}
+
+.th {
+  background: var(--bw-surface-mist);
+  padding: 9px 8px;
+  text-align: left;
+  font-family: var(--bw-font-title);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-divider);
+  color: var(--bw-text-secondary);
+  border-bottom: 1px solid var(--bw-line-steel);
+  white-space: nowrap;
+}
+
+.thNum {
+  text-align: right;
+}
+
+.sortBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sortBtn:hover {
+  color: var(--bw-ink-steel);
+}
+
+.sortBtn:focus-visible {
+  outline: 2px solid var(--bw-calibration-blue);
+  outline-offset: 2px;
+}
+
+.td {
+  padding: 11px 8px;
+  border-bottom: 1px solid var(--bw-divider-mist);
+  color: var(--bw-ink-steel);
+  vertical-align: middle;
+}
+
+.tdNum {
+  text-align: right;
+  font-family: var(--bw-font-mono);
+}
+
+.table tbody tr:last-child .td {
+  border-bottom: none;
+}
+
+.row {
+  cursor: pointer;
+}
+
+.row:hover .td {
+  background: var(--bw-row-hover-tint);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--bw-calibration-blue);
+  outline-offset: -2px;
+}
+
+/* Marca azul de lo que la otra empresa ha creado o cambiado desde la última visita. */
+.rowNew .td:first-child {
+  box-shadow: inset 3px 0 0 var(--bw-calibration-blue);
+}
+
+/* ── Celdas ─────────────────────────────────────────────────────────────── */
+
+.emp {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.numbers {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-label);
+  color: var(--bw-deep-steel);
+}
+
+.mono {
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-label);
+}
+
+.refCode {
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-label);
+  font-weight: 500;
+  color: var(--bw-deep-steel);
+}
+
+.muted {
+  font-size: 11px;
+  color: var(--bw-text-secondary);
+  line-height: 1.4;
+}
+
+.att {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--bw-text-secondary);
+}
+
+.flag {
+  display: inline-flex;
+  align-items: center;
+  color: var(--bw-danger);
+}
+
+/* ── Insignias ──────────────────────────────────────────────────────────── */
+
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-hint);
+  white-space: nowrap;
+}
+
+.brand {
+  background: var(--bw-deep-steel);
+  color: var(--bw-warm-cream);
+  border: 1px solid var(--bw-deep-steel);
+}
+
+.info {
+  background: var(--bw-chip-active-bg);
+  color: var(--bw-calibration-blue);
+  border: 1px solid var(--bw-chip-active-border);
+}
+
+.ok {
+  background: var(--bw-badge-success-bg);
+  color: var(--bw-success-dark);
+  border: 1px solid var(--bw-badge-success-border);
+}
+
+.neu {
+  background: var(--bw-badge-neutral-bg);
+  color: var(--bw-ink-steel-soft);
+  border: 1px solid var(--bw-badge-neutral-border);
+}
+
+.warn {
+  background: var(--bw-badge-warning-bg);
+  color: var(--bw-warning-dark);
+  border: 1px solid var(--bw-badge-warning-border);
+}
+
+/* ── Ámbito del pedido ──────────────────────────────────────────────────── */
+
+.scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  white-space: nowrap;
+}
+
+.mkt {
+  background: var(--bw-cold-white);
+  color: var(--bw-text-secondary);
+  border: 1px solid var(--bw-line-steel);
+}
+
+.cir {
+  background: var(--bw-icon-tint-brass);
+  color: var(--bw-brass);
+  border: 1px solid var(--bw-brass-border-strong);
+}
+
+/* ── Leyenda bajo la tabla ──────────────────────────────────────────────── */
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.legendItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-hint);
+  line-height: 1.5;
+  color: var(--bw-text-secondary);
+}

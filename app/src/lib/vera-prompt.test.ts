@@ -37,9 +37,11 @@ describe('VERA · no inventa la interfaz', () => {
   });
 
   // 14-oct-2026, decisión del PO: navegar lleva también a Empresas y Foros.
-  it('el prompt y tools.json dicen que navegar abre siete pantallas, a su entrada, y que Contacto no existe', () => {
-    expect(prompt).toContain('una de las siete que acepta la herramienta navegar (Panel, Vendiendo, Comprando, Hilos, Inventario, Empresas, Foros)');
-    expect(prompt).toContain('el Directorio en Empresas y la lista de categorías en Foros');
+  it('el prompt y tools.json dicen que navegar abre ocho pantallas, a su entrada, y que Contacto no existe', () => {
+    expect(prompt).toContain('una de las ocho que acepta la herramienta navegar (Panel, Vendiendo, Comprando, Hilos, Pedidos, Inventario, Empresas, Foros)');
+    expect(prompt).toContain('el Directorio en Empresas, la lista de categorías en Foros y la lista de pedidos en Pedidos');
+    expect(prompt).toContain('la lista de pedidos en Pedidos');
+    expect(prompt).not.toContain('una de las siete que acepta la herramienta navegar');
     expect(prompt).not.toContain('una de las cinco que acepta la herramienta navegar');
     expect(tools).not.toContain('esta herramienta no puede abrirlas');
     expect(tools).toContain("'Contacto' está en el menú pero todavía no existe");

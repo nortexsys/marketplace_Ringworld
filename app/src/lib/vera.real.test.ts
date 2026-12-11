@@ -119,6 +119,7 @@ const SCREEN_A_NAV: Record<Screen, NavLabel> = {
   Vendiendo: 'Vendiendo',
   Comprando: 'Comprando',
   Hilos: 'Hilos',
+  Pedidos: 'Pedidos',
   Inventario: 'Inventario',
   Empresas: 'Empresas',
   Foros: 'Foros',

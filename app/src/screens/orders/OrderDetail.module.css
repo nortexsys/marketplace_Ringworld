@@ -1,0 +1,609 @@
+/* PED-02 · Ficha del pedido (aprobado: `openspec/design-gui/ringworld-v1/PED-02 · Ficha del pedido v1.0.html`).
+   Ningún color literal: todo sale de los tokens de `design-system` §1.
+
+   Notas de tokens, para que no se pierdan:
+   · El aprobado pinta las tarjetas en blanco puro; el token más claro del sistema es
+     --bw-warm-cream. Se usa ese: no se inventa un blanco.
+   · El aprobado pide «--bw-text-muted» para la hora del historial; ese token no existe en el
+     vocabulario, se usa el más cercano, --bw-text-secondary (misma decisión que en PED-01).
+   · Los avisos usan el tinte de marca suave del sistema (--bw-tag-bg / --bw-brass-*); los de
+     peligro, --bw-tint-danger / --bw-error-text.
+   · El aprobado pide el borde de las tarjetas con radio 6 px y padding 16px 18px, y la rejilla
+     `1.2fr 1fr` con 16 px de hueco: así están. */
+
+.section {
+  display: block;
+}
+
+/* ── Miga y cabecera ────────────────────────────────────────────────────── */
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-family: var(--bw-font-title);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-eyebrow);
+  color: var(--bw-brass);
+  margin: 0 0 8px;
+}
+
+.back {
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--bw-calibration-blue);
+  outline-offset: 2px;
+}
+
+.hdr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 6px;
+}
+
+.title {
+  font-family: var(--bw-font-title);
+  font-weight: 700;
+  font-size: var(--bw-size-title);
+  color: var(--bw-deep-steel);
+  letter-spacing: var(--bw-ls-title);
+  line-height: 1.2;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sub {
+  font-size: var(--bw-size-subtitle);
+  color: var(--bw-text-secondary);
+  line-height: 1.5;
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+
+/* ── Insignias y ámbito (los mismos tonos que PED-01) ───────────────────── */
+
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-hint);
+  white-space: nowrap;
+}
+
+.brand {
+  background: var(--bw-deep-steel);
+  color: var(--bw-warm-cream);
+  border: 1px solid var(--bw-deep-steel);
+}
+
+.info {
+  background: var(--bw-chip-active-bg);
+  color: var(--bw-calibration-blue);
+  border: 1px solid var(--bw-chip-active-border);
+}
+
+.ok {
+  background: var(--bw-badge-success-bg);
+  color: var(--bw-success-dark);
+  border: 1px solid var(--bw-badge-success-border);
+}
+
+.neu {
+  background: var(--bw-badge-neutral-bg);
+  color: var(--bw-ink-steel-soft);
+  border: 1px solid var(--bw-badge-neutral-border);
+}
+
+.warn {
+  background: var(--bw-badge-warning-bg);
+  color: var(--bw-warning-dark);
+  border: 1px solid var(--bw-badge-warning-border);
+}
+
+.scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  white-space: nowrap;
+}
+
+.mkt {
+  background: var(--bw-cold-white);
+  color: var(--bw-text-secondary);
+  border: 1px solid var(--bw-line-steel);
+}
+
+.cir {
+  background: var(--bw-icon-tint-brass);
+  color: var(--bw-brass);
+  border: 1px solid var(--bw-brass-border-strong);
+}
+
+/* ── Avisos de la comprobación del proveedor ────────────────────────────── */
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border-left: 3px solid var(--bw-brass);
+  background: var(--bw-tag-bg);
+  padding: 10px 14px;
+  font-size: var(--bw-size-input);
+  line-height: 1.55;
+  color: var(--bw-ink-steel);
+  border-radius: 0 4px 4px 0;
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+}
+
+.notice.dng {
+  border-left-color: var(--bw-error-text);
+  background: var(--bw-tint-danger);
+}
+
+.noticeIcon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--bw-brass);
+}
+
+.notice.dng .noticeIcon {
+  color: var(--bw-error-text);
+}
+
+/* ── Rejilla de dos columnas: una sola por debajo de 900 px ─────────────── */
+
+.ped-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .ped-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.col {
+  min-width: 0;
+}
+
+/* ── Tarjetas ───────────────────────────────────────────────────────────── */
+
+.card {
+  background: var(--bw-warm-cream);
+  border: 1px solid var(--bw-line-steel);
+  border-radius: 6px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  min-width: 0;
+}
+
+.card-t {
+  font-family: var(--bw-font-title);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-divider);
+  color: var(--bw-text-secondary);
+  margin: 0 0 12px;
+}
+
+/* ── Pares etiqueta / valor ─────────────────────────────────────────────── */
+
+.kv {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 7px 10px;
+  margin: 0;
+}
+
+.k {
+  font-size: 12px;
+  color: var(--bw-text-secondary);
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.v {
+  font-size: 13px;
+  color: var(--bw-ink-steel);
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.big {
+  font-family: var(--bw-font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--bw-deep-steel);
+}
+
+.ref {
+  font-family: var(--bw-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bw-deep-steel);
+}
+
+.lock {
+  margin-left: 5px;
+  color: var(--bw-signal-green);
+  vertical-align: -1px;
+}
+
+.mono {
+  font-family: var(--bw-font-mono);
+  font-size: 12px;
+  color: var(--bw-ink-steel);
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  font-size: var(--bw-size-input);
+  color: var(--bw-text-secondary);
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── Números ────────────────────────────────────────────────────────────── */
+
+.numRow {
+  display: grid;
+  grid-template-columns: 130px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .numRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.inp {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--bw-pad-input);
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: var(--bw-radius);
+  background: var(--bw-warm-cream);
+  font-family: var(--bw-font-body);
+  font-size: var(--bw-size-input);
+  color: var(--bw-input-text);
+  outline: none;
+}
+
+.inp:focus {
+  border-color: var(--bw-calibration-blue);
+  box-shadow: var(--bw-focus-halo);
+}
+
+.inp::placeholder {
+  color: var(--bw-input-placeholder);
+}
+
+/* ── Botones ────────────────────────────────────────────────────────────── */
+
+.acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.btnPri {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: var(--bw-calibration-blue);
+  color: var(--bw-warm-cream);
+  border: none;
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btnPri:hover {
+  background: var(--bw-primary-dark);
+}
+
+.btnPri:disabled {
+  background: var(--bw-chip-active-border);
+  color: var(--bw-warm-cream);
+  cursor: not-allowed;
+}
+
+.btnPri:focus-visible {
+  outline: 2px solid var(--bw-calibration-blue);
+  outline-offset: 2px;
+}
+
+.btnSec {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: var(--bw-warm-cream);
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: var(--bw-radius);
+  color: var(--bw-ink-steel);
+  font-family: var(--bw-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btnSec:hover {
+  border-color: var(--bw-hover-border);
+  color: var(--bw-deep-steel);
+}
+
+.btnSec:disabled {
+  color: var(--bw-hint-steel);
+  border-color: var(--bw-line-steel);
+  cursor: not-allowed;
+}
+
+.btnSec:focus-visible {
+  outline: 2px solid var(--bw-calibration-blue);
+  outline-offset: 2px;
+}
+
+.btnDng {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: var(--bw-warm-cream);
+  border: 1px solid var(--bw-badge-danger-border);
+  border-radius: var(--bw-radius);
+  color: var(--bw-error-text);
+  font-family: var(--bw-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btnDng:hover {
+  background: var(--bw-danger-hover-bg);
+}
+
+.btnDng:focus-visible {
+  outline: 2px solid var(--bw-calibration-blue);
+  outline-offset: 2px;
+}
+
+.btnPri:disabled,
+.btnDng:disabled {
+  cursor: not-allowed;
+}
+
+.btnDng:disabled {
+  color: var(--bw-hint-steel);
+  border-color: var(--bw-line-steel);
+}
+
+.iconBtn {
+  padding: 4px 9px;
+}
+
+.readOnly {
+  font-size: var(--bw-size-input);
+  color: var(--bw-text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.hint {
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-hint);
+  color: var(--bw-text-secondary);
+  line-height: 1.5;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── Adjuntos ───────────────────────────────────────────────────────────── */
+
+.attachActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.attRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--bw-divider-mist);
+  min-width: 0;
+}
+
+.attRow:last-child {
+  border-bottom: none;
+}
+
+.attIcon {
+  flex-shrink: 0;
+  color: var(--bw-text-secondary);
+  margin-top: 1px;
+}
+
+.attBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.attName {
+  font-size: var(--bw-size-input);
+  color: var(--bw-deep-steel);
+  overflow-wrap: anywhere;
+}
+
+.attMeta {
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  color: var(--bw-text-secondary);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* ── Historial ──────────────────────────────────────────────────────────── */
+
+.ev {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--bw-divider-mist);
+  font-size: 12px;
+  min-width: 0;
+}
+
+.ev:last-child {
+  border-bottom: none;
+}
+
+.t {
+  width: 92px;
+  flex-shrink: 0;
+  font-family: var(--bw-font-mono);
+  color: var(--bw-text-secondary);
+}
+
+.d {
+  flex: 1;
+  min-width: 0;
+  color: var(--bw-ink-steel);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* ── Error de una acción ────────────────────────────────────────────────── */
+
+.errText {
+  border-left: 3px solid var(--bw-error-text);
+  background: var(--bw-tint-danger);
+  padding: 10px 14px;
+  font-size: var(--bw-size-input);
+  line-height: 1.5;
+  color: var(--bw-error-text);
+  border-radius: 0 4px 4px 0;
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+}
+
+/* ── Diálogos (misma forma que InquiryCircleChoice) ─────────────────────── */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--bw-sidebar-overlay);
+  z-index: 200;
+}
+
+.modal {
+  background: var(--bw-warm-cream);
+  border-radius: 10px;
+  padding: 26px 28px;
+  max-width: 480px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 18px 48px var(--bw-sidebar-overlay);
+}
+
+.modalTitle {
+  font-family: var(--bw-font-title);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--bw-deep-steel);
+  margin: 0 0 8px;
+}
+
+.modalBody {
+  font-size: var(--bw-size-subtitle);
+  color: var(--bw-text-secondary);
+  line-height: 1.6;
+  margin: 0 0 18px;
+  overflow-wrap: anywhere;
+}
+
+.modalActions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.field {
+  margin-bottom: 14px;
+}
+
+.lbl {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: var(--bw-ls-label);
+  color: var(--bw-deep-steel);
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+.fileName {
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  color: var(--bw-ink-steel);
+  overflow-wrap: anywhere;
+}

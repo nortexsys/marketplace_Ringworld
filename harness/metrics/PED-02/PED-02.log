@@ -1,0 +1,92 @@
+
+==============================================================================
+· corrida arrancada 2026-12-11 20:25:07 · harness/tasks/PED-02.json
+==============================================================================
+Log de esta corrida: harness\metrics\PED-02\PED-02.log (F-115). Lo escribe ella, no quien la lanza.
+Plazo de pared: 2400s por paso del grafo (F-122).
+[intento 1] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/orders/OrderDetail.module.css', 'app/src/screens/orders/OrderDetail.tsx']
+  tokens in/out: 38346/32989   cache: 0.0% hit
+  coste real: $0.051091   en frio: $0.051091
+  C1: ROJO
+  C2: ROJO
+  C3: verde
+  C4: verde
+  · intento 1 ya en disco: harness\metrics\PED-02\attempt_1.json (F-122)
+[intento 2] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/orders/OrderDetail.module.css', 'app/src/screens/orders/OrderDetail.tsx']
+  tokens in/out: 51881/20409   cache: 73.77% hit
+  coste real: $0.028803   en frio: $0.040055
+  C1: ROJO
+  C2: ROJO
+  C3: verde
+  C4: verde
+  · intento 2 ya en disco: harness\metrics\PED-02\attempt_2.json (F-122)
+[intento 3] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/orders/OrderDetail.module.css', 'app/src/screens/orders/OrderDetail.tsx']
+  tokens in/out: 50405/13931   cache: 76.18% hit
+  coste real: $0.020549   en frio: $0.031839
+  C1: verde
+  C2: ROJO
+  C3: verde
+  C4: verde
+  · intento 3 ya en disco: harness\metrics\PED-02\attempt_3.json (F-122)
+  CSV: 2026-12-11,PED-02,PED-02 · Ficha del pedido,deepseek-flash,38346,32989,0.051091,1,1.5,app/src/screens/orders/OrderDetail.module.css;app/src/screens/orders/OrderDetail.tsx,0.00,no,-,-,-,apagado,FALLA 2/4 (verde: C3;C4 / rojo: C1;C2). C5 lo da el PO
+  CSV: 2026-12-11,PED-02,PED-02 · Ficha del pedido,deepseek-flash,51881,20409,0.028803,2,1.0,app/src/screens/orders/OrderDetail.module.css;app/src/screens/orders/OrderDetail.tsx,73.77,no,-,-,-,apagado,FALLA 2/4 (verde: C3;C4 / rojo: C1;C2). C5 lo da el PO
+  CSV: 2026-12-11,PED-02,PED-02 · Ficha del pedido,deepseek-flash,50405,13931,0.020549,3,0.6,app/src/screens/orders/OrderDetail.module.css;app/src/screens/orders/OrderDetail.tsx,76.18,si,-,-,-,apagado,ESCALADO 3/4 (verde: C1;C3;C4 / rojo: C2). C5 lo da el PO
+
+Artefactos de esta corrida:
+  harness\metrics\PED-02\attempt_1.json
+  harness\metrics\PED-02\attempt_2.json
+  harness\metrics\PED-02\attempt_3.json
+  ⚠ Junto con las filas del CSV son la UNICA evidencia de lo que paso. Comitealos ANTES de descartar el working tree (F-115).
+
+  (Con `--corrida NOMBRE` cada corrida escribe en su propia subcarpeta y deja de pisar a la de al lado.)
+
+VEREDICTO: ESCALADO en 3 intento(s)
+ESCALADO al humano. Ultimo feedback:
+### C2 ROJO
+suite e2e COMPLETA (exit 1) · 3 fallo(s) SI son de este artefacto:
+  · e2e\admin-billing.spec.ts:85:3 › ADMIN-02 · gestión de cobros real › la siembra está anclada: aparecen los cuatro estados de la spec
+  · e2e\backup-passphrase.spec.ts:94:3 › REG-06 · frase de seguridad · ADMIN en REGISTERED › tras recargar no hay huella de la contraseña: se cierra la sesión y se pide entrar de nuevo
+  · e2e\search.spec.ts:97:3 › SRCH-01 · tabla de ofertas real › no hay ninguna columna ni celda de precio
+      - Expect "toHaveCount" with timeout 15000ms
+      - waiting for getByRole('columnheader', { name: /precio/i })
+        33 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+       98 |     // `unit_price` va cifrado E2EE y no se indexa: una cifra de precio aquí sería
+       99 |     // la ruptura del zero-knowledge, que es el argumento entero del producto.
+    > 100 |     await expect(page.getByRole('columnheader', { name: /precio/i })).toHaveCount(0);
+          |                                                                       ^
+      101 |     await expect(page.getByText('€')).toHaveCount(0);
+      102 |   });
+      103 |
+        at C:\Users\admin\proyectos\06_01_MarketPlace_RingWorld\app\e2e\search.spec.ts:100:71
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\search-SRCH-01-·-tabla-de--0c129--columna-ni-celda-de-precio-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\search-SRCH-01-·-tabla-de--0c129--columna-ni-celda-de-precio-chromium\error-context.md
+
+  3 failed
+    [chromium] › e2e\admin-billing.spec.ts:85:3 › ADMIN-02 · gestión de cobros real › la siembra está anclada: aparecen los cuatro estados de la spec 
+    [chromium] › e2e\backup-passphrase.spec.ts:94:3 › REG-06 · frase de seguridad · ADMIN en REGISTERED › tras recargar no hay huella de la contraseña: se cierra la sesión y se pide entrar de nuevo 
+    [chromium] › e2e\search.spec.ts:97:3 › SRCH-01 · tabla de ofertas real › no hay ninguna columna ni celda de precio 
+  2 skipped
+  237 passed (28.6m)
+(node:37680) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node.EXE --trace-deprecation ...` to show where the warning was created)
+npm notice run bearingworld-app@0.1.0 e2e
+npm notice run playwright test
+[WebServer] npm notice run bearingworld-app@0.1.0 build
+[WebServer] npm notice run tsc -p tsconfig.build.json && vite build
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] npm notice run bearingworld-app@0.1.0 preview
+[WebServer] npm notice run vite preview

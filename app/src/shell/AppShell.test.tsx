@@ -34,7 +34,7 @@ function Harness({ onSignOut }: { onSignOut: () => void }) {
 function renderShell() {
   const onSignOut = vi.fn();
   render(<Harness onSignOut={onSignOut} />);
-  // El shell tiene DOS navegaciones con los mismos ocho ítems (barra superior y
+  // El shell tiene DOS navegaciones con los mismos diez ítems (barra superior y
   // menú lateral). Toda consulta de ítem se acota a una de las dos, o no es
   // unívoca.
   return {
@@ -54,7 +54,7 @@ describe('AppShell', () => {
     expect(screen.queryByText('Juan Martínez')).not.toBeInTheDocument();
   });
 
-  it('tiene los nueve ítems de nav en el orden del shell aprobado', () => {
+  it('tiene los diez ítems de nav en el orden del shell aprobado', () => {
     const { topNav } = renderShell();
     const labels = within(topNav)
       .getAllByRole('button')
@@ -64,6 +64,7 @@ describe('AppShell', () => {
       'Vendiendo',
       'Comprando',
       'Hilos',
+      'Pedidos', // PED-01 (add-purchase-orders 4.1; ringworld-v1/PED-01 · Pedidos v1.0.html): detrás de Hilos
       'Inventario',
       'Socios', // SOC-01 (add-trade-circles 4.1; ringworld-v1/README, PO 3-dic)
       'Empresas',
@@ -72,9 +73,9 @@ describe('AppShell', () => {
     ]);
   });
 
-  it('el menú lateral repite los mismos nueve ítems', () => {
+  it('el menú lateral repite los mismos diez ítems', () => {
     const { sideNav } = renderShell();
-    expect(within(sideNav).getAllByRole('button')).toHaveLength(9);
+    expect(within(sideNav).getAllByRole('button')).toHaveLength(10);
   });
 
   it('arranca con Panel activo', () => {
@@ -135,15 +136,61 @@ describe('AppShell', () => {
   });
 
   /**
-   * `App` enruta por estos índices, así que si alguien reordena los ocho ítems el
+   * `App` enruta por estos índices, así que si alguien reordena los diez ítems el
    * mapeo se rompe en silencio. INV-01 va en `Inventario` (índice 4); su spec §2
    * dice "Vendiendo" y es una errata — ver el comentario largo de `App.tsx` y F-025.
    */
   it('navIndexOf resuelve los ítems por nombre y cae en Panel si no existe', () => {
     expect(navIndexOf('Panel')).toBe(0);
     expect(navIndexOf('Vendiendo')).toBe(1);
-    expect(navIndexOf('Inventario')).toBe(4);
+    expect(navIndexOf('Pedidos')).toBe(4);
+    expect(navIndexOf('Inventario')).toBe(5);
     expect(navIndexOf('Pantalla que no existe')).toBe(0);
+  });
+
+  it('navCounts pinta un contador junto a «Pedidos» solo si es mayor que cero', () => {
+    const base = { profile, onSignOut: vi.fn(), activeNav: 0, onNavigate: vi.fn() };
+    const { rerender } = render(
+      <AppShell {...base}>
+        <div>contenido</div>
+      </AppShell>,
+    );
+    expect(screen.queryByTestId('nav-count-Pedidos')).toBeNull();
+
+    rerender(
+      <AppShell {...base} navCounts={{ Pedidos: 0 }}>
+        <div>contenido</div>
+      </AppShell>,
+    );
+    expect(screen.queryByTestId('nav-count-Pedidos')).toBeNull();
+
+    rerender(
+      <AppShell {...base} navCounts={{ Pedidos: 3 }}>
+        <div>contenido</div>
+      </AppShell>,
+    );
+    const contador = screen.getByTestId('nav-count-Pedidos');
+    expect(contador).toHaveTextContent('3');
+    // Va dentro del ítem «Pedidos» de la barra superior, y solo ahí.
+    const topNav = screen.getByRole('navigation', { name: 'Navegación principal' });
+    expect(within(topNav).getByRole('button', { name: /^Pedidos/ })).toContainElement(contador);
+    expect(screen.queryByTestId('nav-count-Hilos')).toBeNull();
+
+    rerender(
+      <AppShell {...base} navCounts={{ Pedidos: 0 }}>
+        <div>contenido</div>
+      </AppShell>,
+    );
+    expect(screen.queryByTestId('nav-count-Pedidos')).toBeNull();
+  });
+
+  it('navCounts de un ítem no pinta contador en los demás', () => {
+    render(
+      <AppShell profile={profile} onSignOut={vi.fn()} activeNav={0} onNavigate={vi.fn()} navCounts={{ Pedidos: 2 }}>
+        <div>contenido</div>
+      </AppShell>,
+    );
+    expect(screen.getAllByTestId(/^nav-count-/)).toHaveLength(1);
   });
 
   it('«Configuración» es texto sin acción salvo que quien monta el shell le dé una: entonces es un botón que la dispara', async () => {

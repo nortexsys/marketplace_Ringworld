@@ -41,6 +41,18 @@ vi.mock('./lib/supabase', () => ({
   },
 }));
 
+// El aviso del menú de Pedidos (`App` lo pide al entrar, `add-purchase-orders` 4.1) usa su propia RPC y su canal
+// Realtime: se aíslan para que ni gasten las respuestas de `rpc` pensadas para la importación ni cuenten como
+// «llamada a la base» en los asertos de abajo.
+vi.mock('./lib/orders', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./lib/orders')>()),
+  fetchOrdersUnseen: () => Promise.resolve(0),
+}));
+vi.mock('./lib/realtime', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./lib/realtime')>()),
+  onOrdersChanged: () => () => undefined,
+}));
+
 // INV-01 de verdad pide su inventario a la base; aquí basta con que entregue un archivo.
 let nextFile: File;
 vi.mock('./screens/inventory/Inventory', () => ({

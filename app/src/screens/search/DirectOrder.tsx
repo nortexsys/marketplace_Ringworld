@@ -8,16 +8,16 @@
  *
  * Contrato público del esqueleto, que no se cambia:
  *
- * - `MemberPriceCell({ cells })` — props `{ cells?: MemberPriceCell[] }`.
- * - `OrderButton({ cells, onOrder })` — props `{ cells?: MemberPriceCell[]; onOrder: () => void }`.
+ * - `MemberPriceCell({ cells })` — props `{ cells: MemberPriceCell[] | undefined }`.
+ * - `OrderButton({ cells, onOrder })` — props `{ cells: MemberPriceCell[] | undefined; onOrder: () => void }`.
  * - `DirectOrderModal(props)` — props `partNumber: string`, `brand: string`, `orgName: string`,
- *   `cells: MemberPriceCell[]`, `stock: number | null`, `busy: boolean` (opcional para quien no
- *   tenga el dato: `busy?: boolean`), `error: string | null` (`error?: string | null`),
+ *   `cells: MemberPriceCell[]`, `stock: number | null`, `busy: boolean`,
+ *   `error: string | null`,
  *   `onCancel: () => void` y `onSubmit: (draft: DirectOrderDraft) => void`.
  */
 
 import { useEffect, useId, useState } from 'react';
-import type { MemberPriceCell as MemberPriceCellData } from '../../lib/member-prices';
+import type { MemberPriceCell as Cell } from '../../lib/member-prices';
 import { MEMBER_PRICE_TEXTS, formatMemberPrice, orderableCells } from '../../lib/member-prices';
 import styles from './DirectOrder.module.css';
 
@@ -43,7 +43,7 @@ function LockIcon() {
 
 export interface MemberPriceCellProps {
   /** Las celdas de esa línea, en el orden de los ámbitos. Ya descifradas. */
-  cells?: MemberPriceCellData[];
+  cells: Cell[] | undefined;
 }
 
 /**
@@ -97,7 +97,7 @@ export function MemberPriceCell({ cells }: MemberPriceCellProps) {
 
 export interface OrderButtonProps {
   /** Las celdas de esa línea: el botón existe solo si alguna tiene precio vigente. */
-  cells?: MemberPriceCellData[];
+  cells: Cell[] | undefined;
   /** Abre el diálogo de pedido: la pantalla elige qué hacer con la línea y los círculos. */
   onOrder: () => void;
 }
@@ -126,13 +126,13 @@ export interface DirectOrderModalProps {
   brand: string;
   orgName: string;
   /** Las celdas de la línea con precio vigente: una opción de círculo por cada una. */
-  cells: MemberPriceCellData[];
+  cells: Cell[];
   /** Stock declarado por la proveedora; `null` si no lo declaró. */
   stock: number | null;
   /** Mientras se envía: el botón muestra «Enviando…» y queda deshabilitado. */
-  busy?: boolean;
+  busy: boolean;
   /** Error de la creación del pedido, ya en texto para el usuario. */
-  error?: string | null;
+  error: string | null;
   onCancel: () => void;
   onSubmit: (draft: DirectOrderDraft) => void;
 }

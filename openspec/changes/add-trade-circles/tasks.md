@@ -179,8 +179,9 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       en qué ámbitos se consulta cada línea (`inquiry_scopes`, `0098`, banco `25`) en vez de que el cliente mire
       `partners_only`, que no basta; la entrada es SRCH-01 (insignia y diálogo del aprobado `SRCH-01-C`), con un
       círculo se va a él sin preguntar; y «Crear consulta» en un hilo de círculo pasa a ir a ese círculo (antes iba
-      al mercado). La columna «Precio de socio» y «Pedir» del mismo aprobado son de `add-purchase-orders`. C5 la da
-      el PO.
+      al mercado). La columna «Precio de socio» y «Pedir» del mismo aprobado son de `add-purchase-orders`. **C5 del
+      PO, 11-dic**: insignia, consulta directa con un círculo, diálogo con dos y «Crear consulta» desde el hilo
+      del círculo, aprobados («D correcta… y E también correcta»).
 
 ## 5. VERA (Opus 5.5)
 - [ ] 5.1 `listar_mis_hilos` con el ámbito; `navegar` a Socios; estado del precio sin importe.

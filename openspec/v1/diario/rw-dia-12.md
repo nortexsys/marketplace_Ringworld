@@ -122,3 +122,16 @@ el banco lo cazó). Capa de datos (`lib/inquiry-scopes.ts`, `sendInquiries` con 
 Sonnet 5.5 (35 unitarios y un e2e con dos círculos reales); el Coder escribió la insignia y el diálogo, verde en dos
 intentos por 0,019 USD. El artefacto no necesitó retoque de comportamiento. En la suite completa falló una vez
 `AppSettingsNav.test.tsx` y sola pasa tres de tres: es inestable bajo carga, no de esta tarea.
+
+## C5 de SRCH-CIRCULO (11-dic)
+
+El PO revisó en localhost (base de producción) las partes A–E: marcar «solo socios» desde INV-08, la insignia en
+SRCH-01, la consulta directa con un solo círculo compartido, el diálogo con dos y «Crear consulta» desde el hilo
+del círculo. Todo aprobado. Para el diálogo hizo falta un segundo círculo entre ALPHA y BETA: con su permiso expreso
+se creó en producción «Círculo C5 · Norte» (ALPHA, BETA y Levante, ACTIVO directo como en los e2e) y, aprobada la
+C5, se borró con su hilo y la consulta de prueba; `CIRCULO-1` intacto. La línea `30205` y la `22208` de Nordwälz
+quedan marcadas «solo socios» por el PO.
+
+Pregunta del PO durante la revisión: el precio que BETA puso a la 6208-2RS en `CIRCULO-1` no lo ve ALPHA. Está bien
+guardado (`circle_prices`, clave vigente); la vista del comprador («Precio de socio» y «Pedir») es
+`direct-order-entry` de `add-purchase-orders`, aún sin empezar.

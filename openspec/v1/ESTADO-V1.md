@@ -46,7 +46,7 @@ pendiente, apaga el foro fuera del MERCADO y retrasa Fable. Historia: `diario/rw
   - **Cliente**: 2.1–2.3 hechas.
   - **Pantallas**: 4.1 y 4.2 hechas y aprobadas (C5). **4.3 cerrada** (`21d817b`, `1df5c3a`; PO, 8-dic: «el Editar de
     INV-08 lo cubre, 4.3 cerrada»). **4.4 cerrada** (`5dfaac0`, `d2f0432`; C5 del PO,
-    9-dic: «Approve C5»). **4.6 hecha** (SRCH-CIRCULO, 9-dic), pendiente de la C5 del PO. 4.5 (métricas por pantalla) abierta.
+    9-dic: «Approve C5»). **4.6 cerrada** (SRCH-CIRCULO, 9-dic; C5 del PO, 11-dic). 4.5 (métricas por pantalla) abierta.
   - **Foro**: global, sin guardia de permiso de mercado en la base ni en el cliente (búsqueda del 9-dic).
   - **Avisos de círculo**: 7.1–7.3 hechas; 7.4, el correo, pendiente con el proveedor de correo (PO, 9-dic).
 - **`add-purchase-orders`**: sin empezar; renumerado por cuarta vez el 9-dic a las migraciones `0099`–`0101` y los bancos 26–28.
@@ -58,10 +58,8 @@ pendiente, apaga el foro fuera del MERCADO y retrasa Fable. Historia: `diario/rw
 
 El piloto no para nada (PO, 9-dic). Lo que se puede construir:
 
-1. **C5 de SRCH-CIRCULO**: que el PO vea la insignia «Solo socios» y el diálogo «¿En qué círculo consultas?» frente al
-   aprobado `SRCH-01-C` y diga si lo mantendría.
-2. **4.5 · métricas por pantalla** en `harness-metrics.csv`.
-3. **`add-purchase-orders`**, desde la 1.1 (`0099`, banco `26_pedidos.sql`).
+1. **4.5 · métricas por pantalla** en `harness-metrics.csv`.
+2. **`add-purchase-orders`**, desde la 1.1 (`0099`, banco `26_pedidos.sql`).
 
 ## 4 · Decisiones vivas
 

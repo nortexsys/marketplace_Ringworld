@@ -15,6 +15,7 @@ import { AdminRequests } from './screens/admin/AdminRequests';
 import { AdminBilling } from './screens/admin/AdminBilling';
 import { Directory } from './screens/directory/Directory';
 import { Partners } from './screens/partners/Partners';
+import { PanelOrdersBlock } from './screens/panel/PanelOrdersBlock';
 import { OrdersPage } from './screens/orders/OrdersPage';
 import { OrderDetailPage } from './screens/orders/OrderDetailPage';
 import { fetchOrdersUnseen } from './lib/orders';
@@ -1388,6 +1389,7 @@ export function App() {
           profile={state.profile}
           now={new Date()}
           onNavigate={(pantalla) => navigate(navIndexOf(pantalla))}
+          ordersBlock={<PanelOrdersBlock profile={state.profile} onOpen={() => navigate(navIndexOf('Pedidos'))} />}
         />
       )}
     </AppShell>

@@ -367,11 +367,15 @@ export function monthAmountsByCurrency(
   orders: Order[],
   now: Date = new Date(),
 ): { role: OrderRole; currency: string; amount: number; count: number }[] {
-  const mes = now.toISOString().slice(0, 7);
+  // El mes en hora de Madrid, el mismo que nombra el Panel (`panel-orders.ts`): en UTC, entre las 00:00 y las 02:00
+  // del día 1 el título diría un mes y los importes serían del anterior.
+  const mesDe = (d: Date) =>
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit' }).format(d);
+  const mes = mesDe(now);
   const sumas = new Map<string, { role: OrderRole; currency: string; amount: number; count: number }>();
   for (const o of orders) {
     if (o.status === 'CANCELADO' || o.amount === null || !o.terms?.currency) continue;
-    if (o.createdAt.slice(0, 7) !== mes) continue;
+    if (mesDe(new Date(o.createdAt)) !== mes) continue;
     const clave = `${o.role}|${o.terms.currency}`;
     const s = sumas.get(clave) ?? { role: o.role, currency: o.terms.currency, amount: 0, count: 0 };
     s.amount = Math.round((s.amount + o.amount) * 10000) / 10000;

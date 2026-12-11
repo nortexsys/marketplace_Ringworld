@@ -56,11 +56,11 @@ export const TOOL_NAMES = [
 export type ToolName = (typeof TOOL_NAMES)[number];
 
 /**
- * Las pantallas a las que `navegar` puede llevar: siete de los ocho ítems de `NAV_ITEMS`.
+ * Las pantallas a las que `navegar` puede llevar: ocho de los ítems de `NAV_ITEMS` (todos menos Socios y Contacto).
  *
  * ⚠ La lista se repite aquí a propósito en vez de derivarse de `NAV_ITEMS`:
  * `NAV_ITEMS` son los ítems del menú aprobado —ocho— y estas son las que
- * existen —siete—. Derivarla borraría justo la diferencia que hay que vigilar:
+ * existen —ocho—. Derivarla borraría justo la diferencia que hay que vigilar:
  * `Contacto` está en el menú y pinta `NotAvailable`.
  *
  * Empresas y Foros entran el 14-oct-2026 (decisión del PO): estaban construidas
@@ -68,9 +68,11 @@ export type ToolName = (typeof TOOL_NAMES)[number];
  * Directorio, la lista de categorías—, porque `navigate()` de `App.tsx` limpia la
  * ficha, la categoría y el hilo del foro al cambiar de ítem.
  *
+ * Pedidos entra el 11-dic-2026 (`add-purchase-orders` 5.1): lleva a la lista, no a la ficha de un pedido.
+ *
  * Y NO es la lista de dónde está el usuario: esa es `veraScreenName` (`F-255`).
  */
-export const SCREENS = ['Panel', 'Vendiendo', 'Comprando', 'Hilos', 'Inventario', 'Empresas', 'Foros'] as const;
+export const SCREENS = ['Panel', 'Vendiendo', 'Comprando', 'Hilos', 'Pedidos', 'Inventario', 'Empresas', 'Foros'] as const;
 export type Screen = (typeof SCREENS)[number];
 
 /**
@@ -332,8 +334,8 @@ const igual = (a: string, b: string) => a.trim().toUpperCase() === b.trim().toUp
  * Decirle solo *"13 (se listan 10)"* fue lo que produjo F-075: un recuento sin
  * contenido es un hueco, y este modelo rellena huecos con fluidez.
  */
-function recorte(mostradas: number, total: number, singular: string, plural: string): string {
-  if (total === 0) return `Ninguna ${singular}.`;
+function recorte(mostradas: number, total: number, singular: string, plural: string, ninguno = 'Ninguna'): string {
+  if (total === 0) return `${ninguno} ${singular}.`;
   const cabeza = total === 1 ? `1 ${singular}` : `${total} ${plural}`;
   if (total <= mostradas) return cabeza;
   const ocultas = total - mostradas;
@@ -962,7 +964,7 @@ async function listarMisPedidos(input: unknown, ctx: ToolContext): Promise<ToolR
 
   return {
     content: [
-      recorte(lineas.length, filas.length, 'pedido', 'pedidos'),
+      recorte(lineas.length, filas.length, 'pedido', 'pedidos', 'Ningún'),
       ...lineas,
       'Solo metadatos: el precio, el importe, la divisa, las condiciones y los adjuntos de los pedidos van cifrados y NO los tienes. Si te preguntan por un precio o un importe, di «no tengo ese dato» y que lo vea en la pantalla Pedidos.',
       'Ninguna herramienta cambia un pedido: si el usuario quiere marcarlo, cancelarlo o poner un número, que lo haga él en la ficha.',

@@ -599,3 +599,16 @@ y descifrado con su AAD), la columna en `ResultsTable.tsx` y el diálogo y el en
 **Lo que NO es: un punto limpio de las cifras 7 y 8.** Comparte sesión con todo lo anterior.
 
 *§8 ampliado el 11-dic-2026, antes de lanzar la corrida de `SRCH-PEDIR`.*
+
+**Adenda del 11-dic-2026 — trigésima novena tarea (`PANEL-PEDIDOS`, el bloque Pedidos del Panel).**
+Misma orden del PO, tarea 4.4 de `add-purchase-orders` (spec `dashboard-orders`). **Elegida antes de construir.** Lo
+que mide el arnés es **un componente presentacional sin estado con su CSS**, `PanelOrders`: recuentos por papel y
+estado, importes del mes por divisa y la píldora de nuevos. Contrato de aspecto: el complemento aprobado `PANEL-01-C ·
+Complemento del Panel v1.0`, solo la tarjeta del bloque.
+
+**Precondición a mano, fuera de la tarea:** `lib/panel-orders.ts` (recuentos de `order_counts`, importes con
+`monthAmountsByCurrency`, nuevos) y el montaje (`PanelOrdersBlock.tsx`, `Panel.tsx`).
+
+**Lo que NO es: un punto limpio de las cifras 7 y 8.** Comparte sesión con todo lo anterior.
+
+*§8 ampliado el 11-dic-2026, antes de lanzar la corrida de `PANEL-PEDIDOS`.*

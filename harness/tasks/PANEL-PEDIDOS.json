@@ -1,0 +1,62 @@
+{
+  "task_id": "PANEL-PEDIDOS",
+  "screen": "PANEL-01-C · Bloque Pedidos del Panel",
+  "goal": "Escribir `PanelOrders`, el bloque «Pedidos» del Panel: recuentos de compras y ventas por estado, lo comprado y vendido en el mes por divisa, y cuántos pedidos tienen novedades. Componente presentacional: recibe los datos ya armados por props. No lee ni escribe en red.",
+  "_nota_umbral": "UMBRAL-FABRICA-V1.md §8, adenda del 11-dic-2026 (PANEL-PEDIDOS): elegida antes de construir, tarea 4.4 de `add-purchase-orders`. La capa (`lib/panel-orders.ts`) y el montaje (`PanelOrdersBlock.tsx`, `Panel.tsx`) son precondición escrita a mano por Claude Code.",
+  "_nota_spec": "Requirement `dashboard-orders`: recuentos del servidor, sin campo comercial; importes sumados en el navegador, por divisa y sin convertir; los cancelados no suman.",
+  "_nota_wiring": "PRECONDICIÓN escrita a mano: `PanelOrdersBlock.tsx` carga y pinta `<PanelOrders data error onOpen>`; el Panel lo pone el primero, a todo el ancho. Esta tarea sustituye `PanelOrders.tsx` ENTERO (hoy un esqueleto) y crea `PanelOrders.module.css`, conservando los exports `PanelOrders` y `PanelOrdersProps` TAL CUAL.",
+  "inputs": {
+    "spec": "openspec/changes/add-purchase-orders/specs/purchase-orders/spec.md",
+    "tokens": "app/src/styles/tokens.css",
+    "design_system": [
+      "§1.1",
+      "§1.4",
+      "§1.5",
+      "§3",
+      "§6.1"
+    ],
+    "style_reference": "app/src/screens/panel/Panel.module.css",
+    "_nota_style_reference": "La tarjeta sigue a las del Panel (`Panel.module.css`: tarjeta, icono, título); los valores exactos del aprobado mandan.",
+    "data_layer": [
+      "app/src/lib/panel-orders.ts"
+    ],
+    "_nota_data_layer": "ENTREGADA. El Coder importa de `../../lib/panel-orders`: `PANEL_ORDERS_TEXTS`, `PANEL_ORDER_STATUSES` y el tipo `PanelOrdersData`. NO llama a nada de red ni suma importes.",
+    "approved_html": "openspec/design-gui/ringworld-v1/PANEL-01-C · Complemento del Panel v1.0.html",
+    "_nota_approved_html": "Entra solo la tarjeta `.dash-card.dash-card-wide` del bloque Pedidos: cabecera con icono, título y la píldora de nuevos (`.navcount`), dos columnas `.cols` (Compras, Ventas) con `.col-t`, los cuatro recuentos `.cnts` (`.cnt-n` y `.cnt-l`) y la línea `.mes`, y la pista. NO entran: el recuadro «Complemento», la etiqueta «Nuevo», el fantasma, la barra de navegación ni VERA. Los iconos `ti ti-*` NO se usan: `<svg>` en línea."
+  },
+  "outputs": [
+    "app/src/screens/panel/PanelOrders.tsx",
+    "app/src/screens/panel/PanelOrders.module.css"
+  ],
+  "component_api": {
+    "_nota_literales": "REGLA DEL DÍA 6 (F-048): TODO LITERAL QUE EL USUARIO VE sale de `PANEL_ORDERS_TEXTS` o de los datos, y se pinta TAL CUAL.",
+    "_nota_accesibilidad": "El bloque es un `<section aria-labelledby>` a su título `<h2>`. Botón nativo `<button type=\"button\">`. El error en un `<p role=\"alert\" data-testid=\"panel-orders-error\">`. Todo `<svg>` con `aria-hidden=\"true\"`.",
+    "_nota_css_modules": "LAS CLASES DE UN MÓDULO CSS SON `string | undefined` (F-143): el `?? ''` va en el sitio donde se consume.",
+    "_nota_testids": "Los `data-testid` de esta API son contrato: EXACTOS y en el elemento que se dice.",
+    "app/src/screens/panel/PanelOrders.tsx": "`<section data-testid=\"panel-orders\">`. Cabecera: icono `<svg>`, `<h2>` con `PANEL_ORDERS_TEXTS.title` y, si `data && data.unseen > 0`, una píldora `data-testid=\"panel-orders-new\"` con `newCount(data.unseen)` a la derecha; y un botón `data-testid=\"panel-orders-open\"` con `aria-label={PANEL_ORDERS_TEXTS.open}` (icono de flecha) que llama `onOpen()`. Con `error` no nulo: el `<p role=\"alert\">` con `PANEL_ORDERS_TEXTS.error` seguido de un espacio y el error tal cual, y nada más debajo. Con `data === null` y sin error: `<p aria-busy=\"true\" data-testid=\"panel-orders-loading\">` vacío, con un indicador visual y sin texto. Con datos: dos columnas, `data-testid=\"panel-orders-purchases\"` (título `purchases`, lado `data.purchases`, línea del mes `monthPurchases(data.monthName)`) y `data-testid=\"panel-orders-sales\"` (título `sales`, lado `data.sales`, `monthSales(data.monthName)`). En cada columna, los cuatro recuentos en el orden de `PANEL_ORDER_STATUSES`, cada uno `data-testid=\"panel-orders-count\"` con `data-status={estado}`: el número grande (`counts[estado]`) y debajo `statusLabels[estado]`. Línea del mes: el texto y, en negrita, los importes de `monthAmounts` unidos por ` · `, o `noAmounts` si está vacío (`data-testid=\"panel-orders-month\"` en el `<b>`). Debajo de las columnas, la pista `hint`. Sin estado propio ni efectos.",
+    "app/src/screens/panel/PanelOrders.module.css": "Las clases que use `PanelOrders.tsx`, con tokens del sistema y ni un color literal; valores del aprobado: `.cols` dos columnas con separación; `.col-t` `--bw-font-title` 600 11 px mayúsculas; `.cnts` rejilla de cuatro columnas con 8 px; `.cnt-n` `--bw-font-title` 24 px 700 `--bw-ink-steel` interlineado 1; `.cnt-l` 11 px `--bw-text-secondary` con 3 px arriba; `.mes` 13 px con 10 px arriba; la píldora de nuevos con el acento azul del sistema. Por debajo de 700 px, una columna. A 375 PX DE ANCHO NADA SE SALE."
+  },
+  "acceptance": {
+    "unit": [
+      "app/src/screens/panel/PanelOrders.test.tsx"
+    ],
+    "e2e": [],
+    "e2e_fuera_de_contrato": [],
+    "_nota": "Contrato escrito por Sonnet 5.5 (CLAUDE.md §3) ANTES de la corrida, en ROJO contra el esqueleto. El Coder no lo ve."
+  },
+  "out_of_scope": [
+    "Cargar recuentos, pedidos y nuevos, sumar importes, formatear divisas: es `lib/panel-orders.ts`, a mano.",
+    "Poner el bloque en el Panel y navegar a Pedidos: es el montaje.",
+    "Leer o escribir en la base."
+  ],
+  "constraints": [
+    "SCROLL: ningún componente declara `height`, `max-height` ni `overflow-y`.",
+    "Ni un color literal: todo `var(--bw-...)`. Ningún hex, rgb() ni rgba().",
+    "Sin dependencias nuevas. Los iconos son `<svg>` en línea escritos a mano.",
+    "Sin `dangerouslySetInnerHTML` y sin el tipo `any`.",
+    "Sin `console.*`. Ni red ni `localStorage`. Ningún hook.",
+    "No tocar nada fuera de los dos ficheros de `outputs`.",
+    "No reimplementar nada de `app/src/lib/panel-orders.ts`.",
+    "La marca en el texto es `Bearingworld.io`, nunca `Rinworld` ni `Ringworld` (CLAUDE.md §1.2)."
+  ]
+}

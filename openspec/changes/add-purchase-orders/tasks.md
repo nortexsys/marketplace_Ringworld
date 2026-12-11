@@ -50,12 +50,16 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
 - [ ] 4.5 Métricas del arnés en `harness-metrics.csv` por pantalla.
 
 ## 5. VERA (Opus 5.5)
-- [ ] 5.1 `listar_mis_pedidos` y `navegar` a Pedidos.
-- [ ] 5.2 `vera-tools.test.ts` y `vera-prompt.test.ts`: ningún retorno con campo comercial, cifrado, clave ni
+- [x] 5.1 `listar_mis_pedidos` y `navegar` a Pedidos. Hecho el 11-dic: la herramienta sobre `orderMetadataRows`
+      (solo metadatos), `Pedidos` en `SCREENS`, `tools.json` y el prompt (ocho pantallas; precio de un pedido → «no tengo ese dato»).
+- [x] 5.2 `vera-tools.test.ts` y `vera-prompt.test.ts`: ningún retorno con campo comercial, cifrado, clave ni
       adjunto (T-45); VERA dice «no tengo ese dato» ante un precio.
 
 ## 6. Cierre del change
-- [ ] 6.1 E4 del PLAN (k6 y banco): carrera Cancelado/Entregado y pedido directo masivo.
+- [x] 6.1 E4 del PLAN (k6 y banco): carrera Cancelado/Entregado y pedido directo masivo. Hecho el 11-dic sin k6
+      (no está instalado): `e2e/pedidos-carreras.spec.ts` contra bearingworld-e2e, aceptación en ráfaga, cinco rondas
+      Cancelado/Entregado y números en ráfaga, en verde. El pedido directo masivo (idempotencia por `client_request_id`)
+      lo cubre el banco `27` (T-11); en ráfaga real falta una tarifa de círculo sembrada.
 - [ ] 6.2 Filas del change en `trazabilidad.csv` con su prueba real; archivar con visto bueno del PO, después de
       `add-trade-circles`.
 - [ ] 6.3 Fable 5.2 revisa adjuntos y pedido directo en la fase 6.

@@ -9,10 +9,20 @@
   "inputs": {
     "spec": "openspec/changes/add-purchase-orders/specs/purchase-orders/spec.md",
     "tokens": "app/src/styles/tokens.css",
-    "design_system": ["§1.1", "§1.4", "§1.5", "§3", "§6.1", "§6.4"],
+    "design_system": [
+      "§1.1",
+      "§1.4",
+      "§1.5",
+      "§3",
+      "§6.1",
+      "§6.4"
+    ],
     "style_reference": "app/src/screens/orders/OrdersList.module.css",
     "_nota_style_reference": "Eyebrow, título, insignias y ámbito con la misma escala que la lista de Pedidos (PED-01); los diálogos como `InquiryCircleChoice.module.css` (fondo `--bw-sidebar-overlay`, z-index 200). Los valores exactos del aprobado mandan.",
-    "data_layer": ["app/src/lib/orders.ts", "app/src/lib/orders-texts.ts"],
+    "data_layer": [
+      "app/src/lib/orders.ts",
+      "app/src/lib/orders-texts.ts"
+    ],
     "_nota_data_layer": "ENTREGADA. El Coder importa de `../../lib/orders`: los tipos `Order`, `OrderEvent`, `OrderAttachment`, `AttachmentKind`, y `ORDER_STATUS_LABEL`, `ATTACHMENT_KIND_LABEL`, `orderActions`, `attachmentKindsFor`, `eventLabel`; de `../../lib/orders-texts`: `ORDER_DETAIL_TEXTS`, `ORDER_STATUS_TONE`, `formatOrderMoney`, `formatOrderDateTime`, `formatOrderCreated`; de `../../lib/order-crypto`: `MAX_ATTACHMENT_BYTES` y `ATTACHMENT_TYPES` (para el `accept` y el tamaño del `<input type=\"file\">`). NO llama a nada de red. NO reimplementa permisos por papel y estado, etiquetas, formatos ni la comprobación.",
     "approved_html": "openspec/design-gui/ringworld-v1/PED-02 · Ficha del pedido v1.0.html",
     "_nota_approved_html": "Entra el contenido de `<main>`: `.pg-eyebrow` con la miga, `.hdr` (título, insignia de estado, `.scope`, origen), `.pg-sub`, `.notice` y `.notice.dng`, `.ped-grid` de dos columnas con sus `.card`/`.card-t`, `.kv` (k/v), `.numrow`, `.acts`, `.att-row`, `.ev`, y los dos diálogos `mCancelar` y `mDevolver`. NO entran: `.mock` («Solo maqueta · ver como»), la sección «Otros estados de la ficha» con su tabla y su botón (documentan el aprobado), la barra de navegación ni VERA. Los iconos `ti ti-*` NO se usan: `<svg>` en línea o nada."
@@ -30,8 +40,12 @@
     "app/src/screens/orders/OrderDetail.module.css": "Las clases que use `OrderDetail.tsx`, con tokens del sistema y ni un color literal; valores del aprobado: `.ped-grid` dos columnas `1.2fr 1fr` con gap 16 px (una por debajo de 900 px); `.card` fondo blanco del sistema, borde 1 px `--bw-line-steel`, radio 6 px, padding 16px 18px, margen inferior 14 px; `.card-t` `--bw-font-title` 600 11 px mayúsculas `--bw-text-secondary`; `.kv` rejilla `130px 1fr` con 7 px de separación, `.k` 12 px `--bw-text-secondary`, `.v` 13 px `--bw-ink-steel`, `.big` 15 px 600 mono; avisos `.notice` borde y fondo informativos del sistema y `.notice.dng` los de peligro; `.ev` 12 px con la hora en mono `--bw-text-muted`; diálogos como `InquiryCircleChoice.module.css` (`.modal` 480 px, padding 26px 28px). A 375 PX DE ANCHO NADA SE SALE."
   },
   "acceptance": {
-    "unit": ["app/src/screens/orders/OrderDetail.test.tsx"],
-    "e2e": ["app/e2e/pedidos.spec.ts"],
+    "unit": [
+      "app/src/screens/orders/OrderDetail.test.tsx"
+    ],
+    "e2e": [
+      "app/e2e/pedidos-ficha.spec.ts"
+    ],
     "e2e_fuera_de_contrato": [],
     "_nota": "Contrato escrito por Sonnet 5.5 (CLAUDE.md §3) ANTES de la corrida, en ROJO contra el esqueleto de `OrderDetail.tsx`. El Coder no lo ve."
   },

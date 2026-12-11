@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { errorMessage, type MemberProfile } from '../../lib/session';
 import {
   dateLabel,
@@ -20,9 +20,14 @@ interface Props {
   profile: MemberProfile;
   now?: Date;
   onNavigate: (screen: 'Vendiendo' | 'Comprando' | 'Inventario' | 'Hilos') => void;
+  /**
+   * El bloque «Pedidos» (PANEL-01-C, add-purchase-orders 4.4): va el primero, a todo el ancho, y carga por su
+   * cuenta, así que no espera al resumen ni lo bloquea. Montaje a mano de Claude Code.
+   */
+  ordersBlock?: ReactNode;
 }
 
-export function Panel({ profile, now, onNavigate }: Props) {
+export function Panel({ profile, now, onNavigate, ordersBlock }: Props) {
   const [summary, setSummary] = useState<PanelSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -72,6 +77,8 @@ export function Panel({ profile, now, onNavigate }: Props) {
         <div className={styles.eyebrow}>{EYEBROW}</div>
         <h1 className={styles.title}>{TITLE}</h1>
         <p className={styles.sub}>{subtitle}</p>
+
+        {ordersBlock}
 
         {summary === null && error === null && (
           <p className={styles.loading} aria-busy="true" data-testid="panel-loading">

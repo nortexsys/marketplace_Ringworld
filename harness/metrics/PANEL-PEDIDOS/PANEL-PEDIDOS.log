@@ -1,0 +1,47 @@
+
+==============================================================================
+· corrida arrancada 2026-12-11 21:20:10 · harness/tasks/PANEL-PEDIDOS.json
+==============================================================================
+Log de esta corrida: harness\metrics\PANEL-PEDIDOS\PANEL-PEDIDOS.log (F-115). Lo escribe ella, no quien la lanza.
+Plazo de pared: 2400s por paso del grafo (F-122).
+[intento 1] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/panel/PanelOrders.module.css', 'app/src/screens/panel/PanelOrders.tsx']
+  tokens in/out: 22996/11851   cache: 0.0% hit
+  coste real: $0.021120   en frio: $0.021120
+  C1: ROJO
+  C2: ROJO
+  C3: verde
+  C4: verde
+  · intento 1 ya en disco: harness\metrics\PANEL-PEDIDOS\attempt_1.json (F-122)
+[intento 2] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/panel/PanelOrders.module.css', 'app/src/screens/panel/PanelOrders.tsx']
+  tokens in/out: 27684/4431   cache: 82.76% hit
+  coste real: $0.006886   en frio: $0.013622
+  C1: ROJO
+  C2: ROJO
+  C3: verde
+  C4: verde
+  · intento 2 ya en disco: harness\metrics\PANEL-PEDIDOS\attempt_2.json (F-122)
+[intento 3] llamando a deepseek-flash (timeout 300s por llamada) ...
+  ficheros: ['app/src/screens/panel/PanelOrders.module.css', 'app/src/screens/panel/PanelOrders.tsx']
+  tokens in/out: 27094/8226   cache: 85.04% hit
+  coste real: $0.011226   en frio: $0.017999
+  C1: verde
+  C2: verde
+  C3: verde
+  C4: verde
+  · intento 3 ya en disco: harness\metrics\PANEL-PEDIDOS\attempt_3.json (F-122)
+  CSV: 2026-12-11,PANEL-PEDIDOS,PANEL-01-C · Bloque Pedidos del Panel,deepseek-flash,22996,11851,0.021120,1,0.7,app/src/screens/panel/PanelOrders.module.css;app/src/screens/panel/PanelOrders.tsx,0.00,no,-,-,-,apagado,FALLA 2/4 (verde: C3;C4 / rojo: C1;C2). C5 lo da el PO
+  CSV: 2026-12-11,PANEL-PEDIDOS,PANEL-01-C · Bloque Pedidos del Panel,deepseek-flash,27684,4431,0.006886,2,0.2,app/src/screens/panel/PanelOrders.module.css;app/src/screens/panel/PanelOrders.tsx,82.76,no,-,-,-,apagado,FALLA 2/4 (verde: C3;C4 / rojo: C1;C2). C5 lo da el PO
+  CSV: 2026-12-11,PANEL-PEDIDOS,PANEL-01-C · Bloque Pedidos del Panel,deepseek-flash,27094,8226,0.011226,3,0.5,app/src/screens/panel/PanelOrders.module.css;app/src/screens/panel/PanelOrders.tsx,85.04,no,-,-,no,apagado,PASA 4/4 (verde: C1;C2;C3;C4 / rojo: -). C5 lo da el PO
+
+Artefactos de esta corrida:
+  harness\metrics\PANEL-PEDIDOS\attempt_1.json
+  harness\metrics\PANEL-PEDIDOS\attempt_2.json
+  harness\metrics\PANEL-PEDIDOS\attempt_3.json
+  ⚠ Junto con las filas del CSV son la UNICA evidencia de lo que paso. Comitealos ANTES de descartar el working tree (F-115).
+
+  (Con `--corrida NOMBRE` cada corrida escribe en su propia subcarpeta y deja de pisar a la de al lado.)
+
+VEREDICTO: VERDE en 3 intento(s)
+Quedan C5 (¿lo mantendrias?) y la revision del PO: no los da el grafo.

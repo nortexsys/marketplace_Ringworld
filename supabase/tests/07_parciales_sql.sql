@@ -144,6 +144,11 @@ declare t uuid := (select id from public.threads where org_low_id = public.t7_or
 begin
   -- La revierte la compradora (1).
   perform public.t7_como(1);
+  -- Desde 0099 la oferta aceptada tiene pedido, y un acuerdo con pedido vivo no se revierte (thread-lifecycle#7):
+  -- se cancela antes, como haría la pantalla (§10 Q-6).
+  perform public.set_order_status(o.id, 'CANCELADO')
+     from public.orders o join public.thread_items i on i.id = o.offer_item_id
+    where i.thread_id = t and o.status = 'EN_CURSO';
   update public.threads set state = 'ABIERTO' where id = t;
   reset role;
   assert (select state from public.threads where id = t) = 'ABIERTO', 'thread-lifecycle#5: la compradora revierte a ABIERTO';
@@ -173,6 +178,11 @@ do $$
 declare t uuid := (select id from public.threads where org_low_id = public.t7_org(1) and org_high_id = public.t7_org(5));
 begin
   perform public.t7_como(5);
+  -- Desde 0099 la oferta aceptada tiene pedido, y un acuerdo con pedido vivo no se revierte (thread-lifecycle#7):
+  -- se cancela antes, como haría la pantalla (§10 Q-6).
+  perform public.set_order_status(o.id, 'CANCELADO')
+     from public.orders o join public.thread_items i on i.id = o.offer_item_id
+    where i.thread_id = t and o.status = 'EN_CURSO';
   update public.threads set state = 'ABIERTO' where id = t;
   reset role;
   assert (select state from public.threads where id = t) = 'ABIERTO'

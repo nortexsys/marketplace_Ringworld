@@ -138,3 +138,44 @@ begin
   raise exception 'TEST FALLIDO · se esperaba que se denegara el privilegio: %', label;
 end;
 $$;
+
+-- ── storage, mínimo y con la forma de Supabase (0101) ───────────────────────────────────────────────────────────
+-- El runner es un Postgres pelado; en Supabase el esquema `storage` lo pone la plataforma. Este stub copia solo lo
+-- que usan las políticas del bucket de pedidos: `buckets`, `objects` con RLS y privilegios ABIERTOS para
+-- `authenticated` (como en Supabase: decide la política, no el GRANT) y `storage.foldername`.
+create schema if not exists storage;
+grant usage on schema storage to anon, authenticated, service_role;
+
+create table if not exists storage.buckets (
+  id                 text primary key,
+  name               text not null,
+  owner              uuid,
+  public             boolean default false,
+  file_size_limit    bigint,
+  allowed_mime_types text[],
+  created_at         timestamptz default now(),
+  updated_at         timestamptz default now()
+);
+
+create table if not exists storage.objects (
+  id               uuid primary key default gen_random_uuid(),
+  bucket_id        text references storage.buckets (id),
+  name             text,
+  owner            uuid,
+  metadata         jsonb,
+  created_at       timestamptz default now(),
+  updated_at       timestamptz default now(),
+  last_accessed_at timestamptz default now(),
+  unique (bucket_id, name)
+);
+alter table storage.objects enable row level security;
+grant all on storage.objects to anon, authenticated, service_role;
+grant select on storage.buckets to anon, authenticated, service_role;
+
+create or replace function storage.foldername(name text)
+returns text[]
+language sql
+immutable
+as $$
+  select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1];
+$$;

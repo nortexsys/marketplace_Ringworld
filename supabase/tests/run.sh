@@ -146,6 +146,12 @@ echo "· fase 1 · el foro solo existe en el mercado (0097)"
 run "$ROOT/supabase/tests/24_foro_solo_mercado.sql"
 echo "· fase 1 · en qué ámbitos se consulta una línea (0098)"
 run "$ROOT/supabase/tests/25_ambitos_de_consulta.sql"
+echo "· fase 1 · pedidos: origen oferta, estados, números, eventos y visibilidad (0099)"
+run "$ROOT/supabase/tests/26_pedidos.sql"
+echo "· fase 1 · pedido directo (0100)"
+run "$ROOT/supabase/tests/27_pedido_directo.sql"
+echo "· fase 1 · adjuntos del pedido (0101)"
+run "$ROOT/supabase/tests/28_adjuntos_pedido.sql"
 
 echo
 echo "ESQUEMA VERDE"

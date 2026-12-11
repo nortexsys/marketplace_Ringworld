@@ -361,7 +361,9 @@ language sql stable as $$
     from (values ('circles'), ('circle_members'), ('circle_formation_acceptances'), ('circle_admissions'),
                  ('circle_admission_votes'), ('circle_expulsions'), ('circle_expulsion_votes'),
                  ('circle_subscriptions'), ('circle_subscription_payments'), ('market_access_events'),
-                 ('circle_keys'), ('circle_key_wraps'), ('circle_prices')) t(tabla),
+                 ('circle_keys'), ('circle_key_wraps'), ('circle_prices'),
+                 -- add-purchase-orders (0099-0101): los pedidos tampoco se escriben por tabla
+                 ('orders'), ('order_keys'), ('order_events'), ('order_attachments'), ('order_attachment_keys')) t(tabla),
          (values ('INSERT'), ('UPDATE'), ('DELETE')) x(priv)
    where has_table_privilege('authenticated', 'public.' || t.tabla, x.priv)
   union all
@@ -371,7 +373,8 @@ language sql stable as $$
      and p.tablename in ('circles', 'circle_members', 'circle_formation_acceptances', 'circle_admissions',
                          'circle_admission_votes', 'circle_expulsions', 'circle_expulsion_votes',
                          'circle_subscriptions', 'circle_subscription_payments', 'market_access_events',
-                         'circle_keys', 'circle_key_wraps', 'circle_prices');
+                         'circle_keys', 'circle_key_wraps', 'circle_prices',
+                         'orders', 'order_keys', 'order_events', 'order_attachments', 'order_attachment_keys');
 $$;
 
 do $$
@@ -381,16 +384,17 @@ begin
   if fallos is not null then
     raise exception E'T-22 · % fallo(s)\n  %', cardinality(fallos), array_to_string(fallos, E'\n  ');
   end if;
-  -- Las trece tablas existen: si una cambiara de nombre, M dejaría de mirarla sin decir nada.
+  -- Las dieciocho tablas existen: si una cambiara de nombre, M dejaría de mirarla sin decir nada.
   assert (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
            where n.nspname = 'public' and c.relname in ('circles', 'circle_members', 'circle_formation_acceptances',
              'circle_admissions', 'circle_admission_votes', 'circle_expulsions', 'circle_expulsion_votes',
              'circle_subscriptions', 'circle_subscription_payments', 'market_access_events',
-             'circle_keys', 'circle_key_wraps', 'circle_prices')) = 13,
-    'T-22 M: falta alguna de las trece tablas de design §8';
+             'circle_keys', 'circle_key_wraps', 'circle_prices',
+             'orders', 'order_keys', 'order_events', 'order_attachments', 'order_attachment_keys')) = 18,
+    'T-22 M: falta alguna de las dieciocho tablas (círculos, design §8; pedidos, 0099-0101)';
   raise notice 'OK · T-22 K: anon no entra en app y nadie crea objetos en app ni en public';
   raise notice 'OK · T-22 L: ninguna interna VOLATILE y SECURITY DEFINER de app la ejecuta authenticated (salvo resolve_thread)';
-  raise notice 'OK · T-22 M: las trece tablas de los círculos se escriben solo por RPC';
+  raise notice 'OK · T-22 M: las trece tablas de los círculos y las cinco de pedidos se escriben solo por RPC';
 end
 $$;
 

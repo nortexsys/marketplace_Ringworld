@@ -18,14 +18,18 @@ evalúan.** Va después de `add-trade-circles`: el pedido directo necesita su es
 
 ## 1. Base de datos (Opus 5.5, `xhigh` en RLS; a mano)
 Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CLAUDE.md` cabecera), catálogo.
-- [ ] 1.1 `0099`: `orders`, `order_keys`, `order_events`, origen oferta por trigger, `set_order_status`,
+- [x] 1.1 `0099`: `orders`, `order_keys`, `order_events`, origen oferta por trigger, `set_order_status`,
       `set_order_number`, guardia de reversión en `0007`, `order_counts`, `orders_seen_at`. Banco: `26_pedidos.sql`
       (I-4, I-6, estados, carrera T-20, números, eventos T-26 e I-1, visibilidad P-3).
-- [ ] 1.2 `0100`: `create_direct_order` con guardia de destinatarios. Banco: `27_pedido_directo.sql` (T-11,
+- [x] 1.2 `0100`: `create_direct_order` con guardia de destinatarios. Banco: `27_pedido_directo.sql` (T-11,
       I-K6, I-K11, T-35).
-- [ ] 1.3 `0101`: bucket privado, políticas de `storage.objects`, `order_attachments` y sus claves. Banco:
+- [x] 1.3 `0101`: bucket privado, políticas de `storage.objects`, `order_attachments` y sus claves. Banco:
       `28_adjuntos_pedido.sql` (T-41).
-- [ ] 1.4 Privilegios de todo lo nuevo en `06_privilegios_asserts.sql` (T-22) y `search_path` (T-21).
+- [x] 1.4 Privilegios de todo lo nuevo en `06_privilegios_asserts.sql` (T-22) y `search_path` (T-21).
+      Hecho el 11-dic-2026: 0099-0101 en verde local (bancos 26, 27 y 28, batería entera exit 0), aplicadas a
+      e2e y producción por el MCP; catálogo comprobado en las dos (bucket privado de 10 MB + 1 KB, solo políticas de
+      SELECT e INSERT en `storage.objects`, ningún privilegio de escritura de `authenticated`, definer con
+      `search_path`, `orders` en Realtime) y paridad cuadrada. La regla M pasa de 13 a 18 tablas.
 
 ## 2. Criptografía en el cliente (Opus 5.5, `xhigh`; a mano)
 - [ ] 2.1 Vectores y unitarios primero (Sonnet 5.5): I-K8, frescura (T-13), cifrado de ficheros.

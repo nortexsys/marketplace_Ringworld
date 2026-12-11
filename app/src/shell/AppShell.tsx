@@ -9,6 +9,7 @@ export const NAV_ITEMS = [
   { label: 'Vendiendo', icon: 'ti-tag' },
   { label: 'Comprando', icon: 'ti-shopping-cart' },
   { label: 'Hilos', icon: 'ti-messages' },
+  { label: 'Pedidos', icon: 'ti-file-invoice' },
   { label: 'Inventario', icon: 'ti-package' },
   { label: 'Socios', icon: 'ti-users-group' },
   { label: 'Empresas', icon: 'ti-building' },
@@ -68,6 +69,11 @@ interface Props {
    * backup de clave (ADR-001); sin esto no hay entrada. El shell no sabe qué hay detrás.
    */
   onOpenSecurity?: () => void;
+  /**
+   * Contadores junto a un ítem del menú, por etiqueta (`add-purchase-orders`: el aviso de Pedidos, §10 Q-4). Solo
+   * se pinta un número mayor que cero.
+   */
+  navCounts?: Readonly<Partial<Record<string, number>>>;
   children: ReactNode;
 }
 
@@ -80,6 +86,7 @@ export function AppShell({
   vera,
   onOpenSettings,
   onOpenSecurity,
+  navCounts,
   children,
 }: Props) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -114,6 +121,11 @@ export function AppShell({
               onClick={() => setActive(i)}
             >
               {item.label}
+              {(navCounts?.[item.label] ?? 0) > 0 && (
+                <span className={styles.navcount} data-testid={`nav-count-${item.label}`}>
+                  {navCounts?.[item.label]}
+                </span>
+              )}
             </button>
           ))}
         </nav>
@@ -159,6 +171,9 @@ export function AppShell({
               >
                 <i className={`ti ${item.icon}`} />
                 {item.label}
+                {(navCounts?.[item.label] ?? 0) > 0 && (
+                  <span className={styles.navcount}>{navCounts?.[item.label]}</span>
+                )}
               </button>
             ))}
           </nav>

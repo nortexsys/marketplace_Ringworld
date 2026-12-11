@@ -14,7 +14,7 @@
  * Sigue el MISMO orden de prioridad que las ramas del render de `App.tsx`: si una rama cambia de orden
  * allí, aquí también, o el nombre dirá una pantalla que no es la que se pinta.
  */
-export type NavLabel = 'Panel' | 'Inventario' | 'Socios' | 'Hilos' | 'Comprando' | 'Vendiendo' | 'Empresas' | 'Foros' | 'Contacto';
+export type NavLabel = 'Panel' | 'Inventario' | 'Socios' | 'Hilos' | 'Pedidos' | 'Comprando' | 'Vendiendo' | 'Empresas' | 'Foros' | 'Contacto';
 
 export interface ScreenState {
   nav: NavLabel;
@@ -31,6 +31,8 @@ export interface ScreenState {
   orgProfileOpen: boolean;
   forumCategoryOpen: boolean;
   forumThreadOpen: boolean;
+  /** PED-02 abierta dentro de Pedidos (`add-purchase-orders`). Opcional: las pantallas de antes no lo pasan. */
+  orderOpen?: boolean;
 }
 
 export function veraScreenName(s: ScreenState): string {
@@ -52,6 +54,8 @@ export function veraScreenName(s: ScreenState): string {
       if (s.visibilityOpen) return 'Visibilidad del inventario (dentro de Inventario)';
       if (s.ingestOpen) return 'Canal de ingestión por email (dentro de Inventario)';
       return 'Inventario';
+    case 'Pedidos':
+      return s.orderOpen ? 'Pedidos, en la ficha de un pedido' : 'Pedidos (compras y ventas)';
     case 'Socios':
       return 'Socios (los círculos de la empresa)';
     case 'Empresas':

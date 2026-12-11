@@ -1,0 +1,56 @@
+{
+  "task_id": "PED-01",
+  "screen": "PED-01 · Pedidos: la lista de compras y ventas",
+  "goal": "Escribir `OrdersList`, la pantalla de Pedidos sin su montaje: cabecera, dos pestañas por papel (Soy cliente / Soy proveedor) con recuento y nuevos, chips de estado, buscador, tabla de ocho columnas ordenable por precio, importe y fecha, marcas de nuevo y de marcado, y leyenda. Componente presentacional: recibe los pedidos ya descifrados por props y avisa al abrir uno por callback. No lee ni escribe en red.",
+  "_nota_formato": "Mismo formato que SRCH-CIRCULO y SOC-01 (component_api, literales verbatim, estado accesible, restricción de scroll).",
+  "_nota_umbral": "UMBRAL-FABRICA-V1.md §8, adenda del 11-dic-2026 (PED-01): elegida antes de construir, tarea 4.1 de `add-purchase-orders`. Migraciones 0099-0103, capa de datos (`lib/orders.ts`, `lib/orders-texts.ts`), Realtime y montaje (`OrdersPage.tsx`, `AppShell` con el contador, `App.tsx`) son precondición escrita a mano por Claude Code.",
+  "_nota_spec": "Requirement `orders-screen` de `purchase-orders`: dos pestañas por papel, columnas, filtro y orden por precio en el navegador (el precio solo existe descifrado), marca de lo nuevo desde la última visita y de lo que el navegador del proveedor ha marcado. Qué es nuevo y qué está marcado YA VIENE CALCULADO por props (`newIds`, `flaggedIds`).",
+  "_nota_wiring": "PRECONDICIÓN escrita a mano: `OrdersPage.tsx` carga los pedidos (`fetchOrders`), los nuevos (`fetchOrdersUnseenIds`), marca la visita, recarga con Realtime, calcula `flaggedIds` y pinta `<OrdersList ...>`; `onOpen` abre la ficha (PED-02). Esta tarea sustituye `OrdersList.tsx` ENTERO (hoy un esqueleto) y crea `OrdersList.module.css`, conservando el export `OrdersList` y la interfaz `OrdersListProps` TAL CUAL.",
+  "inputs": {
+    "spec": "openspec/changes/add-purchase-orders/specs/purchase-orders/spec.md",
+    "tokens": "app/src/styles/tokens.css",
+    "design_system": ["§1.1", "§1.4", "§1.5", "§3", "§6.1", "§6.4"],
+    "style_reference": "app/src/screens/partners/PartnersBoard.module.css",
+    "_nota_style_reference": "Cabecera de página (eyebrow, título, subtítulo, barra E2EE), pestañas, chips y tabla con la misma escala que SOC-01; los valores exactos del aprobado mandan.",
+    "data_layer": ["app/src/lib/orders.ts", "app/src/lib/orders-texts.ts"],
+    "_nota_data_layer": "ENTREGADA. El Coder importa de `../../lib/orders`: el tipo `Order`, `ORDER_STATUS_LABEL`, `filterOrders`, `sortOrders` y los tipos `OrderRole`, `OrderStatus`, `OrderSortKey`; y de `../../lib/orders-texts`: `ORDERS_TEXTS`, `ORDER_STATUS_TONE`, `formatOrderDate`, `formatOrderMoney`. NO llama a nada de red (`fetchOrders`, `markOrdersSeen`…: lo hace el montaje). NO reimplementa filtro, orden, formato de importe ni de fecha.",
+    "approved_html": "openspec/design-gui/ringworld-v1/PED-01 · Pedidos v1.0.html",
+    "_nota_approved_html": "Entra el contenido de `<main>`: `.pg-eyebrow`, `.pg-title`, `.pg-sub`, `.e2ee-bar`, `.tabs` con `.cnt` y `.nuevos`, `.table-toolbar` con `.chips` y `.srch`, la tabla (`th.num`, `th.sort`, `.scope.mkt`, `.scope.cir`, `.att`, `.badge.brand`, `.badge.info|ok|neu|warn`, `.flag`, `tr.nuevo` con la marca azul a la izquierda) y la leyenda de debajo. NO entran: la barra de navegación ni el panel de VERA (son del shell), los datos de ejemplo ni la barra «Solo maqueta». Los iconos `ti ti-*` NO se usan: `<svg>` en línea o nada."
+  },
+  "outputs": [
+    "app/src/screens/orders/OrdersList.tsx",
+    "app/src/screens/orders/OrdersList.module.css"
+  ],
+  "component_api": {
+    "_nota_literales": "REGLA DEL DÍA 6 (F-048): TODO LITERAL QUE EL USUARIO VE sale de `ORDERS_TEXTS`, `ORDER_STATUS_LABEL`, los formateadores o los datos del pedido, y se pinta TAL CUAL. Ni un texto a mano.",
+    "_nota_accesibilidad": "Botones nativos `<button type=\"button\">`. Pestañas con `role=\"tablist\"` y cada una `role=\"tab\"` con `aria-selected`. Chips con `aria-pressed`. El buscador es un `<input type=\"search\">` con `aria-label={ORDERS_TEXTS.searchLabel}`. Cabeceras ordenables: el `<th>` lleva `aria-sort` (`ascending`/`descending`/`none`) y dentro un `<button type=\"button\">` con el nombre de la columna. Todo `<svg>` con `aria-hidden=\"true\"`. Cada fila es clicable y además alcanzable por teclado (`tabIndex={0}`, Enter abre).",
+    "_nota_css_modules": "LAS CLASES DE UN MÓDULO CSS SON `string | undefined` (F-143): el `?? ''` va en el sitio donde se consume.",
+    "_nota_testids": "Los `data-testid` de esta API son contrato: EXACTOS y en el elemento que se dice.",
+    "app/src/screens/orders/OrdersList.tsx": "Exporta EXACTAMENTE `export interface OrdersListProps { orders: Order[]; newIds: ReadonlySet<string>; flaggedIds: ReadonlySet<string>; loading: boolean; error: string | null; onOpen: (orderId: string) => void }` y `export function OrdersList(props: OrdersListProps)`. Estado propio con `useState`: papel (`OrderRole`, empieza en `'CLIENTE'`), estado filtrado (`OrderStatus | null`, empieza en `null` = Todos), texto de búsqueda (empieza vacío) y orden (`{ key: OrderSortKey; dir: 'asc' | 'desc' }`, empieza en fecha descendente). Pinta, en este orden, dentro de un `<section data-testid=\"orders-screen\">`: (1) `<div>` eyebrow `ORDERS_TEXTS.eyebrow`, `<h1>` `ORDERS_TEXTS.title`, `<p>` `ORDERS_TEXTS.subtitle` y la barra `ORDERS_TEXTS.e2ee` con un candado `<svg>`. (2) `role=\"tablist\"` con dos pestañas: `data-testid=\"orders-tab-customer\"` (texto `ORDERS_TEXTS.tabCustomer`) y `data-testid=\"orders-tab-supplier\"` (`ORDERS_TEXTS.tabSupplier`); cada una con un `<span data-testid=\"orders-tab-count\">` con el número de pedidos de ese papel (todos, sin filtrar), y, si alguno de ese papel está en `newIds`, un `<span data-testid=\"orders-tab-new\">` con `ORDERS_TEXTS.newInTab(n)`. (3) Barra: chips `Todos` (`ORDERS_TEXTS.chipAll`) y uno por estado en el orden EN_CURSO, ENTREGADO, CANCELADO, DEVUELTO con `ORDER_STATUS_LABEL`, cada uno `data-testid=\"orders-chip\"` y `aria-pressed`; y el buscador (`placeholder={ORDERS_TEXTS.searchPlaceholder}`) con un botón de borrar (`aria-label={ORDERS_TEXTS.clearSearch}`) visible solo con texto. (4) Si `loading`: un `<p role=\"status\">` con `ORDERS_TEXTS.loading` y nada de tabla. Si `error`: un `<p role=\"alert\">` con el `error` tal cual. Si no: la tabla de las filas = `sortOrders(filterOrders(orders, { role, status, query }), key, dir)`. Si no hay ninguna: `<p data-testid=\"orders-empty\">` con `ORDERS_TEXTS.emptyFiltered` si hay estado o búsqueda puestos, y si no `emptyCustomer` o `emptySupplier` según la pestaña. (5) La tabla: `<table data-testid=\"orders-table\">`, cabeceras con `ORDERS_TEXTS.colNumbers`, `colCompany`, `colReference`, `colQuantity`, `colPrice`, `colAmount`, `colStatus`, `colDate`; Cantidad, Precio e Importe alineadas a la derecha; Precio (`'precio'`), Importe (`'importe'`) y Fecha (`'fecha'`) ordenables: pulsar la columna activa invierte la dirección; pulsar otra la pone descendente. Cada pedido, un `<tr data-testid=\"order-row\" data-order-id={id}>` con `data-new=\"true\"|\"false\"` según `newIds` y `data-flagged=\"true\"|\"false\"` según `flaggedIds`; clic o Enter llaman `onOpen(id)`. Celdas: (a) número: `customerOrderNumber` o `ORDERS_TEXTS.noNumber`; si `attachmentCount > 0`, un `<span data-testid=\"order-attachments\" title={ORDERS_TEXTS.attachmentsTitle}>` con un clip `<svg>` y el número; si hay `shipmentNumber`, debajo `${ORDERS_TEXTS.shipmentPrefix} ${shipmentNumber}`; si está marcado, un `<span data-testid=\"order-flag\" title={ORDERS_TEXTS.flaggedTitle}>` con un icono de bandera `<svg>`. (b) empresa: `counterpartyName` y debajo el ámbito: `<span data-testid=\"order-scope\">` con `circleName` (estilo `.scope.cir`, con un `<svg>` de dos círculos) si `circleId` y `circleName`; `ORDERS_TEXTS.scopeCircleUnknown` (`.scope.cir`) si `circleId` sin nombre; `ORDERS_TEXTS.scopeMarket` (`.scope.mkt`) sin `circleId`. (c) `partNumber` en mono y la marca como `.badge.brand`. (d) `quantity` o `ORDERS_TEXTS.noNumber`. (e) `formatOrderMoney(terms?.unitPrice ?? null, terms?.currency ?? null)`; (f) `formatOrderMoney(amount, terms?.currency ?? null)`; las dos, cuando valen `ORDERS_TEXTS.unknownValue`, con `title={ORDERS_TEXTS.unknownValueTitle}`. (g) insignia `<span data-testid=\"order-status\">` con `ORDER_STATUS_LABEL[status]` y el tono `ORDER_STATUS_TONE[status]`. (h) `formatOrderDate(createdAt)`. (6) Debajo de la tabla, la leyenda: `ORDERS_TEXTS.legendFlagged` (con la bandera) y `ORDERS_TEXTS.legendNew`. Se permiten `useState` y `useMemo`; nada más de estado.",
+    "app/src/screens/orders/OrdersList.module.css": "Las clases que use `OrdersList.tsx`, con tokens del sistema y ni un color literal; los valores del aprobado: eyebrow `--bw-font-title` 600 11 px mayúsculas `letter-spacing` 1.5px `--bw-brass`; pestañas 13 px 500, activa con borde inferior 2 px `--bw-calibration-blue` y texto `--bw-ink-steel`; `.cnt` mono 10 px `--bw-text-muted`; `.nuevos` 10 px 600 `--bw-calibration-blue`; tabla 13 px, `th` fondo `--bw-surface-mist` (o el token de cabecera de tabla del sistema), 11 px mayúsculas `--bw-text-secondary`, `td` padding 11px 8px; números en `--bw-font-mono` a la derecha; fila nueva con `box-shadow: inset 3px 0 0 var(--bw-calibration-blue)` en la primera celda; bandera en el token de peligro; insignias `.badge` mono 10 px mayúsculas con los cuatro tonos del sistema; ámbito `.scope.mkt` y `.scope.cir` (latón suave). Las filas con `cursor: pointer` y fondo de hover del sistema. La tabla va dentro de una tarjeta con borde y, A 375 PX DE ANCHO, hace scroll horizontal dentro de su tarjeta: la página no se desborda."
+  },
+  "acceptance": {
+    "unit": ["app/src/screens/orders/OrdersList.test.tsx"],
+    "e2e": ["app/e2e/pedidos.spec.ts"],
+    "e2e_fuera_de_contrato": [],
+    "_nota": "Contrato escrito por Sonnet 5.5 (CLAUDE.md §3) ANTES de la corrida, en ROJO contra el esqueleto de `OrdersList.tsx`. El Coder no lo ve."
+  },
+  "out_of_scope": [
+    "Cargar pedidos, calcular nuevos o marcados, marcar la visita o suscribirse a Realtime: es `OrdersPage.tsx`, escrito a mano.",
+    "La ficha del pedido (números, estados, adjuntos, historial): es PED-02.",
+    "El contador del menú: es `AppShell` con `navCounts`, escrito a mano.",
+    "Descifrar o formatear: lo dan `lib/orders.ts` y `lib/orders-texts.ts`.",
+    "Leer o escribir en la base."
+  ],
+  "constraints": [
+    "SCROLL: la raíz no declara `height`, `max-height` ni `overflow-y`; solo la tarjeta de la tabla lleva `overflow-x: auto`.",
+    "Ni un color literal: todo `var(--bw-...)`. Ningún hex, rgb() ni rgba().",
+    "Sin dependencias nuevas. Los iconos son `<svg>` en línea escritos a mano.",
+    "Sin `dangerouslySetInnerHTML` y sin el tipo `any`.",
+    "Sin `window.prompt`, `window.alert` ni `window.confirm`, y sin `console.*`.",
+    "Ni red ni `localStorage`. Solo `useState` y `useMemo`.",
+    "No tocar nada fuera de los dos ficheros de `outputs`.",
+    "No reimplementar nada de `app/src/lib/orders.ts` ni de `app/src/lib/orders-texts.ts`.",
+    "La marca en el texto es `Bearingworld.io`, nunca `Rinworld` ni `Ringworld` (CLAUDE.md §1.2)."
+  ]
+}

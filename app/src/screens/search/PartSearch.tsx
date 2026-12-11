@@ -28,6 +28,10 @@ import { INQUIRY_FORM_TEXTS, type InquiryDraft } from '../../lib/inquiry-form';
 import { sendInquiries, type InquiryOutcome } from '../../lib/thread-detail';
 import { inquiryPlan, isPartnersOnly, loadInquiryScopes, type LineScopes } from '../../lib/inquiry-scopes';
 import { supabase } from '../../lib/supabase';
+import { currentKeyPair } from '../../lib/keys';
+import { MEMBER_PRICE_TEXTS, loadMemberPrices, orderableCells, type MemberPriceCell as MemberPriceCellData } from '../../lib/member-prices';
+import { createDirectOrder } from '../../lib/orders';
+import { DirectOrderModal, type DirectOrderDraft } from './DirectOrder';
 import { FavoriteConfirmDialog } from '../../components/FavoriteConfirmDialog';
 import { InquiryFormModal } from '../messages/InquiryFormModal';
 import { InquiryCircleModal } from './InquiryCircleChoice';
@@ -106,6 +110,15 @@ export function PartSearch({
    * base rechaza lo que no valga.
    */
   const [scopes, setScopes] = useState<Map<string, LineScopes>>(new Map());
+  /**
+   * «Precio de socio» de las líneas de la página y el diálogo «Pedir» (`lib/member-prices.ts`, add-purchase-orders
+   * 4.3, SRCH-01-C). Montaje a mano de Claude Code.
+   */
+  const [memberPrices, setMemberPrices] = useState<Map<string, MemberPriceCellData[]> | undefined>(undefined);
+  const [ordering, setOrdering] = useState<{ lineId: string; requestId: string } | null>(null);
+  const [orderBusy, setOrderBusy] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
+  const [orderDone, setOrderDone] = useState(false);
   const [offersLoading, setOffersLoading] = useState(false);
   const [offersError, setOffersError] = useState(false);
   const [sort, setSort] = useState<Sort | null>(null);
@@ -223,6 +236,21 @@ export function PartSearch({
         }
         if (mia !== lastOffers.current) return;
         setScopes(ambitos);
+        // El precio de socio, después: una tabla sin él es la de siempre, y la falta de clave no la rompe.
+        const keyPair = currentKeyPair();
+        if (keyPair) {
+          void loadMemberPrices(supabase, {
+            me: { memberId: profile.id, orgId: profile.orgId, keyPair },
+            lines: p.rows,
+            scopes: ambitos,
+          })
+            .then((precios) => {
+              if (mia === lastOffers.current) setMemberPrices(precios);
+            })
+            .catch(() => {
+              if (mia === lastOffers.current) setMemberPrices(undefined);
+            });
+        }
       } catch {
         if (mia !== lastOffers.current) return;
         setOffersError(true);
@@ -369,6 +397,37 @@ export function PartSearch({
   }, [queue, consulting, failed, advance]);
 
   const filaActual = queue ? (queue.rows[queue.index] ?? null) : null;
+  const lineaPedida = ordering ? (offersPage?.rows ?? []).find((r) => r.id === ordering.lineId) : undefined;
+  const celdasPedibles = ordering ? orderableCells(memberPrices?.get(ordering.lineId)) : [];
+
+  /** «Hacer pedido»: la copia exacta de la fila del círculo elegido viaja al pedido (T-11); un reintento es el mismo. */
+  const submitOrder = async (draft: DirectOrderDraft) => {
+    if (!ordering || !lineaPedida) return;
+    const celda = celdasPedibles.find((c) => c.circleId === draft.circleId);
+    if (!celda?.row) return;
+    setOrderBusy(true);
+    setOrderError(null);
+    try {
+      await createDirectOrder({
+        lineId: lineaPedida.id,
+        circleId: celda.circleId,
+        ownOrgId: profile.orgId,
+        supplierOrgId: lineaPedida.orgId,
+        quantity: draft.quantity,
+        row: celda.row,
+        notes: draft.notes,
+        customerOrderNumber: draft.customerOrderNumber,
+        clientRequestId: ordering.requestId,
+      });
+      setOrdering(null);
+      setOrderDone(true);
+    } catch (e) {
+      setOrderError(errorMessage(e));
+    } finally {
+      setOrderBusy(false);
+    }
+  };
+
   const planActual = filaActual ? inquiryPlan(scopes.get(filaActual.id)) : null;
   const partnersOnlyIds = new Set((offersPage?.rows ?? []).filter((r) => isPartnersOnly(scopes.get(r.id))).map((r) => r.id));
   const duplicada = failed?.error === INQUIRY_FORM_TEXTS.duplicateWarning;
@@ -578,7 +637,18 @@ export function PartSearch({
                     onContact={handleContact}
                     onContactOrganization={onContactOrganization}
                     partnersOnlyIds={partnersOnlyIds}
+                    memberPrices={memberPrices}
+                    onOrder={(lineId) => {
+                      setOrderError(null);
+                      setOrderDone(false);
+                      setOrdering({ lineId, requestId: crypto.randomUUID() });
+                    }}
                   />
+                  {orderDone && (
+                    <p role="status" data-testid="direct-order-done">
+                      {MEMBER_PRICE_TEXTS.done}
+                    </p>
+                  )}
                   <Pager
                     page={offersPage.page}
                     pageCount={offersPage.pageCount}
@@ -606,6 +676,20 @@ export function PartSearch({
         />
       )}
 
+      {lineaPedida && celdasPedibles.length > 0 && ordering && (
+        <DirectOrderModal
+          key={ordering.requestId}
+          partNumber={lineaPedida.partNumber}
+          brand={lineaPedida.brand}
+          orgName={lineaPedida.orgName}
+          stock={lineaPedida.quantity}
+          cells={celdasPedibles}
+          busy={orderBusy}
+          error={orderError}
+          onSubmit={(draft) => void submitOrder(draft)}
+          onCancel={() => setOrdering(null)}
+        />
+      )}
       {queue && filaActual && planActual?.kind === 'choose' && queue.circleId === undefined && (
         // «Solo socios» con varios círculos compartidos: primero el círculo (SRCH-01-C), después el formulario.
         <InquiryCircleModal

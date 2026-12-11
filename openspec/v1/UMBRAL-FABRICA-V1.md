@@ -554,3 +554,48 @@ aprobado `SRCH-01-C · Complemento de busqueda Pedir v1.0`, solo la insignia y e
 y el contrato, y es la tarea más pequeña de las de los círculos.
 
 *§8 ampliado el 9-dic-2026, antes de lanzar la corrida de `SRCH-CIRCULO`.*
+
+**Adenda del 11-dic-2026 — trigésima sexta tarea (`PED-01`, la lista de Pedidos).**
+Orden del PO del 11-dic (`/goal`: «4.5 y add-purchase-orders deben completarse sin interrupción»), tarea 4.1 de
+`add-purchase-orders` (spec `purchase-orders/orders-screen`). **Elegida antes de construir.** Lo que mide el arnés es
+**un componente presentacional con su CSS**, `OrdersList`: cabecera, pestañas «Soy cliente» y «Soy proveedor» con sus
+recuentos y nuevos, filtro por estado, buscador, la tabla de ocho columnas con orden por precio, importe y fecha, la
+marca azul de lo nuevo y la de lo marcado por el navegador, y la leyenda. Contrato de aspecto: el HTML aprobado
+`PED-01 · Pedidos v1.0`, sin el panel de VERA (lo pone el shell).
+
+**Precondición a mano, fuera de la tarea:** las migraciones `0099`-`0103` (bancos 26-28), la capa de datos
+(`lib/orders.ts`, `lib/orders-texts.ts`, `lib/order-crypto.ts`, `lib/price-freshness.ts`), Realtime
+(`onOrdersChanged`) y el montaje (`OrdersPage.tsx`; Pedidos en `NAV_ITEMS` con su contador; `App.tsx`).
+
+**Lo que NO es: un punto limpio de las cifras 7 y 8.** Comparte sesión con todo lo anterior y con el contrato.
+
+*§8 ampliado el 11-dic-2026, antes de lanzar la corrida de `PED-01`.*
+
+**Adenda del 11-dic-2026 — trigésima séptima tarea (`PED-02`, la ficha del pedido).**
+Misma orden del PO, tarea 4.2 de `add-purchase-orders` (specs `order-screen`, `order-states`, `order-numbers`,
+`order-attachments`, `direct-order-supplier-check`). **Elegida antes de construir.** Lo que mide el arnés es **un
+componente presentacional con su CSS**, `OrderDetail`: cabecera con estado, ámbito y origen, avisos de la comprobación
+del proveedor, condiciones descifradas, números editables por papel, acciones según estado y papel, adjuntos, historial
+y los diálogos de cancelar y de devolución. Contrato de aspecto: el HTML aprobado `PED-02 · Ficha del pedido v1.0`, sin
+la barra «Solo maqueta» ni la tabla «Otros estados de la ficha» (es documentación del aprobado).
+
+**Precondición a mano, fuera de la tarea:** `0104` (`order_history`, banco 26), la capa de datos y textos
+(`lib/orders.ts`, `lib/orders-texts.ts`) y el montaje (`OrderDetailPage.tsx`).
+
+**Lo que NO es: un punto limpio de las cifras 7 y 8.** Comparte sesión con todo lo anterior, con `PED-01` y con el
+contrato.
+
+*§8 ampliado el 11-dic-2026, antes de lanzar la corrida de `PED-02`.*
+
+**Adenda del 11-dic-2026 — trigésima octava tarea (`SRCH-PEDIR`, precio de socio y «Pedir»).**
+Misma orden del PO, tarea 4.3 de `add-purchase-orders` (spec `direct-order`). **Elegida antes de construir.** Lo que
+mide el arnés son **tres componentes presentacionales con su CSS** en `DirectOrder.tsx`: la celda «Precio de socio», el
+botón «Pedir» y el diálogo «Pedir». Contrato de aspecto: el complemento aprobado `SRCH-01-C · Complemento de busqueda
+Pedir v1.0`, sin lo que ya existe (insignia «Solo socios», diálogo de consulta).
+
+**Precondición a mano, fuera de la tarea:** `lib/member-prices.ts` (ámbitos, filas de `circle_prices`, versión vigente
+y descifrado con su AAD), la columna en `ResultsTable.tsx` y el diálogo y el envío en `PartSearch.tsx`.
+
+**Lo que NO es: un punto limpio de las cifras 7 y 8.** Comparte sesión con todo lo anterior.
+
+*§8 ampliado el 11-dic-2026, antes de lanzar la corrida de `SRCH-PEDIR`.*

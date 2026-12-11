@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { hasForum, useSession } from './lib/session';
 import { supabase } from './lib/supabase';
 import { createProxyCall } from './lib/vera';
@@ -15,6 +15,10 @@ import { AdminRequests } from './screens/admin/AdminRequests';
 import { AdminBilling } from './screens/admin/AdminBilling';
 import { Directory } from './screens/directory/Directory';
 import { Partners } from './screens/partners/Partners';
+import { OrdersPage } from './screens/orders/OrdersPage';
+import { OrderDetailPage } from './screens/orders/OrderDetailPage';
+import { fetchOrdersUnseen } from './lib/orders';
+import { onOrdersChanged } from './lib/realtime';
 import { OrganizationProfile } from './screens/directory/OrganizationProfile';
 import { NotAvailable } from './screens/NotAvailable';
 import { Suspended } from './screens/Suspended';
@@ -110,6 +114,8 @@ const HOME_NAV = navIndexOf('Panel');
 /** DIR-01 §2: "Ítem activo en nav: **Empresas**". Spec y HTML aprobado coinciden. */
 const EMPRESAS_NAV = navIndexOf('Empresas');
 const SOCIOS_NAV = navIndexOf('Socios');
+/** PED-01 · Pedidos (`add-purchase-orders` 4.1): detrás de Hilos, como en el aprobado. */
+const ORDERS_NAV = navIndexOf('Pedidos');
 /** FORO-01 §2: "Ítem activo en nav: **Foros**". Spec y HTML aprobado coinciden. */
 const FOROS_NAV = navIndexOf('Foros');
 /** El ítem `Contacto` del menú aprobado no tiene pantalla: dice que no está disponible. */
@@ -160,6 +166,25 @@ const FORUM_VERA_SUBTITLE = 'Agente del foro';
 export function App() {
   const { state, error, signIn, signOut, refresh } = useSession();
   const [nav, setNav] = useState(HOME_NAV);
+  /** PED-02: la ficha abierta dentro de Pedidos, o `null` en la lista. Se limpia al cambiar de ítem. */
+  const [openOrderId, setOpenOrderId] = useState<string | null>(null);
+  /** El aviso del menú (§10 Q-4): pedidos con cambios de la otra empresa desde la última visita. */
+  const [ordersUnseen, setOrdersUnseen] = useState(0);
+  const autenticado = state.status === 'authenticated';
+  useEffect(() => {
+    if (!autenticado) return;
+    const cuenta = () => {
+      fetchOrdersUnseen().then(setOrdersUnseen, () => setOrdersUnseen(0));
+    };
+    cuenta();
+    // Sin Realtime (cliente sin canales) el aviso se queda en lo leído al entrar: no tumba la app.
+    try {
+      return onOrdersChanged(cuenta);
+    } catch {
+      return undefined;
+    }
+  }, [autenticado]);
+  const onOrdersSeen = useCallback(() => setOrdersUnseen(0), []);
 
   /**
    * El hilo abierto, o `null` si estamos en la lista. MSG-01 y MSG-02 comparten
@@ -615,6 +640,7 @@ export function App() {
     // Sin permiso de mercado no hay foro (PO 9-dic-2026, `0097`): ni desde la navegación ni desde VERA.
     if (index === FOROS_NAV && state.status === 'authenticated' && !hasForum(state.profile)) return;
     setNav(index);
+    setOpenOrderId(null);
     setOpenThreadId(null);
     setForumCategorySlug(null);
     setForumThreadId(null);
@@ -746,6 +772,7 @@ export function App() {
   const onSelling = nav === SELLING_NAV;
   const onEmpresas = nav === EMPRESAS_NAV;
   const onSocios = nav === SOCIOS_NAV;
+  const onPedidos = nav === ORDERS_NAV;
   const onForos = nav === FOROS_NAV && !(state.status === 'authenticated' && !hasForum(state.profile));
 
   /* PANEL-01 §5 dice `Agente de busqueda` para el Panel, igual que SRCH-01 y
@@ -863,6 +890,7 @@ export function App() {
           securityOpen: securityOpen && hasBackup,
           settingsOpen: settingsOpen && state.profile.role === 'ADMIN',
           threadOpen: openThreadId !== null,
+          orderOpen: openOrderId !== null,
           watchersOpen,
           batchOpen,
           favoritesOpen,
@@ -1061,6 +1089,7 @@ export function App() {
       activeNav={nav}
       onNavigate={navigate}
       vera={vera}
+      navCounts={{ Pedidos: ordersUnseen }}
       {...(state.profile.role === 'ADMIN'
         ? {
             onOpenSettings: () => {
@@ -1247,6 +1276,13 @@ export function App() {
             veraView={veraInventoryView}
             onOpenPartnerPrices={inActiveCircle ? () => setPartnerPricesOpen(true) : undefined}
           />
+        )
+      ) : onPedidos ? (
+        /* PED-01 y PED-02 (`add-purchase-orders` 4.1 y 4.2): montaje a mano en `OrdersPage` y `OrderDetailPage`. */
+        openOrderId ? (
+          <OrderDetailPage profile={state.profile} orderId={openOrderId} onBack={() => setOpenOrderId(null)} />
+        ) : (
+          <OrdersPage profile={state.profile} onOpen={setOpenOrderId} onSeen={onOrdersSeen} />
         )
       ) : onSocios ? (
         /* SOC-01 · Socios (`add-trade-circles` 4.1): montaje a mano en `Partners.tsx`. */

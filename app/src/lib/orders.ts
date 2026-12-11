@@ -86,6 +86,8 @@ export interface Order {
   counterpartyName: string;
   counterpartyCountry: string;
   circleId: string | null;
+  /** Nombre del círculo, o `null` si es de mercado o ya no se ve el círculo (Q-1). */
+  circleName: string | null;
   partNumber: string;
   brand: string;
   quantity: number | null;
@@ -131,6 +133,7 @@ interface OrderRow {
   supplier: OrgRow | null;
   order_keys: { wrapped_cek: string; wrap_iv: string; ephemeral_pubkey: string }[] | null;
   order_attachments: { count: number }[] | null;
+  circle: { name: string } | null;
 }
 
 /**
@@ -143,7 +146,7 @@ const ORDER_COLUMNS =
   'content_ciphertext, content_iv, ' +
   'customer:organizations!orders_customer_org_id_fkey(id, name, country), ' +
   'supplier:organizations!orders_supplier_org_id_fkey(id, name, country), ' +
-  'order_keys(wrapped_cek, wrap_iv, ephemeral_pubkey), order_attachments(count)';
+  'order_keys(wrapped_cek, wrap_iv, ephemeral_pubkey), order_attachments(count), circle:circles(name)';
 
 /** La CEK del pedido, o `null` si no hay clave mía o no abre. */
 async function orderCek(row: Pick<OrderRow, 'order_keys'>, keyPair: SessionKeyPair | null): Promise<CryptoKey | null> {
@@ -225,6 +228,7 @@ async function toOrder(row: OrderRow, orgId: string, keyPair: SessionKeyPair | n
     counterpartyName: other?.name ?? '—',
     counterpartyCountry: other?.country ?? '',
     circleId: row.circle_id,
+    circleName: row.circle?.name ?? null,
     partNumber: row.part_number,
     brand: row.brand,
     quantity: row.quantity,
@@ -383,6 +387,13 @@ export async function fetchOrdersUnseen(): Promise<number> {
   return Number(data ?? 0);
 }
 
+/** Los pedidos con cambios de la otra empresa desde mi última visita (0103). Se piden ANTES de `markOrdersSeen`. */
+export async function fetchOrdersUnseenIds(): Promise<Set<string>> {
+  const { data, error } = await supabase.rpc('orders_unseen_ids');
+  if (error) throw error;
+  return new Set(((data ?? []) as unknown[]).map((v) => (typeof v === 'string' ? v : String((v as { orders_unseen_ids?: string }).orders_unseen_ids ?? v))));
+}
+
 export async function markOrdersSeen(): Promise<void> {
   const { error } = await supabase.rpc('mark_orders_seen');
   if (error) throw error;
@@ -393,60 +404,80 @@ export async function markOrdersSeen(): Promise<void> {
 export interface OrderEvent {
   id: string;
   event: string;
-  actorName: string | null;
-  actorOrgId: string | null;
   occurredAt: string;
   data: Record<string, string>;
+  /** Nombre (o correo) de quien actuó, y su empresa: lo da `order_history` (0104). */
+  actorName: string | null;
+  actorOrgId: string | null;
+  actorOrgName: string | null;
 }
 
+/** El historial del pedido, del más antiguo al más reciente (0104). */
 export async function fetchOrderEvents(orderId: string): Promise<OrderEvent[]> {
-  const { data, error } = await supabase
-    .from('order_events')
-    .select('id, event, occurred_at, data, actor:members!order_events_actor_member_id_fkey(org_id, email)')
-    .eq('order_id', orderId)
-    .order('occurred_at', { ascending: true });
+  const { data, error } = await supabase.rpc('order_history', { p_order: orderId });
   if (error) throw error;
-  return ((data ?? []) as unknown as {
+  return ((data ?? []) as {
     id: string;
     event: string;
     occurred_at: string;
-    data: Record<string, string>;
-    actor: { org_id: string; email: string } | null;
+    data: Record<string, string> | null;
+    actor_name: string | null;
+    actor_org_id: string | null;
+    actor_org_name: string | null;
   }[]).map((r) => ({
     id: r.id,
     event: r.event,
-    actorName: r.actor?.email ?? null,
-    actorOrgId: r.actor?.org_id ?? null,
     occurredAt: r.occurred_at,
     data: r.data ?? {},
+    actorName: r.actor_name,
+    actorOrgId: r.actor_org_id,
+    actorOrgName: r.actor_org_name,
   }));
 }
 
-/** El evento en castellano para el historial de la ficha. */
-export function eventLabel(e: Pick<OrderEvent, 'event' | 'data'>): string {
-  switch (e.event) {
-    case 'order.created':
-      return 'Pedido creado';
-    case 'order.delivered':
-      return 'Marcado Entregado';
-    case 'order.cancelled':
-      return 'Cancelado';
-    case 'order.returned':
-      return 'Devolución registrada';
-    case 'order.attachment_added':
-      return `Adjunto: ${ATTACHMENT_KIND_LABEL[e.data.kind as AttachmentKind] ?? e.data.kind ?? '—'}`;
-    case 'order.number_set': {
-      const campo =
-        e.data.field === 'customer_order_number'
-          ? 'Nº de pedido'
-          : e.data.field === 'shipment_number'
-            ? 'Envío número'
-            : 'Nº de devolución';
-      return `${campo}: ${e.data.value ?? '—'}`;
+/**
+ * Una línea del historial, como en el aprobado: «Ana Ruiz (Rodamientos García SA) puso el Nº de pedido PO-77-118».
+ * `origin` y `circleName` dicen cómo nació el pedido.
+ */
+export function eventLabel(
+  e: Pick<OrderEvent, 'event' | 'data' | 'actorName' | 'actorOrgName'>,
+  order: { origin: OrderOrigin; circleName: string | null },
+): string {
+  const quien = e.actorName
+    ? `${e.actorName}${e.actorOrgName ? ` (${e.actorOrgName})` : ''}`
+    : 'Alguien que ya no está en la plataforma';
+  const hecho = (() => {
+    switch (e.event) {
+      case 'order.created':
+        return order.origin === 'DIRECTO'
+          ? `creó el pedido directo${order.circleName ? ` en «${order.circleName}»` : ''}`
+          : 'aceptó la oferta y creó el pedido';
+      case 'order.delivered':
+        return 'marcó el pedido Entregado';
+      case 'order.cancelled':
+        return 'canceló el pedido';
+      case 'order.returned':
+        return 'registró la devolución';
+      case 'order.attachment_added':
+        return e.data.kind === 'ORDEN_COMPRA'
+          ? 'adjuntó una orden de compra'
+          : e.data.kind === 'DEVOLUCION'
+            ? 'adjuntó un documento de devolución'
+            : 'adjuntó un albarán o factura';
+      case 'order.number_set': {
+        const campo =
+          e.data.field === 'customer_order_number'
+            ? 'el Nº de pedido'
+            : e.data.field === 'shipment_number'
+              ? 'el Envío número'
+              : 'el número de devolución';
+        return `puso ${campo} ${e.data.value ?? ''}`.trimEnd();
+      }
+      default:
+        return e.event;
     }
-    default:
-      return e.event;
-  }
+  })();
+  return `${quien} ${hecho}`;
 }
 
 // ── Pedido directo ───────────────────────────────────────────────────────────────────────────────────────────

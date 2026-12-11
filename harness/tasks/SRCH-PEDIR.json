@@ -1,0 +1,67 @@
+{
+  "task_id": "SRCH-PEDIR",
+  "screen": "SRCH-01-C · Precio de socio y Pedir",
+  "goal": "Escribir `DirectOrder.tsx`: la celda «Precio de socio» de la lista de ofertas, el botón «Pedir» y el diálogo «Pedir» de un pedido directo a una socia de círculo. Componentes presentacionales: reciben los precios ya descifrados por props y avisan por callback. No leen ni escriben en red.",
+  "_nota_umbral": "UMBRAL-FABRICA-V1.md §8, adenda del 11-dic-2026 (SRCH-PEDIR): elegida antes de construir, tarea 4.3 de `add-purchase-orders`. Carga y descifrado de precios (`lib/member-prices.ts`), la columna en `ResultsTable.tsx` y el diálogo y el envío en `PartSearch.tsx` son precondición escrita a mano por Claude Code.",
+  "_nota_spec": "Requirement `direct-order` (pedir a una socia al precio de su tarifa en el círculo; cantidad por encima del stock permitida con aviso; Nº de pedido y nota opcionales; precio y nota cifrados). El estado de cada círculo (`price`, `stale`, `none`) YA VIENE CALCULADO en `MemberPriceCell` de `lib/member-prices.ts`.",
+  "_nota_wiring": "PRECONDICIÓN escrita a mano: `ResultsTable.tsx` pinta `<MemberPriceCell cells>` en la columna «Precio de socio» y `<OrderButton cells onOrder>` en Acciones antes de «Consultar»; `PartSearch.tsx` pinta `<DirectOrderModal ...>` y llama `createDirectOrder`. Esta tarea sustituye `DirectOrder.tsx` ENTERO (hoy un esqueleto) y crea `DirectOrder.module.css`, conservando los exports `MemberPriceCell`, `MemberPriceCellProps`, `OrderButton`, `OrderButtonProps`, `DirectOrderModal`, `DirectOrderModalProps` y `DirectOrderDraft` TAL CUAL.",
+  "inputs": {
+    "spec": "openspec/changes/add-purchase-orders/specs/purchase-orders/spec.md",
+    "tokens": "app/src/styles/tokens.css",
+    "design_system": [
+      "§1.1",
+      "§1.4",
+      "§1.5",
+      "§3",
+      "§6.1",
+      "§6.4"
+    ],
+    "style_reference": "app/src/screens/search/InquiryCircleChoice.module.css",
+    "_nota_style_reference": "La insignia de ámbito de círculo y el diálogo (fondo `--bw-sidebar-overlay`, z-index 200, `.radio-opt`) siguen a `InquiryCircleChoice.module.css`; los botones `Pedir` (primario) y el aspecto de la tabla, a `ResultsTable.module.css`. Los valores exactos del aprobado mandan.",
+    "data_layer": [
+      "app/src/lib/member-prices.ts"
+    ],
+    "_nota_data_layer": "ENTREGADA. El Coder importa de `../../lib/member-prices`: el tipo `MemberPriceCell` (como alias, p. ej. `type MemberPriceCell as Cell`), `MEMBER_PRICE_TEXTS`, `orderableCells` y `formatMemberPrice`. NO llama a nada de red ni descifra.",
+    "approved_html": "openspec/design-gui/ringworld-v1/SRCH-01-C · Complemento de busqueda Pedir v1.0.html",
+    "_nota_approved_html": "Entran: la celda de la columna «Precio de socio» (una línea por círculo: insignia `.scope.cir` con el nombre, y el precio en mono con candado, o la insignia `.badge.warn` «Precio pendiente de actualizar», o el texto atenuado «Sin precio en este círculo»; sin círculos, «—»), el botón «Pedir» y el diálogo `mPedir`. NO entran: el recuadro «Complemento», el fantasma, la insignia «Solo socios» y el diálogo `mConsultar` (ya existen), la tabla de fondo ni VERA. Los iconos `ti ti-*` NO se usan: `<svg>` en línea o nada."
+  },
+  "outputs": [
+    "app/src/screens/search/DirectOrder.tsx",
+    "app/src/screens/search/DirectOrder.module.css"
+  ],
+  "component_api": {
+    "_nota_literales": "REGLA DEL DÍA 6 (F-048): TODO LITERAL QUE EL USUARIO VE sale de `MEMBER_PRICE_TEXTS`, de `formatMemberPrice` o de los datos, y se pinta TAL CUAL.",
+    "_nota_accesibilidad": "Botones nativos `<button type=\"button\">`. Campos con `<label>` asociado. El diálogo: `role=\"dialog\"`, `aria-modal=\"true\"`, `aria-labelledby` a su título; `Escape` llama `onCancel()`. La elección de círculo es un grupo de radios nativos (`<fieldset>` con `<legend>` `circleLabel`). El error en un `<p role=\"alert\" data-testid=\"direct-order-error\">`. Todo `<svg>` con `aria-hidden=\"true\"`.",
+    "_nota_css_modules": "LAS CLASES DE UN MÓDULO CSS SON `string | undefined` (F-143): el `?? ''` va en el sitio donde se consume.",
+    "_nota_testids": "Los `data-testid` de esta API son contrato: EXACTOS y en el elemento que se dice.",
+    "app/src/screens/search/DirectOrder.tsx": "(1) `MemberPriceCell({ cells })`: raíz `<div data-testid=\"member-price\">`. Con `cells` `undefined` o vacío, `MEMBER_PRICE_TEXTS.noCircle`. Si no, una línea por celda, en su orden, `data-testid=\"member-price-circle\"` con `data-circle-id={circleId}` y `data-state={state}`: la insignia del círculo con `circleName`, y después, según `state`: `price` → `formatMemberPrice(price)` en mono con un candado `<svg>`; `stale` → insignia de aviso con `MEMBER_PRICE_TEXTS.stale`; `none` → texto atenuado `MEMBER_PRICE_TEXTS.none`. (2) `OrderButton({ cells, onOrder })`: si `orderableCells(cells).length > 0`, un botón primario `data-testid=\"order-button\"` con `MEMBER_PRICE_TEXTS.order` que llama `onOrder()`; si no, `null`. (3) `DirectOrderModal(props)`: `<div role=\"dialog\" aria-modal=\"true\" data-testid=\"direct-order-dialog\">` sobre un fondo. Título `orderTitle(partNumber, brand, orgName)`, cuerpo `orderBody`. Grupo de radios `circleLabel`, uno por celda de `cells` (`data-testid=\"direct-order-circle\"`), con el nombre del círculo y `formatMemberPrice(price!)` a la derecha; marcado de inicio el PRIMERO. Campo `quantityLabel`: `<input type=\"number\" min={1} step={1} data-testid=\"direct-order-quantity\">`, vacío de inicio. Si la cantidad es un entero y `stock !== null` y cantidad > stock, debajo `<p data-testid=\"direct-order-over-stock\">` con `overStock(stock)` (aviso, no bloquea). Campo `orderNumberLabel` + `optional` (`<input maxLength={64}>` con `placeholder=\"PO-2026-0412\"`, `data-testid=\"direct-order-number\"`). Campo `notesLabel` + `optional` (`<input maxLength={500}>`, `placeholder=\"Entrega en almacén de Valencia\"`, `data-testid=\"direct-order-notes\"`). Pista `encryptedHint`. `error` no nulo → el `<p role=\"alert\">`. Botones `cancel` (llama `onCancel()`) y `submit` (`data-testid=\"direct-order-submit\"`; con `busy` muestra `sending`); el de enviar está deshabilitado si `busy` o la cantidad no es un entero mayor que cero; al pulsarlo llama `onSubmit({ circleId, quantity, customerOrderNumber, notes })` con el número y la nota recortados y `null` si quedan vacíos. Estado propio con `useState`, `useId` para los ids y un `useEffect` para `Escape`.",
+    "app/src/screens/search/DirectOrder.module.css": "Las clases que use `DirectOrder.tsx`, con tokens del sistema y ni un color literal; valores del aprobado: precio mono 600; insignia de círculo como `.scope.cir` del aprobado; segunda línea de precio con 4 px de margen superior; diálogo 480 px de ancho máximo, padding 26px 28px, radio 10 px; `.radio-opt` con borde 1 px, radio 6 px y padding 9px 12px, el marcado con el borde y el fondo del acento del sistema, precio a la derecha en mono 600; el aviso de stock 12 px con el color de aviso. A 375 PX DE ANCHO NADA SE SALE."
+  },
+  "acceptance": {
+    "unit": [
+      "app/src/screens/search/DirectOrder.test.tsx"
+    ],
+    "e2e": [
+      "app/e2e/pedidos.spec.ts"
+    ],
+    "e2e_fuera_de_contrato": [],
+    "_nota": "Contrato escrito por Sonnet 5.5 (CLAUDE.md §3) ANTES de la corrida, en ROJO contra el esqueleto. El Coder no lo ve."
+  },
+  "out_of_scope": [
+    "Cargar los ámbitos y los precios, descifrar, decidir `price`/`stale`/`none`: es `lib/member-prices.ts`, a mano.",
+    "Crear el pedido y su `clientRequestId`: es `PartSearch.tsx` con `createDirectOrder`.",
+    "La insignia «Solo socios» y el diálogo «¿En qué círculo consultas?»: ya existen (SRCH-CIRCULO).",
+    "Leer o escribir en la base."
+  ],
+  "constraints": [
+    "SCROLL: ningún componente declara `height`, `max-height` ni `overflow-y` en su raíz salvo el diálogo, que puede llevar `max-height: 90vh` y `overflow-y: auto`.",
+    "Ni un color literal: todo `var(--bw-...)`. Ningún hex, rgb() ni rgba().",
+    "Sin dependencias nuevas. Los iconos son `<svg>` en línea escritos a mano.",
+    "Sin `dangerouslySetInnerHTML` y sin el tipo `any`.",
+    "Sin `window.prompt`, `window.alert` ni `window.confirm`, y sin `console.*`.",
+    "Ni red ni `localStorage`. Solo `useState`, `useId` y un `useEffect` para `Escape`.",
+    "No tocar nada fuera de los dos ficheros de `outputs`.",
+    "No reimplementar nada de `app/src/lib/member-prices.ts`.",
+    "La marca en el texto es `Bearingworld.io`, nunca `Rinworld` ni `Ringworld` (CLAUDE.md §1.2)."
+  ]
+}

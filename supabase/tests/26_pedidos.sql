@@ -292,6 +292,29 @@ select public.t26_falla($q$insert into public.order_events (order_id, event, dat
   'order-events#3: ni valores que no son texto', 'order_events_data_check');
 \echo 'OK · order-events#2-3'
 
+-- ── 0104 · order_history: los eventos con su autor, para quien ve el pedido ─────────────────────────────────────
+select public.t26_como('3');  -- aB, proveedor
+do $$ begin
+  assert (select count(*) from public.order_history(public.t26_pedido('1')))
+         = (select count(*) from public.order_events where order_id = public.t26_pedido('1')),
+    '0104: el historial debía traer todos los eventos del pedido';
+  assert not exists (select 1 from public.order_history(public.t26_pedido('1')) h
+                      where h.actor_name is null or h.actor_org_name is null),
+    '0104: cada evento con su autor y su empresa';
+  assert exists (select 1 from public.order_history(public.t26_pedido('1')) h
+                  join public.orders o on o.id = public.t26_pedido('1')
+                 where h.actor_org_id = o.customer_org_id),
+    '0104: aB debía ver el nombre de quien actuó en Alpha';
+end $$;
+reset role;
+select public.t26_como('2');  -- eA, sin clave ni ámbito abierto
+do $$ begin
+  assert not exists (select 1 from public.order_history(public.t26_pedido('1'))), '0104: eA ve el historial de un pedido que no ve';
+  assert not has_function_privilege('anon', 'public.order_history(uuid)', 'EXECUTE'), '0104: anon ejecuta order_history';
+end $$;
+reset role;
+\echo 'OK · 0104: order_history solo para quien ve el pedido'
+
 -- ── thread-lifecycle#7 · un acuerdo con pedido vivo no se revierte; cancelado, sí ─────────────────────────────
 select public.t26_como('3');  -- aB
 select public.t26_falla($q$update public.threads set state = 'ABIERTO' where id = '26d00000-0000-4000-8000-000000000002'$q$,
@@ -323,10 +346,13 @@ do $$ begin
   assert (select string_agg(papel || '/' || estado || '=' || n, ',' order by papel, estado) from public.order_counts())
          = 'PROVEEDOR/CANCELADO=2,PROVEEDOR/ENTREGADO=1', 'recuentos de aB';
   assert public.orders_unseen_count() = 3, format('aB debía tener 3 pedidos con cambios de Alpha (%s)', public.orders_unseen_count());
+  assert (select count(*) from public.orders_unseen_ids()) = 3, '0103: orders_unseen_ids debía dar los mismos 3 pedidos';
+  assert not exists (select 1 from public.orders_unseen_ids() u where not app.order_access(u)), '0103: un id que aB no ve';
 end $$;
 select public.mark_orders_seen();
 do $$ begin
   assert public.orders_unseen_count() = 0, 'tras visitar Pedidos el aviso debía quedar a cero';
+  assert not exists (select 1 from public.orders_unseen_ids()), '0103: tras visitar Pedidos no quedan filas nuevas';
 end $$;
 reset role;
 \echo 'OK · dashboard-orders#1 y orders-screen#6 (aviso)'
@@ -352,7 +378,7 @@ begin
     assert not has_table_privilege('authenticated', 'public.' || t, 'DELETE'), format('authenticated borra %s', t);
   end loop;
   foreach f in array array['public.set_order_status(uuid,text,text)', 'public.set_order_number(uuid,text,text)',
-                           'public.order_counts()', 'public.orders_unseen_count()', 'public.mark_orders_seen()'] loop
+                           'public.order_counts()', 'public.orders_unseen_count()', 'public.orders_unseen_ids()', 'public.mark_orders_seen()'] loop
     assert not has_function_privilege('anon', f, 'EXECUTE'), format('anon ejecuta %s', f);
     assert has_function_privilege('authenticated', f, 'EXECUTE'), format('authenticated no ejecuta %s', f);
     assert (select p.prosecdef and exists (select 1 from unnest(p.proconfig) c where c like 'search\_path=%')

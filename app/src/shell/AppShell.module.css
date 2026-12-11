@@ -92,6 +92,7 @@
 }
 
 .bwnavitem {
+  gap: 5px;
   padding: 0 12px;
   height: var(--bw-h-nav);
   display: flex;
@@ -354,4 +355,17 @@
   flex-direction: column;
   overflow: hidden;
   min-width: 0;
+}
+
+/* Contador junto a un ítem del menú (PED-01: `.navcount` del aprobado; add-purchase-orders, aviso de Pedidos). */
+.navcount {
+  background: var(--bw-calibration-blue);
+  color: var(--bw-on-dark-hover);
+  font-size: 9px;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 1px 5px;
+  min-width: 16px;
+  text-align: center;
+  line-height: 1.4;
 }

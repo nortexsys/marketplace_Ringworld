@@ -12,6 +12,9 @@ import {
   type SortColumn,
 } from '../../lib/search';
 import { PartnersOnlyBadge } from './InquiryCircleChoice';
+import { MemberPriceCell, OrderButton } from './DirectOrder';
+import type { MemberPriceCell as MemberPriceCellData } from '../../lib/member-prices';
+import { MEMBER_PRICE_TEXTS } from '../../lib/member-prices';
 import styles from './ResultsTable.module.css';
 
 interface Props {
@@ -32,6 +35,12 @@ interface Props {
    * junto a la marca (SRCH-01-C). Montaje a mano de Claude Code.
    */
   partnersOnlyIds?: ReadonlySet<string> | undefined;
+  /**
+   * «Precio de socio» por línea (`lib/member-prices.ts`, add-purchase-orders 4.3, SRCH-01-C). Con él la tabla lleva
+   * una columna más antes de Acciones; sin él, las diez de siempre. Montaje a mano de Claude Code.
+   */
+  memberPrices?: ReadonlyMap<string, MemberPriceCellData[]> | undefined;
+  onOrder?: ((lineId: string) => void) | undefined;
 }
 
 /**
@@ -72,7 +81,13 @@ export function ResultsTable({
   onContact,
   onContactOrganization,
   partnersOnlyIds,
+  memberPrices,
+  onOrder,
 }: Props) {
+  // «Precio de socio» (SRCH-01-C) va entre Favoritos y Acciones, solo cuando el montaje da los precios.
+  const columnas = memberPrices
+    ? [...COLUMNS.slice(0, -1), { label: MEMBER_PRICE_TEXTS.column, sortable: false }, ...COLUMNS.slice(-1)]
+    : COLUMNS;
   const nowValue = now ?? new Date();
 
   return (
@@ -80,7 +95,7 @@ export function ResultsTable({
       <table className={styles.table}>
         <thead>
           <tr>
-            {COLUMNS.map((col, i) => {
+            {columnas.map((col, i) => {
               /**
                * Las dos cosas se calculan UNA vez y ya estrechadas, y esa es la
                * corrección: el artefacto comprobaba `col.sortable && col.key` en
@@ -136,7 +151,7 @@ export function ResultsTable({
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={10} className={`${styles.td} ${styles.emptyCell}`}>
+              <td colSpan={columnas.length} className={`${styles.td} ${styles.emptyCell}`}>
                 No hemos encontrado stock con estos filtros.
               </td>
             </tr>
@@ -197,6 +212,11 @@ export function ResultsTable({
                       <span>{row.favoriteCount}</span>
                     </button>
                   </td>
+                  {memberPrices && (
+                    <td className={styles.td}>
+                      <MemberPriceCell cells={memberPrices.get(row.id)} />
+                    </td>
+                  )}
                   <td className={styles.td}>
                     {/* F-100: los dos van APAGADOS Y CON EL MOTIVO, como el de
                         watchers (F-023 e). Su wiring quedó fuera del día 10, pero
@@ -207,6 +227,9 @@ export function ResultsTable({
                         conservan —un botón deshabilitado no los dispara— porque
                         son el contrato del componente para cuando exista FL-MSG-01. */}
                     <div className={styles.actions}>
+                      {memberPrices && onOrder && (
+                        <OrderButton cells={memberPrices.get(row.id)} onOrder={() => onOrder(row.id)} />
+                      )}
                       <button
                         type="button"
                         className={styles.consult}

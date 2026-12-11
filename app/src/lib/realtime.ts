@@ -136,3 +136,20 @@ export function onThreadChanged(threadId: string, onChange: () => void): Unsubsc
     void supabase.removeChannel(canal);
   };
 }
+
+/**
+ * Cambios en mis pedidos — Pedidos y el aviso del menú (`add-purchase-orders`, `orders-screen`). Sin filtro por lo
+ * mismo que `onThreadsChanged`: cliente O proveedor no cabe en el filtro de `postgres_changes`, y RLS
+ * (`orders_select`, `app.order_access`) decide qué filas llegan.
+ */
+export function onOrdersChanged(onChange: () => void): Unsubscribe {
+  const { disparar, cancelar } = agrupar(onChange);
+  const canal = supabase
+    .channel(nombreCanal('pedidos'))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, disparar)
+    .subscribe();
+  return () => {
+    cancelar();
+    void supabase.removeChannel(canal);
+  };
+}

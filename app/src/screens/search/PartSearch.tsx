@@ -245,7 +245,8 @@ export function PartSearch({
             scopes: ambitos,
           })
             .then((precios) => {
-              if (mia === lastOffers.current) setMemberPrices(precios);
+              // Sin ninguna línea de una socia, la tabla es la de SRCH-01 tal cual: sin columna de precio (search.spec).
+              if (mia === lastOffers.current) setMemberPrices(precios.size > 0 ? precios : undefined);
             })
             .catch(() => {
               if (mia === lastOffers.current) setMemberPrices(undefined);

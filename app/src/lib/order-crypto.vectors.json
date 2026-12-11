@@ -1,0 +1,51 @@
+{
+  "_origen": "Generado con node:crypto webcrypto (AES-256-GCM) por un script independiente del código bajo prueba. body = iv ‖ cifrado+etiqueta; AAD = UTF-8 de `${label}|${path}`; meta = JSON {\"name\",\"type\"}.",
+  "labels": {
+    "file": "ringworld/order-attachment-file/v1",
+    "meta": "ringworld/order-attachment-meta/v1"
+  },
+  "attachments": [
+    {
+      "path": "11111111-2222-4333-8444-555555555555/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      "cek": "070a0d101316191c1f2225282b2e3134373a3d404346494c4f5255585b5e6164",
+      "plaintext": "255044462d312e340a616c626172c3a16e20646520656e7472656761",
+      "iv": "070c11161b20252a2f34393e",
+      "body": "070c11161b20252a2f34393e988779ad0c8dce37d710757908155d417223637c83b23776e27a4d1c914f614370a20fc6efa4abc09fb7e741",
+      "meta": {
+        "name": "albarán nº 1 – diseño ñandú.pdf",
+        "type": "application/pdf"
+      },
+      "metaJson": "{\"name\":\"albarán nº 1 – diseño ñandú.pdf\",\"type\":\"application/pdf\"}",
+      "metaIv": "071019222b343d464f58616a",
+      "metaCiphertext": "af3a5ff90f699757627a32b4b73bc399c24984d427ed6f82fb821b99b4f3aaf0e44123cc82694f8f5da53fb30221955e22c6ef0fc9839efe28a8fc8a35980231f42f579fc17315afa73753d7dae58b05abb8121b3e2e1353bc7a"
+    },
+    {
+      "path": "0f0e0d0c-0b0a-4908-8706-050403020100/123e4567-e89b-42d3-a456-426614174000",
+      "cek": "07121d28333e49545f6a75808b96a1acb7c2cdd8e3eef9040f1a25303b46515c",
+      "plaintext": "89504e470d0a1a0a00010203fffe",
+      "iv": "0714212e3b4855626f7c8996",
+      "body": "0714212e3b4855626f7c89965dc2ffb18215b59a45b449b33ec5e537507e5ac3627cd8c7938d788374cc",
+      "meta": {
+        "name": "foto.png",
+        "type": "image/png"
+      },
+      "metaJson": "{\"name\":\"foto.png\",\"type\":\"image/png\"}",
+      "metaIv": "0718293a4b5c6d7e8fa0b1c2",
+      "metaCiphertext": "72455d9aeea420830476d27c90741db0d4c6ded8901db5a2e3161388af7899368dc0cbd53f148558a8c38a5bbae69f52a65d13332403"
+    },
+    {
+      "path": "11111111-2222-4333-8444-555555555555/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      "cek": "071a2d405366798c9fb2c5d8ebfe1124374a5d708396a9bccfe2f5081b2e4154",
+      "plaintext": "ffd8ffe0090807",
+      "iv": "071e354c637a91a8bfd6ed04",
+      "body": "071e354c637a91a8bfd6ed040d473e91e019072ae24dadd1f60eb09528294ae12e24fe",
+      "meta": {
+        "name": "Ñu año.jpg",
+        "type": "image/jpeg"
+      },
+      "metaJson": "{\"name\":\"Ñu año.jpg\",\"type\":\"image/jpeg\"}",
+      "metaIv": "0724415e7b98b5d2ef0c2946",
+      "metaCiphertext": "bc5dc6648241704b4c7bbcd2fafbd1ad78c1576e98323a5982ae6ec894d32af0126931eebe7409d9f16b1cdeeb693f96dc880152bea5fd4f51bb2d"
+    }
+  ]
+}

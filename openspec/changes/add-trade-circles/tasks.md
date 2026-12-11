@@ -170,7 +170,8 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       Hecho el 7-dic (`a7acde3` y la corrida de OPER-CIRCULOS; F-300). Sin HTML aprobado de v1: la referencia son los
       HTML del MVP de REG-00, ADMIN-01 y ADMIN-02. C5 aprobada por el PO el 9-dic-2026 («Approve C5»), a la
       pregunta de si aprobaba la C5 de la 4.4 con los HTML del MVP como referencia.
-- [ ] 4.5 Métricas del arnés en `harness-metrics.csv` por pantalla.
+- [x] 4.5 Métricas del arnés en `harness-metrics.csv` por pantalla. Hecho el 11-dic: las seis tareas de pantalla
+      tienen su fila por intento; resumen en `metricas-por-pantalla.md` (14 intentos, 0,36 USD, 2 de 6 sin escalar).
 - [x] 4.6 Consulta sobre una línea «solo socios»: la pantalla pide elegir el círculo cuando hay más de uno y la
       consulta va al hilo de ese círculo (`circle-thread-scope#3`, ADR-004 D-6). Separada de la 4.2 el 6-dic-2026: su
       entrada está en la ficha de la línea y depende del interruptor «solo socios» de la 4.3; la base ya rechaza la

@@ -29,7 +29,8 @@ Historia: `diario/rw-dia-13.md`.
 | **Carreras de pedidos (6.1)** | `e2e/pedidos-carreras.spec.ts` contra e2e (11-dic) | 10 aceptaciones simultáneas dan 1 pedido; Cancelado contra Entregado, un ganador en 5 rondas |
 | **VERA y pedidos (5.1, 5.2)** | `vera-tools.pedidos.test.ts`, `vera-tools.test.ts` y `vera-prompt.test.ts` (11-dic) | Ningún retorno lleva precio, divisa, notas, cifrado ni adjunto |
 | **`navegar` con `buscar` a Pedidos** | `tsc` y Vitest de orders, vera, App y shell, 829/829 (12-dic) | Compila y no rompe nada; **sin test propio** (vera-orders#3 en PARCIAL) |
-| **Trazabilidad (6.2)** | `trazabilidad.csv`, rellenada por Sonnet 5.5 leyendo las pruebas (11-dic) | 60 CUBIERTO, 15 PARCIAL y 2 NO_IMPLEMENTADO |
+| **Trazabilidad (6.2)** | `trazabilidad.csv`, rellenada por Sonnet 5.5 leyendo las pruebas (11 y 12-dic) | 62 CUBIERTO, 15 PARCIAL, 0 NO_IMPLEMENTADO |
+| **order-from-offer#5 y orders-screen#7** (pruebas de Sonnet 5.5) | `run.sh` entero en Postgres desechable, exit 0 («26 · PEDIDOS VERDE»); `e2e/pedidos-tiempo-real.spec.ts` contra e2e, una corrida (12-dic) | En verde; la e2e lleva dos esperas fijas de 2 s porque la app no avisa de que el canal está listo |
 
 ## 2 · Dónde estamos
 
@@ -63,9 +64,7 @@ Historia: `diario/rw-dia-13.md`.
    - PED-02: la ficha de un pedido;
    - SRCH-PEDIR: «Pedir» en Buscar, solo con precio de socio;
    - PANEL-PEDIDOS: el bloque del Panel.
-2. **Los huecos de `trazabilidad.csv`**, con tests de Sonnet 5.5:
-   - `order-from-offer#5`;
-   - `orders-screen#7` (Realtime);
+2. **Los parciales de `trazabilidad.csv`**, con tests de Sonnet 5.5:
    - `vera-orders#3` (`navegar` con `buscar`);
    - `vera-orders#4` (aserto sobre el catálogo);
    - la e2e `pedidos-directo`, en `test.skip` porque la demo no tiene círculo con tarifa.

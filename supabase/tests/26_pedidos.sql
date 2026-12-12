@@ -2,7 +2,7 @@
 -- 26 · Pedidos: origen oferta, estados, números, eventos, visibilidad y reversión (0099)
 -- =============================================================================
 --
--- `add-purchase-orders` 1.1. Escenarios de `purchase-orders`: order-object#1-2, order-from-offer#1-4,
+-- `add-purchase-orders` 1.1. Escenarios de `purchase-orders`: order-object#1-2, order-from-offer#1-5,
 -- order-numbers#1-3, order-states#1-6 (la carrera, en secuencia: la segunda transición relee el estado real; la
 -- concurrencia de verdad la mide E4, tarea 6.1), order-events#1-3, order-visibility#1,2,5,6, dashboard-orders#1,
 -- orders-screen#6 (aviso) y order-privileges#1-2; y `messaging-and-negotiation/thread-lifecycle#7` (reversión).
@@ -326,6 +326,46 @@ do $$ begin
   assert (select state from public.threads where id = '26d00000-0000-4000-8000-000000000002') = 'ABIERTO',
     'cancelado el pedido, el acuerdo debía revertirse (§10 Q-6)';
   raise notice 'OK · thread-lifecycle#7 y §10 Q-6';
+end $$;
+
+-- ── order-from-offer#5 · los acuerdos anteriores no generan pedido (design Q-7) ──────────────────────────────
+-- Estado heredado: un hilo A–G de mercado con una oferta de G ya Aceptada, sin pedido. Se inserta como el servicio
+-- (postgres) directamente en `Aceptada`: el disparador de 0099 es AFTER UPDATE, así que no se dispara, igual que
+-- no existía cuando se aceptaron de verdad las ofertas anteriores a 0099.
+do $$
+declare
+  a uuid := '26a00000-0000-4000-8000-000000000001';
+  g uuid := '26a00000-0000-4000-8000-000000000003';
+  hl uuid := '26d00000-0000-4000-8000-000000000009';
+  ol uuid := '26e00000-0000-4000-8000-000000000009';
+begin
+  insert into public.threads (id, org_low_id, org_high_id, created_by_org_id)
+  values (hl, least(a, g), greatest(a, g), a);
+  insert into public.thread_items (id, thread_id, sender_org_id, sender_member_id, item_type, part_number, brand,
+                                   quantity, estado_oferta, content_ciphertext, content_iv)
+  values (ol, hl, g, '26b00000-0000-4000-8000-000000000005', 'OFERTA', '6205-2RS', 'SKF', 10, 'Aceptada',
+          decode(repeat('c1', 64) || '09', 'hex'), decode(repeat('0f', 12), 'hex'));
+  assert (select state from public.threads where id = hl) = 'ACUERDO ALCANZADO',
+    'order-from-offer#5: el estado heredado debía ser un acuerdo alcanzado';
+  assert not exists (select 1 from public.orders where offer_item_id = ol),
+    'order-from-offer#5: la oferta heredada no debía tener pedido';
+end
+$$;
+
+select public.t26_como('1');  -- aA, la compradora del acuerdo heredado
+update public.threads set state = 'ABIERTO' where id = '26d00000-0000-4000-8000-000000000009';
+reset role;
+do $$ begin
+  assert (select state from public.threads where id = '26d00000-0000-4000-8000-000000000009') = 'ABIERTO',
+    'order-from-offer#5: el acuerdo heredado debía revertirse como antes, sin cancelar ningún pedido';
+  assert (select agreement_reverted_at from public.threads where id = '26d00000-0000-4000-8000-000000000009') is not null,
+    'order-from-offer#5: la reversión debía sellar agreement_reverted_at';
+  assert not exists (select 1 from public.orders where offer_item_id = '26e00000-0000-4000-8000-000000000009'),
+    'order-from-offer#5: la reversión no debía crear un pedido';
+  assert not exists (select 1 from public.orders o join public.thread_items i on i.id = o.offer_item_id
+                      where i.thread_id = '26d00000-0000-4000-8000-000000000009'),
+    'order-from-offer#5: el hilo heredado no debía tener ningún pedido';
+  raise notice 'OK · order-from-offer#5: un acuerdo anterior a 0099 no tiene pedido y se revierte como antes';
 end $$;
 
 -- ── dashboard-orders#1 y aviso (orders-screen#6) ────────────────────────────────────────────────────────────

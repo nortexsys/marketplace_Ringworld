@@ -27,10 +27,13 @@ export function OrdersPage({
   profile,
   onOpen,
   onSeen,
+  initialQuery = null,
 }: {
   profile: MemberProfile;
   onOpen: (orderId: string) => void;
   onSeen?: () => void;
+  /** Lo que VERA deja en el buscador (`vera-orders#3`); cambiarlo remonta la lista con esa búsqueda. */
+  initialQuery?: string | null;
 }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [newIds, setNewIds] = useState<ReadonlySet<string>>(new Set());
@@ -64,6 +67,8 @@ export function OrdersPage({
 
   return (
     <OrdersList
+      key={initialQuery ?? ''}
+      initialQuery={initialQuery ?? ''}
       orders={orders}
       newIds={newIds}
       flaggedIds={flaggedIds}

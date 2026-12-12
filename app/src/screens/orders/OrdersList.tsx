@@ -29,6 +29,8 @@ export interface OrdersListProps {
   loading: boolean;
   error: string | null;
   onOpen: (orderId: string) => void;
+  /** Texto con el que arranca el buscador (VERA, `vera-orders#3`; montaje a mano). Sin él, vacío. */
+  initialQuery?: string;
 }
 
 /** Los estados con chip, en el orden del aprobado. */
@@ -108,7 +110,7 @@ export function OrdersList(props: OrdersListProps) {
 
   const [role, setRole] = useState<OrderRole>('CLIENTE');
   const [status, setStatus] = useState<OrderStatus | null>(null);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(props.initialQuery ?? '');
   const [sort, setSort] = useState<SortState>({ key: 'fecha', dir: 'desc' });
 
   const customerOrders = useMemo(() => orders.filter((o) => o.role === 'CLIENTE'), [orders]);

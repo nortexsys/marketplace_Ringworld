@@ -127,6 +127,11 @@ export interface ToolContext {
    */
   showDirectory?: (view: DirectoryView) => void;
   /**
+   * Lleva a Pedidos con ese texto en el buscador (`vera-orders#3`: «enséñame el pedido PO-77-118»). Opcional:
+   * sin él, la herramienta lo dice en vez de prometer una búsqueda que no se ha puesto.
+   */
+  showOrders?: (view: { query: string }) => void;
+  /**
    * Lo que el usuario quitó o cambió a mano en Comprando desde los últimos filtros puestos (`removedFilters`),
    * calculado al enviar la pregunta. `buscar_en_catalogo` no los repone sin confirmación (`F-258`, B2).
    */
@@ -976,6 +981,7 @@ async function listarMisPedidos(input: unknown, ctx: ToolContext): Promise<ToolR
 async function navegar(input: unknown, ctx: ToolContext): Promise<ToolResult> {
   const destino = texto(input, 'pantalla');
   const pais = texto(input, 'pais');
+  const buscar = texto(input, 'buscar');
   if (!destino) {
     return { content: 'Falta la pantalla de destino.', isError: true };
   }
@@ -1032,6 +1038,27 @@ async function navegar(input: unknown, ctx: ToolContext): Promise<ToolResult> {
     ctx.showDirectory({ country: code });
     return {
       content: `Abierta la pantalla Empresas con el filtro de país ${encontrado.label} (${code}) puesto: el usuario ya ve la tabla filtrada. No cuentes ni nombres organizaciones: no las has visto.`,
+      isError: false,
+    };
+  }
+  if (buscar) {
+    // `vera-orders#3`: «enséñame el pedido PO-77-118» -> Pedidos con ese número en el buscador.
+    if (destino !== 'Pedidos') {
+      return {
+        content: `'buscar' solo vale con la pantalla Pedidos. La pantalla no se ha movido.`,
+        isError: true,
+      };
+    }
+    if (!ctx.showOrders) {
+      ctx.navigate('Pedidos');
+      return {
+        content: `Abierta la pantalla Pedidos, pero NO se ha podido poner «${buscar}» en el buscador. Díselo y que lo escriba él.`,
+        isError: false,
+      };
+    }
+    ctx.showOrders({ query: buscar });
+    return {
+      content: `Abierta la pantalla Pedidos con «${buscar}» en el buscador (busca en empresa, referencia, marca y números). No digas qué pedidos salen: no los has visto.`,
       isError: false,
     };
   }

@@ -128,6 +128,10 @@
         "pais": {
           "type": "string",
           "description": "Solo con pantalla 'Empresas': código ISO 3166-1 de dos letras del país por el que filtrar el Directorio (por ejemplo PL para Polonia). Si el país no tiene organizaciones, la herramienta lo dice y la pantalla no se mueve."
+        },
+        "buscar": {
+          "type": "string",
+          "description": "Solo con pantalla 'Pedidos': texto para el buscador de la lista, normalmente un Nº de pedido, un Envío número o una referencia que haya dicho el usuario ('enséñame el pedido PO-77-118'). Escríbelo tal como lo dijo él; no lo inventes."
         }
       },
       "required": ["pantalla"]

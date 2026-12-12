@@ -259,6 +259,8 @@ export function App() {
 
   /** El país que VERA ha dejado puesto en el Directorio (`directory-access-from-vera`). Se limpia al navegar, como el de Inventario. */
   const [veraDirectoryView, setVeraDirectoryView] = useState<DirectoryView | null>(null);
+  /** El texto que VERA ha dejado en el buscador de Pedidos (`vera-orders#3`). Se limpia al navegar, como los demás. */
+  const [veraOrdersQuery, setVeraOrdersQuery] = useState<string | null>(null);
 
   /**
    * Lo que VERA ha pedido preparar en el hilo abierto (MSG-03 §5, F-249): un formulario de consulta o de
@@ -661,6 +663,7 @@ export function App() {
     setSecurityOpen(false);
     setVeraInventoryView(null);
     setVeraDirectoryView(null);
+    setVeraOrdersQuery(null);
   };
 
   if (state.status === 'loading') {
@@ -817,6 +820,12 @@ export function App() {
     showDirectory: (view: DirectoryView) => {
       navigate(navIndexOf('Empresas'));
       setVeraDirectoryView(view);
+    },
+
+    // Igual: primero navegar (limpia la búsqueda anterior) y después poner la de VERA en Pedidos.
+    showOrders: (view: { query: string }) => {
+      navigate(navIndexOf('Pedidos'));
+      setVeraOrdersQuery(view.query);
     },
 
     /*
@@ -1283,7 +1292,12 @@ export function App() {
         openOrderId ? (
           <OrderDetailPage profile={state.profile} orderId={openOrderId} onBack={() => setOpenOrderId(null)} />
         ) : (
-          <OrdersPage profile={state.profile} onOpen={setOpenOrderId} onSeen={onOrdersSeen} />
+          <OrdersPage
+            profile={state.profile}
+            onOpen={setOpenOrderId}
+            onSeen={onOrdersSeen}
+            initialQuery={veraOrdersQuery}
+          />
         )
       ) : onSocios ? (
         /* SOC-01 · Socios (`add-trade-circles` 4.1): montaje a mano en `Partners.tsx`. */

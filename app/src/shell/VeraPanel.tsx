@@ -62,6 +62,8 @@ export interface VeraAgent {
   showInventory?: (view: InventoryView) => void;
   /** Lleva al Directorio con un país puesto en el filtro. */
   showDirectory?: (view: DirectoryView) => void;
+  /** Pedidos con un texto en el buscador (`vera-orders#3`). */
+  showOrders?: (view: { query: string }) => void;
   /** Lo que el usuario quitó a mano en Comprando (`F-258`, B2): la búsqueda no lo repone sin confirmación. */
   removedFilters?: readonly RemovedFilter[];
   /** Categoría del Foro abierta en pantalla, o `null` fuera del Foro (`preparar_hilo_foro`). */
@@ -200,6 +202,7 @@ export function VeraPanel({ subtitle = DEFAULT_SUBTITLE, agent }: VeraProps) {
           prepareDraft: agent.prepareDraft,
           ...(agent.showInventory ? { showInventory: agent.showInventory } : {}),
           ...(agent.showDirectory ? { showDirectory: agent.showDirectory } : {}),
+          ...(agent.showOrders ? { showOrders: agent.showOrders } : {}),
           ...(agent.removedFilters ? { removedFilters: agent.removedFilters } : {}),
           forumCategorySlug: agent.forumCategorySlug ?? null,
           forumThreadId: agent.forumThreadId ?? null,

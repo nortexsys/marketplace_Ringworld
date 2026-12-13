@@ -438,6 +438,190 @@ do $$ begin
 end $$;
 
 -- -----------------------------------------------------------------------------
+-- 8b · Escribir es también consultar y ofertar: `create_circle_inquiry`, `create_offer` y sus respuestas
+--      (`counter_offer`) se rechazan en un hilo de círculo que no se escribe (circle-thread-access#1, I-C2)
+-- -----------------------------------------------------------------------------
+-- Con Sur escribible hay una consulta de B (sq), una oferta de A (so) y una consulta pendiente más por hacer:
+-- son el ANCLA de cada rechazo (F-047). Si no pasaran con Sur al día, los rechazos de abajo no medirían nada.
+insert into public.inventory_lines (id, org_id, part_number, brand, quantity, status, location_country) values
+  ('16e00000-0000-4000-8000-000000000003', '16a00000-0000-4000-8000-000000000001', '6310', 'NSK', 20, 'PUBLISHED', 'ES');
+select public.t16_como('16b00000-0000-4000-8000-000000000003');  -- aB
+select set_config('t16.sq', (select item_id from public.create_circle_inquiry(public.t16_c('sur'),
+  '16e00000-0000-4000-8000-000000000001', repeat('ab', 48), repeat('1a', 12),
+  public.t16_claves('16a00000-0000-4000-8000-000000000001', '16a00000-0000-4000-8000-000000000002'), 2))::text, false);
+reset role;
+select public.t16_como('16b00000-0000-4000-8000-000000000002');  -- eA
+select set_config('t16.so', public.create_offer(public.t16_c('s'), null, '6205-2RS', 'SKF', repeat('ab', 48), repeat('1a', 12),
+  public.t16_claves('16a00000-0000-4000-8000-000000000001', '16a00000-0000-4000-8000-000000000002'), 5)::text, false);
+do $$ begin
+  assert (select thread_id from public.thread_items where id = public.t16_c('sq')) = public.t16_c('s'), 'la consulta de B está en Sur';
+  assert (select estado_consulta from public.thread_items where id = public.t16_c('sq')) = 'Pendiente', 'y Pendiente';
+  assert (select estado_oferta from public.thread_items where id = public.t16_c('so')) = 'Pendiente', 'la oferta de A está en Sur, Pendiente';
+end $$;
+reset role;
+
+-- Las cuatro vías de escritura de arriba, con el hilo de Sur en el estado que toque. `p_que` va en el mensaje.
+create function public.t16_cuatro_rechazos(p_que text) returns void language plpgsql as $$
+declare
+  claves jsonb := public.t16_claves('16a00000-0000-4000-8000-000000000001', '16a00000-0000-4000-8000-000000000002');
+  antes text := public.t16_huella();
+begin
+  perform public.t16_como('16b00000-0000-4000-8000-000000000003');  -- aB
+  perform public.t16_falla(format($q$select public.create_circle_inquiry(public.t16_c('sur'),
+    '16e00000-0000-4000-8000-000000000003', repeat('ab', 48), repeat('1a', 12), %L::jsonb)$q$, claves),
+    format('B consulta en Sur: %s', p_que));
+  perform public.t16_falla(format($q$select public.counter_offer(public.t16_c('so'), repeat('ab', 48), repeat('1a', 12), %L::jsonb)$q$,
+    claves), format('B contraoferta en Sur: %s', p_que));
+  reset role;
+  perform public.t16_como('16b00000-0000-4000-8000-000000000002');  -- eA
+  perform public.t16_falla(format($q$select public.create_offer(null, public.t16_c('sq'), null, null, repeat('ab', 48),
+    repeat('1a', 12), %L::jsonb, 2)$q$, claves), format('A responde con una oferta a la consulta de B en Sur: %s', p_que));
+  perform public.t16_falla(format($q$select public.create_offer(public.t16_c('s'), null, '6205-2RS', 'SKF', repeat('ab', 48),
+    repeat('1a', 12), %L::jsonb, 5)$q$, claves), format('A hace una oferta directa en Sur: %s', p_que));
+  reset role;
+  assert public.t16_huella() = antes, format('los rechazos han dejado filas de mensajería (%s)', p_que);
+  assert (select estado_consulta from public.thread_items where id = public.t16_c('sq')) = 'Pendiente', 'sq sigue Pendiente';
+  assert (select estado_oferta from public.thread_items where id = public.t16_c('so')) = 'Pendiente', 'so sigue Pendiente';
+end;
+$$;
+
+-- (a) Una de las dos suspendida por impago.
+update public.circle_members set suspended_since = now()
+ where circle_id = public.t16_c('sur') and org_id = '16a00000-0000-4000-8000-000000000001';
+select public.t16_cuatro_rechazos('A suspendida en Sur');
+update public.circle_members set suspended_since = null
+ where circle_id = public.t16_c('sur') and org_id = '16a00000-0000-4000-8000-000000000001';
+-- (b) La otra suspendida.
+update public.circle_members set suspended_since = now()
+ where circle_id = public.t16_c('sur') and org_id = '16a00000-0000-4000-8000-000000000002';
+select public.t16_cuatro_rechazos('B suspendida en Sur');
+update public.circle_members set suspended_since = null
+ where circle_id = public.t16_c('sur') and org_id = '16a00000-0000-4000-8000-000000000002';
+-- (c) El círculo SUSPENDIDO.
+update public.circles set status = 'SUSPENDIDO' where id = public.t16_c('sur');
+select public.t16_cuatro_rechazos('Sur SUSPENDIDO');
+update public.circles set status = 'ACTIVO' where id = public.t16_c('sur');
+-- (d) Una de las dos fuera (SALIDA): el hilo queda en solo lectura para la que se queda.
+update public.circle_members set status = 'SALIDA', left_at = now(), exit_reason = 'SALIDA'
+ where circle_id = public.t16_c('sur') and org_id = '16a00000-0000-4000-8000-000000000002';
+select public.t16_cuatro_rechazos('B en SALIDA de Sur');
+update public.circle_members set status = 'ACTIVA', left_at = null, exit_reason = null
+ where circle_id = public.t16_c('sur') and org_id = '16a00000-0000-4000-8000-000000000002';
+
+-- ANCLA: al día otra vez, las cuatro vías pasan con las mismas llamadas.
+select public.t16_como('16b00000-0000-4000-8000-000000000003');  -- aB
+do $$
+declare claves jsonb := public.t16_claves('16a00000-0000-4000-8000-000000000001', '16a00000-0000-4000-8000-000000000002');
+begin
+  assert (select thread_id from public.create_circle_inquiry(public.t16_c('sur'), '16e00000-0000-4000-8000-000000000003',
+    repeat('ab', 48), repeat('1a', 12), claves)) = public.t16_c('s'), 'con Sur al día, B consulta';
+  perform public.counter_offer(public.t16_c('so'), repeat('ab', 48), repeat('1a', 12), claves);
+  assert (select estado_oferta from public.thread_items where id = public.t16_c('so')) = 'Superada por contraoferta',
+    'con Sur al día, B contraoferta y la oferta queda superada';
+end $$;
+reset role;
+select public.t16_como('16b00000-0000-4000-8000-000000000002');  -- eA
+do $$
+begin
+  perform public.create_offer(null, public.t16_c('sq'), null, null, repeat('ab', 48), repeat('1a', 12),
+    public.t16_claves('16a00000-0000-4000-8000-000000000001', '16a00000-0000-4000-8000-000000000002'), 2);
+  perform public.create_offer(public.t16_c('s'), null, '6205-2RS', 'SKF', repeat('ab', 48), repeat('1a', 12),
+    public.t16_claves('16a00000-0000-4000-8000-000000000001', '16a00000-0000-4000-8000-000000000002'), 5);
+  raise notice 'OK · circle-thread-access#1: create_circle_inquiry, create_offer y counter_offer se rechazan con una suspendida, con el círculo SUSPENDIDO o con una en SALIDA, y pasan al volver';
+end $$;
+reset role;
+
+-- -----------------------------------------------------------------------------
+-- 8c · Una empresa SUSPENDED (la organización, no el círculo) en un círculo ACTIVO y al día no lee ni escribe,
+--      y pagar la suscripción del círculo no la reactiva (circle-subscription#3, T-34; 0069)
+-- -----------------------------------------------------------------------------
+insert into auth.users (id, email) values ('16b00000-0000-4000-8000-0000000000ff', 'op@dieciseis.test');
+insert into public.platform_operators (id, full_name) values ('16b00000-0000-4000-8000-0000000000ff', 'Operador Dieciseis');
+-- Beta al día en Norte y en Sur: la suscripción es del círculo, no de la organización.
+insert into public.circle_subscriptions (circle_id, org_id, paid_until, last_payment_at, confirmed_by)
+select circle_id, org_id, now() + interval '200 days', now(), '16b00000-0000-4000-8000-0000000000ff'
+  from public.circle_members where org_id = '16a00000-0000-4000-8000-000000000002' and circle_id in (public.t16_c('norte'), public.t16_c('sur'))
+on conflict (circle_id, org_id) do update set paid_until = excluded.paid_until;
+
+-- ANCLA: aB, aprobada y al día, lee y escribe en Sur y en Norte.
+select public.t16_como('16b00000-0000-4000-8000-000000000003');  -- aB
+do $$
+declare a record;
+begin
+  select * into a from app.circle_access();
+  assert public.t16_c('sur') = any(a.lectura) and public.t16_c('sur') = any(a.escritura), 'el ancla: aB lee y escribe en Sur';
+  assert (select count(*) from public.thread_items where thread_id = public.t16_c('s')) > 0, 'el ancla: aB lee los elementos de Sur';
+  perform public.create_thread_item(public.t16_c('s'), 'MENSAJE', repeat('ab', 48), repeat('1a', 12),
+    public.t16_claves('16a00000-0000-4000-8000-000000000001', '16a00000-0000-4000-8000-000000000002'));
+end $$;
+reset role;
+
+update public.organizations set status = 'SUSPENDED' where id = '16a00000-0000-4000-8000-000000000002';
+select set_config('t16.huella_susp', public.t16_huella(), false);
+
+create function public.t16_susp_no_lee_ni_escribe(p_que text) returns void language plpgsql as $$
+declare a record; claves jsonb := public.t16_claves('16a00000-0000-4000-8000-000000000001', '16a00000-0000-4000-8000-000000000002');
+begin
+  perform public.t16_como('16b00000-0000-4000-8000-000000000003');  -- aB, ADMIN de la suspendida
+  select * into a from app.circle_access();
+  assert coalesce(cardinality(a.lectura), 0) = 0 and coalesce(cardinality(a.escritura), 0) = 0
+     and coalesce(cardinality(a.precio), 0) = 0, format('%s: circle_access de una empresa SUSPENDED tiene que ser vacío', p_que);
+  assert (select count(*) from public.threads where circle_id is not null) = 0, format('%s: lee hilos de círculo', p_que);
+  assert (select count(*) from public.thread_items where thread_id in (public.t16_c('s'), public.t16_c('n'))) = 0,
+    format('%s: lee elementos de círculo', p_que);
+  assert (select count(*) from public.thread_item_keys where item_id = public.t16_c('sq')) = 0, format('%s: lee claves de círculo', p_que);
+  assert not app.can_access_thread(public.t16_c('s')), format('%s: can_access_thread', p_que);
+  assert public.thread_write_state(public.t16_c('s')) is null, format('%s: thread_write_state no es null', p_que);
+  perform public.t16_falla(format($q$select public.create_thread_item(public.t16_c('s'), 'MENSAJE', repeat('ab', 48), repeat('1a', 12), %L::jsonb)$q$, claves),
+    format('%s: escribe en Sur por RPC', p_que));
+  perform public.t16_falla($q$insert into public.thread_items (thread_id, sender_org_id, sender_member_id, item_type,
+      content_ciphertext, content_iv)
+    values (public.t16_c('s'), '16a00000-0000-4000-8000-000000000002', auth.uid(), 'MENSAJE',
+            decode(repeat('bb', 48), 'hex'), decode(repeat('05', 12), 'hex'))$q$, format('%s: escribe en Sur por INSERT directo', p_que));
+  perform public.t16_falla(format($q$select public.create_circle_inquiry(public.t16_c('sur'), '16e00000-0000-4000-8000-000000000001',
+    repeat('ab', 48), repeat('1a', 12), %L::jsonb)$q$, claves), format('%s: consulta en Sur', p_que));
+  perform public.t16_falla(format($q$select public.open_circle_thread(public.t16_c('norte'), '16a00000-0000-4000-8000-000000000001',
+    repeat('ab', 48), repeat('1a', 12), %L::jsonb)$q$, claves), format('%s: abre un hilo en Norte', p_que));
+  reset role;
+  assert public.t16_huella() = current_setting('t16.huella_susp'), format('%s: ha cambiado la mensajería', p_que);
+end;
+$$;
+select public.t16_susp_no_lee_ni_escribe('SUSPENDED con la suscripción al día');
+
+-- Vencida y pagada: pagar la suscripción DEL CÍRCULO no reactiva la cuenta.
+update public.circle_subscriptions set paid_until = now() - interval '1 day'
+ where org_id = '16a00000-0000-4000-8000-000000000002' and circle_id = public.t16_c('sur');
+select public.t16_como('16b00000-0000-4000-8000-0000000000ff');  -- op
+select public.confirm_circle_payment(public.t16_c('sur'), '16a00000-0000-4000-8000-000000000002', current_date, 'transferencia');
+reset role;
+do $$
+begin
+  assert (select paid_until from public.circle_subscriptions where org_id = '16a00000-0000-4000-8000-000000000002'
+                                                              and circle_id = public.t16_c('sur')) > now(),
+    'el pago del círculo queda registrado y la suscripción, al día';
+  assert (select suspended_since from public.circle_members where org_id = '16a00000-0000-4000-8000-000000000002'
+                                                              and circle_id = public.t16_c('sur')) is null,
+    'y la pertenencia al círculo ya no está suspendida';
+  assert (select status from public.organizations where id = '16a00000-0000-4000-8000-000000000002') = 'SUSPENDED',
+    'pero la organización sigue SUSPENDED: el pago del círculo no la reactiva';
+end $$;
+select public.t16_susp_no_lee_ni_escribe('SUSPENDED con la suscripción del círculo pagada');
+
+-- ANCLA: solo aprobar la cuenta devuelve el acceso (la causa era la suspensión de la empresa).
+update public.organizations set status = 'APPROVED' where id = '16a00000-0000-4000-8000-000000000002';
+select public.t16_como('16b00000-0000-4000-8000-000000000003');  -- aB
+do $$
+declare a record;
+begin
+  select * into a from app.circle_access();
+  assert public.t16_c('sur') = any(a.lectura) and public.t16_c('sur') = any(a.escritura), 'aprobada otra vez, aB lee y escribe en Sur';
+  perform public.create_thread_item(public.t16_c('s'), 'MENSAJE', repeat('ab', 48), repeat('1a', 12),
+    public.t16_claves('16a00000-0000-4000-8000-000000000001', '16a00000-0000-4000-8000-000000000002'));
+  raise notice 'OK · circle-subscription#3: una empresa SUSPENDED, miembro de un círculo ACTIVO y al día, no lee ni escribe; pagar el círculo no la reactiva';
+end $$;
+reset role;
+
+-- -----------------------------------------------------------------------------
 -- 9 · B sale de Norte: no lee nada; A conserva el hilo en solo lectura; no cambia ninguna fila
 --     (circle-thread-access#2, #4, #5; I-C1, I-C2, I-C5; ADR-004 Q-2)
 -- -----------------------------------------------------------------------------

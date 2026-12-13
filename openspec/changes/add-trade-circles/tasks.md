@@ -185,8 +185,10 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       del círculo, aprobados («D correcta… y E también correcta»).
 
 ## 5. VERA (Opus 5.5)
-- [ ] 5.1 `listar_mis_hilos` con el ámbito; `navegar` a Socios; estado del precio sin importe.
-- [ ] 5.2 `vera-prompt.test.ts` y `vera-tools.test.ts`: ningún retorno lleva precio, cifrado ni envoltura (T-45).
+- [x] 5.1 `listar_mis_hilos` con el ámbito; `navegar` a Socios; estado del precio sin importe. Hecho el 13-dic a mano:
+      ámbito en cada fila, Socios en `SCREENS` (nueve) y `estado_precio_socio` sobre `member-prices.ts`, solo el estado.
+- [x] 5.2 `vera-prompt.test.ts` y `vera-tools.test.ts`: ningún retorno lleva precio, cifrado ni envoltura (T-45). Hecho el
+      13-dic por Sonnet 5.5 en `vera-tools.circulos.test.ts`, con centinelas de importe, divisa, cifrado y clave.
 
 ## 7. Avisos de círculo (enmienda del 5-dic-2026, PO; `circle-notifications`, `design.md` §11)
 - [x] 7.1 Migración: `circle_events` solo de inserción, su RLS (ADMIN de las empresas del hecho) y la escritura desde

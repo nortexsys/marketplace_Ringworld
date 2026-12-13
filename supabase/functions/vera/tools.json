@@ -71,7 +71,7 @@
   },
   {
     "name": "listar_mis_hilos",
-    "description": "Lista los hilos de negociación del usuario. IMPORTANTE: devuelve SOLO METADATOS — contraparte, estado, fecha, tipo del último elemento, QUIÉN LO ENVIÓ y SOBRE QUÉ REFERENCIA VA (part number y marca). Un MENSAJE también puede llevar referencia: es la ETIQUETA de una conversación sobre ese rodamiento, NO una consulta ni una oferta, y la fila lo dice; nunca la cuentes como negociación. La referencia es metadato EN CLARO, no contenido cifrado: si te preguntan sobre qué referencia es una oferta o una consulta, LLAMA A ESTA HERRAMIENTA Y CONTÉSTALO — negarte es dejar al usuario sin un dato que la plataforma sí tiene. NO devuelve el contenido de los mensajes, ni cantidades, ni precios, ni condiciones: todo eso va cifrado extremo a extremo y el servidor no tiene la clave. Llámala para '¿cuántas negociaciones tengo abiertas?', '¿en qué estado está lo de Anadolu?', '¿tengo ofertas pendientes?', '¿tengo algo pendiente de responder?'. Para esa última: EL ESTADO NO DICE DE QUIÉN ES EL TURNO. 'CON CONSULTA PENDIENTE' significa que hay una consulta esperando respuesta, la enviara quien la enviara — si la envió el propio usuario, él no tiene nada que responder, está esperando. Quién debe responder se deduce SOLO de quién envió el último elemento, que va escrito en cada fila. Cada fila dice también cuánto tiene SIN LEER quien pregunta ('2 sin leer', 'nada sin leer'): lo que la otra empresa escribió o cambió después de la última vez que él abrió ese hilo. Úsalo para '¿tengo algo sin leer?' o '¿tengo mensajes nuevos?'; si una fila no lo dice, no se pudo saber y no lo supongas. Si el usuario pide RESUMIR o LEER un hilo, no puedes: díselo y explica por qué.",
+    "description": "Lista los hilos de negociación del usuario. IMPORTANTE: devuelve SOLO METADATOS — contraparte, estado, fecha, tipo del último elemento, QUIÉN LO ENVIÓ y SOBRE QUÉ REFERENCIA VA (part number y marca). Un MENSAJE también puede llevar referencia: es la ETIQUETA de una conversación sobre ese rodamiento, NO una consulta ni una oferta, y la fila lo dice; nunca la cuentes como negociación. La referencia es metadato EN CLARO, no contenido cifrado: si te preguntan sobre qué referencia es una oferta o una consulta, LLAMA A ESTA HERRAMIENTA Y CONTÉSTALO — negarte es dejar al usuario sin un dato que la plataforma sí tiene. NO devuelve el contenido de los mensajes, ni cantidades, ni precios, ni condiciones: todo eso va cifrado extremo a extremo y el servidor no tiene la clave. Llámala para '¿cuántas negociaciones tengo abiertas?', '¿en qué estado está lo de Anadolu?', '¿tengo ofertas pendientes?', '¿tengo algo pendiente de responder?'. Para esa última: EL ESTADO NO DICE DE QUIÉN ES EL TURNO. 'CON CONSULTA PENDIENTE' significa que hay una consulta esperando respuesta, la enviara quien la enviara — si la envió el propio usuario, él no tiene nada que responder, está esperando. Quién debe responder se deduce SOLO de quién envió el último elemento, que va escrito en cada fila. Cada fila dice también cuánto tiene SIN LEER quien pregunta ('2 sin leer', 'nada sin leer'): lo que la otra empresa escribió o cambió después de la última vez que él abrió ese hilo. Úsalo para '¿tengo algo sin leer?' o '¿tengo mensajes nuevos?'; si una fila no lo dice, no se pudo saber y no lo supongas. Si el usuario pide RESUMIR o LEER un hilo, no puedes: díselo y explica por qué. Cada fila dice además su ÁMBITO: mercado o el círculo de socios del hilo (y si ese hilo de círculo ya es solo lectura).",
     "input_schema": {
       "type": "object",
       "properties": {
@@ -115,6 +115,24 @@
     }
   },
   {
+    "name": "estado_precio_socio",
+    "description": "Dice si las líneas de una referencia que tienen las SOCIAS del usuario (empresas con las que comparte un círculo) llevan precio de socio en cada círculo: 'con precio de socio vigente', 'precio pendiente de actualizar' o 'sin precio en este círculo'. IMPORTANTE: devuelve SOLO EL ESTADO. NUNCA el importe ni la divisa: el precio de socio va cifrado y no lo tienes; si te lo piden, di «no tengo ese dato» y que lo vea en Comprando, en la columna «Precio de socio». Llámala para '¿Nordwälz tiene precio de socio para la 6208-2RS?', '¿puedo pedir directamente la 6205 a mis socios?'. No mueve la pantalla ni hace pedidos.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "referencia": {
+          "type": "string",
+          "description": "La referencia (part number) por la que pregunta el usuario, tal como la dijo. No la inventes."
+        },
+        "marca": {
+          "type": "string",
+          "description": "Opcional: la marca, si la dijo (SKF, FAG…)."
+        }
+      },
+      "required": ["referencia"]
+    }
+  },
+  {
     "name": "navegar",
     "description": "Lleva al usuario a una pantalla de la aplicación. Llámala cuando lo pida explícitamente ('llévame a mi inventario', 'abre los hilos') y también después de una búsqueda, para que vea los resultados en la tabla. No pide confirmación: navegar es reversible. Con 'Empresas' puedes pasar además 'pais' (código ISO de dos letras: PL, DE, ES…) para dejar el Directorio filtrado por ese país cuando el usuario pida las organizaciones de un país; si dudas del código del país, no lo inventes: pregunta.",
     "input_schema": {
@@ -122,8 +140,18 @@
       "properties": {
         "pantalla": {
           "type": "string",
-          "enum": ["Panel", "Vendiendo", "Comprando", "Hilos", "Pedidos", "Inventario", "Empresas", "Foros"],
-          "description": "Destino. 'Comprando' es la búsqueda en catálogo, 'Vendiendo' son las ofertas enviadas, 'Inventario' es el stock propio, 'Hilos' son las negociaciones, 'Pedidos' son las compras y ventas en firme, 'Empresas' es el Directorio de Organizaciones y 'Foros' es el foro de la comunidad. Lleva a la entrada de cada una —el Directorio, la lista de categorías, la lista de pedidos—, no a una ficha, una categoría o un hilo concretos. 'Contacto' está en el menú pero todavía no existe."
+          "enum": [
+            "Panel",
+            "Vendiendo",
+            "Comprando",
+            "Hilos",
+            "Pedidos",
+            "Inventario",
+            "Socios",
+            "Empresas",
+            "Foros"
+          ],
+          "description": "Destino. 'Comprando' es la búsqueda en catálogo, 'Vendiendo' son las ofertas enviadas, 'Inventario' es el stock propio, 'Hilos' son las negociaciones, 'Pedidos' son las compras y ventas en firme, 'Empresas' es el Directorio de Organizaciones y 'Foros' es el foro de la comunidad. Lleva a la entrada de cada una —el Directorio, la lista de categorías, la lista de pedidos—, no a una ficha, una categoría o un hilo concretos. 'Contacto' está en el menú pero todavía no existe. 'Socios' es la pantalla de los círculos de socios del usuario: sus círculos, sus socias y las invitaciones."
         },
         "pais": {
           "type": "string",
@@ -161,10 +189,7 @@
           "description": "Notas para la empresa (condiciones, plazos, preguntas), solo si el usuario las pidió. Máximo 300 caracteres."
         }
       },
-      "required": [
-        "referencia",
-        "cantidad"
-      ]
+      "required": ["referencia", "cantidad"]
     }
   },
   {
@@ -193,13 +218,7 @@
         },
         "divisa": {
           "type": "string",
-          "enum": [
-            "EUR",
-            "USD",
-            "GBP",
-            "CHF",
-            "PLN"
-          ],
+          "enum": ["EUR", "USD", "GBP", "CHF", "PLN"],
           "description": "Divisa de la oferta, solo si el usuario la dijo o se deduce sin duda de un símbolo ('€' = EUR). Es la divisa, no el precio."
         },
         "notas": {

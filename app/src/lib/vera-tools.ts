@@ -20,6 +20,10 @@ import {
   type Filter,
 } from './inventory';
 import { fetchThreadPage, type ItemType } from './threads';
+import { loadInquiryScopes } from './inquiry-scopes';
+import { loadMemberPrices, type MemberPriceState } from './member-prices';
+import { currentKeyPair } from './keys';
+import { supabase } from './supabase';
 
 /** Cómo se describe a VERA un MENSAJE con etiqueta de referencia (`0080`). */
 export const MENSAJE_ETIQUETADO = 'conversación sobre esa referencia, no es consulta ni oferta';
@@ -47,6 +51,7 @@ export const TOOL_NAMES = [
   'consultar_mi_inventario',
   'listar_mis_hilos',
   'listar_mis_pedidos',
+  'estado_precio_socio',
   'navegar',
   'preparar_consulta',
   'preparar_oferta',
@@ -56,11 +61,11 @@ export const TOOL_NAMES = [
 export type ToolName = (typeof TOOL_NAMES)[number];
 
 /**
- * Las pantallas a las que `navegar` puede llevar: ocho de los ítems de `NAV_ITEMS` (todos menos Socios y Contacto).
+ * Las pantallas a las que `navegar` puede llevar: nueve de los ítems de `NAV_ITEMS` (todos menos Contacto).
  *
  * ⚠ La lista se repite aquí a propósito en vez de derivarse de `NAV_ITEMS`:
- * `NAV_ITEMS` son los ítems del menú aprobado —ocho— y estas son las que
- * existen —ocho—. Derivarla borraría justo la diferencia que hay que vigilar:
+ * `NAV_ITEMS` son los ítems del menú aprobado —diez— y estas son las que
+ * existen —nueve—. Derivarla borraría justo la diferencia que hay que vigilar:
  * `Contacto` está en el menú y pinta `NotAvailable`.
  *
  * Empresas y Foros entran el 14-oct-2026 (decisión del PO): estaban construidas
@@ -70,9 +75,11 @@ export type ToolName = (typeof TOOL_NAMES)[number];
  *
  * Pedidos entra el 11-dic-2026 (`add-purchase-orders` 5.1): lleva a la lista, no a la ficha de un pedido.
  *
+ * Socios entra el 13-dic-2026 (`add-trade-circles` 5.1, `vera-circles#3`): lleva a la pantalla de sus círculos.
+ *
  * Y NO es la lista de dónde está el usuario: esa es `veraScreenName` (`F-255`).
  */
-export const SCREENS = ['Panel', 'Vendiendo', 'Comprando', 'Hilos', 'Pedidos', 'Inventario', 'Empresas', 'Foros'] as const;
+export const SCREENS = ['Panel', 'Vendiendo', 'Comprando', 'Hilos', 'Pedidos', 'Inventario', 'Socios', 'Empresas', 'Foros'] as const;
 export type Screen = (typeof SCREENS)[number];
 
 /**
@@ -695,7 +702,23 @@ async function listarMisHilos(input: unknown, ctx: ToolContext): Promise<ToolRes
       : 'sin elementos';
     // F-027 a: sin leer para quien pregunta. Si no se pudo saber, no se dice nada (ni «todo leído»).
     const sinLeer = t.unread === undefined ? [] : [t.unread > 0 ? `${t.unread} sin leer` : 'nada sin leer'];
-    const base = [t.counterpartyName, countryName(t.counterpartyCountry), t.state, ultimo, ...sinLeer].join(' · ');
+    /*
+     * `vera-circles#1`: el ámbito de cada hilo, como en la lista de Hilos. Un hilo de un círculo del que la empresa
+     * salió no llega aquí: la RLS (`app.circle_access`) ya no lo sirve.
+     */
+    const ambito = t.scope
+      ? t.scope.circleId === null
+        ? 'ámbito: mercado'
+        : `ámbito: círculo «${t.scope.label}»${t.readOnly ? ' (solo lectura)' : ''}`
+      : null;
+    const base = [
+      t.counterpartyName,
+      countryName(t.counterpartyCountry),
+      ...(ambito ? [ambito] : []),
+      t.state,
+      ultimo,
+      ...sinLeer,
+    ].join(' · ');
     if (!t.referenceMatches || t.referenceMatches.length === 0) return base;
     // Búsqueda por referencia: se dicen TODOS los elementos que la llevan, no
     // solo el último (un hilo puede tener varias referencias).
@@ -978,6 +1001,88 @@ async function listarMisPedidos(input: unknown, ctx: ToolContext): Promise<ToolR
   };
 }
 
+/** Cómo se le dice a VERA cada estado del precio de socio. Nunca un importe (`circle-price-vera`, T-45). */
+const ESTADO_PRECIO: Record<MemberPriceState, string> = {
+  price: 'con precio de socio vigente (se puede pedir desde Comprando)',
+  stale: 'precio pendiente de actualizar',
+  none: 'sin precio en este círculo',
+};
+
+/**
+ * `circle-price-vera` (`add-trade-circles` 5.1): si las líneas de una referencia que tienen las socias del usuario
+ * llevan precio de socio en cada círculo compartido. Descifra en el navegador, como la columna «Precio de socio»
+ * de Comprando (`member-prices.ts`), y de ahí solo sale el ESTADO: el importe, la divisa, el cifrado y la clave no
+ * llegan nunca al retorno (ADR-005 D-11, ADR-003 D-6, T-45). No mueve la pantalla.
+ */
+async function estadoPrecioSocio(input: unknown, ctx: ToolContext): Promise<ToolResult> {
+  const dicha = texto(input, 'referencia').trim();
+  const ref = normalizeRef(dicha);
+  const marca = texto(input, 'marca').toUpperCase();
+  if (!ref) {
+    return {
+      content: 'Falta la referencia. No la deduzcas: pregúntale al usuario de qué referencia quiere saber el precio de socio.',
+      isError: true,
+    };
+  }
+  const keyPair = currentKeyPair();
+  if (!keyPair) {
+    return {
+      content:
+        'No se puede comprobar el precio de socio: la clave de cifrado no está lista en esta sesión. Díselo así; no supongas si hay precio o no.',
+      isError: false,
+    };
+  }
+
+  const criteria: PartSearchCriteria = { ...criteriaFromInput({}), ref, contains: false };
+  const page = await fetchOffers({
+    orgId: ctx.profile.orgId,
+    memberId: ctx.profile.id,
+    criteria,
+    selection: { kind: 'all', matchedRef: ref },
+    page: 1,
+    pageSize: 100,
+  });
+  const lineas = page.rows.filter((r) => !marca || r.brand.toUpperCase() === marca);
+  const ambitos = await loadInquiryScopes(supabase, lineas.map((l) => l.id));
+  const deSocias = lineas.filter((l) => (ambitos.get(l.id)?.circles.length ?? 0) > 0);
+  if (deSocias.length === 0) {
+    return {
+      content:
+        `Ninguna empresa con la que el usuario comparte círculo tiene líneas de «${dicha}»${marca ? ` de ${marca}` : ''} ` +
+        'en lo que se puede ver: no hay precio de socio que comprobar. Las ofertas de mercado no tienen precio de socio.',
+      isError: false,
+    };
+  }
+
+  const precios = await loadMemberPrices(supabase, {
+    me: { memberId: ctx.profile.id, orgId: ctx.profile.orgId, keyPair },
+    lines: deSocias,
+    scopes: ambitos,
+  });
+  const filas = deSocias.slice(0, MAX_FILAS).map((l) => {
+    const celdas = precios.get(l.id) ?? [];
+    const estados = celdas.length
+      ? celdas.map((c) => `círculo «${c.circleName}»: ${ESTADO_PRECIO[c.state]}`).join('; ')
+      : 'no se ha podido comprobar';
+    return `${l.orgName} · ${l.partNumber} (${l.brand}) · ${estados}`;
+  });
+  return {
+    content: [
+      recorte(filas.length, deSocias.length, 'línea de socia', 'líneas de socias'),
+      ...filas,
+      ...(page.total > page.rows.length
+        ? [
+            `Solo se han comprobado las ${page.rows.length} primeras líneas de «${dicha}» de las ${page.total} que hay: puede haber más de socias. Dilo si importa.`,
+          ]
+        : []),
+      'Solo el ESTADO del precio: el importe no lo tienes y no lo puedes saber desde aquí. Si te lo piden, di que no ' +
+        'tienes ese dato y que lo ven en Comprando, en la columna «Precio de socio».',
+      'La pantalla no se ha movido: tu respuesta es lo único que verá. Una línea por empresa como mucho.',
+    ].join('\n'),
+    isError: false,
+  };
+}
+
 async function navegar(input: unknown, ctx: ToolContext): Promise<ToolResult> {
   const destino = texto(input, 'pantalla');
   const pais = texto(input, 'pais');
@@ -1086,6 +1191,8 @@ export async function runTool(
         return await listarMisHilos(input, ctx);
       case 'listar_mis_pedidos':
         return await listarMisPedidos(input, ctx);
+      case 'estado_precio_socio':
+        return await estadoPrecioSocio(input, ctx);
       case 'navegar':
         return await navegar(input, ctx);
       case 'preparar_consulta':

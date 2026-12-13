@@ -918,12 +918,22 @@ describe('OrdersList.module.css · restricciones del estilo', () => {
     expect(limpio).toMatch(/var\(--bw-/);
   });
 
-  it('solo la tarjeta de la tabla hace scroll: overflow-x auto y nada de overflow-y ni max-height', () => {
+  it('scroll: la pantalla (.screen) lleva el suyo con flex 1, min-height 0 y --bw-screen-pad; la tabla solo overflow-x; sin overflow-y ni max-height', () => {
     const limpio = sinComentarios(css ?? '');
+    const reglas = [...limpio.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1]!.trim(), cuerpo: m[2]! }));
+    const screenRule = reglas.find((r) => r.sel === '.screen');
+    expect(screenRule, 'falta .screen').toBeTruthy();
+    expect(screenRule!.cuerpo).toMatch(/overflow\s*:\s*auto/);
+    expect(screenRule!.cuerpo).toMatch(/flex\s*:\s*1\b/);
+    expect(screenRule!.cuerpo).toMatch(/min-height\s*:\s*0\b/);
+    expect(screenRule!.cuerpo).toMatch(/padding\s*:\s*var\(--bw-screen-pad\)/);
+    // Ninguna otra regla hace scroll en ambos ejes.
+    for (const r of reglas) {
+      if (r.sel !== '.screen') expect(r.cuerpo, `«${r.sel}»`).not.toMatch(/\boverflow\s*:\s*(auto|scroll)/);
+    }
     expect(limpio).toMatch(/overflow-x:\s*auto/);
     expect(limpio).not.toMatch(/overflow-y\s*:/);
     expect(limpio).not.toMatch(/max-height\s*:/);
-    expect(limpio).not.toMatch(/\boverflow\s*:\s*(auto|scroll)/);
   });
 
   it('la fila nueva lleva la marca azul inset 3px en la primera celda', () => {

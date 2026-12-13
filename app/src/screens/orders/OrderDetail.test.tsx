@@ -1000,20 +1000,55 @@ describe('OrderDetail · adjuntar', () => {
     expect(tocados.length).toBeGreaterThanOrEqual(1);
   });
 
-  it('cliente: elegir fichero llama onAttach(ORDEN_COMPRA, fichero)', async () => {
+  it('cliente: elegir fichero NO llama onAttach: abre el diálogo de confirmación con el nombre del fichero', async () => {
+    const { user, props } = montar({ order: pedido({ role: 'CLIENTE', status: 'EN_CURSO' }) });
+    expect(screen.queryByTestId('order-attach-dialog')).toBeNull();
+    await user.upload(screen.getByTestId('order-attach-input'), archivo('oc.pdf'));
+    expect(props.onAttach).not.toHaveBeenCalled();
+    const dialogo = screen.getByTestId('order-attach-dialog');
+    expect(dialogo).toHaveAttribute('role', 'dialog');
+    expect(dialogo).toHaveAttribute('aria-modal', 'true');
+    expect(within(dialogo).getByText(T.attachConfirmTitle)).toBeInTheDocument();
+    expect(dialogo.textContent).toContain(T.attachConfirmBody('oc.pdf'));
+  });
+
+  it('cliente: «Adjuntar» en el diálogo llama onAttach(ORDEN_COMPRA, fichero) una vez y cierra', async () => {
     const { user, props } = montar({ order: pedido({ role: 'CLIENTE', status: 'EN_CURSO' }) });
     const f = archivo('oc.pdf');
     await user.upload(screen.getByTestId('order-attach-input'), f);
+    await user.click(screen.getByTestId('order-attach-confirm'));
     expect(props.onAttach).toHaveBeenCalledTimes(1);
     expect(props.onAttach).toHaveBeenCalledWith('ORDEN_COMPRA', f);
+    expect(screen.queryByTestId('order-attach-dialog')).toBeNull();
   });
 
-  it('proveedor EN_CURSO: «Adjuntar albarán o factura» y onAttach(ALBARAN_FACTURA, fichero)', async () => {
+  it('«Volver» cierra el diálogo sin llamar onAttach', async () => {
+    const { user, props } = montar({ order: pedido({ role: 'CLIENTE', status: 'EN_CURSO' }) });
+    await user.upload(screen.getByTestId('order-attach-input'), archivo('oc.pdf'));
+    const dialogo = screen.getByTestId('order-attach-dialog');
+    await user.click(within(dialogo).getByRole('button', { name: T.dialogBack }));
+    expect(screen.queryByTestId('order-attach-dialog')).toBeNull();
+    expect(props.onAttach).not.toHaveBeenCalled();
+  });
+
+  it('Escape cierra el diálogo sin llamar onAttach', async () => {
+    const { user, props } = montar({ order: pedido({ role: 'CLIENTE', status: 'EN_CURSO' }) });
+    await user.upload(screen.getByTestId('order-attach-input'), archivo('oc.pdf'));
+    expect(screen.getByTestId('order-attach-dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByTestId('order-attach-dialog')).toBeNull();
+    expect(props.onAttach).not.toHaveBeenCalled();
+  });
+
+  it('proveedor EN_CURSO: «Adjuntar albarán o factura» y, tras confirmar, onAttach(ALBARAN_FACTURA, fichero)', async () => {
     const { user, props } = montar({ order: prov({ status: 'EN_CURSO', shipmentNumber: 'ALB-1' }) });
     expect(within(ficha()).getByRole('button', { name: T.attachSupplier })).toBeInTheDocument();
     expect(within(ficha()).queryByRole('button', { name: T.attachCustomer })).toBeNull();
     const f = archivo('alb.png', 'image/png');
     await user.upload(screen.getByTestId('order-attach-input'), f);
+    expect(props.onAttach).not.toHaveBeenCalled();
+    await user.click(screen.getByTestId('order-attach-confirm'));
+    expect(props.onAttach).toHaveBeenCalledTimes(1);
     expect(props.onAttach).toHaveBeenCalledWith('ALBARAN_FACTURA', f);
   });
 
@@ -1325,7 +1360,7 @@ describe('OrderDetail.module.css · restricciones del estilo', () => {
     expect(limpio).toMatch(/position:\s*fixed/);
   });
 
-  it('SCROLL: max-height y overflow-y solo en reglas del diálogo, y max-height es 90vh', () => {
+  it('SCROLL: max-height solo en el diálogo (90vh); el único overflow de pantalla es el de .section, con flex 1 y min-height 0', () => {
     const limpio = sinComentarios(css ?? '');
     const reglas = [...limpio.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1]!.trim(), cuerpo: m[2]! }));
     for (const r of reglas) {
@@ -1335,7 +1370,18 @@ describe('OrderDetail.module.css · restricciones del estilo', () => {
     }
     for (const m of limpio.matchAll(/max-height\s*:\s*([^;}]+)/g)) expect(m[1]!.trim()).toBe('90vh');
     expect(limpio).not.toMatch(/(^|[;{\s])height\s*:\s*(\d+vh|100%|calc\()/);
-    expect(limpio).not.toMatch(/\boverflow\s*:\s*(auto|scroll)/);
+    // Solo .section (la pantalla) puede llevar `overflow: auto`; ninguna otra regla.
+    for (const r of reglas) {
+      if (/\boverflow\s*:\s*(auto|scroll)/.test(r.cuerpo)) {
+        expect(r.sel, `«${r.sel}» hace scroll y no es la pantalla`).toBe('.section');
+      }
+    }
+    const section = reglas.find((r) => r.sel === '.section');
+    expect(section, 'falta .section').toBeTruthy();
+    expect(section!.cuerpo).toMatch(/overflow\s*:\s*auto/);
+    expect(section!.cuerpo).toMatch(/flex\s*:\s*1\b/);
+    expect(section!.cuerpo).toMatch(/min-height\s*:\s*0\b/);
+    expect(section!.cuerpo).toMatch(/padding\s*:\s*var\(--bw-screen-pad\)/);
   });
 
   it('a 375px nada se sale: el texto largo se parte o las rejillas admiten encoger (overflow-wrap, min-width 0 o minmax(0, …))', () => {

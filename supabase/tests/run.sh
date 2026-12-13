@@ -152,6 +152,8 @@ echo "· fase 1 · pedido directo (0100)"
 run "$ROOT/supabase/tests/27_pedido_directo.sql"
 echo "· fase 1 · adjuntos del pedido (0101)"
 run "$ROOT/supabase/tests/28_adjuntos_pedido.sql"
+echo "· fase 1 · anular adjunto (0105)"
+run "$ROOT/supabase/tests/29_anular_adjunto.sql"
 
 echo
 echo "ESQUEMA VERDE"

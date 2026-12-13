@@ -462,6 +462,8 @@ export function eventLabel(
         return 'canceló el pedido';
       case 'order.returned':
         return 'registró la devolución';
+      case 'order.attachment_voided':
+        return e.data.kind === 'ORDEN_COMPRA' ? 'anuló una orden de compra' : 'anuló un albarán o factura';
       case 'order.attachment_added':
         return e.data.kind === 'ORDEN_COMPRA'
           ? 'adjuntó una orden de compra'
@@ -641,6 +643,8 @@ export interface OrderAttachment {
   storagePath: string;
   byteSize: number | null;
   createdAt: string;
+  /** Cuándo se anuló (0105); `null` si sigue vigente. El fichero no se borra. */
+  voidedAt: string | null;
   /** Nombre y tipo descifrados; `null` sin clave. */
   meta: AttachmentMeta | null;
 }
@@ -651,13 +655,14 @@ interface AttachmentRow {
   storage_path: string;
   byte_size: number | null;
   created_at: string;
+  voided_at: string | null;
   meta_ciphertext: string;
   meta_iv: string;
   order_attachment_keys: { wrapped_cek: string; wrap_iv: string; ephemeral_pubkey: string }[] | null;
 }
 
 const ATTACHMENT_COLUMNS =
-  'id, kind, storage_path, byte_size, created_at, meta_ciphertext, meta_iv, ' +
+  'id, kind, storage_path, byte_size, created_at, voided_at, meta_ciphertext, meta_iv, ' +
   'order_attachment_keys(wrapped_cek, wrap_iv, ephemeral_pubkey)';
 
 async function attachmentCek(row: AttachmentRow, keyPair: SessionKeyPair | null): Promise<CryptoKey | null> {
@@ -683,9 +688,26 @@ export async function fetchOrderAttachments(orderId: string): Promise<OrderAttac
           meta = null;
         }
       }
-      return { id: r.id, kind: r.kind, storagePath: r.storage_path, byteSize: r.byte_size, createdAt: r.created_at, meta };
+      return {
+        id: r.id,
+        kind: r.kind,
+        storagePath: r.storage_path,
+        byteSize: r.byte_size,
+        createdAt: r.created_at,
+        voidedAt: r.voided_at ?? null,
+        meta,
+      };
     }),
   );
+}
+
+/**
+ * Anula un adjunto (0105; C5 del PO, 13-dic): queda tachado y en el historial, el fichero no se borra. La base
+ * comprueba que anula la empresa que lo subió y que no es el documento de devolución.
+ */
+export async function voidOrderAttachment(attachmentId: string): Promise<void> {
+  const { error } = await supabase.rpc('void_order_attachment', { p_attachment: attachmentId });
+  if (error) throw error;
 }
 
 /** Qué tipos de adjunto sube cada parte (order-attachments). */

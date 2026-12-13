@@ -317,8 +317,11 @@ un círculo no SHALL quitar a una empresa sus pedidos de ese círculo.
 El sistema SHALL permitir adjuntar a un pedido la orden de compra (el cliente), y el albarán o la factura y el
 documento de devolución (el proveedor). Cada fichero SHALL cifrarse en el navegador con su propia clave, envuelta
 para los destinatarios del pedido, y guardarse en un bucket privado cuyas políticas atan cada objeto a su pedido.
-Los adjuntos no SHALL borrarse ni sustituirse.
-[Origen: ADR-003 D-12, I-8; MODELO-AMENAZAS-1.5 T-41; §10 Q-3]
+Los adjuntos no SHALL borrarse ni sustituirse. La empresa que subió una orden de compra, un albarán o una factura
+SHALL poder anularlo una vez: queda tachado, con quién lo anuló, y el fichero sigue en el pedido. El documento de
+devolución no SHALL anularse.
+[Origen: ADR-003 D-12, I-8; MODELO-AMENAZAS-1.5 T-41; §10 Q-3; enmienda del PO en la C5 de PED-02, 13-dic-2026
+(`DECISIONES-V1.md`), `0105`]
 
 #### Scenario: al almacenamiento solo llega cifrado
 - GIVEN un miembro de Beta que adjunta un albarán en PDF
@@ -342,7 +345,15 @@ Los adjuntos no SHALL borrarse ni sustituirse.
 - GIVEN un adjunto subido por error
 - WHEN alguien intenta borrarlo o sobrescribirlo
 - THEN la base y el almacenamiento lo rechazan
-- AND la corrección es subir otro, que queda junto al anterior con su evento
+- AND la corrección es anularlo y subir otro, que queda junto al anterior con su evento
+
+#### Scenario: anular un adjunto propio
+- GIVEN un albarán que Beta subió por error a un pedido de Alpha
+- WHEN un miembro de Beta lo anula
+- THEN el albarán queda anulado, con quién y cuándo, y el historial dice «Nombre (Beta) anuló un albarán o factura»
+- AND el fichero, su clave y su evento de alta siguen en el pedido, y Alpha lo ve tachado
+- AND la base rechaza que Alpha lo anule, que se anule dos veces, que se anule un documento de devolución, y que
+  alguien de fuera del pedido lo anule
 
 #### Scenario: tamaño y formato
 - GIVEN un fichero de más de 10 MB, o que no es PDF, PNG ni JPG

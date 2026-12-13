@@ -130,11 +130,18 @@ export const ORDER_DETAIL_TEXTS = {
   attachSupplier: 'Adjuntar albarán o factura',
   attachCustomer: 'Adjuntar orden de compra',
   attachmentsHint:
-    'PDF, PNG o JPG, hasta 10 MB. Se cifra en tu navegador. Un adjunto no se borra: para corregirlo, sube otro.',
+    'PDF, PNG o JPG, hasta 10 MB. Se cifra en tu navegador. Un adjunto no se borra: si te equivocas, anúlalo y sube otro.',
   attachConfirmTitle: 'Adjuntar documento',
   attachConfirmBody: (nombre: string) =>
-    `Vas a adjuntar «${nombre}». Un adjunto no se puede quitar ni sustituir: queda en el pedido como registro. Si te equivocas, podrás subir otro, pero este seguirá en la ficha.`,
+    `Vas a adjuntar «${nombre}». Un adjunto no se borra: si te equivocas, podrás anularlo, pero seguirá en la ficha, tachado, como registro.`,
   attachConfirm: 'Adjuntar',
+  voidAction: 'Anular',
+  voidAria: (nombre: string) => `Anular ${nombre}`,
+  voidTitle: 'Anular adjunto',
+  voidBody: (nombre: string) =>
+    `«${nombre}» quedará tachado como anulado, con tu nombre, y lo verá la otra empresa. El fichero no se borra: sigue en el pedido como registro. No se puede deshacer.`,
+  voidedBy: (quien: string, cuando: string) => `Anulado por ${quien} · ${cuando}`,
+  voided: 'Anulado',
   attachmentLine: (tipo: string, empresa: string, cuando: string) => `${tipo} · ${empresa} · ${cuando}`,
   attachmentLocked: 'Documento cifrado: no hay clave en esta sesión',
   noAttachments: 'Sin adjuntos todavía.',

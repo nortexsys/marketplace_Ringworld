@@ -62,6 +62,8 @@ export interface OrderDetailProps {
   onReturn: (returnNumber: string, file: File) => void;
   onAttach: (kind: AttachmentKind, file: File) => void;
   onDownload: (attachment: OrderAttachment) => void;
+  /** Anula un adjunto propio (0105; C5 del PO, 13-dic). Sin él, la ficha no ofrece «Anular». */
+  onVoid?: (attachment: OrderAttachment) => void;
 }
 
 /** Une clases de un módulo CSS, que son `string | undefined` (F-143). */
@@ -121,6 +123,7 @@ export function OrderDetail(props: OrderDetailProps) {
   const cancelTitleId = `${baseId}-cancel-title`;
   const returnTitleId = `${baseId}-return-title`;
   const attachTitleId = `${baseId}-attach-title`;
+  const voidTitleId = `${baseId}-void-title`;
 
   // Borradores de los números propios: solo viven mientras se teclea.
   const [customerDraft, setCustomerDraft] = useState(order.customerOrderNumber ?? '');
@@ -132,22 +135,24 @@ export function OrderDetail(props: OrderDetailProps) {
   const [returnFile, setReturnFile] = useState<File | null>(null);
   // C5 del PO (13-dic): un adjunto no se borra (order-attachments), así que se confirma antes de subirlo.
   const [pendingAttach, setPendingAttach] = useState<{ kind: AttachmentKind; file: File } | null>(null);
+  const [pendingVoid, setPendingVoid] = useState<OrderAttachment | null>(null);
 
   const attachInputRef = useRef<HTMLInputElement>(null);
   const returnFileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!cancelOpen && !returnOpen && !pendingAttach) return;
+    if (!cancelOpen && !returnOpen && !pendingAttach && !pendingVoid) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setCancelOpen(false);
         setReturnOpen(false);
         setPendingAttach(null);
+        setPendingVoid(null);
       }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [cancelOpen, returnOpen, pendingAttach]);
+  }, [cancelOpen, returnOpen, pendingAttach, pendingVoid]);
 
   const iAmCustomer = order.role === 'CLIENTE';
   const enCurso = order.status === 'EN_CURSO';
@@ -491,8 +496,22 @@ export function OrderDetail(props: OrderDetailProps) {
                 const nombre = att.meta ? att.meta.name : ORDER_DETAIL_TEXTS.attachmentLocked;
                 const subioElCliente = att.kind === 'ORDEN_COMPRA';
                 const empresa = subioElCliente === iAmCustomer ? ownOrgName : order.counterpartyName;
+                const anulado = att.voidedAt !== null;
+                const puedoAnular =
+                  !anulado && props.onVoid !== undefined && att.kind !== 'DEVOLUCION' && subioElCliente === iAmCustomer;
+                const anulacion = anulado
+                  ? events.find((e) => e.event === 'order.attachment_voided' && e.data.value === att.id)
+                  : undefined;
+                const anuladoPor = anulacion?.actorName
+                  ? `${anulacion.actorName}${anulacion.actorOrgName ? ` (${anulacion.actorOrgName})` : ''}`
+                  : null;
                 return (
-                  <div key={att.id} data-testid="order-attachment" className={styles.attRow ?? ''}>
+                  <div
+                    key={att.id}
+                    data-testid="order-attachment"
+                    data-voided={anulado ? 'true' : undefined}
+                    className={cn(styles.attRow, anulado ? styles.attVoided : undefined)}
+                  >
                     <svg
                       className={styles.attIcon ?? ''}
                       aria-hidden="true"
@@ -518,7 +537,25 @@ export function OrderDetail(props: OrderDetailProps) {
                           formatOrderDateTime(att.createdAt),
                         )}
                       </div>
+                      {anulado ? (
+                        <div data-testid="order-attachment-voided" className={styles.attVoidedNote ?? ''}>
+                          {anuladoPor
+                            ? ORDER_DETAIL_TEXTS.voidedBy(anuladoPor, formatOrderDateTime(att.voidedAt ?? ''))
+                            : ORDER_DETAIL_TEXTS.voided}
+                        </div>
+                      ) : null}
                     </div>
+                    {puedoAnular ? (
+                      <button
+                        type="button"
+                        data-testid="order-attachment-void"
+                        className={styles.btnSec ?? ''}
+                        aria-label={ORDER_DETAIL_TEXTS.voidAria(nombre)}
+                        onClick={() => setPendingVoid(att)}
+                      >
+                        {ORDER_DETAIL_TEXTS.voidAction}
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       className={cn(styles.btnSec, styles.iconBtn)}
@@ -595,6 +632,41 @@ export function OrderDetail(props: OrderDetailProps) {
         <p role="alert" data-testid="order-error" className={styles.errText ?? ''}>
           {error}
         </p>
+      ) : null}
+
+      {pendingVoid ? (
+        <div className={styles.overlay ?? ''}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={voidTitleId}
+            data-testid="order-void-dialog"
+            className={styles.modal ?? ''}
+          >
+            <h2 id={voidTitleId} className={styles.modalTitle ?? ''}>
+              {ORDER_DETAIL_TEXTS.voidTitle}
+            </h2>
+            <p className={styles.modalBody ?? ''}>
+              {ORDER_DETAIL_TEXTS.voidBody(pendingVoid.meta ? pendingVoid.meta.name : ORDER_DETAIL_TEXTS.attachmentLocked)}
+            </p>
+            <div className={styles.modalActions ?? ''}>
+              <button type="button" className={styles.btnSec ?? ''} onClick={() => setPendingVoid(null)}>
+                {ORDER_DETAIL_TEXTS.dialogBack}
+              </button>
+              <button
+                type="button"
+                data-testid="order-void-confirm"
+                className={styles.btnDng ?? ''}
+                onClick={() => {
+                  props.onVoid?.(pendingVoid);
+                  setPendingVoid(null);
+                }}
+              >
+                {ORDER_DETAIL_TEXTS.voidAction}
+              </button>
+            </div>
+          </div>
+        </div>
       ) : null}
 
       {pendingAttach ? (

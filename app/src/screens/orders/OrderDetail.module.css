@@ -611,3 +611,16 @@
   color: var(--bw-ink-steel);
   overflow-wrap: anywhere;
 }
+
+/* Adjunto anulado (0105; C5 del PO, 13-dic): tachado, el fichero sigue descargable. */
+.attVoided .attName {
+  text-decoration: line-through;
+  color: var(--bw-text-secondary);
+}
+
+.attVoidedNote {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bw-text-secondary);
+}

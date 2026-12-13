@@ -11,6 +11,7 @@ import {
   setOrderNumber,
   setOrderStatus,
   uploadOrderAttachment,
+  voidOrderAttachment,
   type AttachmentKind,
   type Order,
   type OrderAttachment,
@@ -115,6 +116,7 @@ export function OrderDetailPage({
         })
       }
       onAttach={(kind, file) => ejecuta(() => adjunta(kind, file))}
+      onVoid={(att) => ejecuta(() => voidOrderAttachment(att.id))}
       onDownload={(att) =>
         ejecuta(async () => {
           const blob = await downloadOrderAttachment(att, orderId);

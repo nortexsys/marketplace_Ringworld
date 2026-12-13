@@ -120,6 +120,7 @@ export function OrderDetail(props: OrderDetailProps) {
   const returnFileInputId = `${baseId}-return-file`;
   const cancelTitleId = `${baseId}-cancel-title`;
   const returnTitleId = `${baseId}-return-title`;
+  const attachTitleId = `${baseId}-attach-title`;
 
   // Borradores de los números propios: solo viven mientras se teclea.
   const [customerDraft, setCustomerDraft] = useState(order.customerOrderNumber ?? '');
@@ -129,21 +130,24 @@ export function OrderDetail(props: OrderDetailProps) {
   const [returnOpen, setReturnOpen] = useState(false);
   const [returnNumber, setReturnNumber] = useState('');
   const [returnFile, setReturnFile] = useState<File | null>(null);
+  // C5 del PO (13-dic): un adjunto no se borra (order-attachments), así que se confirma antes de subirlo.
+  const [pendingAttach, setPendingAttach] = useState<{ kind: AttachmentKind; file: File } | null>(null);
 
   const attachInputRef = useRef<HTMLInputElement>(null);
   const returnFileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!cancelOpen && !returnOpen) return;
+    if (!cancelOpen && !returnOpen && !pendingAttach) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setCancelOpen(false);
         setReturnOpen(false);
+        setPendingAttach(null);
       }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [cancelOpen, returnOpen]);
+  }, [cancelOpen, returnOpen, pendingAttach]);
 
   const iAmCustomer = order.role === 'CLIENTE';
   const enCurso = order.status === 'EN_CURSO';
@@ -565,7 +569,7 @@ export function OrderDetail(props: OrderDetailProps) {
                   accept={ATTACH_ACCEPT}
                   onChange={(e) => {
                     const file = e.target.files?.[0];
-                    if (file && attachKind) props.onAttach(attachKind, file);
+                    if (file && attachKind) setPendingAttach({ kind: attachKind, file });
                     e.target.value = '';
                   }}
                 />
@@ -591,6 +595,39 @@ export function OrderDetail(props: OrderDetailProps) {
         <p role="alert" data-testid="order-error" className={styles.errText ?? ''}>
           {error}
         </p>
+      ) : null}
+
+      {pendingAttach ? (
+        <div className={styles.overlay ?? ''}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={attachTitleId}
+            data-testid="order-attach-dialog"
+            className={styles.modal ?? ''}
+          >
+            <h2 id={attachTitleId} className={styles.modalTitle ?? ''}>
+              {ORDER_DETAIL_TEXTS.attachConfirmTitle}
+            </h2>
+            <p className={styles.modalBody ?? ''}>{ORDER_DETAIL_TEXTS.attachConfirmBody(pendingAttach.file.name)}</p>
+            <div className={styles.modalActions ?? ''}>
+              <button type="button" className={styles.btnSec ?? ''} onClick={() => setPendingAttach(null)}>
+                {ORDER_DETAIL_TEXTS.dialogBack}
+              </button>
+              <button
+                type="button"
+                data-testid="order-attach-confirm"
+                className={styles.btnPri ?? ''}
+                onClick={() => {
+                  props.onAttach(pendingAttach.kind, pendingAttach.file);
+                  setPendingAttach(null);
+                }}
+              >
+                {ORDER_DETAIL_TEXTS.attachConfirm}
+              </button>
+            </div>
+          </div>
+        </div>
       ) : null}
 
       {cancelOpen ? (

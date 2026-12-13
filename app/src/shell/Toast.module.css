@@ -1,0 +1,43 @@
+/* Mensaje emergente informativo. Solo tokens (design-system §1). */
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 420px;
+  padding: 12px 14px;
+  border: 1px solid var(--bw-line-steel);
+  border-left: 4px solid var(--bw-calibration-blue);
+  border-radius: var(--bw-radius);
+  background: var(--bw-surface-mist);
+  color: var(--bw-deep-steel);
+  font-family: var(--bw-font-body);
+  font-size: 14px;
+}
+
+.icon {
+  flex: none;
+  color: var(--bw-calibration-blue);
+}
+
+.text {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.close {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--bw-steel-mist);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--bw-deep-steel);
+}

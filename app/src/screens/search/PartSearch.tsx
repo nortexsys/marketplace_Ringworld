@@ -41,6 +41,7 @@ import { Pager } from './Pager';
 import { ResultsTable } from './ResultsTable';
 import base from './SearchResults.module.css';
 import styles from './PartSearch.module.css';
+import { Toast } from '../../shell/Toast';
 
 interface Props {
   profile: MemberProfile;
@@ -119,6 +120,7 @@ export function PartSearch({
   const [orderBusy, setOrderBusy] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
   const [orderDone, setOrderDone] = useState(false);
+  const closeOrderDone = useCallback(() => setOrderDone(false), []);
   const [offersLoading, setOffersLoading] = useState(false);
   const [offersError, setOffersError] = useState(false);
   const [sort, setSort] = useState<Sort | null>(null);
@@ -646,9 +648,7 @@ export function PartSearch({
                     }}
                   />
                   {orderDone && (
-                    <p role="status" data-testid="direct-order-done">
-                      {MEMBER_PRICE_TEXTS.done}
-                    </p>
+                    <Toast testId="direct-order-done" message={MEMBER_PRICE_TEXTS.done} onClose={closeOrderDone} />
                   )}
                   <Pager
                     page={offersPage.page}

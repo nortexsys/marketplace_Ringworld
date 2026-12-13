@@ -13,6 +13,10 @@
 
 .section {
   display: block;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--bw-screen-pad);
 }
 
 /* ── Miga y cabecera ────────────────────────────────────────────────────── */

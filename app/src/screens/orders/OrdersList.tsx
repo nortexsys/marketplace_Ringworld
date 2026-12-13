@@ -159,7 +159,7 @@ export function OrdersList(props: OrdersListProps) {
       : ORDERS_TEXTS.emptySupplier;
 
   return (
-    <section data-testid="orders-screen">
+    <section data-testid="orders-screen" className={styles.screen ?? ''}>
       <div>
         <p className={styles.eyebrow ?? ''}>{ORDERS_TEXTS.eyebrow}</p>
         <h1 className={styles.title ?? ''}>{ORDERS_TEXTS.title}</h1>

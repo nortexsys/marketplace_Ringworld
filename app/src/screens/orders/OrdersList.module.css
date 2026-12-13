@@ -465,3 +465,12 @@
   line-height: 1.5;
   color: var(--bw-text-secondary);
 }
+
+/* C5 del PO (13-dic): margen y scroll propios, como el resto de pantallas. `.bwcnt` es
+   `overflow: hidden`; sin esto la pantalla no tiene margen ni barra de desplazamiento (F-088, F-190). */
+.screen {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--bw-screen-pad);
+}

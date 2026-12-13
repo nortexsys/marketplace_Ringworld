@@ -41,7 +41,8 @@ export const ORDERS_TEXTS = {
   unknownValueTitle: 'Cifrado: no hay clave en esta sesión',
   flaggedTitle: 'Pedido que tu navegador ha marcado: ábrelo para ver el motivo.',
   legendFlagged: 'Pedido que tu navegador ha marcado: ábrelo para ver el motivo.',
-  legendNew: 'La marca azul a la izquierda señala lo que la otra empresa ha creado o cambiado desde tu última visita.',
+  legendNew:
+    'Barra azul a la izquierda de una fila: pedido nuevo, o cambiado por la otra empresa, desde la última vez que abriste Pedidos.',
   loading: 'Cargando pedidos…',
   emptyCustomer: 'Todavía no tienes pedidos como cliente.',
   emptySupplier: 'Todavía no tienes pedidos como proveedor.',
@@ -95,7 +96,8 @@ export const ORDER_DETAIL_TEXTS = {
   flagStale: 'El pedido usa un precio anterior al vigente.',
   flagStaleBody:
     'La copia de tu fila de precio que lleva este pedido es anterior al último precio que escribiste desde este dispositivo. Revísalo antes de servirlo; puedes cancelarlo.',
-  freshnessUnknown: 'La frescura del precio no se pudo comprobar en este dispositivo.',
+  freshnessUnknown:
+    'No se puede confirmar que este sea tu último precio: este navegador no guarda cuándo lo cargaste (pasa si lo cargaste en otro navegador o en una ventana privada).',
   checkUnavailable: 'El precio de este pedido no se pudo comprobar en esta sesión.',
   sectionOrder: 'Pedido',
   reference: 'Referencia',
@@ -129,6 +131,10 @@ export const ORDER_DETAIL_TEXTS = {
   attachCustomer: 'Adjuntar orden de compra',
   attachmentsHint:
     'PDF, PNG o JPG, hasta 10 MB. Se cifra en tu navegador. Un adjunto no se borra: para corregirlo, sube otro.',
+  attachConfirmTitle: 'Adjuntar documento',
+  attachConfirmBody: (nombre: string) =>
+    `Vas a adjuntar «${nombre}». Un adjunto no se puede quitar ni sustituir: queda en el pedido como registro. Si te equivocas, podrás subir otro, pero este seguirá en la ficha.`,
+  attachConfirm: 'Adjuntar',
   attachmentLine: (tipo: string, empresa: string, cuando: string) => `${tipo} · ${empresa} · ${cuando}`,
   attachmentLocked: 'Documento cifrado: no hay clave en esta sesión',
   noAttachments: 'Sin adjuntos todavía.',

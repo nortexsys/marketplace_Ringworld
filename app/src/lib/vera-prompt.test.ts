@@ -37,10 +37,11 @@ describe('VERA · no inventa la interfaz', () => {
   });
 
   // 14-oct-2026, decisión del PO: navegar lleva también a Empresas y Foros.
-  it('el prompt y tools.json dicen que navegar abre ocho pantallas, a su entrada, y que Contacto no existe', () => {
-    expect(prompt).toContain('una de las ocho que acepta la herramienta navegar (Panel, Vendiendo, Comprando, Hilos, Pedidos, Inventario, Empresas, Foros)');
+  it('el prompt y tools.json dicen que navegar abre nueve pantallas, a su entrada, y que Contacto no existe', () => {
+    expect(prompt).toContain('una de las nueve que acepta la herramienta navegar (Panel, Vendiendo, Comprando, Hilos, Pedidos, Inventario, Socios, Empresas, Foros)');
     expect(prompt).toContain('el Directorio en Empresas, la lista de categorías en Foros y la lista de pedidos en Pedidos');
     expect(prompt).toContain('la lista de pedidos en Pedidos');
+    expect(prompt).not.toContain('una de las ocho que acepta la herramienta navegar');
     expect(prompt).not.toContain('una de las siete que acepta la herramienta navegar');
     expect(prompt).not.toContain('una de las cinco que acepta la herramienta navegar');
     expect(tools).not.toContain('esta herramienta no puede abrirlas');
@@ -968,5 +969,32 @@ describe('VERA · tono y tope de opciones (matriz de trazabilidad)', () => {
   it('vera-agent/ambiguity-handling#2 · ante más de tres lecturas pregunta, y nunca ofrece más de tres opciones', () => {
     expect(prompt).toContain('Si caben más de tres lecturas distintas de lo que te piden, pregunta antes de actuar');
     expect(prompt).toContain('nunca ofrezcas más de tres a la vez');
+  });
+});
+
+/** `add-trade-circles` 5.2 · `vera-circles` y `circle-price-vera`. */
+describe('VERA · círculos de socios', () => {
+  it('vera-circles#1 · el prompt dice que cada hilo trae su ámbito y que no se deduce de la empresa', () => {
+    expect(prompt).toContain('Cada fila de listar_mis_hilos dice su ámbito: mercado o el círculo de socios del hilo');
+    expect(prompt).toContain('sin deducirlo de la empresa');
+  });
+
+  it('circle-price-vera#1 · el prompt nombra estado_precio_socio, dice que es solo el estado y que el importe es «no tengo ese dato»', () => {
+    const i = prompt.indexOf('estado_precio_socio dice si');
+    expect(i).toBeGreaterThan(-1);
+    const parrafo = prompt.slice(i, prompt.indexOf('\n', i));
+    expect(parrafo).toContain('Es SOLO el estado');
+    expect(parrafo).toContain('«no tengo ese dato»');
+    expect(parrafo).toContain('Comprando');
+    expect(parrafo).toContain('sin estimarlo ni sacarlo de una oferta de mercado');
+  });
+
+  it('tools.json declara estado_precio_socio con referencia obligatoria y dice que no devuelve importe', () => {
+    const def = (JSON.parse(tools) as { name: string; description: string; input_schema: { required?: string[] } }[]).find(
+      (d) => d.name === 'estado_precio_socio',
+    )!;
+    expect(def).toBeDefined();
+    expect(def.input_schema.required).toContain('referencia');
+    expect(def.description).toMatch(/importe|estado/i);
   });
 });

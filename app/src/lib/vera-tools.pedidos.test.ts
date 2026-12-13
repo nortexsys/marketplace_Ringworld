@@ -339,8 +339,8 @@ describe('listar_mis_pedidos · tools.json y prompt', () => {
 });
 
 describe('navegar a Pedidos', () => {
-  it('SCREENS tiene Pedidos justo después de Hilos y ocho pantallas', () => {
-    expect(SCREENS).toHaveLength(8);
+  it('SCREENS tiene Pedidos justo después de Hilos y nueve pantallas (con Socios)', () => {
+    expect(SCREENS).toHaveLength(9);
     expect(SCREENS.indexOf('Pedidos')).toBe(SCREENS.indexOf('Hilos') + 1);
   });
 

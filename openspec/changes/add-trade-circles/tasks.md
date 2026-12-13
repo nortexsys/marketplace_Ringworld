@@ -128,16 +128,20 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       empresa que envolvió, no la persona.
 
 ## 3. Contrato en rojo (Sonnet 5.5, antes del Coder)
-- [ ] 3.1 Playwright con tres cuentas: Socios, selector de ámbito, salida, solo lectura, Realtime tras la salida
+- [x] 3.1 Playwright con tres cuentas: Socios, selector de ámbito, salida, solo lectura, Realtime tras la salida
       (T-39), precio por círculo, pendientes.
-- [ ] 3.2 Vitest de las pantallas nuevas sobre la lógica de 2.x.
-- [ ] 3.3 Rojo comprobado contra e2e; commit del contrato con `[skip ci]` y el motivo (`CLAUDE.md` §1.6).
+- [x] 3.2 Vitest de las pantallas nuevas sobre la lógica de 2.x.
+- [x] 3.3 Rojo comprobado contra e2e; commit del contrato con `[skip ci]` y el motivo (`CLAUDE.md` §1.6).
       **Hecho para Socios (SOC-01) el 4-dic-2026**, por orden del PO (las otras dos pantallas, si sale bien):
       `PartnersBoard.test.tsx` (56) y `PartnersDialogs.test.tsx` (74), en rojo 130 de 130 contra los marcadores y
       solo ahí; `e2e/partners.spec.ts` (8, en serie, ALPHA/BETA/GAMMA) en rojo contra los marcadores. Verdes contra
       una referencia desechable de Sonnet. El e2e no llega a un círculo ACTIVO: la suscripción del círculo solo la
       confirma el Operador sin pantalla, así que votaciones, propuestas, entrega de clave y avisos quedan en unidad.
       Tarea `harness/tasks/SOC-01.json`, `--seco` verde. Hueco de RLS del sentido del voto: `F-293`.
+
+      **3.1 a 3.3 cerradas el 13-dic:** cada pantalla tuvo su contrato en rojo de Sonnet antes del Coder (SOC-01,
+      MSG-AMBITO, INV-08, OPER-CIRCULOS, SRCH-CIRCULO); lo que ninguno cubría, Realtime tras la salida (T-39), lo cubre
+      `e2e/circulo-tiempo-real-salida.spec.ts` (`6dd4663`).
 
 ## 4. Pantallas (Coder DeepSeek-V4.1-Flash por el arnés; revisión a mano en commit aparte)
 - [x] 4.1 Socios. **Hecho y aprobado (C5) por el PO el 6-dic-2026:** `SOC-01` (`aff6004` + revisión `7fe2382`) y
@@ -203,5 +207,7 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
 - [ ] 7.4 Correo de cada aviso **cuando exista el proveedor de correo** (F-223). Bloqueada hasta entonces.
 
 ## 6. Cierre del change
-- [ ] 6.1 Filas del change en `trazabilidad.csv` con su prueba real; archivar con visto bueno del PO.
+- [ ] 6.1 Filas del change en `trazabilidad.csv` con su prueba real; archivar con visto bueno del PO. Filas hechas el
+      13-dic por Sonnet 5.5: 119 CUBIERTO, 1 PARCIAL (`circle-price-reencryption#3`, el límite de 100 ms, medido a mano)
+      y 0 NO_IMPLEMENTADO. Queda el visto bueno del PO para archivar.
 - [ ] 6.2 Fable 5.2 revisa la implementación en la fase 6 (ADR-005 §13.4).

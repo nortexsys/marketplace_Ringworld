@@ -112,7 +112,7 @@ normalizada (`part_key`) y marca normalizada (`brand_key`), sin atarla a una lí
 navegador con AES-256-GCM, IV de 12 bytes al azar, la subclave de la empresa dueña derivada de la CK, un texto en
 claro rellenado a 64 bytes y la AAD `"ringworld/circle-price/v2" ‖ SHA-256(part_key ‖ 0x00 ‖ brand_key) ‖ circle_id ‖
 owner_org_id ‖ key_version ‖ updated_at`. Una línea SHALL mostrar en cada círculo el precio de la fila de su
-referencia y marca. Borrar o reemplazar líneas SHALL no tocar la tarifa. La base SHALL fijar `updated_at` y `updated_by_member_id`, SHALL exigir la versión vigente y SHALL
+referencia y marca. Borrar o reemplazar líneas SHALL no tocar la tarifa. La base SHALL dar `updated_at` (`circle_price_stamp()`) antes de cifrar, porque va en la AAD, y SHALL aceptarla de vuelta solo si no es futura, tiene como mucho 15 minutos y es posterior a la de la fila que reemplaza; SHALL fijar `updated_by_member_id`, SHALL exigir la versión vigente y SHALL
 rechazar la escritura con la rotación pendiente. Solo la empresa dueña SHALL escribir sus precios. Sin fila, la línea
 SHALL verse sin precio.
 [Origen: ADR-005 D-4, D-10, §14 E-1..E-3; A-4; I-K4, I-K5, I-K11; T-16, T-17, T-25, T-42; `design.md` §7, §10 Q-7]
@@ -139,11 +139,14 @@ SHALL verse sin precio.
 - THEN la base lo rechaza (I-K11)
 - AND el navegador rota primero y después escribe
 
-#### Scenario: autor y marca de tiempo los pone la base
+#### Scenario: autor y marca de tiempo los controla la base
 - GIVEN un miembro de Alpha que escribe un precio
-- THEN `updated_at` es la hora de la base y `updated_by_member_id` es esa persona, aunque el cliente envíe otros
-  valores
+- THEN `updated_at` es una marca que dio la base hace como mucho 15 minutos, no futura y posterior a la de la fila
+  que reemplaza, y `updated_by_member_id` es esa persona, aunque el cliente envíe otros valores
+- AND la base rechaza una marca futura, una de más de 15 minutos o una anterior a la de la fila que reemplaza
 - AND el recifrado conserva los dos
+- (Enmienda del 13-dic-2026, PO: la spec decía «la hora de la base», pero la marca va en la AAD y el navegador la
+  necesita antes de cifrar; así lo construye `0088`, decisión de detalle 1.)
 
 #### Scenario: sin fila, sin precio
 - GIVEN una línea de Alpha sin precio en «Norte»

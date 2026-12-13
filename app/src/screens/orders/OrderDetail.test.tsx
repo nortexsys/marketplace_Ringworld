@@ -77,13 +77,20 @@ function pedido(over: Partial<Order> = {}): Order {
 
 const MI_EMPRESA = 'Rodamientos García SA';
 
-function adjunto(id: string, kind: AttachmentKind, nombre: string | null, createdAt = '2026-12-02T08:05:00Z'): OrderAttachment {
+function adjunto(
+  id: string,
+  kind: AttachmentKind,
+  nombre: string | null,
+  createdAt = '2026-12-02T08:05:00Z',
+  voidedAt: string | null = null,
+): OrderAttachment {
   return {
     id,
     kind,
     storagePath: `ped-1/${id}`,
     byteSize: 1234,
     createdAt,
+    voidedAt,
     meta: nombre === null ? null : { name: nombre, type: 'application/pdf' },
   };
 }
@@ -977,6 +984,179 @@ describe('OrderDetail · tarjeta «Adjuntos»', () => {
     expect(fila.textContent).toContain(
       T.attachmentLine(ATTACHMENT_KIND_LABEL.ORDEN_COMPRA, MI_EMPRESA, formatOrderDateTime('2026-12-02T08:05:00Z')),
     );
+  });
+});
+
+describe('OrderDetail · anular un adjunto propio', () => {
+  const ANULADO_EL = '2026-12-13T10:30:00Z';
+  const anular = (fila: HTMLElement) => within(fila).queryByTestId('order-attachment-void');
+  const dialogo = () => screen.queryByTestId('order-void-dialog');
+
+  it('cliente: «Anular» sale en su orden de compra y no en el albarán de la proveedora', () => {
+    montar({
+      order: pedido({ role: 'CLIENTE' }),
+      attachments: [adjunto('a1', 'ORDEN_COMPRA', 'oc.pdf'), adjunto('a2', 'ALBARAN_FACTURA', 'alb.pdf')],
+      onVoid: vi.fn(),
+    });
+    const [oc, alb] = filasAdjunto();
+    const boton = anular(oc!)!;
+    expect(boton).toBeInTheDocument();
+    expect(boton).toHaveAttribute('type', 'button');
+    expect(boton).toHaveAccessibleName(T.voidAria('oc.pdf'));
+    expect(boton.textContent).toBe(T.voidAction);
+    expect(anular(alb!)).toBeNull();
+  });
+
+  it('proveedora: «Anular» sale en su albarán y no en la orden de compra del cliente', () => {
+    montar({
+      order: prov(),
+      attachments: [adjunto('a1', 'ORDEN_COMPRA', 'oc.pdf'), adjunto('a2', 'ALBARAN_FACTURA', 'alb.pdf')],
+      onVoid: vi.fn(),
+    });
+    const [oc, alb] = filasAdjunto();
+    expect(anular(alb!)).toBeInTheDocument();
+    expect(anular(alb!)).toHaveAccessibleName(T.voidAria('alb.pdf'));
+    expect(anular(oc!)).toBeNull();
+  });
+
+  it('un documento de devolución no se anula, ni siquiera el propio', () => {
+    montar({ order: prov({ status: 'DEVUELTO' }), attachments: [adjunto('a1', 'DEVOLUCION', 'dev.pdf')], onVoid: vi.fn() });
+    expect(anular(filasAdjunto()[0]!)).toBeNull();
+  });
+
+  it('un adjunto ya anulado no se vuelve a anular', () => {
+    montar({
+      order: pedido({ role: 'CLIENTE' }),
+      attachments: [adjunto('a1', 'ORDEN_COMPRA', 'oc.pdf', undefined, ANULADO_EL)],
+      onVoid: vi.fn(),
+    });
+    expect(anular(filasAdjunto()[0]!)).toBeNull();
+  });
+
+  it('sin onVoid la ficha no ofrece «Anular»', () => {
+    montar({ order: pedido({ role: 'CLIENTE' }), attachments: [adjunto('a1', 'ORDEN_COMPRA', 'oc.pdf')] });
+    expect(screen.queryAllByTestId('order-attachment-void')).toHaveLength(0);
+  });
+
+  it('pulsar «Anular» abre el diálogo con voidTitle y voidBody(nombre), sin llamar todavía a onVoid', async () => {
+    const { user, props } = montar({
+      order: pedido({ role: 'CLIENTE' }),
+      attachments: [adjunto('a1', 'ORDEN_COMPRA', 'oc.pdf')],
+      onVoid: vi.fn(),
+    });
+    expect(dialogo()).toBeNull();
+    await user.click(anular(filasAdjunto()[0]!)!);
+    const d = dialogo()!;
+    expect(d).toBeInTheDocument();
+    expect(d).toHaveAttribute('role', 'dialog');
+    expect(d).toHaveAttribute('aria-modal', 'true');
+    expect(within(d).getByText(T.voidTitle)).toBeInTheDocument();
+    expect(within(d).getByText(T.voidBody('oc.pdf'))).toBeInTheDocument();
+    expect(props.onVoid).not.toHaveBeenCalled();
+  });
+
+  it('confirmar llama a onVoid una vez con ese adjunto y cierra el diálogo', async () => {
+    const a = adjunto('a1', 'ORDEN_COMPRA', 'oc.pdf');
+    const b = adjunto('a2', 'ORDEN_COMPRA', 'oc2.pdf');
+    const { user, props } = montar({ order: pedido({ role: 'CLIENTE' }), attachments: [a, b], onVoid: vi.fn() });
+    await user.click(anular(filasAdjunto()[1]!)!);
+    await user.click(screen.getByTestId('order-void-confirm'));
+    expect(props.onVoid).toHaveBeenCalledTimes(1);
+    expect(props.onVoid).toHaveBeenCalledWith(b);
+    expect(dialogo()).toBeNull();
+  });
+
+  it('«Volver» cierra el diálogo sin llamar a onVoid', async () => {
+    const { user, props } = montar({
+      order: pedido({ role: 'CLIENTE' }),
+      attachments: [adjunto('a1', 'ORDEN_COMPRA', 'oc.pdf')],
+      onVoid: vi.fn(),
+    });
+    await user.click(anular(filasAdjunto()[0]!)!);
+    await user.click(within(dialogo()!).getByRole('button', { name: T.dialogBack }));
+    expect(dialogo()).toBeNull();
+    expect(props.onVoid).not.toHaveBeenCalled();
+  });
+
+  it('Escape cierra el diálogo sin llamar a onVoid', async () => {
+    const { user, props } = montar({
+      order: pedido({ role: 'CLIENTE' }),
+      attachments: [adjunto('a1', 'ORDEN_COMPRA', 'oc.pdf')],
+      onVoid: vi.fn(),
+    });
+    await user.click(anular(filasAdjunto()[0]!)!);
+    expect(dialogo()).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(dialogo()).toBeNull();
+    expect(props.onVoid).not.toHaveBeenCalled();
+  });
+
+  it('el anulado lleva data-voided y la nota «Anulado por Nombre (Empresa) · fecha» sacada del evento de su id', () => {
+    montar({
+      order: prov(),
+      attachments: [
+        adjunto('a1', 'ALBARAN_FACTURA', 'alb1.pdf', undefined, ANULADO_EL),
+        adjunto('a2', 'ALBARAN_FACTURA', 'alb2.pdf'),
+      ],
+      events: [
+        evento('e1', 'order.attachment_voided', ANULADO_EL, {
+          data: { kind: 'ALBARAN_FACTURA', value: 'otro-id' },
+          actorName: 'Pedro Gil',
+          actorOrgName: 'Otra SL',
+        }),
+        evento('e2', 'order.attachment_voided', ANULADO_EL, {
+          data: { kind: 'ALBARAN_FACTURA', value: 'a1' },
+          actorName: 'Luis Mora',
+          actorOrgName: 'Rodamientos Ibéricos',
+        }),
+      ],
+      onVoid: vi.fn(),
+    });
+    const [anulado, vigente] = filasAdjunto();
+    expect(anulado).toHaveAttribute('data-voided', 'true');
+    expect(within(anulado!).getByTestId('order-attachment-voided').textContent).toBe(
+      T.voidedBy('Luis Mora (Rodamientos Ibéricos)', formatOrderDateTime(ANULADO_EL)),
+    );
+    expect(vigente).not.toHaveAttribute('data-voided');
+    expect(within(vigente!).queryByTestId('order-attachment-voided')).toBeNull();
+  });
+
+  it('anulado por quien no tiene empresa en el evento: «Anulado por Nombre · fecha»', () => {
+    montar({
+      attachments: [adjunto('a1', 'ORDEN_COMPRA', 'oc.pdf', undefined, ANULADO_EL)],
+      events: [
+        evento('e1', 'order.attachment_voided', ANULADO_EL, {
+          data: { kind: 'ORDEN_COMPRA', value: 'a1' },
+          actorName: 'Ana Ruiz',
+          actorOrgName: null,
+        }),
+      ],
+    });
+    expect(screen.getByTestId('order-attachment-voided').textContent).toBe(
+      T.voidedBy('Ana Ruiz', formatOrderDateTime(ANULADO_EL)),
+    );
+  });
+
+  it('sin evento de anulación: la nota es solo «Anulado»', () => {
+    montar({ attachments: [adjunto('a1', 'ORDEN_COMPRA', 'oc.pdf', undefined, ANULADO_EL)], events: [] });
+    expect(filasAdjunto()[0]).toHaveAttribute('data-voided', 'true');
+    expect(screen.getByTestId('order-attachment-voided').textContent).toBe(T.voided);
+  });
+
+  it('el anulado sigue siendo descargable: onDownload recibe ese adjunto', async () => {
+    const a = adjunto('a1', 'ORDEN_COMPRA', 'oc.pdf', undefined, ANULADO_EL);
+    const { user, props } = montar({ attachments: [a] });
+    const boton = within(filasAdjunto()[0]!).getByRole('button', { name: T.download('oc.pdf') });
+    expect(boton).toBeEnabled();
+    await user.click(boton);
+    expect(props.onDownload).toHaveBeenCalledTimes(1);
+    expect(props.onDownload).toHaveBeenCalledWith(a);
+  });
+
+  it('el anulado se ve tachado: la fila lleva una clase propia y el módulo CSS la define con line-through', () => {
+    montar({ attachments: [adjunto('a1', 'ORDEN_COMPRA', 'oc.pdf', undefined, ANULADO_EL)] });
+    expect(filasAdjunto()[0]!.className.trim().split(/\s+/).length).toBeGreaterThanOrEqual(2);
+    expect(sinComentarios(css ?? '')).toMatch(/line-through/);
   });
 });
 

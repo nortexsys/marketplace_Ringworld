@@ -154,6 +154,8 @@ echo "· fase 1 · adjuntos del pedido (0101)"
 run "$ROOT/supabase/tests/28_adjuntos_pedido.sql"
 echo "· fase 1 · anular adjunto (0105)"
 run "$ROOT/supabase/tests/29_anular_adjunto.sql"
+echo "· fase 1 · no se escribe a una empresa suspendida (0106)"
+run "$ROOT/supabase/tests/30_no_escribir_a_suspendida.sql"
 
 echo
 echo "ESQUEMA VERDE"

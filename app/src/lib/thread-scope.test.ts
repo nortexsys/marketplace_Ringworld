@@ -201,6 +201,15 @@ describe('thread-scope · loadThreadScope (MSG-02-C)', () => {
     expect((await loadThreadScope(client, 'h-norte', YO)).readOnlyNotice).toBe('Cerrado por salida del círculo');
   });
 
+  it('suspended-counterparty#2 · con la otra suspendida, el aviso sale en mercado y en círculo sin decir por qué', async () => {
+    const aviso = 'Esta empresa no está disponible en Bearingworld.io ahora mismo';
+    expect(readOnlyNotice('OTRA_NO_DISPONIBLE')).toBe(aviso);
+    expect(aviso).not.toMatch(/suspend|impago|pago|cobro/i);
+    const { client } = base(escena({ estado: () => ({ data: 'OTRA_NO_DISPONIBLE', error: null }) }));
+    expect((await loadThreadScope(client, 'h-mercado', YO)).readOnlyNotice).toBe(aviso);
+    expect((await loadThreadScope(client, 'h-norte', YO)).readOnlyNotice).toBe(aviso);
+  });
+
   it('si el estado falla o no es uno conocido, no se afirma nada (F-023)', async () => {
     const falla = base(escena({ estado: () => ({ data: null, error: { message: 'boom' } }) }));
     expect((await loadThreadScope(falla.client, 'h-norte', YO)).readOnlyNotice).toBeNull();

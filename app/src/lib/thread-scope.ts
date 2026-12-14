@@ -32,6 +32,7 @@ export const WRITE_STATES = [
   'CIRCULO_SUSPENDIDO',
   'SALIDA',
   'OTRA_SUSPENDIDA',
+  'OTRA_NO_DISPONIBLE',
   'SOLO_LECTURA',
 ] as const;
 export type WriteState = (typeof WRITE_STATES)[number];
@@ -68,6 +69,9 @@ export const THREAD_SCOPE_TEXTS = {
     EMPRESA_SUSPENDIDA: 'Tu empresa está suspendida en este círculo',
     CIRCULO_DISUELTO: 'Círculo disuelto',
     OTRA_SUSPENDIDA: 'La otra empresa está suspendida en este círculo',
+    /** `messaging-and-negotiation/suspended-counterparty#2` (0106): la otra suspendida en la plataforma, en
+     *  mercado o en círculo. No dice el motivo: el cobro de otra empresa no se enseña (0034). */
+    OTRA_NO_DISPONIBLE: 'Esta empresa no está disponible en Bearingworld.io ahora mismo',
     SOLO_LECTURA: 'Este hilo es de solo lectura',
   } satisfies Record<ReadOnlyState, string>,
   /** Texto de ayuda del campo de escribir: dice el ámbito (MSG-02-C). */

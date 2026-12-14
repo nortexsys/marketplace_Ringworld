@@ -393,3 +393,4 @@ fallback P-256.
 | [F-303](findings/F-303.md) | 2026-12-09 | `DESIGN` | La candidata, una vez admitida, puede leer quién la vetó en una admisión anterior | CERRADO (`0096`) |
 | [F-304](findings/F-304.md) | 2026-12-09 | `DESIGN` | Una empresa suspendida en un círculo sigue pudiendo invitar a un tercero, y la invitación lleva su SÍ | CERRADO (`0096`) |
 | [F-305](findings/F-305.md) | 2026-12-11 | `HARNESS` | Una edición a mano durante una corrida del arnés le rompe las puertas al Coder y la corrida escala sin culpa suya | ABIERTO |
+| [F-306](findings/F-306.md) | 2026-12-14 | `TEST` | Una CI cancelada deja en e2e un círculo de `partners.spec` a medio formar, y lo ven otros contratos | CERRADO (limpieza en `partners.spec.ts`) |

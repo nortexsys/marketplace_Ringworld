@@ -1,6 +1,7 @@
 import './env';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
-import { ALPHA, BETA, GAMMA, haveCreds, haveGammaCreds, NO_SESSION, signIn, topNav } from './fixtures';
+import { ALPHA, BETA, canResetFixture, GAMMA, haveCreds, haveGammaCreds, NO_SESSION, signIn, topNav } from './fixtures';
 
 /**
  * CONTRATO DE ACEPTACIÓN · SOC-01 · Socios, de punta a punta contra `bearingworld-e2e` (ref
@@ -18,7 +19,9 @@ import { ALPHA, BETA, GAMMA, haveCreds, haveGammaCreds, NO_SESSION, signIn, topN
  *     prueban aquí (los cubre el contrato de unidad y el banco SQL 15_circulos.sql).
  *
  * REPETIBLE: cada corrida crea su propio círculo con un nombre único (sufijo de tiempo) y lo disuelve al
- * final (la última empresa ACTIVA que sale lo disuelve). No depende de restos de corridas anteriores.
+ * final (la última empresa ACTIVA que sale lo disuelve). Una corrida que se corta antes (CI cancelada) deja
+ * su círculo a medio formar con ALPHA dentro, e INV-08 y la búsqueda por círculo lo ven (F-306): por eso, con
+ * service key, `beforeAll` borra al empezar todo círculo con el prefijo de este contrato.
  *
  * Los literales de la pantalla están copiados a mano a propósito: Playwright no importa el código de `src/`,
  * y un cambio de texto en `PARTNERS_TEXTS` debe romper este contrato.
@@ -27,7 +30,55 @@ if (process.env.CI && !haveCreds) {
   throw new Error('En CI hacen falta E2E_ALPHA_* y E2E_BETA_*. Sin ellas este contrato no prueba nada.');
 }
 
-const NOMBRE = `E2E Círculo ${Date.now()}`;
+const PREFIJO = 'E2E Círculo ';
+const NOMBRE = `${PREFIJO}${Date.now()}`;
+
+/**
+ * Tablas con `circle_id` que cuelgan de `circles`, en orden de borrado (hijas antes que padres). Sacadas de
+ * `pg_constraint` en e2e el 14-dic-2026; `registration_requests` no está porque solo la toca el alta por invitación,
+ * que este contrato no completa. Si una corrida futura deja filas en otra tabla, el borrado de `circles` falla y lo
+ * dice: mejor eso que un borrado a ciegas.
+ */
+const HIJAS_DE_CIRCULO = [
+  'threads',
+  'orders',
+  'circle_events',
+  'circle_prices',
+  'circle_key_wraps',
+  'circle_keys',
+  'circle_formation_acceptances',
+  'circle_admission_votes',
+  'circle_admissions',
+  'circle_expulsion_votes',
+  'circle_expulsions',
+  'circle_subscription_payments',
+  'circle_subscriptions',
+  'access_tokens',
+  'circle_members',
+];
+
+/**
+ * F-306 · Borra los círculos de corridas anteriores de este contrato que no llegaron a disolverse (una CI cancelada
+ * entre la creación y la salida) y todo lo que cuelga de ellos. Los DISUELTOS se dejan: ya no los ve nadie. Sigue
+ * aunque un paso falle y avisa al final.
+ */
+async function barrerRestos() {
+  const db: SupabaseClient = createClient(process.env.VITE_SUPABASE_URL ?? '', process.env.SUPABASE_SERVICE_KEY ?? '', {
+    auth: { persistSession: false },
+  });
+  const { data, error } = await db.from('circles').select('id').like('name', `${PREFIJO}%`).neq('status', 'DISUELTO');
+  if (error) throw new Error(`No se pudieron listar los restos de Socios: ${error.message}`);
+  const fallos: string[] = [];
+  for (const { id } of (data ?? []) as { id: string }[]) {
+    for (const tabla of HIJAS_DE_CIRCULO) {
+      const r = await db.from(tabla).delete().eq('circle_id', id);
+      if (r.error) fallos.push(`${tabla} ${id}: ${r.error.message}`);
+    }
+    const r = await db.from('circles').delete().eq('id', id);
+    if (r.error) fallos.push(`circles ${id}: ${r.error.message}`);
+  }
+  if (fallos.length > 0) throw new Error(`Limpieza incompleta de los restos de Socios: ${fallos.join(' · ')}`);
+}
 const EDITOR = {
   email: process.env.E2E_EDITOR_EMAIL ?? '',
   password: process.env.E2E_EDITOR_PASSWORD ?? '',
@@ -56,6 +107,10 @@ const filaDe = (card: Locator, org: string): Locator => card.getByTestId('partne
 test.describe('Socios · formación, aceptación, invitación y salida de un círculo', () => {
   test.skip(!haveCreds, 'sin credenciales E2E_*');
   test.use({ storageState: NO_SESSION });
+
+  test.beforeAll(async () => {
+    if (canResetFixture) await barrerRestos();
+  });
 
   test('un ADMIN entra en Socios desde la navegación y ve el título, la barra y las secciones', async ({ browser }) => {
     const { ctx, page } = await entrarEnSocios(browser, ALPHA);

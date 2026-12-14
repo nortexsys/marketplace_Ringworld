@@ -6,7 +6,7 @@
   "_nota_spec": "Requirement `direct-order` (pedir a una socia al precio de su tarifa en el círculo; cantidad por encima del stock permitida con aviso; Nº de pedido y nota opcionales; precio y nota cifrados). El estado de cada círculo (`price`, `stale`, `none`) YA VIENE CALCULADO en `MemberPriceCell` de `lib/member-prices.ts`.",
   "_nota_wiring": "PRECONDICIÓN escrita a mano: `ResultsTable.tsx` pinta `<MemberPriceCell cells>` en la columna «Precio de socio» y `<OrderButton cells onOrder>` en Acciones antes de «Consultar»; `PartSearch.tsx` pinta `<DirectOrderModal ...>` y llama `createDirectOrder`. Esta tarea sustituye `DirectOrder.tsx` ENTERO (hoy un esqueleto) y crea `DirectOrder.module.css`, conservando los exports `MemberPriceCell`, `MemberPriceCellProps`, `OrderButton`, `OrderButtonProps`, `DirectOrderModal`, `DirectOrderModalProps` y `DirectOrderDraft` TAL CUAL.",
   "inputs": {
-    "spec": "openspec/changes/add-purchase-orders/specs/purchase-orders/spec.md",
+    "spec": "openspec/changes/archive/2026-12-14-add-purchase-orders/specs/purchase-orders/spec.md",
     "tokens": "app/src/styles/tokens.css",
     "design_system": [
       "§1.1",

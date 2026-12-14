@@ -7,7 +7,7 @@
   "_nota_spec": "Requirements `circle-price-entry` (escenarios «precio en la ficha de la linea», «importacion con una columna por circulo», «un fichero por circulo», «descargar la tarifa» y «la pantalla abre con el resumen y sin filas»), `circle-price-storage` (sin fila, sin precio; dos almacenes, un precio; la tarifa sobrevive al stock) y `circle-price-reencryption` (pendientes) de `circle-pricing`; `partners-only-lines` y `circle-inventory-scope` de `trade-circles`. Que circulos hay, que se puede escribir, el resumen, las filas, el estado de cada precio, los avisos y TODOS los textos YA VIENEN CALCULADOS en `PartnerPricesView`, `TariffPage`, `TariffRow`, `CirclePriceCell`, `PriceEditor` y `PARTNER_PRICES_TEXTS`.",
   "_nota_wiring": "PRECONDICION escrita a mano por Claude Code, fuera de esta tarea: `PartnerPrices.tsx` (carga la vista y los llaveros, recifra en segundo plano, busca, abre y cierra dialogos, llama a `lib/partner-prices.ts`, lee el fichero y descarga el CSV), `PartnerPrices.module.css` (la raiz con su scroll), el boton «Precios para socios» de `Inventory.tsx` y `App.tsx`. Esta tarea sustituye ENTEROS `PartnerPricesBoard.tsx`, `PartnerPricesBoard.module.css`, `PartnerPricesDialogs.tsx` y `PartnerPricesDialogs.module.css`, conservando TAL CUAL las interfaces exportadas `PartnerPricesBoardProps`, `PartnerPricesDialog` y `PartnerPricesDialogsProps` de los marcadores.",
   "inputs": {
-    "spec": "openspec/changes/add-trade-circles/specs/circle-pricing/spec.md",
+    "spec": "openspec/changes/archive/2026-12-14-add-trade-circles/specs/circle-pricing/spec.md",
     "tokens": "app/src/styles/tokens.css",
     "design_system": [
       "§1.1",

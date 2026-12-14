@@ -104,7 +104,7 @@ do $$ begin
   assert not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects'
                       and cmd in ('UPDATE','DELETE','ALL')),
     'hay una política de UPDATE o DELETE sobre storage.objects: los adjuntos no se sustituyen ni se borran';
-  raise notice 'OK · order-attachments#5 (límite del bucket) y #4 (sin políticas de cambio ni borrado)';
+  raise notice 'OK · order-attachments#6 (límite del bucket) y #4 (sin políticas de cambio ni borrado)';
 end $$;
 
 -- ── order-attachments#3 · subir y leer: solo en un pedido que el miembro ve ───────────────────────────────────

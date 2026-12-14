@@ -7,7 +7,7 @@
   "_nota_spec": "Requirement `circle-thread-scope` (escenario «un hilo por pareja y ambito»: la lista muestra el ambito de cada hilo y la pantalla del hilo ofrece un selector de ambito) y `circle-thread-access` (escenario «la que se queda conserva el hilo en solo lectura»: aviso «Cerrado por salida del circulo») de `trade-circles`; ADR-004 D-9. Lo que decide que ambitos hay, cual esta abierto, si hay algo sin leer, si el hilo es de solo lectura y con que texto YA VIENE CALCULADO en `ThreadScopeView`, `ThreadScopeTag`, `readOnly` y `ScopeFilterOption`.",
   "_nota_wiring": "PRECONDICION escrita a mano por Claude Code, fuera de esta tarea: `ThreadList.tsx` (pinta `<ScopeTag scope readOnly>` en cada fila), `Messages.tsx` (pinta `<ScopeFilterBar>` encima de la lista y filtra), `Thread.tsx` (pinta `<ThreadScopeBar>` encima de las pestañas, quita el campo de escribir en solo lectura, abre otro hilo o crea el del ambito nuevo) y `App.tsx`. Esta tarea sustituye `ThreadScope.tsx` y `ThreadScope.module.css` ENTEROS, conservando las interfaces exportadas `ScopeTagProps`, `ScopeFilterBarProps` y `ThreadScopeBarProps` tal cual.",
   "inputs": {
-    "spec": "openspec/changes/add-trade-circles/specs/trade-circles/spec.md",
+    "spec": "openspec/changes/archive/2026-12-14-add-trade-circles/specs/trade-circles/spec.md",
     "tokens": "app/src/styles/tokens.css",
     "design_system": [
       "§1.1",

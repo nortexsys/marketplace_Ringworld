@@ -7,7 +7,7 @@
   "_nota_spec": "Requirement `circle-notifications` de `trade-circles` (lo que se ve en Socios) y, sin cambios, `partners-screen` y lo que el cuerpo de la pantalla ofrece de `circle-formation`, `circle-admission`, `circle-exit` y `circle-pricing/circle-key-pending`. Lo que decide quien puede hacer que YA VIENE CALCULADO en `can*`, `isAdmin` y `myOrgVoted`; los avisos YA VIENEN hechos texto y en orden.",
   "_nota_wiring": "PRECONDICION escrita a mano por Claude Code, fuera de esta tarea: `Partners.tsx` (montaje), `PartnersDialogs.tsx` y su CSS (los dialogos de SOC-01, que NO se tocan). Esta tarea sustituye `PartnersBoard.tsx` y `PartnersBoard.module.css` ENTEROS, conservando la interfaz exportada `PartnersBoardProps` tal cual.",
   "inputs": {
-    "spec": "openspec/changes/add-trade-circles/specs/trade-circles/spec.md",
+    "spec": "openspec/changes/archive/2026-12-14-add-trade-circles/specs/trade-circles/spec.md",
     "tokens": "app/src/styles/tokens.css",
     "design_system": [
       "§1.1",

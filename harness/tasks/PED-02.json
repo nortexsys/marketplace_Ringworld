@@ -7,7 +7,7 @@
   "_nota_spec": "Requirements `order-screen`, `order-states` (quién marca qué y cuándo), `order-numbers` (cada parte el suyo), `order-attachments` (el cliente orden de compra; la proveedora albarán o factura; la devolución exige documento) y `direct-order-supplier-check` (los avisos). Qué puede hacer cada papel en cada estado YA VIENE CALCULADO: `orderActions(order)` y `attachmentKindsFor(order.role)` de `lib/orders.ts`. La comprobación del proveedor llega hecha en la prop `check`.",
   "_nota_wiring": "PRECONDICIÓN escrita a mano: `OrderDetailPage.tsx` carga y recarga (Realtime), ejecuta las acciones (`setOrderNumber`, `setOrderStatus`, `uploadOrderAttachment`, `downloadOrderAttachment`) y pinta `<OrderDetail ...>`. Esta tarea sustituye `OrderDetail.tsx` ENTERO (hoy un esqueleto) y crea `OrderDetail.module.css`, conservando los exports `OrderDetail`, `OrderDetailProps` y `OrderCheckView` TAL CUAL.",
   "inputs": {
-    "spec": "openspec/changes/add-purchase-orders/specs/purchase-orders/spec.md",
+    "spec": "openspec/changes/archive/2026-12-14-add-purchase-orders/specs/purchase-orders/spec.md",
     "tokens": "app/src/styles/tokens.css",
     "design_system": [
       "§1.1",

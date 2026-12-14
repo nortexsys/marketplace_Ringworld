@@ -204,10 +204,12 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
 - [x] 7.3 Contrato en rojo de SOC-01 ampliado (Sonnet 5.5) y corrida del Coder sobre los avisos. **Hecho 6-dic-2026:**
       tarea `SOC-01-AVISOS` (`6a180b6`), contrato `c5946ef`, Coder verde 4/4 a la primera (`36fa0d2`, 0,028 $); la
       revisión a mano no encontró nada que corregir. C5, del PO.
-- [ ] 7.4 Correo de cada aviso **cuando exista el proveedor de correo** (F-223). Bloqueada hasta entonces.
+- [ ] 7.4 Correo de cada aviso **cuando exista el proveedor de correo** (F-223). Bloqueada hasta entonces. Se archiva
+      con ella abierta (PO, 9-dic: el proveedor de correo queda pendiente).
 
 ## 6. Cierre del change
-- [ ] 6.1 Filas del change en `trazabilidad.csv` con su prueba real; archivar con visto bueno del PO. Filas hechas el
+- [x] 6.1 Filas del change en `trazabilidad.csv` con su prueba real; archivar con visto bueno del PO. Filas hechas el
       13-dic por Sonnet 5.5: 119 CUBIERTO, 1 PARCIAL (`circle-price-reencryption#3`, el límite de 100 ms, medido a mano)
-      y 0 NO_IMPLEMENTADO. Queda el visto bueno del PO para archivar.
-- [ ] 6.2 Fable 5.2 revisa la implementación en la fase 6 (ADR-005 §13.4).
+      y 0 NO_IMPLEMENTADO. Archivado el 14-dic con el visto bueno del PO («Sí, archiva los dos changes»).
+- [ ] 6.2 Fable 5.2 revisa la implementación en la fase 6 (ADR-005 §13.4). **Aplazada, no cerrada**: Fable entra cuando
+      existan la API, el MCP y el puente (PO, 9-dic, `DECISIONES-V1.md`). Se archiva con ella abierta.

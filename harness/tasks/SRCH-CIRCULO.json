@@ -7,7 +7,7 @@
   "_nota_spec": "Requirement `circle-thread-scope`, escenario «consulta sobre una línea solo para socios» de `trade-circles`: la pantalla pide elegir entre los círculos y la consulta va al hilo elegido. Qué líneas son «solo socios» y en qué círculos se puede consultar YA VIENE CALCULADO (`inquiry_scopes`, 0098, y `lib/inquiry-scopes.ts`): el diálogo solo recibe los círculos y devuelve el elegido.",
   "_nota_wiring": "PRECONDICIÓN escrita a mano por Claude Code, fuera de esta tarea: `ResultsTable.tsx` pinta `<PartnersOnlyBadge />` detrás de la marca en las filas «solo socios»; `PartSearch.tsx` abre `<InquiryCircleModal>` antes del formulario de consulta cuando la fila es «solo socios» con varios círculos, y con el círculo elegido abre el formulario de siempre (`InquiryFormModal`). Esta tarea sustituye `InquiryCircleChoice.tsx` e `InquiryCircleChoice.module.css` ENTEROS, conservando los exports `PartnersOnlyBadge`, `InquiryCircleModal` e `InquiryCircleModalProps` tal cual.",
   "inputs": {
-    "spec": "openspec/changes/add-trade-circles/specs/trade-circles/spec.md",
+    "spec": "openspec/changes/archive/2026-12-14-add-trade-circles/specs/trade-circles/spec.md",
     "tokens": "app/src/styles/tokens.css",
     "design_system": [
       "§1.1",

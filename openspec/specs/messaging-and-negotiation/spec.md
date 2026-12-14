@@ -13,22 +13,22 @@ ningún momento.
 ---
 
 ### Requirement: single-thread-model
-El sistema SHALL mantener un único hilo de conversación por par de organizaciones,
-capaz de contener mensajes libres, tarjetas de consulta y tarjetas de oferta, y SHALL
-reutilizar el hilo existente ante cualquier vía de contacto hacia una organización con
-la que ya existe conversación, sin crear nunca un segundo hilo. Los mensajes libres se
-muestran en la pestaña Mensajes; las consultas y las ofertas, en las tablas Soy cliente
-y Soy proveedor.
+El sistema SHALL mantener un único hilo de conversación por par de organizaciones y ámbito
+(mercado, o cada círculo que compartan), capaz de contener mensajes libres, tarjetas de
+consulta y tarjetas de oferta, y SHALL reutilizar el hilo existente de ese ámbito ante
+cualquier vía de contacto hacia una organización con la que ya existe conversación en él,
+sin crear nunca un segundo hilo del mismo ámbito. Los mensajes libres se muestran en la
+pestaña Mensajes; las consultas y las ofertas, en las tablas Soy cliente y Soy proveedor.
 [Origen: Módulo 04 v1.5, sección 4.1; RNG-MSG-06; CA-MSG-01, CA-MSG-02;
-`docs/Cambios_Frontend_Hilos.md`; DECISIONES-V1, 14-nov-2026]
+`docs/Cambios_Frontend_Hilos.md`; DECISIONES-V1, 14-nov-2026; ADR-004 D-1, D-2]
 
 #### Scenario: reutilización de hilo existente
-- GIVEN dos organizaciones con un hilo ya existente entre ellas
+- GIVEN dos organizaciones con un hilo ya existente entre ellas en un ámbito
 - WHEN cualquiera de las dos inicia contacto de nuevo por cualquier vía
-  (Contactar, Consultar, oferta directa)
+  (Contactar, Consultar, oferta directa) en ese mismo ámbito
 - THEN el sistema reutiliza el hilo existente
 - AND no aparece un segundo hilo distinto entre esas mismas dos organizaciones
-  en CONVERSACIÓN
+  y ese ámbito en CONVERSACIÓN
 
 #### Scenario: cada tipo de elemento en su sitio
 - GIVEN un hilo con mensajes libres, consultas y ofertas
@@ -43,8 +43,21 @@ y Soy proveedor.
   del mismo distribuidor
 - WHEN el sistema procesa el envío
 - THEN todas las tarjetas de consulta resultantes se añaden al único hilo
-  existente con ese distribuidor
+  existente con ese distribuidor en el ámbito elegido
 - AND nunca se crea un hilo separado por referencia
+
+#### Scenario: un hilo por ámbito
+- GIVEN dos organizaciones con un hilo de mercado y socias en un círculo
+- WHEN una escribe a la otra desde el círculo
+- THEN el elemento va al hilo de ese círculo, distinto del de mercado
+- AND la base rechaza un segundo hilo de mercado o un segundo hilo del mismo círculo
+  entre las dos (unicidad `(org_low_id, org_high_id, circle_id)` con `nulls not distinct`)
+
+#### Scenario: los hilos heredados son de mercado
+- GIVEN los hilos que existían antes de los círculos
+- THEN todos tienen ámbito mercado y se comportan exactamente como antes (ADR-004 I-C6)
+
+---
 
 ### Requirement: e2ee-content-encryption
 El sistema SHALL cifrar de extremo a extremo todo el contenido de cualquier
@@ -120,7 +133,9 @@ shipping_cost_currency, valid_until y notes (máximo 500 caracteres) como
 opcionales, con un campo estado_oferta que toma los valores Pendiente,
 Aceptada, Rechazada o Superada por contraoferta, mostrando el coste de
 transporte como línea separada del total solo cuando se ha informado.
-[Origen: Módulo 04 v1.5, secciones 6.1, 6.2 y 6.4; CA-MSG-06, CA-MSG-08B]
+Aceptar una oferta SHALL crear su pedido (ADR-003 D-9).
+[Origen: Módulo 04 v1.5, secciones 6.1, 6.2 y 6.4; CA-MSG-06, CA-MSG-08B;
+ADR-003 D-9, «Origen»]
 
 #### Scenario: oferta como respuesta a una consulta
 - GIVEN una tarjeta de consulta pendiente de respuesta
@@ -142,6 +157,8 @@ transporte como línea separada del total solo cuando se ha informado.
   para el receptor
 - WHEN el receptor pulsa "Aceptar oferta"
 - THEN estado_oferta transiciona a Aceptada
+- AND en la misma transacción nace el pedido de esa oferta, con el receptor como
+  cliente y quien la emitió como proveedor (purchase-orders, order-from-offer)
 
 #### Scenario: rechazo de oferta
 - GIVEN una tarjeta de oferta con estado_oferta=Pendiente, recibida y visible
@@ -184,7 +201,8 @@ El sistema SHALL gestionar el ciclo de vida del hilo con los estados ABIERTO,
 CON CONSULTA PENDIENTE, CON OFERTA PENDIENTE, ACUERDO ALCANZADO y CERRADO
 SIN ACUERDO, calculando toda transición exclusivamente a partir de metadatos
 de tipo de elemento y estado de tarjeta, sin requerir descifrado de contenido.
-[Origen: Módulo 04 v1.5, sección 7; RNG-MSG-02]
+Un acuerdo cuya oferta tiene un pedido que no está Cancelado SHALL no revertirse.
+[Origen: Módulo 04 v1.5, sección 7; RNG-MSG-02; VERIFICACION-ADR003-1.4 P-3]
 
 #### Scenario: transición a CON OFERTA PENDIENTE
 - GIVEN un hilo en estado ABIERTO o CON CONSULTA PENDIENTE
@@ -214,11 +232,11 @@ de tipo de elemento y estado de tarjeta, sin requerir descifrado de contenido.
   nueva oferta
 
 #### Scenario: reversión de acuerdo alcanzado
-- GIVEN un hilo en estado ACUERDO ALCANZADO
+- GIVEN un hilo en estado ACUERDO ALCANZADO cuyas ofertas aceptadas no tienen
+  pedido, o lo tienen Cancelado
 - WHEN cualquiera de las dos partes solicita revertir el acuerdo
 - THEN el hilo transiciona de vuelta a ABIERTO
-- AND la reversión está siempre disponible, sin restricciones ni periodo
-  de gracia, y sin valor contractual
+- AND la reversión no tiene periodo de gracia ni valor contractual
 
 #### Scenario: cierre sin acuerdo no afecta al marcado de consulta
 - GIVEN un hilo que transiciona manualmente a CERRADO SIN ACUERDO
@@ -226,22 +244,34 @@ de tipo de elemento y estado de tarjeta, sin requerir descifrado de contenido.
 - THEN el marcado de "línea consultada" permanece sin cambios,
   independiente del estado del hilo
 
----
-
----
+#### Scenario: un acuerdo con pedido no se revierte
+- GIVEN un hilo en estado ACUERDO ALCANZADO con una oferta aceptada cuyo pedido
+  está En curso, Entregado o Devuelto
+- WHEN cualquiera de las dos partes solicita revertir el acuerdo, por la pantalla
+  o por una llamada directa
+- THEN la base lo rechaza y el hilo sigue en ACUERDO ALCANZADO
+- AND la pantalla ofrece en su lugar cancelar el pedido, si está En curso
+  (VERIFICACION-ADR003-1.4 P-3)
+- AND una vez Cancelado el pedido, el acuerdo se puede revertir (design §10 Q-6)
 
 ### Requirement: thread-rate-limiting
-El sistema SHALL limitar a 25 los hilos nuevos que una organización puede
-iniciar por día natural, sin que este límite afecte al envío de elementos
-en hilos ya existentes.
-[Origen: Módulo 04 v1.5, sección 10; RNG-MSG-09]
+El sistema SHALL limitar a 25 los hilos nuevos de mercado que una organización puede
+iniciar por día natural, sin que este límite afecte al envío de elementos en hilos ya
+existentes ni a la creación de hilos de círculo.
+[Origen: Módulo 04 v1.5, sección 10; RNG-MSG-09; ADR-004 D-6, Q-4]
 
 #### Scenario: límite diario de hilos nuevos alcanzado
-- GIVEN una organización que ya ha iniciado 25 hilos nuevos en el día natural
-- WHEN intenta iniciar un hilo número 26 con una organización distinta
+- GIVEN una organización que ya ha iniciado 25 hilos nuevos de mercado en el día natural
+- WHEN intenta iniciar un hilo de mercado número 26 con una organización distinta
 - THEN el sistema bloquea la creación del hilo nuevo
 - AND el envío de elementos en cualquiera de sus 25 hilos ya existentes
   no se ve afectado
+
+#### Scenario: los hilos de círculo no cuentan
+- GIVEN una organización que ya ha iniciado 25 hilos nuevos de mercado en el día natural
+- WHEN inicia un hilo en un círculo con una socia
+- THEN el sistema lo crea
+- AND ese hilo no cuenta para el límite de mercado
 
 ---
 
@@ -409,10 +439,12 @@ contraoferta actualiza la fila y no crea otra.
 ### Requirement: message-reference-tag
 El sistema SHALL permitir que cada mensaje libre lleve como etiqueta una referencia
 (part_number + brand) que exista en una consulta, una oferta u otro mensaje del mismo hilo, o
-que sea una línea publicada de la otra empresa del hilo (PO, 20-nov-2026, `0083`), o ninguna
-si es conversación general. La etiqueta SHALL ir en claro, como en consultas y
-ofertas; el texto del mensaje SHALL seguir cifrado.
-[Origen: `docs/Cambios_Frontend_Hilos.md`, «Etiqueta de referencia en los mensajes»]
+que sea una línea publicada de la otra empresa del hilo visible en el ámbito del hilo (PO,
+20-nov-2026, `0083`; ADR-004 D-7), o ninguna si es conversación general. La etiqueta SHALL ir
+en claro, como en consultas y ofertas; el texto del mensaje SHALL seguir cifrado. El rechazo
+de una etiqueta SHALL no revelar si existe una línea que no se ve en ese ámbito.
+[Origen: `docs/Cambios_Frontend_Hilos.md`, «Etiqueta de referencia en los mensajes»;
+ADR-004 D-7; MODELO-AMENAZAS-1.5 T-38]
 
 #### Scenario: la etiqueta es la referencia buscada
 - GIVEN un miembro en la pestaña Mensajes de un hilo con las referencias
@@ -450,6 +482,14 @@ ofertas; el texto del mensaje SHALL seguir cifrado.
 #### Scenario: mensajes anteriores
 - GIVEN los mensajes que existían antes de este cambio
 - THEN no llevan etiqueta y cuentan como conversación general
+
+#### Scenario: la etiqueta no es un oráculo de líneas solo para socios
+- GIVEN una línea publicada «solo socios» de Alpha y un hilo de mercado entre Alpha y Beta,
+  que no son socias
+- WHEN un miembro de Beta envía un mensaje etiquetado con esa referencia
+- THEN la base lo rechaza con el mismo error que para una referencia que no existe
+  (ADR-004 I-C4)
+- AND en un hilo de un círculo que Alpha y Beta comparten, la misma etiqueta vale
 
 ### Requirement: thread-reference-search
 El sistema SHALL ofrecer, arriba de la pestaña Mensajes y encima del campo de escribir

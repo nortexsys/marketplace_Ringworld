@@ -7,7 +7,7 @@
   "_nota_spec": "Requirement `orders-screen` de `purchase-orders`: dos pestañas por papel, columnas, filtro y orden por precio en el navegador (el precio solo existe descifrado), marca de lo nuevo desde la última visita y de lo que el navegador del proveedor ha marcado. Qué es nuevo y qué está marcado YA VIENE CALCULADO por props (`newIds`, `flaggedIds`).",
   "_nota_wiring": "PRECONDICIÓN escrita a mano: `OrdersPage.tsx` carga los pedidos (`fetchOrders`), los nuevos (`fetchOrdersUnseenIds`), marca la visita, recarga con Realtime, calcula `flaggedIds` y pinta `<OrdersList ...>`; `onOpen` abre la ficha (PED-02). Esta tarea sustituye `OrdersList.tsx` ENTERO (hoy un esqueleto) y crea `OrdersList.module.css`, conservando el export `OrdersList` y la interfaz `OrdersListProps` TAL CUAL.",
   "inputs": {
-    "spec": "openspec/changes/add-purchase-orders/specs/purchase-orders/spec.md",
+    "spec": "openspec/changes/archive/2026-12-14-add-purchase-orders/specs/purchase-orders/spec.md",
     "tokens": "app/src/styles/tokens.css",
     "design_system": ["§1.1", "§1.4", "§1.5", "§3", "§6.1", "§6.4"],
     "style_reference": "app/src/screens/partners/PartnersBoard.module.css",

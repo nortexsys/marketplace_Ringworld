@@ -63,6 +63,9 @@ Cada bloque: banco en rojo, migración, verde, paridad en e2e y producción (`CL
       (no está instalado): `e2e/pedidos-carreras.spec.ts` contra bearingworld-e2e, aceptación en ráfaga, cinco rondas
       Cancelado/Entregado y números en ráfaga, en verde. El pedido directo masivo (idempotencia por `client_request_id`)
       lo cubre el banco `27` (T-11); en ráfaga real falta una tarifa de círculo sembrada.
-- [ ] 6.2 Filas del change en `trazabilidad.csv` con su prueba real; archivar con visto bueno del PO, después de
-      `add-trade-circles`.
-- [ ] 6.3 Fable 5.2 revisa adjuntos y pedido directo en la fase 6.
+- [x] 6.2 Filas del change en `trazabilidad.csv` con su prueba real; archivar con visto bueno del PO, después de
+      `add-trade-circles`. Archivado el 14-dic, después de `add-trade-circles`, con el visto bueno del PO («Sí, archiva
+      los dos changes»). Trazabilidad: ningún NO_IMPLEMENTADO.
+- [ ] 6.3 Fable 5.2 revisa adjuntos y pedido directo en la fase 6. **Aplazada, no cerrada**: Fable entra cuando existan
+      la API, el MCP y el puente (PO, 9-dic, `DECISIONES-V1.md`). Se archiva con ella abierta; incluye la anulación de
+      adjuntos (`0105`).

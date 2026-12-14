@@ -7,7 +7,7 @@
   "_nota_spec": "Requirement `partners-screen` (sus tres escenarios) de `trade-circles`, y lo que esta pantalla ofrece de `circle-formation`, `circle-admission`, `circle-exit`, `third-party-invitation` y `circle-pricing/circle-key-pending`. Lo que decide quien puede hacer que (ADMIN o no, empresa activa o no, voto ya emitido o no) YA VIENE CALCULADO en los campos `can*`, `isAdmin` y `myOrgVoted` de la vista: el Coder no lo recalcula.",
   "_nota_wiring": "PRECONDICION escrita a mano por Claude Code, fuera de esta tarea: `Partners.tsx` carga la vista con `loadPartners`, guarda que dialogo esta abierto, llama a `partnersActions` y recarga; `App.tsx` y `AppShell.tsx` ya tienen la entrada «Socios» en la navegacion. `PartnersBoard.tsx`, `PartnersDialogs.tsx` y sus `.module.css` existen hoy como MARCADORES: esta tarea sustituye esos cuatro ficheros ENTEROS, conservando los tipos exportados que ya declaran (`PartnersBoardProps`, `PartnersDialog`, `PartnersDialogsProps`) tal cual.",
   "inputs": {
-    "spec": "openspec/changes/add-trade-circles/specs/trade-circles/spec.md",
+    "spec": "openspec/changes/archive/2026-12-14-add-trade-circles/specs/trade-circles/spec.md",
     "tokens": "app/src/styles/tokens.css",
     "design_system": ["§1.1", "§1.4", "§1.5", "§3", "§6.4"],
     "style_reference": "app/src/screens/selling/SentOffersTable.tsx",

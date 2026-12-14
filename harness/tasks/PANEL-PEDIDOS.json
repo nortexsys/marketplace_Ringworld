@@ -6,7 +6,7 @@
   "_nota_spec": "Requirement `dashboard-orders`: recuentos del servidor, sin campo comercial; importes sumados en el navegador, por divisa y sin convertir; los cancelados no suman.",
   "_nota_wiring": "PRECONDICIÓN escrita a mano: `PanelOrdersBlock.tsx` carga y pinta `<PanelOrders data error onOpen>`; el Panel lo pone el primero, a todo el ancho. Esta tarea sustituye `PanelOrders.tsx` ENTERO (hoy un esqueleto) y crea `PanelOrders.module.css`, conservando los exports `PanelOrders` y `PanelOrdersProps` TAL CUAL.",
   "inputs": {
-    "spec": "openspec/changes/add-purchase-orders/specs/purchase-orders/spec.md",
+    "spec": "openspec/changes/archive/2026-12-14-add-purchase-orders/specs/purchase-orders/spec.md",
     "tokens": "app/src/styles/tokens.css",
     "design_system": [
       "§1.1",

@@ -216,7 +216,9 @@ test.describe.serial('circle-thread-access#3 · Realtime tampoco (T-39)', () => 
     for (const [c, canal] of [[alpha, canalAlpha], [beta, canalBeta]] as const) {
       try {
         if (c && canal) await c.removeChannel(canal);
-        if (c) await c.auth.signOut();
+        // 'local': sin él, signOut revoca TODAS las sesiones de la cuenta, la de Playwright incluida, y tumba
+        // los specs que vienen detrás (CI de bddd9fa: partner-prices y zz-h5).
+        if (c) await c.auth.signOut({ scope: 'local' });
       } catch (e) {
         fallos.push((e as Error).message);
       }

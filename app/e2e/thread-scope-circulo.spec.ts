@@ -113,7 +113,7 @@ async function salirBeta(db: SupabaseClient, id: string): Promise<'rpc' | 'servi
     const { error: eLogin } = await beta.auth.signInWithPassword({ email: BETA.email, password: BETA.password });
     if (!eLogin) {
       const { error } = await beta.rpc('leave_circle', { p_circle_id: id });
-      await beta.auth.signOut();
+      await beta.auth.signOut({ scope: 'local' }); // sin 'local' revoca también la sesión de Playwright
       if (!error) return 'rpc';
     }
   }

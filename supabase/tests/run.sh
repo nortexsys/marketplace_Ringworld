@@ -158,6 +158,8 @@ echo "· fase 1 · no se escribe a una empresa suspendida (0106)"
 run "$ROOT/supabase/tests/30_no_escribir_a_suspendida.sql"
 echo "· fase 1 · pedidos que superan el stock, para el proveedor (0107)"
 run "$ROOT/supabase/tests/31_pedidos_sobre_stock.sql"
+echo "· fase 1 · «Precios para socios» solo con círculos activos (0108)"
+run "$ROOT/supabase/tests/32_tarifas_solo_activos.sql"
 
 echo
 echo "ESQUEMA VERDE"

@@ -1,0 +1,2 @@
+id;capability;requirement;escenario;estado;nivel;prueba;nota
+circle-pricing/tariff-circles-active#1;circle-pricing;tariff-circles-active;un círculo disuelto deja de salir;CUBIERTO;sql;supabase/tests/32_tarifas_solo_activos.sql::OK · tariff-circles-active#1: con Norte DISUELTO y A aún ACTIVA, no sale;"0108. Ancla: supabase/tests/32_tarifas_solo_activos.sql::OK · tariff-circles-active#1: con Norte ACTIVO, A lo ve en «Precios para socios». También: supabase/tests/32_tarifas_solo_activos.sql::OK · tariff-circles-active#1: con Norte SUSPENDIDO no sale"

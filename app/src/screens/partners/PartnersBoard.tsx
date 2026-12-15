@@ -279,21 +279,6 @@ export function PartnersBoard({
         </section>
       )}
 
-      {circleNotices.length > 0 && (
-        <section aria-labelledby={noticesTitleId}>
-          <h2 id={noticesTitleId} className={styles.sectionTitle}>
-            {PARTNERS_TEXTS.circleNoticesTitle}
-          </h2>
-          <ul className={styles.circleNotices}>
-            {circleNotices.map((text, index) => (
-              <li key={`circle-notice-${index}`} data-testid="partners-circle-notice" className={styles.circleNotice}>
-                {text}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       <section aria-labelledby={circlesTitleId}>
         <h2 id={circlesTitleId} className={styles.sectionTitle}>
           {PARTNERS_TEXTS.circlesTitle}
@@ -438,6 +423,21 @@ export function PartnersBoard({
           })
         )}
       </section>
+
+      {circleNotices.length > 0 && (
+        <section aria-labelledby={noticesTitleId}>
+          <h2 id={noticesTitleId} className={styles.sectionTitle}>
+            {PARTNERS_TEXTS.circleNoticesTitle}
+          </h2>
+          <ul className={styles.circleNotices}>
+            {circleNotices.map((text, index) => (
+              <li key={`circle-notice-${index}`} data-testid="partners-circle-notice" className={styles.circleNotice}>
+                {text}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

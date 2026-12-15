@@ -501,16 +501,19 @@ describe('avisos de círculo', () => {
     for (const b of botones) expect(b).toBeDisabled();
   });
 
-  it('van después de las votaciones y antes de «Tus círculos»', () => {
+  it('van al final, después de «Tus círculos» (PO, 15-dic-2026)', () => {
     montar({ ...vistaCompleta(), circleNotices: AVISOS });
     const orden = [
       screen.getByRole('heading', { level: 2, name: T.votesTitle }),
-      screen.getByRole('heading', { level: 2, name: 'Avisos de tus círculos' }),
       screen.getByRole('heading', { level: 2, name: T.circlesTitle }),
+      screen.getByRole('heading', { level: 2, name: 'Avisos de tus círculos' }),
     ];
     for (let i = 0; i < orden.length - 1; i++) {
       expect(orden[i]!.compareDocumentPosition(orden[i + 1]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
+    const ultimaTarjeta = screen.getAllByTestId('partners-circle').at(-1)!;
+    const primerAviso = screen.getAllByTestId('partners-circle-notice')[0]!;
+    expect(ultimaTarjeta.compareDocumentPosition(primerAviso) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('la marca de los avisos es Bearingworld.io, no Ringworld', () => {

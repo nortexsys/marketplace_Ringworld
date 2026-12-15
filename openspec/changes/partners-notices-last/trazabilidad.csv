@@ -1,0 +1,2 @@
+id;capability;requirement;escenario;estado;nivel;prueba;nota
+trade-circles/partners-notices-placement#1;trade-circles;partners-notices-placement;los avisos van al final;CUBIERTO;unit;app/src/screens/partners/PartnersBoard.test.tsx::van al final, después de «Tus círculos» (PO, 15-dic-2026);"PO, 15-dic-2026. Comprueba el orden de los títulos (votaciones, Tus círculos, Avisos) y que el primer aviso va después de la última tarjeta de círculo. El e2e app/e2e/partners.spec.ts sigue viendo los avisos."

@@ -8,6 +8,7 @@ import {
   fetchOrder,
   fetchOrderAttachments,
   fetchOrderEvents,
+  fetchOrdersOverStock,
   setOrderNumber,
   setOrderStatus,
   uploadOrderAttachment,
@@ -16,6 +17,7 @@ import {
   type Order,
   type OrderAttachment,
   type OrderEvent,
+  type OrderOverStock,
 } from '../../lib/orders';
 import { ORDER_DETAIL_TEXTS } from '../../lib/orders-texts';
 import { onOrdersChanged } from '../../lib/realtime';
@@ -44,6 +46,7 @@ export function OrderDetailPage({
   const [events, setEvents] = useState<OrderEvent[]>([]);
   const [attachments, setAttachments] = useState<OrderAttachment[]>([]);
   const [check, setCheck] = useState<OrderCheckView>({ state: 'none' });
+  const [overStock, setOverStock] = useState<OrderOverStock | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +56,8 @@ export function OrderDetailPage({
       const o = await fetchOrder(orderId, profile.orgId);
       const [ev, at] = await Promise.all([fetchOrderEvents(orderId), fetchOrderAttachments(orderId)]);
       setOrder(o);
+      // Solo el proveedor recibe filas (0107); si falla, la ficha sale sin el aviso.
+      setOverStock(o.role === 'PROVEEDOR' ? ((await fetchOrdersOverStock().catch(() => null))?.get(orderId) ?? null) : null);
       setEvents(ev);
       setAttachments(at);
       setLoadError(null);
@@ -102,6 +107,7 @@ export function OrderDetailPage({
       events={events}
       attachments={attachments}
       check={check}
+      overStock={overStock}
       busy={busy}
       error={error}
       onBack={onBack}

@@ -4,9 +4,11 @@ import { currentKeyPair } from '../../lib/keys';
 import {
   checkDirectOrderForSupplier,
   fetchOrders,
+  fetchOrdersOverStock,
   fetchOrdersUnseenIds,
   markOrdersSeen,
   type Order,
+  type OrderOverStock,
 } from '../../lib/orders';
 import { onOrdersChanged } from '../../lib/realtime';
 import type { MemberProfile } from '../../lib/session';
@@ -38,16 +40,23 @@ export function OrdersPage({
   const [orders, setOrders] = useState<Order[]>([]);
   const [newIds, setNewIds] = useState<ReadonlySet<string>>(new Set());
   const [flaggedIds, setFlaggedIds] = useState<ReadonlySet<string>>(new Set());
+  const [overStock, setOverStock] = useState<ReadonlyMap<string, OrderOverStock>>(new Map());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const vistos = useRef(new Set<string>());
 
   const recarga = useCallback(async () => {
     try {
-      const [lista, nuevos] = await Promise.all([fetchOrders(profile.orgId), fetchOrdersUnseenIds()]);
+      const [lista, nuevos, sobreStock] = await Promise.all([
+        fetchOrders(profile.orgId),
+        fetchOrdersUnseenIds(),
+        // El aviso de stock no debe tumbar la lista: si falla, la lista sale sin él.
+        fetchOrdersOverStock().catch(() => new Map<string, OrderOverStock>()),
+      ]);
       // Lo que ya se marcó como nuevo en esta visita sigue marcado hasta salir de Pedidos.
       for (const id of nuevos) vistos.current.add(id);
       setOrders(lista);
+      setOverStock(sobreStock);
       setNewIds(new Set(vistos.current));
       setError(null);
       await markOrdersSeen();
@@ -72,6 +81,7 @@ export function OrdersPage({
       orders={orders}
       newIds={newIds}
       flaggedIds={flaggedIds}
+      overStock={overStock}
       loading={loading}
       error={error}
       onOpen={onOpen}

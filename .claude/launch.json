@@ -8,6 +8,12 @@
       "port": 5173
     },
     {
+      "name": "app-e2e",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "app", "run", "dev:e2e-project"],
+      "port": 5180
+    },
+    {
       "name": "app-csp",
       "runtimeExecutable": "node",
       "runtimeArgs": ["app/scripts/servir-con-cabeceras.mjs", "4173"],

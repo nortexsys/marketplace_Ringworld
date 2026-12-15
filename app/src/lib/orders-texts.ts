@@ -48,6 +48,16 @@ export const ORDERS_TEXTS = {
   emptySupplier: 'Todavía no tienes pedidos como proveedor.',
   emptyFiltered: 'Ningún pedido coincide con el filtro.',
   sortBy: (col: string) => `Ordenar por ${col}`,
+  /** Aviso al proveedor (`supplier-over-stock`, PO 15-dic-2026). Solo lo ve el proveedor. */
+  overStockBanner: (n: number) =>
+    n === 1
+      ? 'Tienes 1 pedido en curso que supera el stock que publicas en la plataforma.'
+      : `Tienes ${n} pedidos en curso que superan el stock que publicas en la plataforma.`,
+  overStockHint: 'Se suma lo pedido desde tu última carga de stock. Revísalos antes de expedir.',
+  overStockShow: 'Ver en Soy proveedor',
+  overStockBadge: 'Supera stock',
+  overStockTitle: (ordered: number, stock: number) =>
+    `Desde tu última carga te han pedido ${ordered} y publicas ${stock}.`,
 } as const;
 
 /** El tono de la insignia de estado (`.badge.info`, `.ok`, `.neu`, `.warn` del aprobado). */
@@ -94,6 +104,9 @@ export const ORDER_DETAIL_TEXTS = {
   flagMismatchBody: (circulo: string) =>
     `El precio de este pedido no es el que guardaba la copia de tu fila de precio en «${circulo}». Revísalo antes de servirlo; puedes cancelarlo.`,
   flagStale: 'El pedido usa un precio anterior al vigente.',
+  overStock: 'Supera tu stock publicado.',
+  overStockBody: (ordered: number, stock: number) =>
+    `Desde tu última carga de stock te han pedido ${ordered} de esta referencia, con este pedido incluido, y publicas ${stock}. La empresa que pide no ve este aviso.`,
   flagStaleBody:
     'La copia de tu fila de precio que lleva este pedido es anterior al último precio que escribiste desde este dispositivo. Revísalo antes de servirlo; puedes cancelarlo.',
   freshnessUnknown:

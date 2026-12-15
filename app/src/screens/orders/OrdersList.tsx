@@ -10,6 +10,7 @@ import {
   filterOrders,
   sortOrders,
   type Order,
+  type OrderOverStock,
   type OrderRole,
   type OrderSortKey,
   type OrderStatus,
@@ -31,7 +32,14 @@ export interface OrdersListProps {
   onOpen: (orderId: string) => void;
   /** Texto con el que arranca el buscador (VERA, `vera-orders#3`; montaje a mano). Sin él, vacío. */
   initialQuery?: string;
+  /**
+   * Pedidos en curso en los que soy proveedor y que superan el stock que publico (`supplier-over-stock`, 0107).
+   * Añadido a mano por Claude Code (Opus 5.5), PO 15-dic-2026.
+   */
+  overStock?: ReadonlyMap<string, OrderOverStock>;
 }
+
+const SIN_SOBRE_STOCK: ReadonlyMap<string, OrderOverStock> = new Map();
 
 /** Los estados con chip, en el orden del aprobado. */
 const STATUS_CHIPS: OrderStatus[] = ['EN_CURSO', 'ENTREGADO', 'CANCELADO', 'DEVUELTO'];
@@ -107,6 +115,7 @@ function IconCircles() {
 
 export function OrdersList(props: OrdersListProps) {
   const { orders, newIds, flaggedIds, loading, error, onOpen } = props;
+  const overStock = props.overStock ?? SIN_SOBRE_STOCK;
 
   const [role, setRole] = useState<OrderRole>('CLIENTE');
   const [status, setStatus] = useState<OrderStatus | null>(null);
@@ -117,6 +126,10 @@ export function OrdersList(props: OrdersListProps) {
   const supplierOrders = useMemo(() => orders.filter((o) => o.role === 'PROVEEDOR'), [orders]);
   const customerNew = useMemo(() => customerOrders.filter((o) => newIds.has(o.id)).length, [customerOrders, newIds]);
   const supplierNew = useMemo(() => supplierOrders.filter((o) => newIds.has(o.id)).length, [supplierOrders, newIds]);
+  const overStockCount = useMemo(
+    () => supplierOrders.filter((o) => overStock.has(o.id)).length,
+    [supplierOrders, overStock],
+  );
 
   const rows = useMemo(
     () => sortOrders(filterOrders(orders, { role, status, query }), sort.key, sort.dir),
@@ -169,6 +182,27 @@ export function OrdersList(props: OrdersListProps) {
           {ORDERS_TEXTS.e2ee}
         </div>
       </div>
+
+      {overStockCount > 0 ? (
+        <div role="status" data-testid="orders-over-stock" className={styles.overStock ?? ''}>
+          <p className={styles.overStockText ?? ''}>
+            <strong>{ORDERS_TEXTS.overStockBanner(overStockCount)}</strong> {ORDERS_TEXTS.overStockHint}
+          </p>
+          {role !== 'PROVEEDOR' ? (
+            <button
+              type="button"
+              data-testid="orders-over-stock-show"
+              className={styles.overStockShow ?? ''}
+              onClick={() => {
+                setRole('PROVEEDOR');
+                setStatus(null);
+              }}
+            >
+              {ORDERS_TEXTS.overStockShow}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className={styles.tabs ?? ''} role="tablist">
         <button
@@ -415,6 +449,15 @@ export function OrdersList(props: OrdersListProps) {
                         </td>
                         <td className={`${styles.td ?? ''} ${styles.tdNum ?? ''}`}>
                           {order.quantity !== null ? order.quantity : ORDERS_TEXTS.noNumber}
+                          {order.role === 'PROVEEDOR' && overStock.has(order.id) ? (
+                            <span
+                              data-testid="order-over-stock"
+                              className={`${styles.badge ?? ''} ${styles.warn ?? ''} ${styles.overStockBadge ?? ''}`}
+                              title={ORDERS_TEXTS.overStockTitle(overStock.get(order.id)!.ordered, overStock.get(order.id)!.stock)}
+                            >
+                              {ORDERS_TEXTS.overStockBadge}
+                            </span>
+                          ) : null}
                         </td>
                         <td className={`${styles.td ?? ''} ${styles.tdNum ?? ''}`}>
                           <span

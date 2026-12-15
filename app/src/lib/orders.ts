@@ -362,6 +362,36 @@ export async function fetchOrderCounts(): Promise<OrderCount[]> {
   }));
 }
 
+/**
+ * Un pedido en curso que, sumado en orden de llegada con los demás de su línea desde la última carga de stock,
+ * supera el stock que el proveedor publica (`supplier-over-stock`, 0107). Solo lo recibe el proveedor.
+ */
+export interface OrderOverStock {
+  orderId: string;
+  partNumber: string;
+  brand: string;
+  /** Stock publicado en la última carga (0 si la línea ya no se publica). */
+  stock: number;
+  /** Lo pedido en esa línea desde la última carga, hasta este pedido incluido. */
+  ordered: number;
+}
+
+export async function fetchOrdersOverStock(): Promise<Map<string, OrderOverStock>> {
+  const { data, error } = await supabase.rpc('orders_over_stock');
+  if (error) throw error;
+  const salida = new Map<string, OrderOverStock>();
+  for (const r of (data ?? []) as { order_id: string; part_number: string; brand: string; stock: number; ordered: number }[]) {
+    salida.set(r.order_id, {
+      orderId: r.order_id,
+      partNumber: r.part_number,
+      brand: r.brand,
+      stock: Number(r.stock),
+      ordered: Number(r.ordered),
+    });
+  }
+  return salida;
+}
+
 /** Importes del mes en curso por papel y divisa (Panel; design §7). Solo pedidos con contenido descifrado. */
 export function monthAmountsByCurrency(
   orders: Order[],

@@ -22,6 +22,7 @@ import {
   type Order,
   type OrderAttachment,
   type OrderEvent,
+  type OrderOverStock,
 } from '../../lib/orders';
 import { ATTACHMENT_TYPES } from '../../lib/order-crypto';
 import {
@@ -64,6 +65,11 @@ export interface OrderDetailProps {
   onDownload: (attachment: OrderAttachment) => void;
   /** Anula un adjunto propio (0105; C5 del PO, 13-dic). Sin él, la ficha no ofrece «Anular». */
   onVoid?: (attachment: OrderAttachment) => void;
+  /**
+   * Este pedido, en curso, supera el stock que publico (`supplier-over-stock`, 0107). Solo llega al proveedor.
+   * Añadido a mano por Claude Code (Opus 5.5), PO 15-dic-2026.
+   */
+  overStock?: OrderOverStock | null;
 }
 
 /** Une clases de un módulo CSS, que son `string | undefined` (F-143). */
@@ -229,6 +235,26 @@ export function OrderDetail(props: OrderDetailProps) {
           : ORDER_DETAIL_TEXTS.customer(order.counterpartyName)}{' '}
         {ORDER_DETAIL_TEXTS.createdAt(created.fecha, created.hora)}
       </p>
+
+      {props.overStock && order.role === 'PROVEEDOR' && order.status === 'EN_CURSO' ? (
+        <p role="note" data-testid="order-over-stock-notice" className={cn(styles.notice, styles.wrn)}>
+          <svg
+            className={styles.noticeIcon ?? ''}
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+            <path d="M12 3.5 21 19.5H3z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+            <path d="M12 10v4M12 17v.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          </svg>
+          <span>
+            <strong>{ORDER_DETAIL_TEXTS.overStock}</strong>{' '}
+            {ORDER_DETAIL_TEXTS.overStockBody(props.overStock.ordered, props.overStock.stock)}
+          </span>
+        </p>
+      ) : null}
 
       {check.state !== 'none' ? (
         <div>

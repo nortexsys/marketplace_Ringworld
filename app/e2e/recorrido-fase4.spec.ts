@@ -240,7 +240,8 @@ test.describe.serial('Fase 4 · recorrido completo con tres empresas y el operad
         org_id: ALPHA_ORG,
         part_number: REFERENCIA,
         brand: MARCA,
-        quantity: 200,
+        // 12: los dos pedidos de GAMMA (10 y 5) suman 15 y el segundo supera el stock (supplier-over-stock, 0107).
+        quantity: 12,
         location_country: (ejemplo as { location_country: string }).location_country,
         product_family: FAMILIA,
         status: 'PUBLISHED',
@@ -454,6 +455,11 @@ test.describe.serial('Fase 4 · recorrido completo con tres empresas y el operad
     try {
       await pedir(gamma.page, 10, PEDIDO_GAMMA);
       await pedir(gamma.page, 5, PEDIDO_GAMMA_2);
+      // supplier-over-stock#4 · quien pide no recibe el aviso del proveedor.
+      await abrirPedidos(gamma.page);
+      await expect(gamma.page.getByTestId('order-row').filter({ hasText: PEDIDO_GAMMA_2 })).toHaveCount(1);
+      await expect(gamma.page.getByTestId('orders-over-stock')).toHaveCount(0);
+      await expect(gamma.page.getByTestId('order-over-stock')).toHaveCount(0);
     } finally {
       await gamma.ctx.close();
     }
@@ -477,6 +483,17 @@ test.describe.serial('Fase 4 · recorrido completo con tres empresas y el operad
     const alpha = await entrar(browser, ALPHA);
     try {
       const page = alpha.page;
+      await abrirPedidos(page);
+      // supplier-over-stock#1 · 12 publicadas: el de 10 cabe, el de 5 de después ya no (15 > 12).
+      await expect(page.getByTestId('orders-over-stock')).toContainText('Tienes 1 pedido en curso que supera el stock');
+      await page.getByTestId('orders-over-stock-show').click();
+      await expect(page.getByTestId('orders-tab-supplier')).toHaveAttribute('aria-selected', 'true');
+      await expect(
+        page.getByTestId('order-row').filter({ hasText: PEDIDO_GAMMA_2 }).getByTestId('order-over-stock'),
+      ).toHaveAttribute('title', 'Desde tu última carga te han pedido 15 y publicas 12.');
+      await expect(page.getByTestId('order-row').filter({ hasText: PEDIDO_GAMMA }).getByTestId('order-over-stock')).toHaveCount(0);
+      await page.getByTestId('order-row').filter({ hasText: PEDIDO_GAMMA_2 }).click();
+      await expect(page.getByTestId('order-over-stock-notice')).toContainText('te han pedido 15');
       await abrirPedidos(page);
       await page.getByTestId('orders-tab-supplier').click();
       await page.getByTestId('order-row').filter({ hasText: PEDIDO_GAMMA }).click();

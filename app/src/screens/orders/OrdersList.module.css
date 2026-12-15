@@ -474,3 +474,39 @@
   overflow: auto;
   padding: var(--bw-screen-pad);
 }
+
+/* ── Pedidos que superan el stock (supplier-over-stock; a mano, PO 15-dic-2026) ─── */
+
+.overStock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-left: 3px solid var(--bw-warning);
+  background: var(--bw-badge-warning-bg);
+  padding: 10px 14px;
+  margin: 0 0 12px;
+}
+
+.overStockText {
+  margin: 0;
+  font-size: var(--bw-size-input);
+  color: var(--bw-warning-dark);
+  line-height: 1.5;
+}
+
+.overStockShow {
+  border: 1px solid var(--bw-badge-warning-border);
+  background: transparent;
+  color: var(--bw-warning-dark);
+  padding: 4px 10px;
+  border-radius: 2px;
+  font: inherit;
+  font-size: var(--bw-size-hint);
+  cursor: pointer;
+}
+
+.overStockBadge {
+  margin-left: 6px;
+}

@@ -394,4 +394,4 @@ fallback P-256.
 | [F-304](findings/F-304.md) | 2026-12-09 | `DESIGN` | Una empresa suspendida en un círculo sigue pudiendo invitar a un tercero, y la invitación lleva su SÍ | CERRADO (`0096`) |
 | [F-305](findings/F-305.md) | 2026-12-11 | `HARNESS` | Una edición a mano durante una corrida del arnés le rompe las puertas al Coder y la corrida escala sin culpa suya | ABIERTO |
 | [F-306](findings/F-306.md) | 2026-12-14 | `TEST` | Una CI cancelada deja en e2e un círculo de `partners.spec` a medio formar, y lo ven otros contratos | CERRADO (limpieza en `partners.spec.ts`) |
-| [F-307](findings/F-307.md) | 2026-12-15 | `INFRA` | Vercel rechaza a ratos el despliegue de producción con «The commit author doesn't have access to this team»; relanzar el job lo despliega | ABIERTO |
+| [F-307](findings/F-307.md) | 2026-12-15 | `INFRA` | Vercel rechaza a ratos el despliegue de producción con «The commit author doesn't have access to this team»; se despliega sin `.git` (PO, 15-dic) | ARREGLO EN PRUEBA |

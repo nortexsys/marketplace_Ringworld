@@ -18,7 +18,8 @@
     "demo:verdad": "node scripts/verdad-demo.mjs",
     "ingest:salud": "node scripts/ingest-salud.mjs",
     "demo:reset:e2e-project": "node scripts/demo-reset-e2e-project.mjs",
-    "e2e:e2e-project": "node scripts/run-e2e-against-e2e-project.mjs"
+    "e2e:e2e-project": "node scripts/run-e2e-against-e2e-project.mjs",
+    "dev:e2e-project": "node scripts/dev-e2e-project.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

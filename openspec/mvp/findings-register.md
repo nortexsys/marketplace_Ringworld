@@ -397,4 +397,4 @@ fallback P-256.
 | [F-307](findings/F-307.md) | 2026-12-15 | `INFRA` | Vercel rechaza a ratos el despliegue de producción con «The commit author doesn't have access to this team»; se despliega sin `.git` (PO, 15-dic) | CERRADO (`987f2ba`) |
 | [F-308](findings/F-308.md) | 2026-12-16 | `DESIGN` | El aviso de pedidos que superan el stock no cuenta los que nacen de una oferta: no guardan la línea de inventario | CERRADO (`0109`) |
 | [F-309](findings/F-309.md) | 2026-12-15 | `DESIGN` | La última empresa de un círculo disuelto lo seguía viendo en «Precios para socios», «renovando su clave» | CERRADO (`0108`) |
-| [F-310](findings/F-310.md) | 2026-12-16 | `DESIGN` | Si el cliente contraoferta y el proveedor acepta, el pedido nace con cliente y proveedor invertidos | ABIERTO, pendiente del PO |
+| [F-310](findings/F-310.md) | 2026-12-16 | `DESIGN` | Si el cliente contraoferta y el proveedor acepta, el pedido nace con cliente y proveedor invertidos | CERRADO (`0110`) |

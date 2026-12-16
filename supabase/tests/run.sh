@@ -162,6 +162,8 @@ echo "· fase 1 · «Precios para socios» solo con círculos activos (0108)"
 run "$ROOT/supabase/tests/32_tarifas_solo_activos.sql"
 echo "· fase 1 · los pedidos que nacen de una oferta cuentan en el aviso de stock (0109, F-308)"
 run "$ROOT/supabase/tests/33_pedidos_sobre_stock_de_oferta.sql"
+echo "· fase 1 · cliente y proveedora del pedido tras una contraoferta (0110, F-310)"
+run "$ROOT/supabase/tests/34_pedido_tras_contraoferta.sql"
 
 echo
 echo "ESQUEMA VERDE"

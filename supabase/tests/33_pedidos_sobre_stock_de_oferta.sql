@@ -121,15 +121,7 @@ do $$ begin
   raise notice 'OK · F-308: sin consulta o sin línea en la consulta, el pedido queda sin línea';
 end $$;
 
--- -----------------------------------------------------------------------------
--- 4 · Nunca una línea que no sea de la empresa que queda como proveedora
--- -----------------------------------------------------------------------------
-select public.t33_oferta(5, 1, 1, 5);
-select public.t33_acepta(5, 2);
-do $$ begin
-  assert (public.t33_pedido(5)).inventory_line_id is null, 'el pedido lleva una línea que no es de su proveedora';
-  raise notice 'OK · F-308: no se ata una línea de otra empresa';
-end $$;
+-- Que no se ate la línea de otra empresa lo prueba el banco 34, que también decide quién es la proveedora.
 
 rollback;
 

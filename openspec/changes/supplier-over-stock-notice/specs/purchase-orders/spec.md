@@ -3,7 +3,8 @@
 ### Requirement: supplier-over-stock
 El sistema SHALL avisar al proveedor, y solo a él, de los pedidos en curso que superan el stock que publica. Por cada
 línea, desde su última carga de stock, SHALL sumar en orden de llegada las cantidades de los pedidos en curso y
-entregados; un pedido en curso supera el stock cuando lo acumulado hasta él, él incluido, pasa del stock publicado.
+entregados, tanto los directos como los nacidos de una oferta que responde a una consulta sobre esa línea; un pedido
+en curso supera el stock cuando lo acumulado hasta él, él incluido, pasa del stock publicado.
 Una línea que ya no se publica SHALL contar con stock 0. Los cancelados y devueltos no SHALL consumir stock. El aviso
 SHALL salir en Pedidos, en cada pedido afectado y en su ficha. No SHALL bloquear ni descontar nada.
 [Origen: PO, 15-dic-2026, recorrido de la fase 4; `inventory-upload-channels` (el stock se carga, no es en línea);
@@ -40,3 +41,9 @@ SHALL salir en Pedidos, en cada pedido afectado y en su ficha. No SHALL bloquear
 - WHEN abre Pedidos
 - THEN ve marcado solo ese pedido, con la suma hecha sobre todos los de la empresa
 - AND el ADMIN de Beta los ve todos
+
+#### Scenario: la venta por oferta también cuenta
+- GIVEN una línea de Beta con 30 unidades y una consulta de Alpha sobre ella
+- WHEN Alpha acepta dos ofertas de Beta que responden a esa consulta, de 25 y de 10
+- THEN Beta ve un pedido marcado, con 35 pedidas y 30 publicadas
+- AND una oferta directa, o una que responde a una consulta sin línea, no suma

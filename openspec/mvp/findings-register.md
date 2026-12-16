@@ -395,5 +395,6 @@ fallback P-256.
 | [F-305](findings/F-305.md) | 2026-12-11 | `HARNESS` | Una edición a mano durante una corrida del arnés le rompe las puertas al Coder y la corrida escala sin culpa suya | ABIERTO |
 | [F-306](findings/F-306.md) | 2026-12-14 | `TEST` | Una CI cancelada deja en e2e un círculo de `partners.spec` a medio formar, y lo ven otros contratos | CERRADO (limpieza en `partners.spec.ts`) |
 | [F-307](findings/F-307.md) | 2026-12-15 | `INFRA` | Vercel rechaza a ratos el despliegue de producción con «The commit author doesn't have access to this team»; se despliega sin `.git` (PO, 15-dic) | CERRADO (`987f2ba`) |
-| [F-308](findings/F-308.md) | 2026-12-16 | `DESIGN` | El aviso de pedidos que superan el stock no cuenta los que nacen de una oferta: no guardan la línea de inventario | ABIERTO |
+| [F-308](findings/F-308.md) | 2026-12-16 | `DESIGN` | El aviso de pedidos que superan el stock no cuenta los que nacen de una oferta: no guardan la línea de inventario | CERRADO (`0109`) |
 | [F-309](findings/F-309.md) | 2026-12-15 | `DESIGN` | La última empresa de un círculo disuelto lo seguía viendo en «Precios para socios», «renovando su clave» | CERRADO (`0108`) |
+| [F-310](findings/F-310.md) | 2026-12-16 | `DESIGN` | Si el cliente contraoferta y el proveedor acepta, el pedido nace con cliente y proveedor invertidos | ABIERTO, pendiente del PO |

@@ -160,6 +160,8 @@ echo "· fase 1 · pedidos que superan el stock, para el proveedor (0107)"
 run "$ROOT/supabase/tests/31_pedidos_sobre_stock.sql"
 echo "· fase 1 · «Precios para socios» solo con círculos activos (0108)"
 run "$ROOT/supabase/tests/32_tarifas_solo_activos.sql"
+echo "· fase 1 · los pedidos que nacen de una oferta cuentan en el aviso de stock (0109, F-308)"
+run "$ROOT/supabase/tests/33_pedidos_sobre_stock_de_oferta.sql"
 
 echo
 echo "ESQUEMA VERDE"

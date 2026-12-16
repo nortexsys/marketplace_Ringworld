@@ -176,7 +176,7 @@ Dos sesiones no escriben migraciones a la vez.
 
 | # | Tarea | Talla |
 |---|---|---|
-| P-a | CI de seguridad (6.5): secretos, dependencias, SAST, acciones fijadas por SHA | S |
+| P-a | CI de seguridad (6.5): secretos, dependencias, SAST, acciones fijadas por SHA. **Construida el 16-dic** (`.github/workflows/seguridad.yml`); falta proteger los entornos, que necesita a un administrador del repositorio | S |
 | P-b | Revisión de permisos de la base contra el catálogo (6.1) | M |
 | P-c | **Estrés de lo ya construido**: E1, E2 y E4 de la fase 5, en un proyecto desechable. Antes, umbrales escritos y aprobados (5.1). Si la búsqueda tiene que cambiar (3.7), cambia antes de publicarse en la API | M |
 | P-d | Paquete criptográfico compartido (ADR-003 §12.3), con los mismos vectores que el código del que sale | M |

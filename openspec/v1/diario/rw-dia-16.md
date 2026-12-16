@@ -52,3 +52,9 @@
 - La revisión cambia tres cosas de fondo: una máquina que compra solo deja borradores (Q-8), las claves de tarifa las entrega su dueña y
   no cualquiera con la CK (Q-9), y un agente no escribe nada que lea otra empresa.
 - **El PO decide las nueve preguntas de ADR-006** («Sí a las nueve»). El ADR sigue PROPUESTO: no ha dicho que lo aprueba.
+- **CI de seguridad (P-a)**, en un workflow aparte que no frena el despliegue y corre también los lunes: gitleaks sobre todo el
+  historial, `npm audit`, `pip-audit`, Semgrep (CodeQL pide licencia en un repositorio privado) e inventario de lo que va a
+  producción. Acciones fijadas por SHA y token de solo lectura. Con un secreto inventado y una acción sin fijar, fallan.
+- `npm audit fix` a secas elegía una versión de Rolldown publicada un minuto antes, cuyo paquete aún daba 404. Se subió con
+  `--before=2026-12-01`, y Dependabot espera 14 días antes de proponer una versión.
+- La CI de `e45e905` salió roja en Playwright (REG-06 y dos del recorrido de la fase 4), con un cambio que no toca la app.

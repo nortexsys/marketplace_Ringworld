@@ -12,7 +12,7 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 22 de Ringworld · 16-dic-2026, quinto cierre.** **4B.1 a medias:** ADR-006 (PROPUESTO, sus nueve preguntas decididas) y modelo de amenazas 4B, revisados por
+**Día 22 de Ringworld · 16-dic-2026, sexto cierre.** **4B.1 a medias:** ADR-006 (PROPUESTO, sus nueve preguntas decididas) y modelo de amenazas 4B, revisados por
 otro agente Opus 5.5 y corregidos, y prototipo del puente. **Faltan Fable 5.2, la prueba del PO y su aprobación.** Nada de la 4B está en
 producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 
@@ -26,6 +26,8 @@ producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 | **Producción sirve `6691196`** | El bundle de `ringworld.vercel.app` (16-dic, 10:49 UTC) | Contiene el SHA; desde entonces no hay código nuevo |
 | **Migraciones hasta la `0110` en las dos bases** | `schema_migrations` de producción y e2e (16-dic) | 111 registradas en cada una |
 | **Banco SQL hasta el 34** | `supabase/tests/run.sh` en local (16-dic) | «ESQUEMA VERDE» |
+| **Sin secretos en el historial** | gitleaks sobre 1.118 commits (16-dic) | Nueve avisos, los nueve valores de prueba o plantillas (`.gitleaksignore`) |
+| **Dependencias sin vulnerabilidades conocidas** | `npm audit` y `pip-audit` en local (16-dic) | 0, tras subir Vite, Vitest y tres indirectas; ninguna iba al navegador |
 | **VERA con pedidos y círculos** | El PO, en producción con el modelo real (16-dic) | «todo ha ido bien» |
 | **No hay nada de integración en la base** | Catálogo de producción (16-dic) | Sin tablas de credenciales, idempotencia, webhooks, mandatos ni auditoría; `pgmq` y `pg_net` disponibles, sin instalar |
 | **La outbox no se entrega** | `order_events` de producción (16-dic) | 18 eventos, 0 entregados |
@@ -61,9 +63,11 @@ producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 1. **Cerrar 4B.1**: (a) revisión de Fable 5.2 sobre `docs/ADR-006_Puente_y_principal_tecnico.md` y `MODELO-AMENAZAS-4B.md`, en
    cuanto haya créditos; (b) incorporar sus hallazgos; (c) prueba del PO (`prototipos/puente/README.md`); (d) aprobación
    del ADR por el PO (Q-1..Q-9 ya decididas); (e) reestimar la 4B. **Sin (d) no se construye la 4B.2.**
-2. **En paralelo, sin migraciones nuevas** (P-a a P-d del plan): CI de seguridad, revisión de permisos contra el catálogo,
+2. **En paralelo, sin migraciones nuevas** (P-b a P-d del plan; P-a construida, `seguridad.yml`): revisión de permisos contra el catálogo,
    estrés de lo construido (E1, E2, E4) y paquete criptográfico. El estrés empieza por **escribir los umbrales y que el PO
    los apruebe**, y va en un proyecto desechable: en e2e choca con la CI (`F-291`).
+   **Del PO, como administrador del repositorio:** limitar los entornos `production` y `staging` a `mvp/bootstrap` (hoy no
+   tienen ninguna regla) y activar «Dependabot security updates».
 3. Después, 4B.2 a 4B.5, y al final las fases 5, 6 y 7.
 
 ## 4 · Decisiones vivas
@@ -137,5 +141,5 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ---
 
-*Día 22 de Ringworld · 16-dic-2026, quinto cierre (`date -u`: Wed Dec 16 12:42:56 UTC 2026). Sin código de producto nuevo desde `6691196`; el
+*Día 22 de Ringworld · 16-dic-2026, sexto cierre (`date -u`: Wed Dec 16 13:02:12 UTC 2026). Desde `6691196`, solo cambian herramientas de desarrollo de la app; el
 prototipo no se despliega. Comprobado contra el catálogo de producción, el código y el prototipo · Dirección Técnica, Nortex Systems*

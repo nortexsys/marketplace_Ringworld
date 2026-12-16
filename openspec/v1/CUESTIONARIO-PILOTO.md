@@ -34,8 +34,8 @@ Ninguna pregunta pide precios, márgenes ni datos de clientes: el cuestionario s
 13. ¿Puede exportar la tarifa de un cliente o grupo a Excel o CSV, por referencia y marca?
 14. ¿El ERP tiene API, conector o envío automático de ficheros por correo? ¿Lo usa hoy con alguien?
 15. ¿Cada cuánto actualizaría el stock en la plataforma: en tiempo real, a diario o a demanda?
-16. Al recibir un pedido, ¿lo teclearía en el ERP a mano o necesita que entre solo? (En v1 entra a mano; la
-    integración llega después: ADR-003.)
+16. Al recibir un pedido, ¿lo teclearía en el ERP a mano o necesita que entre solo? (El puente lo dejará como fichero
+    en una carpeta: ¿su ERP puede importarlo?)
 
 ## D · Pedidos
 
@@ -48,7 +48,8 @@ Ninguna pregunta pide precios, márgenes ni datos de clientes: el cuestionario s
 20. ¿Tiene política interna sobre dónde se pueden guardar precios y datos de clientes?
 21. ¿Necesita firmar un contrato de encargo de tratamiento (RGPD) antes del piloto? ¿Quién lo firmaría?
 22. ¿Usan un gestor de contraseñas o doble factor? (Se exigirá doble factor en las cuentas ADMIN: `PLAN` 7.6.)
-23. Se le explica el modelo: el servidor no ve precio, cantidad, plazo ni transporte, pero **en v1 un operador
+23. Se le explica el modelo: el servidor no ve precio, plazo ni transporte, **y sí ve la referencia, la marca y la
+    cantidad** (ADR-002 D-3; corregido el 16-dic, `F-311`), pero **en v1 un operador
     malintencionado del servidor sí podría llegar a leerlos** (A-1, opción 2). ¿Es aceptable para el piloto?
 
 ## F · Expectativas y compromiso

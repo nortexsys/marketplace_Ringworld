@@ -12,8 +12,9 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 22 de Ringworld · 16-dic-2026.** Fase 4 superada y su cola cerrada: `F-308` y `F-310` arreglados, VERA probada
-por el PO en producción y ningún change abierto. **Lo siguiente es la fase 5.** Historia: `diario/rw-dia-16.md`.
+**Día 22 de Ringworld · 16-dic-2026, segundo cierre.** El PO aprueba construir la API, el MCP y el puente **antes** de la
+carga final, la seguridad y el piloto. **Lo siguiente es la fase 4B, bloque 4B.1 (diseño y prototipo del puente).** Nada
+de la 4B está construido. Historia: `diario/rw-dia-16.md`.
 
 ---
 
@@ -22,13 +23,15 @@ por el PO en producción y ningún change abierto. **Lo siguiente es la fase 5.*
 | Afirmación | Verificado contra | Resultado |
 |---|---|---|
 | **CI de `6691196`** (último con código) | `gh run` 49768815661 (16-dic) | `success`, despliegues incluidos |
-| **CI de `8357af8`** (archivado de changes) | `gh run` 49777384199 (16-dic) | `success` |
-| **Producción sirve `6691196`** | El bundle de `ringworld.vercel.app` (16-dic, 10:49 UTC) | Contiene el SHA |
+| **Producción sirve `6691196`** | El bundle de `ringworld.vercel.app` (16-dic, 10:49 UTC) | Contiene el SHA; desde entonces no hay código nuevo |
 | **Migraciones hasta la `0110` en las dos bases** | `schema_migrations` de producción y e2e (16-dic) | 111 registradas en cada una |
 | **Banco SQL hasta el 34** | `supabase/tests/run.sh` en local (16-dic) | «ESQUEMA VERDE» |
-| **Specs** | `openspec validate --all --strict` tras archivar (16-dic) | 12 de 12, sin changes abiertos |
-| **Matriz central** | `python -m harness.tests.test_checks` tras fundir las cinco matrices (16-dic) | «Todas en verde» |
-| **VERA con pedidos y círculos** | El PO, en producción con el modelo real, ocho preguntas (16-dic) | «todo ha ido bien» |
+| **VERA con pedidos y círculos** | El PO, en producción con el modelo real (16-dic) | «todo ha ido bien» |
+| **No hay nada de integración en la base** | Catálogo de producción (16-dic) | Sin tablas de credenciales, idempotencia, webhooks, mandatos ni auditoría; `pgmq` y `pg_net` disponibles, sin instalar |
+| **La outbox no se entrega** | `order_events` de producción (16-dic) | 18 eventos, 0 entregados |
+| **Cualquier sesión puede aceptar una oferta sin leerla** | `has_column_privilege` en producción y `offers.ts` (16-dic) | `authenticated` actualiza `estado_oferta` |
+| **Una consulta no se lanza sin cifrar** | `create_inquiry` (`0086`) | Exige contenido cifrado y claves envueltas |
+| **La marca de MGM no cubre software** | Ficha de la EUIPO 018249606 (16-dic) | Películas, DVD y televisión; registrada el 3-nov-2020 |
 
 ## 2 · Dónde estamos
 
@@ -37,90 +40,96 @@ por el PO en producción y ningún change abierto. **Lo siguiente es la fase 5.*
 - **Infraestructura de Bearingworld, reutilizada** (PO, 28-nov): Supabase de producción `troxminloxkjwihwfevs`,
   de e2e `ogdhyzgjjbbikjbkhxmu`; Vercel equipo `rin-world-io`, proyecto `ringworld`. `RINGWORLD_INFRA=lista`.
   **La Edge Function `vera` solo está desplegada en producción**: contra e2e no se puede probar VERA.
-- **Documento rector: «Portal de socios habituales»** (PO, 24-nov). ADR-003 v2.4, ADR-004 y ADR-005 aceptados;
-  modelo de amenazas `MODELO-AMENAZAS-1.5.md` aceptado (en v1 el E2EE no protege frente a un servidor activo, T-02).
-- **Fase 3 construida**: círculos de socios y pedidos, con sus pantallas y VERA. De su puerta queda un escenario en
-  parcial, `circle-price-reencryption#3` (ver §6).
-- **Pedidos desde oferta**: la cliente es quien hizo la consulta inicial, acepte quien acepte; en una oferta directa
-  la proveedora es quien hizo la primera oferta (`0110`). El pedido guarda la línea de la consulta (`0109`).
-- **Fase 4 superada** (PO, 15-dic): `app/e2e/recorrido-fase4.spec.ts` la ensaya en cada CI.
+- **Documento rector: «Portal de socios habituales»** (PO, 24-nov). ADR-003 **v2.5** (su §14 manda en la integración),
+  ADR-004 y ADR-005 aceptados; `MODELO-AMENAZAS-1.5.md` aceptado, **sin API, MCP ni puente en su alcance**.
+- **Fases 3 y 4 cerradas**: círculos de socios y pedidos, con sus pantallas y VERA. Queda en parcial
+  `circle-price-reencryption#3` (ver §6). `app/e2e/recorrido-fase4.spec.ts` ensaya el recorrido en cada CI.
+- **Pedidos desde oferta**: la cliente es quien hizo la consulta inicial, acepte quien acepte (`0110`).
+- **De la fundación de ADR-003 faltan**: el contrato de API con idempotencia general (D-1, a medias), los eventos de consulta y
+  oferta (D-2, solo pedidos) y el paquete criptográfico compartido (§12.3). Estado en su §14.4.
 - **Arnés**: C1 corre el typecheck y solo los unitarios de la tarea (F-298). Nada que compile se edita mientras corre
   (`F-305`).
-- **HTML de v1 aprobados** (PO, 3-dic) en `openspec/design-gui/ringworld-v1/`.
+- **HTML de v1 aprobados** (PO, 3-dic) en `openspec/design-gui/ringworld-v1/`. La 4B traerá pantallas sin HTML todavía
+  (alta del puente, credenciales, permiso de tarifa, visto bueno).
 
 ## 3 · Qué toca, en este orden
 
-1. **Fase 5, estrés y carga** (`PLAN-LANZAMIENTO-RINGWORLD.md`): empieza por **escribir los umbrales de §5.1 y que el
-   PO los apruebe antes de la primera medida**. Contra e2e o un proyecto desechable, nunca producción.
-2. Dentro de la fase 5: medir `circle-price-reencryption#3` en navegador real, y decidir con las medidas si se activa
-   la RPC `search_catalog` (tarea 3.7).
-3. Lo aplazado: Fable 5.2 (API, MCP y puente) y el correo de los avisos (proveedor de correo).
+1. **4B.1, diseño y prototipo del puente** (`PLAN-LANZAMIENTO-RINGWORLD.md`, fase 4B): ADR del puente y del principal
+   técnico, ampliación del modelo de amenazas, revisión de Fable 5.2 y prototipo. Las once cuestiones que tiene que
+   resolver están en el plan. **El ADR lo aprueba el PO antes de construir la 4B.2.**
+2. **En paralelo, sin migraciones nuevas** (P-a a P-d del plan): CI de seguridad, revisión de permisos contra el catálogo,
+   estrés de lo construido (E1, E2, E4) y paquete criptográfico. El estrés empieza por **escribir los umbrales y que el PO
+   los apruebe**, y va en un proyecto desechable: en e2e choca con la CI (`F-291`).
+3. Después, 4B.2 a 4B.5, y al final las fases 5, 6 y 7.
 
 ## 4 · Decisiones vivas
 
 Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
+- **Integración (PO, 16-dic):** ninguna máquina acepta un pedido sin una persona; el precio puede pasar por la IA del
+  cliente si la empresa lo activa y los socios lo saben; **cada proveedor decide por círculo si los sistemas de sus socios
+  leen su tarifa**, apagado por defecto; la API no descarga el catálogo entero; sin conectores de ERP.
+- **Fable 5.2 entra ya, sobre el diseño, y otra vez en la fase 6** (PO, 16-dic).
+- **Sociedad nueva** (PO, 16-dic): requisito del primer cliente real, no del desarrollo.
 - **El «Portal de socios habituales» manda sobre el resto** (PO, 24-nov).
 - **Commit, push y CI por `git-ops` (Haiku)** (PO, 16-dic): un hook bloquea los tres en el hilo principal. Un autor
   por commit. Con la CI en marcha no se aplica una migración nueva a las bases: rompe su job de paridad.
 - **Infraestructura de Bearingworld en uso; su repositorio, congelado** (PO, 28-nov). Antes de operar contra
   una base o un despliegue, comprobar que es uno de los tres destinos de `CLAUDE.md`.
-- **`npm run dev` apunta a producción** (`app/.env`): lo que se hace ahí es real. CIRCULO-1 existe en producción. Para
-  probar contra e2e, `npm run dev:e2e-project` (puerto 5180); lo que se deje ahí puede poner la CI en rojo.
-  La suite e2e va con `npm run e2e:e2e-project`; `playwright.config.ts` rechaza producción (F-299).
+- **`npm run dev` apunta a producción** (`app/.env`): lo que se hace ahí es real. Para probar contra e2e,
+  `npm run dev:e2e-project` (puerto 5180) y `npm run e2e:e2e-project`; lo que se deje ahí puede poner la CI en rojo.
 - **e2e es la base de la puerta de Playwright**: nada que tome bloqueos o carga con la CI en marcha (`F-291`). Dos
   corridas e2e a la vez se pisan la demo. En un e2e, `signOut` siempre con `scope: 'local'`.
 - **El aviso de stock es solo para el proveedor** y cuenta desde la última carga de la referencia (PO, 15-dic).
 - **Vercel se despliega sin `.git`** (`F-307`): no volver a mandar los metadatos.
-- **Un adjunto del pedido no se borra: se anula**, solo una vez y por la empresa que lo subió. El de devolución no se
-  anula (PO, 13-dic).
+- **Un adjunto del pedido no se borra: se anula** (PO, 13-dic). El de devolución no se anula.
 - **La marca de tiempo del precio de socio la da la base** antes de cifrar y vale 15 minutos (PO, 13-dic; `0088`).
-- **Fable 5.2 entra cuando existan la API, el MCP y el puente** (PO, 9-dic).
-- **El piloto, la marca, el dominio y el precio de Círculos son del PO y no paran el desarrollo** (PO, 9-dic).
-- **Sin foro de círculo: el foro solo existe en el MERCADO** (PO, 9-dic).
-- **El zero-knowledge es innegociable** para los campos comerciales (D-12); **pero en v1 no protege frente a un
-  servidor activo** (A-1, 1-dic).
+- **El piloto y el precio de Círculos son del PO y no paran el desarrollo** (PO, 9-dic).
+- **El zero-knowledge es innegociable** para los campos comerciales (D-12); **en v1 no protege frente a un servidor
+  activo** (A-1, 1-dic). **La cantidad no es uno de ellos: el servidor la ve** (ADR-002 D-3, `F-311`).
 - **Una aprobación del PO se cita y tiene que nombrar lo aprobado** (`F-287`).
-- **Coder DeepSeek-V4.1-Flash; tests que lo evalúan, Sonnet 5.5** (PO, 25-nov).
+- **Coder DeepSeek-V4.1-Flash; tests que lo evalúan, Sonnet 5.5** (PO, 25-nov). El código del puente que toca claves no
+  lo escribe el Coder (ADR-003 §9).
 - **Supabase solo por `supabase-e2e` y `supabase-prod` de `.mcp.json`** (`F-289`).
 
 ## 5 · Bloqueos y deuda abierta
 
 | | Qué | Quién lo quita |
 |---|---|---|
-| 🟡 | **Proveedor de correo**, y con él el correo de los avisos de círculo | PO |
-| 🟡 | **Fable 5.2** sobre círculos y pedidos (adjuntos, pedido directo, `0105`–`0110`) | PO, cuando existan API, MCP y puente |
-| 🟡 | **Piloto, marca, dominio y precio de Círculos**: del PO, sin bloquear el desarrollo | PO |
-| 🟡 | **La siembra de cobros de e2e caduca** con el mes (el 11-dic hubo que volver a correr `demo_billing.sql`) | Agente |
+| 🟡 | **Agente de la propiedad industrial y compra de `ringworld.es`**, antes de publicar la API (4B.2). Marca y dominio decididos el 4-dic | PO |
+| 🟡 | **Sociedad nueva, cesión del código y quién responde de los datos compartidos con Bearingworld**, antes del primer cliente | PO con asesor |
+| 🟡 | **Proveedor de correo**, antes de 4B.5; con él, los avisos de círculo | PO |
+| 🟡 | **Soporte del puente**: pospuesto (PO, 16-dic), antes del primer cliente | PO |
+| 🟡 | **`F-311`**: la spec de mensajería dice que la cantidad no se puede leer en el servidor; hace falta un change | Agente |
+| 🟡 | **`F-257`**: registro de auditoría, obligatorio antes de que una herramienta o un agente escriba (entra en 4B.2) | Agente |
+| 🟡 | **La siembra de cobros de e2e caduca** con el mes (volver a correr `demo_billing.sql`) | Agente |
 | 🟡 | **`F-297`**: la C2 del arnés y la CI se pisan en la base de e2e | Agente |
-| 🟡 | **`F-293`**: las socias activas leen el sentido de los votos (impacto menor) | Agente |
-| 🟡 | **`F-295`**: un timeout del arnés cuenta el tiempo dormido | Agente |
-| 🟡 | `F-286` punto 2 sigue abierto | Agente |
-| 🟡 | **`F-257`**: registro de auditoría de VERA, obligatorio antes de su primera herramienta que escriba | Agente |
+| 🟡 | **`F-293`** (sentido de los votos legible), **`F-295`** (timeout del arnés) y `F-286` punto 2 | Agente |
 
 ## 6 · Lo que este fichero NO sabe
 
-- **Si VERA sugiere «Pedir» cuando hay precio de socio** y le piden unidades: en la prueba del PO preparó una consulta.
+- **Cómo encaja el puente en la base**: miembro técnico o tabla propia. Es la decisión más cara de 4B.1.
+- **Cuánto va a durar la 4B**: las cinco semanas del plan salen de un solo dato. Se reestima al cerrar 4B.1.
+- **Si hay datos de empresas reales de Bearingworld en la base de producción compartida** y si hay que separarlos.
+- **Si el correo operativo con precios (ADR-003 D-5 y D-8) queda fuera**: se propone, el PO no lo ha decidido.
+- **Si «Ringworld» se puede registrar para software**: lo dice el agente, no la ficha de la EUIPO.
+- **Si Fable 5.2 tiene créditos hoy**: el 30-nov no los tenía (`F-288`).
 - **Qué debe pasar con una oferta directa que abre el comprador** (una puja): hoy quien hace la primera oferta queda
   de proveedora (`F-310`), y ninguna spec distingue ese caso.
-- **Si un círculo disuelto asoma en otra pantalla**: `own_tariff_rows` y las políticas de admisiones y expulsiones no
-  miran el estado del círculo (`F-309`).
-- **Qué arregló `F-307`**: el PO reconectó la cuenta en Vercel el mismo día que se quitó `.git`.
-- **Si el recifrado de tarifas cumple el límite de 100 ms por tarea** en un navegador real: medido a mano una vez
-  (`circle-price-reencryption#3`, PARCIAL).
-- **Si quedan en producción pedidos o adjuntos de la prueba del PO del 13-dic** que convenga distinguir de los reales:
-  son registro fiscal y no se borran. El 16-dic había 3 pedidos directos de Rodamientos Ibéricos a Nordwälz Lager.
+- **Si un círculo disuelto asoma en otra pantalla** (`F-309`): admisiones y expulsiones no miran el estado del círculo.
+- **Si el recifrado de tarifas cumple el límite de 100 ms por tarea** en un navegador real
+  (`circle-price-reencryption#3`, PARCIAL). Lo mide E2.
+- **Si los 3 pedidos directos del 16-dic en producción** (Rodamientos Ibéricos a Nordwälz Lager) son pruebas: son
+  registro fiscal y no se borran.
 - **A quién se envuelve la clave de un pedido directo** con el ámbito por usuario encendido.
-- **Si los trabajos de `pg_cron` de los círculos hacen lo que deben** en una base real.
-- **Si el puente (ADR-003 D-4) puede cargar tarifas**: ningún ADR dice si recibe la CK del círculo.
-- **Si `thread_write_states` aguanta una lista llena** sin empeorar la lista de hilos: no se ha medido.
-- **Si enseñarle el fichero actual al Coder sería mejor que escribir lo arreglado en la tarea** (`F-296`).
+- **Si los trabajos de `pg_cron` de los círculos** y `thread_write_states` con una lista llena se portan bien: sin medir.
+- **Si VERA sugiere «Pedir» cuando hay precio de socio** y le piden unidades: en la prueba del PO preparó una consulta.
+- **Qué arregló `F-307`**: el PO reconectó la cuenta en Vercel el mismo día que se quitó `.git`.
+- **La velocidad real del arnés en pantallas nuevas** (trece desde SOC-01, sin ser una serie) y si enseñarle el fichero
+  actual al Coder sería mejor que escribir lo arreglado en la tarea (`F-296`).
 - **Qué empresas harán el piloto ni qué ERP usan**: aún no hay ninguna (PO, 9-dic).
-- **La velocidad real del arnés en pantallas nuevas**: trece pantallas desde SOC-01 (`harness-review.csv` y
-  `metricas-por-pantalla.md` de cada change archivado). Sigue sin ser una serie con la que reescribir el umbral.
 
 ---
 
-*Día 22 de Ringworld · 16-dic-2026 (`date -u`: Wed Dec 16 10:49 UTC 2026). Comprobado contra la CI de `6691196` y
-`8357af8`, el bundle de Vercel, `schema_migrations` de las dos bases, `openspec validate` y el check C-1 · Dirección
-Técnica, Nortex Systems*
+*Día 22 de Ringworld · 16-dic-2026, segundo cierre (`date -u`: Wed Dec 16 11:53:12 UTC 2026). Sin código nuevo desde `6691196`. Comprobado contra el
+catálogo de producción, el código y la ficha de la EUIPO · Dirección Técnica, Nortex Systems*

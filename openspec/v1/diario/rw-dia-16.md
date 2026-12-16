@@ -14,3 +14,19 @@
   pedido nacía con las partes invertidas. La spec lo pedía así, escrita sin pensar en la contraoferta; el PO aprobó el
   cambio. Banco 34. No había en producción ningún pedido de origen OFERTA.
 - **Archivados los cinco changes posteriores a la fase 4** (`8357af8`), con el OK del PO («Archívalos»).
+
+## Segunda sesión del día (hasta las 12 UTC): la integración pasa delante del piloto
+
+- **Encargo:** segunda valoración de Opus 5.5 sobre el replanteamiento del PO y la propuesta de otra sesión (Sonnet 5.5).
+  Se contrastó con el código, las migraciones y el catálogo de producción, en solo lectura.
+- **El plan era circular:** Fable esperaba al puente (9-dic), el puente iba después del piloto (ADR-003 §9) y el piloto,
+  después de Fable (fase 6). El PO lo deshace aprobando la fase 4B.
+- **Lo que no se había visto:** una consulta no se puede lanzar sin cifrar; aceptar una oferta no exige haber leído el
+  precio; las tablas de claves solo admiten personas; el paquete criptográfico compartido no está hecho.
+- **Las tarifas de los socios costaron tres vueltas.** Claude Code recomendó primero que el puente solo leyera la propia. El
+  PO preguntó si entonces la IA de un comprador no sabría nunca el precio, y era cierto: se cambió a que decida cada
+  proveedor, desde la primera versión.
+- **Corregido sobre la marcha:** Claude Code dio por pendientes la marca y el dominio, que estaban decididos desde el 4-dic.
+- **La marca de MGM cubre películas y televisión, no software** (`MARCA-Y-DOMINIOS.md`).
+- **`F-311`:** el cuestionario del piloto prometía que el servidor no ve la cantidad. No se había enviado a nadie.
+- Sin código, sin migraciones y sin pruebas ejecutadas.

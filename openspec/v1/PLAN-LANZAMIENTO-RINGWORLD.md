@@ -3,6 +3,9 @@
 **Redactado el 25-nov-2026 (día 3), sobre `ESTADO-V1.md` del mismo día. APROBADO por el PO el 25-nov-2026**
 («lo dejamos ya aprobado»), con el reparto de modelos de §0.4. Anotado en `DECISIONES-V1.md`.
 
+**Enmendado el 16-dic-2026 (PO, «APROBADO»): entra la fase 4B, con la API, el MCP y el puente, antes de la carga final, la
+seguridad y el piloto.**
+
 Qué añade respecto al §3 del relevo: ordena lo que falta en fases con su puerta de salida, y mete dos fases
 que no existían — **pruebas de estrés** y **revisión profunda de ciberseguridad** — como condición de
 lanzamiento, no como tarea final. El documento rector sigue siendo el Portal; si este plan choca con él, manda
@@ -121,7 +124,75 @@ directo, cancelar, entregar, devolver, salir del círculo y comprobar que se pie
 
 ---
 
+## Fase 4B · Integración: API, MCP y puente (PO, 16-dic-2026)
+
+Entra entre la fase 4 y la 5. **No renumera las demás**, porque «fase 6» se cita en muchos documentos. Decisiones en
+`DECISIONES-V1.md` (16-dic) y en ADR-003 §14. **Fuera de este horizonte: los conectores de ERP**, que dependen del ERP
+de cada cliente. El puente intercambia ficheros (Excel o CSV) con cualquiera.
+
+| Bloque | Contenido | Puerta: lo que prueba el PO | Talla |
+|---|---|---|---|
+| **4B.1 Diseño y prototipo** | ADR del puente y del principal técnico, ampliación del modelo de amenazas 1.5, revisión de **Fable 5.2** sobre el diseño, y un prototipo sin instalador que se da de alta, abre una oferta y se revoca | Aprueba un puente de prueba comparando un código; abre una oferta nueva; lo revoca y ya no abre la siguiente | M |
+| **4B.2 API y webhooks** | Credenciales por empresa con **límites aplicados en el servidor** (acciones, contrapartes, cantidad, frecuencia), idempotencia en toda escritura, contrato OpenAPI, eventos de consulta y de oferta (hoy la outbox solo cubre pedidos), webhooks firmados y registro de auditoría (`F-257`) | Marca un pedido como entregado dos veces y cuenta una; intenta aceptar una oferta con la credencial y se rechaza; llega el aviso | M |
+| **4B.3 MCP remoto** | Catálogo de herramientas sobre esa API, solo con metadatos | Su Claude responde «quién tiene 500 unidades del 6205»; pide un precio y dice que no puede verlo | S |
+| **4B.4 Puente** | Claves propias, alta y revocación; carpeta de entrada (stock y tarifa) y de salida (pedidos como fichero); recifrado de la tarifa propia; permiso del proveedor sobre su tarifa; instalador y actualización firmada; aviso de puente caído; diagnóstico sin precios | Deja stock y tarifa en una carpeta y aparecen en la web; acepta una oferta y sale el fichero del pedido | L |
+| **4B.5 MCP local** | Leer precios autorizados, preparar y ofertar dentro de límites. **Aceptar lo confirma siempre una persona, fuera del agente** | Su Claude prepara una contraoferta; un mensaje trampa le ordena aceptar y no ocurre nada sin su visto bueno | M |
+
+**Proyección, no compromiso:** unas cinco semanas hasta cerrar 4B.5. Sale de un solo dato (círculos y pedidos se
+estimaron en 8–11 semanas y se hicieron en unas dos) y la instalación en equipos reales no se acelera igual. Se
+reestima al cerrar 4B.1. Las 9–14 semanas de ADR-003 §9 quedan sin valor.
+
+**Lo que 4B.1 tiene que resolver** (comprobado en el código el 16-dic salvo donde dice propuesta):
+
+1. **Qué es el puente en la base.** Todas las tablas de claves apuntan a `members`, que son personas con login, rol y
+   una de las 5 plazas. O un miembro de tipo técnico, o una tabla de principales propia.
+2. **Con qué identidad entra una credencial.** No puede ser una sesión normal: aceptar una oferta es un `update` de
+   `estado_oferta` que hoy puede hacer cualquier `authenticated`, y los tokens OAuth de Supabase dan acceso completo.
+3. **Lanzar una consulta sin cifrar.** `create_inquiry` exige contenido cifrado y claves envueltas. Propuesta: desde la
+   API y el MCP remoto, solo consultas sin comentario, cuyos datos el servidor ya ve.
+4. **Devuelto** exige un adjunto cifrado: no cabe en el MCP remoto, al contrario de lo que dice ADR-003 D-3.
+5. **Claves de tarifa.** El puente recibe la clave derivada por empresa (`derivePriceKey`), no la del círculo. Propuesta:
+   la entrega el navegador que rota, que ya reparte a todos.
+6. **Retirar un puente.** Corte inmediato en el servidor. Propuesta: rotar la clave del círculo solo si hay robo o
+   sospecha, porque obliga a recifrar a todas las empresas.
+7. **Firmas y huellas.** El contenido va cifrado pero no firmado (ADR-005 Q-4) y las públicas no se verifican (A-1). Hay
+   que revisarlo con máquinas que actúan; es condición para que alguna vez acepten solas.
+8. **Inyección de instrucciones.** El texto libre de otra empresa llega a un agente con permisos: los límites y el visto
+   bueno van fuera del agente.
+9. **Conexión del MCP local.** Claude en la web no conecta con servidores locales; la aplicación de escritorio sí. Falta
+   decidir cómo llega al puente si está en otro equipo y con qué persona actúa.
+10. **Dónde corre la API.** Propuesta: funciones de Supabase tras un dominio propio de API, sin servidor aparte.
+11. **Correo operativo con precios** (ADR-003 D-5 nivel 2 y D-8). Propuesta: fuera de este horizonte. Sin decidir.
+
+### En paralelo, sin migraciones nuevas
+
+Dos sesiones no escriben migraciones a la vez.
+
+| # | Tarea | Talla |
+|---|---|---|
+| P-a | CI de seguridad (6.5): secretos, dependencias, SAST, acciones fijadas por SHA | S |
+| P-b | Revisión de permisos de la base contra el catálogo (6.1) | M |
+| P-c | **Estrés de lo ya construido**: E1, E2 y E4 de la fase 5, en un proyecto desechable. Antes, umbrales escritos y aprobados (5.1). Si la búsqueda tiene que cambiar (3.7), cambia antes de publicarse en la API | M |
+| P-d | Paquete criptográfico compartido (ADR-003 §12.3), con los mismos vectores que el código del que sale | M |
+
+### Lo que tiene que traer el PO, y para cuándo
+
+| Qué | Antes de |
+|---|---|
+| Respuesta del agente de la propiedad industrial sobre «Ringworld» y compra de `ringworld.es` | Publicar la API (4B.2) |
+| Equipo Windows de pruebas | 4B.4 |
+| Proveedor de correo (avisos y visto bueno) | 4B.5 |
+| Sociedad nueva, cesión del código, firma del instalador (de 1 a 30 días laborables de validación, o más) | El primer cliente real |
+| Dos o tres empresas con las que hablar del puente y del cuestionario | Cuanto antes; no bloquea |
+
+**Puerta de la fase:** las cinco puertas pasadas por el PO y los invariantes I-1 a I-5 e I-7 de ADR-003 con su prueba.
+
+---
+
 ## Fase 5 · Pruebas de estrés y carga
+
+**Desde el 16-dic va en dos partes.** E1, E2 y E4 se miden ya, en paralelo a la 4B (P-c), porque la API usa esa misma
+base. El resto, con E9 a E11, al cerrar la 4B.
 
 Contra `ringworld-e2e` o un proyecto `ringworld-stress` desechable con la misma talla que producción, nunca
 contra producción. VERA con el LLM **mockeado** en carga (`CLAUDE.md` §5); solo una tanda corta real para
@@ -145,6 +216,9 @@ de partida a discutir: p95 de lectura < 500 ms, p95 de escritura < 1 s, error < 
 | E6 | **VERA**: cupo por hora (`0068`) bajo concurrencia, proxy con LLM mockeado | k6 | Que el cupo no se pueda saltar con peticiones paralelas; coste por turno |
 | E7 | **Remojo (soak)**: carga mixta realista 1–4 h | k6 | Fugas, crecimiento de conexiones, degradación |
 | E8 | **Pico y punto de ruptura**: rampa hasta fallar | k6 | Dónde rompe, cómo rompe (error limpio o cuelgue) y si se recupera |
+| E9 | **API**: límites por credencial bajo concurrencia y reintentos con la misma clave de idempotencia | k6 | Que el límite no se salte en paralelo y que N reintentos dejen un solo objeto (I-4) |
+| E10 | **Webhooks**: receptor lento, caído o que responde mal | Script | Reintentos, orden, cola y que un receptor no frene a los demás |
+| E11 | **Puente**: carga de stock y tarifa grandes, corte de red a mitad y reanudación | Puente real en Windows | Tiempo, memoria y que no queden datos a medias |
 
 ### 5.3 · Salida
 
@@ -156,6 +230,9 @@ la talla de plan de Supabase y Vercel para el piloto. Hallazgos como `F-NNN`.
 ---
 
 ## Fase 6 · Revisión profunda de ciberseguridad
+
+**Desde el 16-dic, Fable 5.2 entra dos veces**: sobre el diseño, en la 4B.1, y aquí, sobre lo construido. El alcance suma
+el 6.8.
 
 Tres capas: revisión interna sistemática (agentes, Opus `xhigh`), herramientas automáticas en CI, y
 **pentest externo independiente** de caja gris antes del lanzamiento. Un producto que vende zero-knowledge a
@@ -229,7 +306,17 @@ empresas no debería salir solo con auditoría propia.
 ### 6.7 · Pentest externo
 
 Empresa independiente, caja gris, con cuentas de tres empresas y dos círculos sobre `ringworld-e2e` sembrado.
-Alcance: web, API, Edge Functions, RLS entre inquilinos, E2EE y VERA. Reprueba de los hallazgos corregidos.
+Alcance: web, API, Edge Functions, MCP, puente e instalador, RLS entre inquilinos, E2EE y VERA. Reprueba de los hallazgos
+corregidos. Conviene buscar la empresa ya: su agenda decide la fecha.
+
+### 6.8 · API, MCP y puente
+
+- Credenciales: alcance, revocación, que ninguna permita aceptar ni llegue a la base como una sesión normal.
+- Webhooks: firma, repetición y que la dirección del cliente no sirva para alcanzar redes internas.
+- Puente: custodia de la clave privada en el equipo, robo, revocación, y el canal de actualización (quien lo controle
+  llega a las claves de todos los clientes).
+- Agentes: batería de inyección de instrucciones con texto de otra empresa, y que el visto bueno no se pueda saltar.
+- Tarifas: que un puente no obtenga ni la clave ni las filas de un proveedor que no lo autorizó.
 
 **Puerta:** cero hallazgos críticos o altos abiertos (internos y externos); medios con plan o riesgo aceptado
 por el PO por escrito; CI de seguridad en verde y bloqueante.
@@ -241,19 +328,22 @@ por el PO por escrito; CI de seguridad en verde y bloqueante.
 | # | Tarea |
 |---|---|
 | 7.1 | PRD de Ringworld v0.1, cuestionario del piloto, ERP de las empresas del primer círculo (incógnitas §6). **PRD y cuestionario en borrador el 3-dic** (`PRD-RINGWORLD-v0.1.md`, `CUESTIONARIO-PILOTO.md`), pendientes del PO; el ERP llega con las respuestas del piloto |
-| 7.2 | Marca y dominio comprobados (EUIPO, OEPM, clases 9, 35, 42) y decisión de marca en el contenido (`CLAUDE.md` §1.2). **Comprobación hecha el 3-dic** (`MARCA-Y-DOMINIOS.md`): RINGWORLD registrada en la EUIPO por MGM en las clases 9 y 41; `ringworld.es` parece libre. La decisión, del PO con un agente de la propiedad industrial |
-| 7.3 | Forma jurídica de la spin-off y cesión del código (PO con asesor) |
+| 7.2 | Marca y dominio comprobados (EUIPO, OEPM, clases 9, 35, 42) y decisión de marca en el contenido (`CLAUDE.md` §1.2). **Comprobación hecha el 3-dic** (`MARCA-Y-DOMINIOS.md`): RINGWORLD registrada en la EUIPO por MGM en las clases 9 y 41; `ringworld.es` parece libre. **Decidido el 4-dic: «Ringworld» y `ringworld.es`.** El 16-dic se leyó la ficha de la EUIPO: la marca de MGM cubre películas, DVD y televisión, no software. Faltan la consulta al agente, la compra y cambiar «Bearingworld.io» en pantalla |
+| 7.3 | **Sociedad nueva** (PO, 16-dic), requisito del primer cliente real: constitución, cesión escrita del código, quién responde de los datos que comparten base con Bearingworld y si se separan antes del piloto, titularidad de la marca, el dominio y las cuentas (Vercel, AWS, Azure) y firma del instalador (PO con asesor) |
 | 7.4 | Revisión de idioma de las pantallas heredadas para mercado español |
 | 7.5 | Piloto con un círculo real, monitorización reforzada dos semanas |
 | 7.6 | **Go/no-go** con la lista de abajo |
+| 7.7 | Quién atiende un puente caído y si se cobra aparte (pospuesto por el PO el 16-dic; antes del primer cliente real) |
 
 ### Lista de go/no-go
 
-- [ ] Fases 0 a 4 cerradas con su puerta.
+- [ ] Fases 0 a 4B cerradas con su puerta.
 - [ ] Umbrales de estrés cumplidos o riesgos aceptados por escrito.
 - [ ] Sin hallazgos de seguridad críticos o altos abiertos; pentest externo reprobado.
 - [ ] Restauración de copia ensayada; alertas y plan de incidentes probados.
 - [ ] `VITE_DEMO_KEY_SEED` fuera de producción; MFA en cuentas ADMIN.
+- [ ] Sociedad nueva constituida, con el código cedido por escrito y el instalador firmado a su nombre.
+- [ ] Soporte del puente decidido (7.7).
 - [ ] Documentación RGPD firmada con el cliente piloto.
 - [ ] Plan de pago de Supabase y Vercel acorde a la fase 5.
 
@@ -263,9 +353,9 @@ por el PO por escrito; CI de seguridad en verde y bloqueante.
 
 ```
 Fase 0 (PO) ───────────────────────────────┐
-Fase 1 ─► Fase 2 ─► Fase 3 ─► Fase 4 ─► Fase 5 ─┐
-                                        └─► Fase 6 ─┴─► Fase 7
-6.5 (CI de seguridad) y 6.3 (cabeceras) pueden empezar ya, sin infraestructura.
+Fase 1 ─► Fase 2 ─► Fase 3 ─► Fase 4 ─► 4B.1 ─► 4B.2 ─► 4B.3 ─► 4B.4 ─► 4B.5 ─► Fase 5 ─┐
+                                        │                                        └─► Fase 6 ─┴─► Fase 7
+                                        └─► P-a, P-b, P-c, P-d en paralelo (sin migraciones nuevas)
 ```
 
 ## Lo que queda por decidir (PO)
@@ -279,3 +369,5 @@ por Sonnet 5.5.
 4. Presupuesto y proveedor del pentest externo (6.7).
 5. Si el lanzamiento a terceros es el «arranque» que dispara `F-269` §2.
 6. Visto bueno a la higiene de OpenSpec (2.5).
+7. *(16-dic)* Si el correo operativo con precios (ADR-003 D-5 nivel 2 y D-8) queda fuera de este horizonte, como se propone.
+8. *(16-dic)* Soporte del puente y su precio (7.7), antes del primer cliente real.

@@ -8,6 +8,9 @@ abajo, con un puntero a cada fuente. Si choca con alguno de ellos, manda la fuen
 (`openspec/Portal de socios habituales sobre BearingWorld.md`), después `DECISIONES-V1.md`, los ADR y los changes.
 Lo que es propuesta de este documento lo dice en el texto.
 
+**Enmendado el 16-dic-2026** (`DECISIONES-V1.md`): la API, el MCP y el puente entran en v1 (§5), y se corrige que la
+cantidad no es secreta para el servidor (`F-311`).
+
 En el contenido visible, el producto sigue llamándose «Bearingworld.io» hasta que el PO decida la marca
 (`CLAUDE.md` §1.2). La comprobación de la marca «Ringworld» está en §9.
 
@@ -17,7 +20,8 @@ En el contenido visible, el producto sigue llamándose «Bearingworld.io» hasta
 
 Ringworld es una plataforma B2B para distribuidores de rodamientos industriales del **mercado español**. A los
 socios habituales les da una zona privada, el **círculo**, donde comparten stock y tarifa, negocian y se hacen
-pedidos. El precio, la cantidad, el plazo y el transporte van cifrados de extremo a extremo: el servidor no los ve
+pedidos. El precio, el plazo, el transporte y los textos van cifrados de extremo a extremo: el servidor no los ve. La
+referencia, la marca y **la cantidad** sí las ve (ADR-002 D-3)
 (`instrucciones_iniciales.md` §1; Portal, «Modelo de Círculos»).
 
 Convive con el **mercado abierto** heredado de Bearingworld. Una empresa con Círculos conserva todo el mercado
@@ -41,8 +45,8 @@ no queda registrado en ningún sitio que puedan cruzar con su ERP (`add-purchase
 
 ## 3 · Principios que no se negocian
 
-1. **Zero-knowledge para los campos comerciales.** Precio, cantidad, plazo y transporte van cifrados; estados y
-   fechas son metadatos en claro (`CLAUDE.md` §4; `DECISIONES-V1.md` D-12). En v1 el cifrado protege frente a un
+1. **Zero-knowledge para los campos comerciales.** Precio, plazo y transporte van cifrados; la cantidad, los estados y
+   las fechas son metadatos en claro (`CLAUDE.md` §4; `DECISIONES-V1.md` D-12). En v1 el cifrado protege frente a un
    servidor que mira, **no** frente a uno que actúa (A-1, opción 2, 1-dic). Se declara así al cliente.
 2. **VERA responde solo con lo que devuelven sus herramientas** y dice «no tengo ese dato» fuera de ahí
    (`CLAUDE.md` §7). Nunca ve un precio (`add-purchase-orders/design.md` §7).
@@ -110,7 +114,9 @@ watchers (con la visibilidad nueva).
 
 | Qué | Por qué | Fuente |
 |---|---|---|
-| API pública, MCP, puente local con el ERP, webhooks | Bloque posterior a la fundación; en v1 la outbox del pedido se escribe pero nadie la entrega | ADR-003; P-1, P-2 de 1.4 |
+| ~~API pública, MCP, puente local con el ERP, webhooks~~ **Entran en v1 (PO, 16-dic)** | Se construyen antes del piloto | `PLAN` fase 4B; ADR-003 §14 |
+| Conectores de ERP | Dependen del ERP de cada cliente; el puente trabaja con ficheros | PO, 16-dic |
+| Que una máquina acepte un pedido sin una persona | Primera versión | PO, 16-dic; ADR-003 §14.2 |
 | Huellas de claves públicas | Fuera de v1; se declara el riesgo | A-1, opción 2; ADR-005 §8 |
 | Pantalla del ámbito por usuario | El interruptor existe en la base, sin pantalla | 2.6, 1-dic |
 | Devolución parcial, avisos por correo | Primera versión | `add-purchase-orders`, «Fuera» |

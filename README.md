@@ -20,8 +20,8 @@ Lo que sigue describe la base heredada de Bearingworld.io, que Ringworld conserv
 - **VERA, el asistente de búsqueda.** Responde exclusivamente con lo que devuelven sus
   herramientas sobre el catálogo y dice «no tengo ese dato» cuando no lo sabe. Es el riesgo
   principal del producto y se trata como tal (`CLAUDE.md` §7).
-- **Mensajería cifrada entre organizaciones.** Precio, cantidad, plazo y transporte viajan
-  cifrados; el estado de la oferta y las marcas de tiempo son metadatos en claro. Ninguna
+- **Mensajería cifrada entre organizaciones.** Precio, plazo y transporte viajan
+  cifrados; la cantidad, el estado de la oferta y las marcas de tiempo son metadatos en claro. Ninguna
   vista agregada muestra campos cifrados fuera del hilo.
 - **Inventario por archivo** (CSV con mapeo de columnas), alta de organizaciones con
   aprobación, panel de administración de la plataforma y cobros.

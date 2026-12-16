@@ -55,3 +55,29 @@ pendientes la consulta a un agente de la propiedad industrial y la confirmación
    o de ponerla en el contenido.
 2. Si se mantiene, el dominio natural para el mercado español es `ringworld.es`, que parece libre.
 3. La pantalla sigue diciendo «Bearingworld.io» hasta que el PO decida (`CLAUDE.md` §1.2).
+
+## Actualización del 16-dic-2026
+
+**La marca de MGM no cubre software.** Leída la
+[ficha de la EUIPO](https://euipo.europa.eu/eSearch/#details/trademarks/018249606) de la 018249606:
+
+- **Clase 9:** películas, DVD y grabaciones descargables de películas y series. **Clase 41:** entretenimiento y producción
+  de programas de televisión. La «Lectura» de arriba decía que cubre la clase 9: es cierto por número de clase, no por
+  productos.
+- **Registrada el 3-nov-2020.** Pasados cinco años, a su titular se le puede exigir que pruebe el uso. La ficha no recoge
+  ninguna cancelación. No se ha encontrado que la serie se haya estrenado; la última noticia localizada es de 2020.
+- El riesgo parece menor de lo que decía este informe. **Lo tiene que confirmar un agente de la propiedad industrial.**
+  Pregunta: «¿Puedo usarla y registrarla para software y comercio de rodamientos, con esta marca de MGM vigente?».
+
+**Dominios** (DNS, 16-dic): `ringworld.es`, `.eu`, `.io` y `.app` siguen sin existir. `bearingworld.io` y `bearingworld.es`
+tampoco existen; `bearingworld.com` y `.eu` son de terceros, y hay un congreso del sector llamado «Bearing World» (FVA).
+
+**Tasas para tres clases (9, 35 y 42), sin honorarios:** España, 293,56 € por vía electrónica (OEPM, desde el 1-abr-2026:
+127,88 € la primera y 82,84 € cada una de las siguientes); Unión Europea, 1.050 € (850, 50 y 150 €; cifra de la oficina
+austriaca, no leída en la EUIPO). Inscribir una cesión en España: 29,86 €.
+
+**Titular.** Ringworld tendrá una **sociedad nueva** (PO, 16-dic). Conviene que sea titular de la marca y del dominio; si hay
+que adelantarse, los solicita otro y se ceden después. Windows mostrará como editor del instalador el **nombre legal
+exacto** de la sociedad, así que la respuesta del agente conviene tenerla antes de elegir su denominación.
+
+**Pendiente del PO:** consultar al agente, comprar `ringworld.es` y encargar el cambio de «Bearingworld.io» en pantalla.

@@ -26,8 +26,8 @@
 > `openspec/v1/ESTADO-V1.md`. Encargo del PO: `instrucciones_iniciales.md`.
 
 Plataforma B2B de distribución de rodamientos industriales. Búsqueda conversacional
-(**VERA**, Claude Sonnet 5) sobre arquitectura **zero-knowledge** E2EE para precio,
-cantidad y negociación entre organizaciones. Metodología: SDD con OpenSpec.
+(**VERA**, Claude Sonnet 5) sobre arquitectura **zero-knowledge** E2EE para precio
+y negociación entre organizaciones. Metodología: SDD con OpenSpec.
 
 Este fichero es el contrato de trabajo del proyecto y se carga en cada sesión. El MVP se
 cerró el 18-ago-2026 (`openspec/mvp/CIERRE-MVP.md`); desde el 22-ago estamos en **V1**, que es
@@ -103,7 +103,7 @@ Se reparte por el coste del fallo, no por la dificultad (`DECISIONES-V1.md`, D-E
 | Coder del arnés | **DeepSeek-V4.1-Flash** (`DEEPSEEK_API_KEY`; PO, 25-nov, `F-286`). Elegido por coste (`F-001`); el PO lo mantiene frente a Sonnet 5.5 (D-A, 25-nov) |
 | Tests que evalúan al Coder (contrato en rojo: Vitest, Playwright, banco SQL) | **Sonnet 5.5** (PO, 25-nov). El Test-runner del arnés no lleva LLM: ejecuta y lee códigos de salida |
 | Reviewer del arnés | Opus 5.5 (D-B, 25-nov; construido en `93ab462`, apagado por defecto). Lee diff, HTML aprobado y checks antes de escalar a humano; no escribe código ni tests |
-| Ciberseguridad: modelo de amenazas, auditoría de RLS, E2EE, Edge Functions y VERA, revisión de ADR criptográficos | **Claude Fable 5.2** (PO, 25-nov; `PLAN-LANZAMIENTO-RINGWORLD.md` fase 6). Audita lo que construye Opus 5.5 |
+| Ciberseguridad: modelo de amenazas, auditoría de RLS, E2EE, Edge Functions y VERA, revisión de ADR criptográficos | **Claude Fable 5.2** (PO, 25-nov; `PLAN-LANZAMIENTO-RINGWORLD.md` fases 4B.1 y 6; PO, 16-dic). Audita lo que construye Opus 5.5 |
 | VERA en producción | Claude Sonnet 5 (`claude-sonnet-5`, PO, 14-oct). Va por `api.anthropic.com`; el paso a la UE está en stand-by (PO, 22-oct) y no se propone ni se pregunta. No cambia por decisiones de testing o caching |
 
 **El Coder nunca escribe los tests que lo evalúan.** El test es el contrato entre quien lo
@@ -113,8 +113,8 @@ escribe y el Coder; si el mismo modelo escribe prueba y código, la prueba deja 
 
 ## 4. Seguridad y E2EE
 
-- Los campos comerciales (precio, cantidad, plazo, transporte) van **cifrados**; el
-  estado de la oferta y los timestamps son metadatos en claro (RNG-VND-01). Ninguna vista
+- Los campos comerciales (precio, plazo, transporte) van **cifrados**; la cantidad (ADR-002 D-3,
+  `F-311`), el estado de la oferta y los timestamps son metadatos en claro (RNG-VND-01). Ninguna vista
   agregada muestra campos E2EE fuera del hilo cifrado.
 - La clave de VERA (Sonnet 5) **nunca** llega al navegador: se usa vía Edge Function
   proxy en Supabase. Punto no negociable, no es un detalle de MVP.

@@ -398,3 +398,4 @@ fallback P-256.
 | [F-308](findings/F-308.md) | 2026-12-16 | `DESIGN` | El aviso de pedidos que superan el stock no cuenta los que nacen de una oferta: no guardan la línea de inventario | CERRADO (`0109`) |
 | [F-309](findings/F-309.md) | 2026-12-15 | `DESIGN` | La última empresa de un círculo disuelto lo seguía viendo en «Precios para socios», «renovando su clave» | CERRADO (`0108`) |
 | [F-310](findings/F-310.md) | 2026-12-16 | `DESIGN` | Si el cliente contraoferta y el proveedor acepta, el pedido nace con cliente y proveedor invertidos | CERRADO (`0110`) |
+| [F-311](findings/F-311.md) | 2026-12-16 | `SPEC-GAP` | Cuestionario del piloto, PRD, README, `CLAUDE.md` y la spec de mensajería decían que la cantidad va cifrada; el servidor la ve desde la `0020` (ADR-002 D-3) | ABIERTO: corregidos los documentos, falta la spec |

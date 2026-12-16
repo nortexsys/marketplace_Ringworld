@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | **ACEPTADA** — 17-nov-2026, decisiones del §10 firmadas por el PO. Alcance reducido a Ringworld el 20-nov-2026 (§12). v2.1, 21-nov-2026: D-9 reescrita con la especificación de pedidos del PO y D-12 nueva (adjuntos). **v2.2, 21-nov-2026: P-1 cerrada (números en claro) y estados del pedido En curso, Entregado y Devuelto (§10.2)**. **v2.3, 24-nov-2026: subordinado al «Portal de socios habituales» (PO). Lo que choca con él está enmendado en el §13, que manda sobre el resto de este documento**. **v2.4, 25-nov-2026: P-2b y P-3 cerradas, estado Cancelado y Pedidos entre Hilos e Inventario (D-9, §10.2); P-2c cerrada: Cancelado lo marca una parte sola** |
+| **Estado** | **ACEPTADA** — 17-nov-2026, decisiones del §10 firmadas por el PO. Alcance reducido a Ringworld el 20-nov-2026 (§12). v2.1, 21-nov-2026: D-9 reescrita con la especificación de pedidos del PO y D-12 nueva (adjuntos). **v2.2, 21-nov-2026: P-1 cerrada (números en claro) y estados del pedido En curso, Entregado y Devuelto (§10.2)**. **v2.3, 24-nov-2026: subordinado al «Portal de socios habituales» (PO). Lo que choca con él está enmendado en el §13, que manda sobre el resto de este documento**. **v2.4, 25-nov-2026: P-2b y P-3 cerradas, estado Cancelado y Pedidos entre Hilos e Inventario (D-9, §10.2); P-2c cerrada: Cancelado lo marca una parte sola**. **v2.5, 16-dic-2026: la integración va antes del piloto y el PO fija sus límites (§14, que manda sobre §3, §9, §10 y §13.4)** |
 | **Decide** | Álvaro (PO) |
 | **Prepara** | Dirección Técnica |
 | **Ámbito** | **Ringworld.** Bearingworld no lo aplica (PO, 20-nov-2026: «de momento no lo voy a aplicar») |
@@ -495,7 +495,7 @@ revisión humana. El generador barato no los toca.
 
 | # | Decisión | Resolución |
 |---|---|---|
-| **1** | Orden de construcción | **Fundación primero, el resto tras el primer círculo piloto** (§9) |
+| **1** | Orden de construcción | ~~**Fundación primero, el resto tras el primer círculo piloto** (§9)~~ **Revocada el 16-dic-2026: la integración se construye antes del piloto (§14.1)** |
 | **2** | ¿Ringworld gestiona pedidos (D-9)? | **Sí**, con la especificación del 20-nov-2026 |
 | **3** | ¿Se permite IA sobre contenido comercial en el puente (D-6)? | **No por defecto.** Solo con credencial de modelo del propio cliente y confirmación humana |
 | **4** | Backend propio | **Se activa con el bloque posterior**, no en la fundación |
@@ -648,6 +648,49 @@ modelo de Círculos dentro de la fundación.
 
 ---
 
+## 14 · Enmienda del 16-dic-2026: la integración va antes del piloto
+
+**Decidida por el PO el 16-dic-2026** (`DECISIONES-V1.md`). Donde choque con los §3, §9, §10 o §13.4, manda esta. El
+Portal sigue mandando sobre todo.
+
+### 14.1 · Orden
+
+La columna «Después (tras el primer círculo piloto)» del §9 se construye **ahora**, antes de la carga final, la revisión
+de seguridad y el piloto: `PLAN-LANZAMIENTO-RINGWORLD.md`, fase 4B. **Los conectores de ERP (D-10) quedan fuera de este
+horizonte.** El puente se entiende con cualquier ERP por ficheros. Las estimaciones del §9 no valen; se reestima al
+cerrar 4B.1.
+
+### 14.2 · Lo que decide el PO
+
+| Punto | Qué decía | Qué manda ahora |
+|---|---|---|
+| D-7, D-8 | Un agente actúa solo dentro de su mandato, aceptación incluida | **En la primera versión ninguna máquina cierra un pedido.** Prepara y oferta dentro de límites; la aceptación la confirma una persona |
+| D-6, I-7 | Sin IA sobre contenido comercial por defecto | **El precio puede pasar por la IA del cliente** por el MCP local si cada empresa lo activa y los socios del círculo lo saben |
+| D-4 | No decía si el puente recibe la clave del círculo | **Decide el proveedor, círculo a círculo, apagado por defecto y preguntado al cargar la tarifa.** El puente recibe las claves por empresa (ADR-005 D-4, subclave) de la suya y de quien lo autorice, nunca la del círculo. El servidor tampoco le sirve las filas no autorizadas |
+| D-1, D-3 | No ponía tope a la búsqueda | **La API no deja descargar el catálogo entero**: por referencia y con tope |
+
+### 14.3 · Lo que este ADR daba por posible y no lo es
+
+Comprobado contra el código y la base de producción el 16-dic-2026. Lo resuelve el ADR de 4B.1.
+
+- **D-3, «lanzar una consulta» desde el MCP remoto.** `create_inquiry` (`0086`) exige contenido cifrado y claves envueltas.
+- **D-3, marcar «devuelto» desde el MCP remoto.** `set_order_status` exige un adjunto de devolución, que va cifrado.
+- **D-4, el puente como miembro.** Las cuatro tablas de claves apuntan a `members`, que es una persona (§6).
+- **D-7, límites.** Aceptar una oferta es un `update` de `estado_oferta` que cualquier sesión `authenticated` puede hacer
+  sin haber leído el precio. Una credencial de API no puede ser una sesión normal.
+- **D-2.** La outbox (`order_events`) solo cubre pedidos: faltan los eventos de consulta y de oferta.
+
+### 14.4 · Estado de la fundación (§9, primera columna)
+
+| Pieza | Estado el 16-dic |
+|---|---|
+| D-1, contrato de API con idempotencia | **A medias.** El pedido directo lleva `client_request_id` y una oferta solo crea un pedido. Sin contrato ni idempotencia general |
+| D-2, contrato de eventos | **Solo pedidos** (`0099`): 18 eventos en producción, ninguno entregado |
+| Pedidos, Panel, VERA y adjuntos (D-9, D-12) | Hecho |
+| Paquete criptográfico compartido (§12.3) | **No hecho.** El cifrado vive en `app/src/lib` |
+
+---
+
 ## Fuentes del estado del mercado (§3 D-3 y §5)
 
 - MCP, revisión 2026-07-28: <https://blog.modelcontextprotocol.io/posts/2026-07-28/>
@@ -657,7 +700,7 @@ modelo de Círculos dentro de la fundación.
 - Sage 100 / X3: <https://innfactory.ai/en/services/companygpt/integrations/sage/>
 - Panorama de servidores MCP de ERP: <https://dev.to/grove_chatforest/erp-business-management-mcp-servers-odoo-dynamics-365-netsuite-sap-and-more-5f41>
 
-*ADR-003 · v2.4 ACEPTADA, 17-nov-2026 · alcance reducido a Ringworld el 20-nov-2026 ·
+*ADR-003 · v2.5 (16-dic-2026, §14) ACEPTADA, 17-nov-2026 · alcance reducido a Ringworld el 20-nov-2026 ·
 D-9 con la especificación de pedidos del PO y D-12 nueva el 21-nov-2026 · P-1 y P-2
 cerradas por el PO el 21-nov-2026 · v2.3 el 24-nov-2026 (§13) · v2.4 el 25-nov-2026: P-2b, P-2c y P-3
 cerradas, Cancelado (D-9) · base:

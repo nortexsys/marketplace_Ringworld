@@ -12,8 +12,8 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 22 de Ringworld · 16-dic-2026, sexto cierre.** **4B.1 a medias:** ADR-006 (PROPUESTO, sus nueve preguntas decididas) y modelo de amenazas 4B, revisados por
-otro agente Opus 5.5 y corregidos, y prototipo del puente. **Faltan Fable 5.2, la prueba del PO y su aprobación.** Nada de la 4B está en
+**Día 22 de Ringworld · 16-dic-2026, séptimo cierre.** **4B.1 a medias:** ADR-006 (PROPUESTO, sus nueve preguntas decididas) y modelo de amenazas 4B, revisados por
+otro agente Opus 5.5 y corregidos, y prototipo del puente. Prototipo probado por el PO. **Faltan Fable 5.2 y la aprobación del PO.** Nada de la 4B está en
 producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 
 ---
@@ -61,15 +61,15 @@ producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 ## 3 · Qué toca, en este orden
 
 1. **Cerrar 4B.1**: (a) revisión de Fable 5.2 sobre `docs/ADR-006_Puente_y_principal_tecnico.md` y `MODELO-AMENAZAS-4B.md`, en
-   cuanto haya créditos; (b) incorporar sus hallazgos; (c) prueba del PO (`prototipos/puente/README.md`); (d) aprobación
+   cuanto haya créditos; (b) incorporar sus hallazgos; (c) ~~prueba del PO~~ hecha; (d) aprobación
    del ADR por el PO (Q-1..Q-9 ya decididas); (e) reestimar la 4B. **Sin (d) no se construye la 4B.2.**
 2. **En paralelo, sin migraciones nuevas** (P-b a P-d del plan; P-a construida, `seguridad.yml`): revisión de permisos contra el catálogo,
    estrés de lo construido (E1, E2, E4) y paquete criptográfico. El estrés empieza por **escribir los umbrales y que el PO
    los apruebe**, y va en un proyecto desechable: en e2e choca con la CI (`F-291`).
    **Del PO, como administrador del repositorio:** limitar los entornos `production` y `staging` a `mvp/bootstrap` (hoy no
    tienen ninguna regla) y activar «Dependabot security updates».
-   **La CI está parada desde `4f18e67`** (16-dic): GitHub no arranca los trabajos por un pago fallido o el límite de gasto de la
-   cuenta. Lo arregla el PO en «Billing & plans». `seguridad.yml` y las dependencias nuevas no han corrido nunca en la CI.
+   CI y `seguridad.yml` en verde sobre `6e54fab` (16-dic), despliegues incluidos, con el repositorio público un rato: en privado
+   dependen de la facturación de GitHub de `nortexsys`.
 3. Después, 4B.2 a 4B.5, y al final las fases 5, 6 y 7.
 
 ## 4 · Decisiones vivas
@@ -143,5 +143,5 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ---
 
-*Día 22 de Ringworld · 16-dic-2026, sexto cierre (`date -u`: Wed Dec 16 13:02:12 UTC 2026). Desde `6691196`, solo cambian herramientas de desarrollo de la app; el
+*Día 22 de Ringworld · 16-dic-2026, séptimo cierre (`date -u`: Wed Dec 16 15:02:43 UTC 2026). Desde `6691196`, solo cambian herramientas de desarrollo de la app; el
 prototipo no se despliega. Comprobado contra el catálogo de producción, el código y el prototipo · Dirección Técnica, Nortex Systems*

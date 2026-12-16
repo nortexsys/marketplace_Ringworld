@@ -58,3 +58,5 @@
 - `npm audit fix` a secas elegía una versión de Rolldown publicada un minuto antes, cuyo paquete aún daba 404. Se subió con
   `--before=2026-12-01`, y Dependabot espera 14 días antes de proponer una versión.
 - La CI de `e45e905` salió roja en Playwright (REG-06 y dos del recorrido de la fase 4), con un cambio que no toca la app.
+- **El PO probó el prototipo del puente** («LAS PRUEBAS ESTAN HECHAS Y FUNCIONAN»). No es la aprobación del ADR-006.
+- La CI estuvo parada por facturación de GitHub. El PO hizo público el repositorio un rato; antes de cerrar se borraron los informes de Playwright, a petición suya.

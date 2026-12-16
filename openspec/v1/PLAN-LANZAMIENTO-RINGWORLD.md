@@ -150,6 +150,15 @@ PO aprobó sin esperarla. El ADR cambia las propuestas 5 (la clave la entrega la
 hilo, núcleo compartido con la web, disparadores y adaptar el banco SQL) y la 4B.4 suma la firma de lo que emite el puente. Sigue siendo
 proyección: no hay ningún bloque de la 4B construido con el que medir. Se vuelve a estimar al cerrar 4B.2.
 
+**4B.2, construida el 17-dic:** migraciones `0111`–`0115`, la API y el enviador de webhooks en `api-publica/` y la pantalla
+«Integraciones». La puerta pasa en automático sobre una base desechable (`npm run puerta` en `api-publica/`, también en la CI);
+falta que la pruebe el PO. **La API no está publicada:** espera la marca y el dominio, el proyecto de Vercel aparte, la contraseña
+de los roles `ringworld_api` y `ringworld_webhooks` y la medida de latencia (pasos en `api-publica/README.md`). La revisión de
+Fable 5.2 sigue pendiente.
+
+**Reestimación al cerrar 4B.2:** no se baja la de seis o siete semanas. La 4B.2 se construyó mucho antes de lo proyectado, pero es
+trabajo de base y servidor; lo que más pesa de lo que queda es la 4B.4 (instalador, firma y equipos reales), que no se ha medido.
+
 **Lo que 4B.1 tiene que resolver** (comprobado en el código el 16-dic salvo donde dice propuesta):
 
 1. **Qué es el puente en la base.** Todas las tablas de claves apuntan a `members`, que son personas con login, rol y

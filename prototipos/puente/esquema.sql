@@ -110,7 +110,7 @@ language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if exists (select 1 from public.threads t
                join public.technical_principals p on p.org_id in (t.org_low_id, t.org_high_id) and p.state = 'ACTIVO'
-              where t.id = new.thread_id and p.approved_at < new.created_at
+              where t.id = new.thread_id
                 and not exists (select 1 from public.thread_item_principal_keys k
                                  where k.item_id = new.id and k.principal_id = p.id)) then
     raise exception 'Los puentes de esta conversación han cambiado: vuelve a pedir los destinatarios.' using errcode = '40001';
@@ -120,6 +120,34 @@ end $$;
 create constraint trigger thread_items_principal_keys after insert on public.thread_items
   deferrable initially deferred for each row when (new.item_type = 'OFERTA')
   execute function app.check_principal_keys();
+
+-- D-6 (N-4): la hora la pone la base. Con la del cliente, una fecha atrasada se saltaba el control de arriba.
+create function app.stamp_item_time() returns trigger language plpgsql set search_path = public, pg_temp as $$
+begin
+  new.created_at := now();
+  return new;
+end $$;
+create trigger thread_items_stamp_time before insert on public.thread_items
+  for each row execute function app.stamp_item_time();
+revoke execute on function app.stamp_item_time() from public;
+
+-- D-4 (N-1): las guardias del hilo eximen a `postgres`, que es `current_user` dentro de una función de `api`. Esta mira
+-- quién abrió la conexión.
+create function app.guard_machine_rewrite() returns trigger language plpgsql set search_path = public, pg_temp as $$
+begin
+  if session_user = 'ringworld_api' and
+     (new.id, new.thread_id, new.sender_org_id, new.sender_member_id, new.item_type, new.created_at, new.part_number,
+      new.brand, new.responds_to_item_id, new.quantity, new.content_ciphertext, new.content_iv)
+     is distinct from
+     (old.id, old.thread_id, old.sender_org_id, old.sender_member_id, old.item_type, old.created_at, old.part_number,
+      old.brand, old.responds_to_item_id, old.quantity, old.content_ciphertext, old.content_iv) then
+    raise exception 'Lo escrito en un hilo no se reescribe, tampoco desde una función de la API (ADR-006 D-4).';
+  end if;
+  return new;
+end $$;
+create trigger thread_items_guard_machine before update on public.thread_items
+  for each row execute function app.guard_machine_rewrite();
+revoke execute on function app.guard_machine_rewrite() from public;
 
 -- ── Web: las llama una persona con su sesión ────────────────────────────────
 

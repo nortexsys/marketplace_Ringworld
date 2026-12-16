@@ -182,6 +182,25 @@ test('ninguna máquina acepta: ni el rol de la API ni el dueño de la base sin p
   assert.equal(rows[0].customer_org_id, ANA.org, 'con una persona sí, y nace su pedido');
 });
 
+test('una función de la API con un fallo no reescribe lo escrito en un hilo (N-1)', async () => {
+  const [{ id }] = await puente.ofertas();
+  await base.dueno.query(`create function api.con_fallo(p uuid) returns void language sql security definer
+    set search_path = public, pg_temp as $$ update public.thread_items set quantity = 99999 where id = p $$`);
+  await base.dueno.query('grant execute on function api.con_fallo(uuid) to ringworld_api');
+  try {
+    await assert.rejects(base.api.query('select api.con_fallo($1)', [id]), /no se reescribe/);
+  } finally {
+    await base.dueno.query('drop function api.con_fallo(uuid)');
+  }
+});
+
+test('una fecha atrasada no se salta la envoltura del puente (N-4)', async () => {
+  await assert.rejects(base.comoPersona(BLAS.id, `insert into public.thread_items (thread_id, sender_org_id, sender_member_id,
+    item_type, part_number, brand, estado_oferta, quantity, content_ciphertext, content_iv, created_at)
+    values ($1, $2, $3, 'OFERTA', 'ATRASADA', 'SKF', 'Pendiente', 1, '\\x00', decode(repeat('00', 12), 'hex'), '2000-01-01')`,
+  [HILO, BLAS.org, BLAS.id]), /puentes de esta conversación/);
+});
+
 test('el rol de la API no tiene ninguna tabla ni ninguna función fuera de `api` (I-P2)', async () => {
   const { rows: tablas } = await base.dueno.query(`select c.oid::regclass::text as t from pg_class c
     join pg_namespace n on n.oid = c.relnamespace where n.nspname in ('public', 'app', 'auth', 'api') and c.relkind in ('r', 'v', 'm', 'p')

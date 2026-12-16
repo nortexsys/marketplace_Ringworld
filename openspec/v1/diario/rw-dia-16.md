@@ -46,3 +46,8 @@
 - El banco SQL completo, con el disparador como `0111` en una copia temporal, se para en `01_schema_smoke.sql:352`: acepta como
   `postgres`. Queda anotado para la 4B.2.
 - Sin migraciones, sin despliegues y sin tocar producción ni e2e, salvo una lectura del catálogo de producción.
+- **Revisión con otro agente Opus 5.5** (PO: «Revisa con Opus 5.5»): 22 hallazgos, 7 altos, «no aprobar todavía». Los altos que se
+  podían ejecutar se reprodujeron antes de aceptarlos. El peor: el disparador de aceptar se fiaba de `auth.uid()`, que cualquier rol
+  puede escribir, y el rol de la API creó un pedido a nombre de otra persona. La prueba que lo «demostraba» no lo intentaba.
+- La revisión cambia tres cosas de fondo: una máquina que compra solo deja borradores (Q-8), las claves de tarifa las entrega su dueña y
+  no cualquiera con la CK (Q-9), y un agente no escribe nada que lea otra empresa.

@@ -12,8 +12,8 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 22 de Ringworld · 16-dic-2026, tercer cierre.** **4B.1 a medias:** escritos ADR-006 (PROPUESTO) y el modelo de amenazas 4B, y
-hecho el prototipo del puente. **Faltan la revisión de Fable 5.2, la prueba del PO y su aprobación.** Nada de la 4B está en
+**Día 22 de Ringworld · 16-dic-2026, cuarto cierre.** **4B.1 a medias:** ADR-006 (PROPUESTO) y modelo de amenazas 4B, revisados por
+otro agente Opus 5.5 y corregidos, y prototipo del puente. **Faltan Fable 5.2, la prueba del PO y su aprobación.** Nada de la 4B está en
 producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 
 ---
@@ -31,7 +31,8 @@ producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 | **La outbox no se entrega** | `order_events` de producción (16-dic) | 18 eventos, 0 entregados |
 | **Cualquier sesión puede aceptar una oferta sin leerla** | `has_column_privilege` en producción y `offers.ts` (16-dic) | `authenticated` actualiza `estado_oferta` |
 | **Una consulta no se lanza sin cifrar** | `create_inquiry` (`0086`) | Exige contenido cifrado y claves envueltas |
-| **Prototipo del puente: alta, oferta abierta, retirada y siguiente sin abrir** | 14 pruebas de `prototipos/puente` sobre las 111 migraciones en local, y el recorrido en el navegador (16-dic) | Pasan; al quitar cada uno de cuatro controles, falla alguna |
+| **Prototipo del puente: alta, oferta abierta, retirada y siguiente sin abrir** | 15 pruebas de `prototipos/puente` sobre las 111 migraciones en local, y el recorrido en el navegador (16-dic) | Pasan; al quitar cada uno de seis controles, falla alguna |
+| **`auth.uid()` no demuestra que haya una persona** | Prototipo: el rol de la API con una identidad puesta a mano (16-dic) | Aceptó y creó un pedido; con `session_user` se rechaza (ADR-006 D-4) |
 | **Las guardias de ofertas se saltan sin persona** | `0010:67`, `0055:387`, `0055:435` y el prototipo (16-dic) | Una función de la API no las tendría: ADR-006 D-4 |
 | **Toda función de Supabase tiene la clave de servicio** | Documentación de Supabase, «Default secrets» (16-dic) | Por eso ADR-006 D-13 propone Vercel |
 | **La marca de MGM no cubre software** | Ficha de la EUIPO 018249606 (16-dic) | Películas, DVD y televisión; registrada el 3-nov-2020 |
@@ -59,7 +60,7 @@ producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 
 1. **Cerrar 4B.1**: (a) revisión de Fable 5.2 sobre `docs/ADR-006_Puente_y_principal_tecnico.md` y `MODELO-AMENAZAS-4B.md`, en
    cuanto haya créditos; (b) incorporar sus hallazgos; (c) prueba del PO (`prototipos/puente/README.md`); (d) respuestas del PO
-   a Q-1..Q-7 y aprobación; (e) reestimar la 4B. **Sin (d) no se construye la 4B.2.**
+   a Q-1..Q-9 y aprobación; (e) reestimar la 4B. **Sin (d) no se construye la 4B.2.**
 2. **En paralelo, sin migraciones nuevas** (P-a a P-d del plan): CI de seguridad, revisión de permisos contra el catálogo,
    estrés de lo construido (E1, E2, E4) y paquete criptográfico. El estrés empieza por **escribir los umbrales y que el PO
    los apruebe**, y va en un proyecto desechable: en e2e choca con la CI (`F-291`).
@@ -112,7 +113,8 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ## 6 · Lo que este fichero NO sabe
 
-- **Si el diseño de ADR-006 aguanta una revisión independiente**: no la ha tenido.
+- **Si la versión corregida de ADR-006 aguanta**: la primera tuvo 7 hallazgos altos de otro agente Opus 5.5; la corregida no se ha
+  vuelto a revisar, y Fable 5.2 no la ha visto.
 - **La latencia de una función de Vercel hasta la base** (ADR-006 D-13): se mide al empezar la 4B.2.
 - **Cuántas pruebas del banco aceptan ofertas sin persona** y hay que adaptar en la 4B.2: se sabe que se para en la primera.
 - **Cuánto va a durar la 4B**: las cinco semanas del plan salen de un solo dato. Se reestima al cerrar 4B.1.
@@ -135,5 +137,5 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ---
 
-*Día 22 de Ringworld · 16-dic-2026, tercer cierre (`date -u`: Wed Dec 16 12:16:34 UTC 2026). Sin código de producto nuevo desde `6691196`; el
+*Día 22 de Ringworld · 16-dic-2026, cuarto cierre (`date -u`: Wed Dec 16 12:37:04 UTC 2026). Sin código de producto nuevo desde `6691196`; el
 prototipo no se despliega. Comprobado contra el catálogo de producción, el código y el prototipo · Dirección Técnica, Nortex Systems*

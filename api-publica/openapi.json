@@ -1,0 +1,462 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API de Bearingworld.io para sistemas de empresa",
+    "version": "1.0.0",
+    "description": "Permite que el sistema de una empresa consulte inventario, envíe consultas, publique su inventario y siga sus pedidos.\n\n**Credencial.** Se crea en la web, en Integraciones, y va en `Authorization: Bearer rw_cred_…`. Cada credencial tiene un mandato: qué acciones, con qué empresas y círculos, hasta qué cantidad y cuántas operaciones por hora y por día. El servidor lo aplica en cada petición.\n\n**Lo que no hace ninguna credencial.** Aceptar o rechazar una oferta, ofertar, crear, cancelar o devolver un pedido, y votar en un círculo. Lo decide una persona desde la web. Precios, plazos de oferta, transporte y mensajes van cifrados de extremo a extremo y no salen por esta API.\n\n**Idempotencia.** Toda escritura lleva `Idempotency-Key` (1 a 255 caracteres). Repetir la misma petición con la misma clave, durante 30 días, devuelve la respuesta guardada con `Idempotent-Replayed: true` y no vuelve a ejecutarla. La misma clave con otra petición responde 422 `idempotency_key_reused`. Ante un 5xx o un corte, repite con la misma clave.\n\n**Avisos (webhooks).** Se dan de alta en la web. Cada aviso es un `POST` con las cabeceras `webhook-id`, `webhook-timestamp` y `webhook-signature` (formato Standard Webhooks, firma `v1a` Ed25519 sobre `id.timestamp.cuerpo`). La clave pública está en `GET /v1/webhook-key`. Comprueba la firma, rechaza marcas de tiempo de más de 5 minutos y trata `id` como clave de deduplicación: un aviso puede llegar más de una vez. El aviso no lleva datos: dice qué cambió, y se lee por la API."
+  },
+  "servers": [{ "url": "/" }],
+  "security": [{ "credencial": [] }],
+  "paths": {
+    "/v1/me": {
+      "get": {
+        "operationId": "getMe",
+        "summary": "Quién soy: la credencial, su empresa y su mandato",
+        "responses": {
+          "200": { "description": "La credencial y su mandato", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Me" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/v1/search": {
+      "get": {
+        "operationId": "searchInventory",
+        "summary": "Buscar inventario publicado por referencia",
+        "description": "Acción `search`. Devuelve hasta 50 líneas de otras empresas que la tuya puede ver y que el mandato cubre. Tiene un cupo diario propio.",
+        "parameters": [
+          { "name": "ref", "in": "query", "required": true, "description": "Comienzo de la referencia, mínimo 3 letras o cifras.", "schema": { "type": "string", "minLength": 3 } },
+          { "name": "brand", "in": "query", "schema": { "type": "string" } },
+          { "name": "min_quantity", "in": "query", "schema": { "type": "integer", "minimum": 0 } },
+          { "$ref": "#/components/parameters/Limit" }
+        ],
+        "responses": {
+          "200": { "description": "Líneas encontradas", "content": { "application/json": { "schema": { "type": "object", "required": ["items"], "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/SearchLine" } } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/Invalid" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/v1/orders": {
+      "get": {
+        "operationId": "listOrders",
+        "summary": "Pedidos de mi empresa",
+        "description": "Acción `read`. Ordenados por fecha de último cambio de estado, de más antiguo a más reciente.",
+        "parameters": [{ "$ref": "#/components/parameters/ChangedSince" }, { "$ref": "#/components/parameters/Limit" }],
+        "responses": {
+          "200": { "description": "Pedidos", "content": { "application/json": { "schema": { "type": "object", "required": ["items"], "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/Order" } } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/Invalid" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/v1/orders/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "get": {
+        "operationId": "getOrder",
+        "summary": "Un pedido",
+        "description": "Acción `read`. Un pedido de otra empresa o fuera del mandato responde 404.",
+        "responses": {
+          "200": { "description": "El pedido", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/v1/orders/{id}/customer-order-number": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "put": {
+        "operationId": "setCustomerOrderNumber",
+        "summary": "Escribir mi número de pedido (soy el cliente)",
+        "description": "Acción `order.number`. Solo la empresa cliente del pedido.",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }],
+        "requestBody": { "$ref": "#/components/requestBodies/Number" },
+        "responses": {
+          "200": { "description": "El pedido actualizado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/Invalid" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/v1/orders/{id}/shipment-number": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "put": {
+        "operationId": "setShipmentNumber",
+        "summary": "Escribir el número de envío (soy el proveedor)",
+        "description": "Acción `order.number`. Solo la empresa proveedora del pedido.",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }],
+        "requestBody": { "$ref": "#/components/requestBodies/Number" },
+        "responses": {
+          "200": { "description": "El pedido actualizado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/Invalid" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/v1/orders/{id}/deliver": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "operationId": "deliverOrder",
+        "summary": "Marcar un pedido como entregado",
+        "description": "Acción `order.deliver`. Solo la empresa proveedora, con el pedido en curso y el número de envío ya escrito. Sin cuerpo.",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }],
+        "responses": {
+          "200": { "description": "El pedido, ya entregado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/Invalid" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/v1/inquiries": {
+      "get": {
+        "operationId": "listInquiries",
+        "summary": "Consultas enviadas y recibidas",
+        "description": "Acción `read`. Solo metadatos: el comentario de una consulta va cifrado y no sale por la API.",
+        "parameters": [{ "$ref": "#/components/parameters/ChangedSince" }, { "$ref": "#/components/parameters/Limit" }],
+        "responses": {
+          "200": { "description": "Consultas", "content": { "application/json": { "schema": { "type": "object", "required": ["items"], "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/Item" } } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/Invalid" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      },
+      "post": {
+        "operationId": "createInquiry",
+        "summary": "Enviar una consulta sobre una línea publicada",
+        "description": "Acción `inquiry.create`. Va sin comentario y con `quantity`, que no puede pasar del `max_quantity` del mandato si lo hay.",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["line_id", "quantity"],
+                "properties": {
+                  "line_id": { "type": "string", "format": "uuid" },
+                  "circle_id": { "type": ["string", "null"], "format": "uuid", "description": "Sin círculo, la consulta va por el mercado abierto." },
+                  "quantity": { "type": "integer", "minimum": 1 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "La consulta creada", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Item" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/Invalid" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/v1/inquiries/{id}/no-stock": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "operationId": "answerNoStock",
+        "summary": "Contestar «sin stock» a una consulta recibida",
+        "description": "Acción `inquiry.no_stock`. Sin cuerpo.",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }],
+        "responses": {
+          "200": { "description": "La consulta contestada", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Item" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/Invalid" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/v1/offers": {
+      "get": {
+        "operationId": "listOffers",
+        "summary": "Ofertas enviadas y recibidas",
+        "description": "Acción `read`. Solo metadatos (referencia, cantidad, estado, fechas): precio, plazo y transporte van cifrados.",
+        "parameters": [{ "$ref": "#/components/parameters/ChangedSince" }, { "$ref": "#/components/parameters/Limit" }],
+        "responses": {
+          "200": { "description": "Ofertas", "content": { "application/json": { "schema": { "type": "object", "required": ["items"], "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/Item" } } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/Invalid" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/v1/offers/{id}/accept": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "operationId": "acceptOffer",
+        "summary": "Aceptar una oferta: siempre se rechaza",
+        "description": "Aceptar lo decide una persona desde la web. La ruta existe para contestarlo con claridad; el intento queda en el registro de actividad de la empresa.",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }],
+        "responses": {
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "description": "`person_required`", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/v1/inventory/lines": {
+      "put": {
+        "operationId": "upsertInventoryLines",
+        "summary": "Publicar o actualizar líneas de mi inventario",
+        "description": "Acción `inventory.write`. De 1 a 5000 líneas por petición. Una línea se reconoce por referencia, marca y país: si existe se actualiza y si no se crea. No borra ninguna.",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["lines"],
+                "properties": {
+                  "lines": { "type": "array", "minItems": 1, "maxItems": 5000, "items": { "$ref": "#/components/schemas/InventoryLineInput" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cuántas líneas se crearon y cuántas se actualizaron",
+            "content": { "application/json": { "schema": { "type": "object", "required": ["published", "inserted", "updated"], "properties": { "published": { "type": "integer" }, "inserted": { "type": "integer" }, "updated": { "type": "integer" }, "removed": { "type": ["integer", "null"] } } } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "413": { "description": "El cuerpo pasa de 4 MiB", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "422": { "$ref": "#/components/responses/Invalid" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/v1/events": {
+      "get": {
+        "operationId": "listEvents",
+        "summary": "Qué ha cambiado desde mi último cursor",
+        "description": "Acción `read`. Guarda el `cursor` de la respuesta y mándalo en la siguiente. Un evento puede tardar unos segundos en aparecer; ninguno se salta.",
+        "parameters": [
+          { "name": "cursor", "in": "query", "description": "El `cursor` de la respuesta anterior. Sin él, desde el principio.", "schema": { "type": "string" } },
+          { "$ref": "#/components/parameters/Limit" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Eventos y el cursor siguiente",
+            "content": { "application/json": { "schema": { "type": "object", "required": ["items", "cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/Event" } }, "cursor": { "type": ["string", "null"] } } } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/Invalid" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/v1/webhook-key": {
+      "get": {
+        "operationId": "getWebhookKey",
+        "summary": "Clave pública con la que se comprueba la firma de los avisos",
+        "security": [],
+        "responses": {
+          "200": { "description": "La clave", "content": { "application/json": { "schema": { "type": "object", "required": ["algorithm", "public_key"], "properties": { "algorithm": { "const": "ed25519" }, "public_key": { "type": "string", "pattern": "^whpk_" } } } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/openapi.json": {
+      "get": {
+        "operationId": "getOpenApi",
+        "summary": "Este documento",
+        "security": [],
+        "responses": { "200": { "description": "El contrato OpenAPI" } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "credencial": { "type": "http", "scheme": "bearer" }
+    },
+    "parameters": {
+      "Id": { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+      "Limit": { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 50 } },
+      "ChangedSince": { "name": "changed_since", "in": "query", "description": "Solo lo cambiado desde ese instante, inclusive.", "schema": { "type": "string", "format": "date-time" } },
+      "IdempotencyKey": { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "type": "string", "minLength": 1, "maxLength": 255 } }
+    },
+    "requestBodies": {
+      "Number": {
+        "required": true,
+        "content": { "application/json": { "schema": { "type": "object", "additionalProperties": false, "required": ["value"], "properties": { "value": { "type": "string", "minLength": 1, "maxLength": 64 } } } } }
+      }
+    },
+    "responses": {
+      "BadRequest": { "description": "`idempotency_key_required` o `invalid_json`", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Unauthorized": { "description": "`unauthorized`: la credencial no existe, ha caducado, se ha revocado o su empresa está suspendida", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Forbidden": { "description": "`action_not_allowed` si el mandato no incluye la acción; `forbidden` si la operación no le corresponde", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "NotFound": { "description": "`not_found`: no existe, o no está al alcance de esta credencial", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Conflict": { "description": "`conflict`: el estado actual no lo permite", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Invalid": { "description": "`invalid_request` o `idempotency_key_reused`", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "RateLimited": {
+        "description": "`rate_limited`: la credencial llegó a su cupo de la hora o del día",
+        "headers": { "Retry-After": { "schema": { "type": "integer" } } },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": { "code": { "type": "string" }, "message": { "type": "string" } }
+          }
+        }
+      },
+      "Organization": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": { "id": { "type": "string", "format": "uuid" }, "name": { "type": "string" }, "country": { "type": ["string", "null"] } }
+      },
+      "Me": {
+        "type": "object",
+        "required": ["credential", "organization", "mandate"],
+        "properties": {
+          "credential": {
+            "type": "object",
+            "properties": { "id": { "type": "string", "format": "uuid" }, "name": { "type": "string" }, "expires_at": { "type": "string", "format": "date-time" } }
+          },
+          "organization": { "$ref": "#/components/schemas/Organization" },
+          "mandate": {
+            "type": "object",
+            "properties": {
+              "version": { "type": "integer" },
+              "actions": { "type": "array", "items": { "enum": ["search", "read", "inquiry.create", "inquiry.no_stock", "inventory.write", "order.number", "order.deliver"] } },
+              "market": { "type": "boolean" },
+              "circle_ids": { "type": ["array", "null"], "items": { "type": "string", "format": "uuid" } },
+              "counterparty_ids": { "type": ["array", "null"], "items": { "type": "string", "format": "uuid" } },
+              "max_quantity": { "type": ["integer", "null"] },
+              "operations_per_hour": { "type": "integer" },
+              "operations_per_day": { "type": "integer" },
+              "searches_per_day": { "type": "integer" }
+            }
+          }
+        }
+      },
+      "SearchLine": {
+        "type": "object",
+        "required": ["line_id", "part_number", "brand", "quantity", "organization", "scopes"],
+        "properties": {
+          "line_id": { "type": "string", "format": "uuid" },
+          "part_number": { "type": "string" },
+          "brand": { "type": "string" },
+          "quantity": { "type": "integer" },
+          "lead_time_days": { "type": ["integer", "null"] },
+          "location_country": { "type": ["string", "null"] },
+          "last_upload_at": { "type": ["string", "null"], "format": "date-time" },
+          "organization": { "$ref": "#/components/schemas/Organization" },
+          "scopes": {
+            "type": "object",
+            "description": "Por dónde se puede consultar esta línea con esta credencial.",
+            "required": ["market", "circle_ids"],
+            "properties": { "market": { "type": "boolean" }, "circle_ids": { "type": "array", "items": { "type": "string", "format": "uuid" } } }
+          }
+        }
+      },
+      "Order": {
+        "type": "object",
+        "required": ["id", "origin", "role", "counterparty", "status"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "origin": { "enum": ["offer", "direct"] },
+          "role": { "enum": ["customer", "supplier"] },
+          "counterparty": { "$ref": "#/components/schemas/Organization" },
+          "circle_id": { "type": ["string", "null"], "format": "uuid" },
+          "part_number": { "type": ["string", "null"] },
+          "brand": { "type": ["string", "null"] },
+          "quantity": { "type": ["integer", "null"] },
+          "status": { "enum": ["in_progress", "delivered", "cancelled", "returned"] },
+          "customer_order_number": { "type": ["string", "null"] },
+          "shipment_number": { "type": ["string", "null"] },
+          "return_number": { "type": ["string", "null"] },
+          "created_at": { "type": "string", "format": "date-time" },
+          "status_changed_at": { "type": ["string", "null"], "format": "date-time" }
+        }
+      },
+      "Item": {
+        "type": "object",
+        "required": ["id", "thread_id", "direction", "counterparty", "status"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "thread_id": { "type": "string", "format": "uuid" },
+          "direction": { "enum": ["sent", "received"] },
+          "counterparty": { "$ref": "#/components/schemas/Organization" },
+          "circle_id": { "type": ["string", "null"], "format": "uuid" },
+          "part_number": { "type": ["string", "null"] },
+          "brand": { "type": ["string", "null"] },
+          "quantity": { "type": ["integer", "null"] },
+          "status": { "enum": ["pending", "answered", "no_stock", "accepted", "rejected", "countered"] },
+          "in_reply_to": { "type": ["string", "null"], "format": "uuid" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "status_changed_at": { "type": ["string", "null"], "format": "date-time" },
+          "has_comment": { "type": "boolean", "description": "Solo en consultas. El comentario está cifrado; se lee en la web." }
+        }
+      },
+      "InventoryLineInput": {
+        "type": "object",
+        "required": ["part_number", "brand", "quantity", "location_country"],
+        "properties": {
+          "part_number": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "brand": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "quantity": { "type": "integer", "minimum": 0 },
+          "location_country": { "type": "string", "pattern": "^[A-Za-z]{2}$" },
+          "product_family": { "type": ["string", "null"], "maxLength": 80 },
+          "lead_time_days": { "type": ["integer", "null"], "minimum": 0, "maximum": 3650 },
+          "notes": { "type": ["string", "null"], "maxLength": 500 }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "required": ["id", "event", "occurred_at", "object"],
+        "properties": {
+          "id": { "type": "integer" },
+          "event": { "type": "string" },
+          "occurred_at": { "type": "string", "format": "date-time" },
+          "object": {
+            "type": "object",
+            "properties": { "type": { "type": "string" }, "id": { "type": "string", "format": "uuid" } }
+          },
+          "counterparty_id": { "type": ["string", "null"], "format": "uuid" },
+          "circle_id": { "type": ["string", "null"], "format": "uuid" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ringworld-api-publica",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "local": "node src/local.mjs",
+    "avisos": "node enviador/enviador.mjs",
+    "puerta": "node puerta/puerta.mjs"
+  },
+  "dependencies": { "pg": "8.23.1" }
+}

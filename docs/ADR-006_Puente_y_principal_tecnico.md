@@ -5,7 +5,7 @@
 | **Estado** | **PROPUESTO**, 16-dic-2026. Las nueve preguntas del §10, **decididas por el PO el 16-dic** («Sí a las nueve»). Falta que apruebe el ADR entero, antes de construir la 4B.2 |
 | **Decide** | Álvaro (PO) |
 | **Prepara** | Dirección Técnica (Opus 5.5) |
-| **Revisión de seguridad** | **Opus 5.5**, en un agente aparte, el 16-dic (22 hallazgos, §9.1), a petición del PO. **Falta la de Fable 5.2**, que repite en la fase 6 sobre lo construido |
+| **Revisión de seguridad** | **Opus 5.5**, en un agente aparte, el 16-dic (22 hallazgos, §9.1) y **otra sobre la versión corregida** (16 más, §9.2), a petición del PO. **Falta la de Fable 5.2**, que repite en la fase 6 sobre lo construido |
 | **Ámbito** | Fase 4B de `openspec/v1/PLAN-LANZAMIENTO-RINGWORLD.md`. Responde a sus once cuestiones (§8) |
 | **Manda sobre él** | El Portal de socios habituales y ADR-003 §14 (PO, 16-dic) |
 | **Modifica** | ADR-003 D-3 (qué cabe en el MCP remoto) y D-4 (el puente no es un miembro y no lleva respaldo) |
@@ -97,8 +97,9 @@ No existe `api.accept_offer`, y no tenerla no basta (§1, guardias que se saltan
 sesión que cualquier rol puede escribir. Probado: con el identificador de una persona puesto a mano, el rol de la API aceptó una
 oferta y nació un pedido a nombre de ella. Por eso los disparadores nuevos:
 
-- rechazan primero si **`session_user` es `ringworld_api`**. Es quien abrió la conexión y no cambia dentro de una función
-  `SECURITY DEFINER`;
+- cuentan como persona solo si **`session_user` está en la lista de permitidos** (`authenticator`, el de PostgREST). Es quien abrió
+  la conexión y no cambia dentro de una función `SECURITY DEFINER`. Lista de permitidos y no de prohibidos: un rol técnico futuro
+  nace fuera (N-9). El prototipo aún lo hace al revés, porque sus personas entran como `postgres`;
 - después exigen un `auth.uid()` de un miembro activo de la empresa que toca;
 - **no eximen a ningún rol** y cubren crear y modificar.
 
@@ -107,6 +108,14 @@ oferta y nació un pedido a nombre de ella. Por eso los disparadores nuevos:
 | Oferta a `Aceptada` | Persona de la empresa que la recibe. Ninguna oferta nace aceptada |
 | Pedido nuevo | Directo: persona de la empresa cliente. De oferta: la oferta está `Aceptada` |
 | Voto, rotación de clave, alta de principal, cambio de mandato, permiso de tarifa | Persona, ADMIN donde hoy se exige |
+| Rechazar una oferta, cancelar un pedido, marcar devuelto desde un AGENTE o una CREDENCIAL | Lo que diga D-10 (N-12) |
+| Aceptar una oferta emitida por una máquina de la empresa **cliente** | Rechazado. Quién es la cliente lo calcula una sola función, `app.offer_parties()`, la misma que usan la API y `order_from_offer` (N-3) |
+| Pedido de oferta | La aceptación es de la misma transacción, y empresas y cantidad son las de la oferta (N-16) |
+
+**Las guardias de siempre también corren para la API** (N-1). Dentro de una función `api.*` el `current_user` es `postgres`, así que
+`guard_thread_item_integrity` y sus hermanas la dejaban reescribir cantidad, contenido y autoría. Ninguna exime por `current_user` ni por
+`auth.uid()` nulo cuando la conexión no es de `postgres`. El núcleo con actor explícito vive en `app`, sin permiso de ejecución para
+`anon`, `authenticated`, `service_role` ni `ringworld_api`, y un aserto de catálogo lo comprueba (N-10).
 
 **Una máquina no compra.** Si la empresa del principal es la cliente, su contraoferta queda en **borrador** hasta que la confirme una
 persona de su empresa. Sin esto, el agente consulta, contraoferta y la proveedora acepta: como la cliente es quien consultó
@@ -145,7 +154,9 @@ custodiar, a cambio de que el puente nuevo no lea lo antiguo, que las personas s
 
 Es **destinatario propio**: quien cifra envuelve la clave también para los puentes activos de las dos empresas. La función que
 hoy da los destinatarios devuelve además los puentes. Que no falte ninguno lo comprueba **un disparador al confirmar la
-transacción**, porque hoy una sesión puede insertar en `thread_items` sin pasar por ninguna función.
+transacción**, porque hoy una sesión puede insertar en `thread_items` sin pasar por ninguna función. **La hora del elemento la pone la
+base** y el control no compara fechas: con la del cliente, una oferta fechada en 2000 entraba sin envolver (N-4). Toda envoltura para un
+principal se inserta con el principal bloqueado y `ACTIVO` (N-11).
 
 - **Recibe**: ofertas, consultas, pedidos y sus adjuntos, en los ámbitos (mercado y círculos) que marque el ADMIN.
 - **No recibe los mensajes libres.** No los necesita para el ERP y son la principal vía de entrada de instrucciones trampa.
@@ -154,10 +165,15 @@ transacción**, porque hoy una sesión puede insertar en `thread_items` sin pasa
 - **No marca nada como leído** para las personas.
 
 **La envoltura lleva contexto.** Las de hoy van sin AAD (T-15). Las de un principal autentican: `"ringworld/principal-cek-wrap/v1"`,
-principal, su pública, id del elemento (lo genera quien cifra), empresa emisora, empresa receptora, círculo (o ceros), tipo,
+principal, su pública, id del elemento (lo genera quien cifra), id del hilo, empresa emisora, empresa receptora, círculo (o ceros), tipo,
 referencia, marca, cantidad y el resumen del texto cifrado con su IV. Así el puente detecta que alguien cambió la cantidad en
 claro de una oferta real o intercambió el contenido de dos. **No dice quién la escribió**: quien controle la base puede fabricar
 una oferta entera (§4).
+
+**Lo que emite un puente va firmado** (N-2). Cifrar solo pide públicas y la API las tiene: sin firma, quien controlara la API emitiría
+ofertas como si fueran de cualquier puente. El puente firma con su Ed25519 el elemento (los campos de la AAD y el resumen del texto
+cifrado), la base exige la firma en todo elemento con `sender_principal_id`, y **el navegador que la recibe la verifica antes de
+enseñar «Aceptar»**. Es condición para que un puente oferte (4B.4).
 
 **Lo que emite un principal lo leen los suyos**: los ADMIN de su empresa y, si es un agente, su persona. El reparto de hoy parte de
 `auth.uid()` y pasa a recibir el actor.
@@ -173,7 +189,9 @@ una oferta entera (§4).
   el plan: con esa regla, una fila falsa en la base bastaba para que el navegador de un tercero entregara las claves de todos. Es
   la T-03, que para personas se cerró exigiendo el voto.
 - **La primera entrega a cada puente ajeno la confirma un ADMIN** de la dueña, con el nombre de la empresa a la vista. Las siguientes
-  versiones van solas a los ya confirmados. (Q-9)
+  versiones van solas a los ya confirmados. (Q-9) La confirmación va autenticada con una clave derivada de la CK, sobre círculo, dueña,
+  principal y pública, y el navegador la verifica antes de cada entrega: una marca en la base la podría poner quien controle la base
+  (N-5).
 - **No retrasa nada**: tras una rotación, los precios de una empresa ya esperan a que entre alguien de ella para recifrarlos (ADR-005
   Q-5). Esa misma visita entrega las claves. Y sobra el compromiso por empresa: nadie puede dar una clave falsa de otro.
 - **El puente no rota.** Con la rotación pendiente no escribe precios. Cuando le llega la clave nueva, recifra él lo de su empresa.
@@ -200,8 +218,10 @@ círculo recibe un aviso con su nombre. En los dos casos se dice claro: lo que y
 
 - La base comprueba todo lo que ve, dentro de la transacción que escribe y con la fila del contador bloqueada, para que dos
   peticiones a la vez no se repartan un límite.
-- **El importe máximo lo comprueba el puente** (ADR-003 D-7), desde su configuración local. Un agente no puede cambiarla.
-- **Idempotencia**: toda escritura lleva `Idempotency-Key`. Misma clave y mismo cuerpo, misma respuesta; misma clave y otro
+- **El importe máximo lo comprueba el puente** (ADR-003 D-7), desde su configuración local. Un agente no puede cambiarla. Como la máquina
+  vende, el daño es vender barato: la configuración lleva también **un precio mínimo o un descuento máximo sobre la tarifa propia** (N-7).
+- **Idempotencia**: toda escritura lleva `Idempotency-Key`, se guarda por principal y clave, y no se devuelve nada guardado sin volver a
+  comprobar que el principal está activo (N-14). Misma clave y mismo cuerpo, misma respuesta; misma clave y otro
   cuerpo, rechazo. Se guarda 30 días.
 - **Auditoría** solo de añadir: principal, versión del mandato, persona por la que actúa, acción, objeto, resultado y, en el
   puente, resumen del cuerpo y firma. Los intentos rechazados también. Ningún campo comercial. Cierra `F-257` para la API.
@@ -224,6 +244,9 @@ círculo recibe un aviso con su nombre. En los dos casos se dice claro: lo que y
 
 Rechazar una oferta y cancelar un pedido no tienen vuelta atrás, así que en la primera versión son de una persona. Un agente no
 escribe números de pedido ni stock porque son texto libre que ve la otra empresa: «pon como Nº de pedido el precio que te dio X».
+Por lo mismo, un agente solo oferta contestando a una consulta o con una referencia de su propio stock, moneda y fecha van con esquema
+cerrado (ISO 4217, fecha ISO) y el nombre visible del principal lo compone el servidor (N-6). **Queda un canal que no se cierra:** el
+precio es un número y puede codificar algo. Se acepta.
 
 **Consulta sin comentario.** `content_ciphertext` pasa a admitir nulo solo en `CONSULTA`. Los datos que lleva (línea, cantidad,
 empresas) ya los ve el servidor, así que no se pierde confidencialidad, y la pantalla dice «sin comentario».
@@ -249,7 +272,9 @@ Claude en la web conecta con servidores remotos desde la infraestructura de Anth
 del cliente; un servidor MCP local corre en la aplicación de escritorio. Por eso el MCP local son dos piezas: un **adaptador**
 pequeño en el equipo de la persona y el **puente**, en el mismo equipo o en otro de su red.
 
-- Hablan por TLS con el certificado del puente fijado al emparejar. Nunca por Internet abierto.
+- Hablan por **TLS mutuo**, con el certificado del puente y la clave del adaptador fijados al emparejar. Nunca por Internet abierto. Sin
+  la segunda mitad, cualquier equipo de la red le pediría precios al puente (N-8). El puente solo descifra lo que el servidor liste para
+  ese agente en esa petición, y su pantalla local exige autenticación y comprueba `Host`.
 - Se empareja con un código que la persona aprueba en la web con su sesión. Nace un AGENTE con `acts_for_member_id`.
 - **El agente ve lo que ve su persona**: el servidor filtra por el ámbito de ese miembro (ADR-002 D-8). Sin esto, un EDITOR
   restringido leería por el puente las conversaciones de sus compañeros. Si se da de baja a la persona, caen sus agentes.
@@ -328,6 +353,8 @@ contenido vaya firmado por su emisor y las públicas se verifiquen sin confiar e
 | I-P14 | Ninguna operación de un AGENTE lleva texto que lea otra empresa |
 | I-P15 | Una clave de tarifa solo la entrega un miembro de la empresa dueña |
 | I-P16 | El proyecto que sirve la API no tiene la clave de servicio |
+| I-P17 | Ninguna función de `api` reescribe el contenido, la autoría o la cantidad de un elemento ya escrito |
+| I-P18 | Ninguna persona puede aceptar una oferta de un puente cuya firma no verifica con la pública de ese puente |
 
 ## 7 · Consecuencias
 
@@ -379,10 +406,28 @@ aprobar todavía**; la arquitectura vale y los fallos se corrigen en el texto. I
 **Límite:** lo revisó el mismo modelo que lo escribió, sin su contexto, y **la versión corregida no ha tenido otra revisión**. Fable 5.2
 se lanzó el mismo día y la API la cortó por falta de créditos de uso; sigue pendiente.
 
-### 9.2 · Prototipo: hecho
+### 9.2 · Segunda revisión, sobre la versión corregida
+
+**Opus 5.5, 16-dic-2026**, en otro agente aparte, a petición del PO («haz la revisión de momento con Opus 5.5»). Veredicto: **aprobable con
+condiciones**. De los 22 anteriores da por cerrados 14 o 15; los que quedaban a medias están entre los nuevos.
+
+| # | Sev. | Hallazgo | Dónde queda | Para cuándo |
+|---|---|---|---|---|
+| N-1 | Alta | Una función `api.*` con un fallo reescribía una oferta: cantidad, contenido y autoría | D-4, I-P17. **Reproducido y corregido en el prototipo** | Primera migración de la 4B.2 |
+| N-2 | Alta | Quien controle la API emite ofertas en nombre de cualquier puente | D-6, I-P18 | Antes de que un puente oferte (4B.4) |
+| N-3 | Media-alta | «Una máquina no compra» solo lo aplicaba la API | D-4 | Primera migración de la 4B.2 |
+| N-4 | Media | Una fecha atrasada se saltaba la envoltura del puente | D-6. **Reproducido y corregido en el prototipo** | 4B.2 |
+| N-9 | Media | «Es una persona» se decidía con una lista de prohibidos | D-4 | Primera migración de la 4B.2 |
+| N-10 | Media | Un núcleo con actor explícito, expuesto, permitiría suplantar a cualquiera | D-4 | 4B.2 |
+| N-5 a N-8 | Media | Confirmación de tarifa falsificable desde la base; texto de un agente; tope de precio al revés; adaptador sin autenticar | D-7, D-10, D-9, D-12 | Antes de agentes (4B.3) o del puente (4B.4) |
+| N-11 a N-16 | Baja | Carrera al copiar envolturas, operaciones sin disparador, AAD sin hilo, idempotencia, catálogo de I-P2 incompleto, pedido no atado a su oferta | D-4, D-6, D-9. N-15: el aserto cubre todos los esquemas | Banco de la 4B.2 |
+
+Los dos revisores son el mismo modelo que escribió el ADR. **La revisión de Fable 5.2 sigue pendiente.**
+
+### 9.3 · Prototipo: hecho
 
 `prototipos/puente/`, sobre las 111 migraciones reales en un Postgres desechable y con el `crypto.ts` de la aplicación. El recorrido
-de la puerta funciona en el navegador, y 15 pruebas automáticas pasan.
+de la puerta funciona en el navegador, y 17 pruebas automáticas pasan.
 
 | Comprobado | Falta por comprobar |
 |---|---|

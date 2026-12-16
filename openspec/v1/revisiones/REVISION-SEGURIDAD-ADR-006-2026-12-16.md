@@ -55,3 +55,11 @@ porque no hay nada construido en producto.
 Los saltos de guardia de §1 y las 70 políticas; la tabla propia frente al miembro técnico; no usar sesiones `authenticated`; la carrera
 entre retirar y ofertar; las públicas inmutables y `REVOCADO` terminal; el cifrado reutilizado. El prototipo demostraba lo que decía §9.2,
 salvo los matices de los hallazgos 2 y 9.
+
+---
+
+## Segunda pasada, sobre la versión corregida (16-dic-2026)
+
+Otro agente Opus 5.5 (PO: «haz la revisión de momento con Opus 5.5»). Dieciséis hallazgos nuevos, N-1 a N-16, con su gravedad y dónde quedan
+en ADR-006 §9.2. Veredicto: aprobable con condiciones. N-1 y N-4 se reprodujeron después con dos pruebas nuevas de `prototipos/puente`, que
+fallaban antes de corregir el esquema y pasan después (17 de 17). N-2, N-3 y N-5 a N-16 salen de leer código y texto; no se han ejecutado aparte.

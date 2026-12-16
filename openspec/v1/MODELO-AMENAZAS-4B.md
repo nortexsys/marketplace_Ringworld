@@ -42,14 +42,14 @@ metadatos o exige otra condición; **baja** es molestia o coste acotado.
 | B-07 | S | **Repetir o alterar** una petición del puente | Alta | Firma de servidor, ruta con consulta, cuerpo, hora y número único (D-2) | I-P7 |
 | B-08 | I | **Fuga de la base**: credenciales utilizables | Alta | Públicas y resúmenes, ningún secreto (D-2) | Aserto de columnas |
 | B-09 | I | **Credencial filtrada** | Media | Sin precios, mandato mínimo, revocación inmediata, prefijo reconocible por los buscadores de secretos | I-P3 |
-| B-10 | E | **Función `api` comprometida**: se hace pasar por cualquier principal | Alta | Rol sin tablas, en un programa que no tiene más secretos (D-3, D-13); no descifra y no acepta. Puede escribir metadatos por otros y leer cifrados y metadatos | I-P2 |
+| B-10 | E | **Función `api` comprometida**: se hace pasar por cualquier principal | Alta | Rol sin tablas, en un programa que no tiene más secretos (D-3, D-13); no descifra y no acepta. Puede leer cifrados y metadatos y escribir por otros, contenido incluido, porque cifrar solo pide públicas: por eso lo que emite un puente va firmado y lo verifica quien acepta (N-2) | I-P2, I-P18 |
 | B-11 | I | **Robo del equipo** del puente | Alta | Revocar, borrar envolturas, rotar (D-8); claves protegidas por el sistema (4B.4). **Lo ya leído se pierde** | I-P5 |
 | B-12 | I | Otro usuario del equipo lee claves o ficheros exportados | Alta | Cuenta de servicio propia y permisos del directorio (4B.4) | Prueba de instalación |
 | B-13 | I | Un **EDITOR restringido** lee por el agente lo de sus compañeros | Alta | El agente actúa por una persona (D-12) | I-P11 |
 | B-14 | I | Un puente obtiene la **tarifa de quien no lo autorizó** | Alta | Claves por empresa y filtro del servidor (D-7) | I-P10 |
 | B-15 | T, D | Un socio entrega al puente una **clave de tarifa falsa** | Media | Solo la entrega la empresa dueña (D-7) | I-P15 |
 | B-16 | T | Alterar la **cantidad en claro** o intercambiar contenidos cifrados | Alta | Envoltura con contexto (D-6). Solo protege al puente, y no contra una oferta fabricada entera (§4 del ADR); las personas siguen con T-15 | I-P9 |
-| B-17 | T | **Trampa en el texto** de otra empresa: el agente oferta mal | Alta | Mandato en el servidor, importe en el puente, sin texto ajeno (D-9, D-11) | Ensayo de la 4B.5 |
+| B-17 | T | **Trampa en el texto** de otra empresa: el agente oferta mal | Alta | Mandato en el servidor, importe y precio mínimo en el puente, sin texto ajeno (D-9, D-11) | Ensayo de la 4B.5 |
 | B-18 | I | La trampa hace que el agente **cuente a un socio el precio de otro** | Alta | Un agente no escribe nada que lea otra empresa: ni notas, ni números, ni stock (D-10, D-11) | I-P14 |
 | B-19 | I | La IA saca precios por **otra herramienta** de la misma conversación | Alta | **Fuera de nuestro control**: activación expresa y aviso (D-11) | — |
 | B-20 | I | **Descargar el catálogo** a base de búsquedas | Media | Por referencia, con tope y cupo por día | Prueba de cupo |

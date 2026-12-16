@@ -12,8 +12,8 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 22 de Ringworld · 16-dic-2026, séptimo cierre.** **4B.1 a medias:** ADR-006 (PROPUESTO, sus nueve preguntas decididas) y modelo de amenazas 4B, revisados por
-otro agente Opus 5.5 y corregidos, y prototipo del puente. Prototipo probado por el PO. **Faltan Fable 5.2 y la aprobación del PO.** Nada de la 4B está en
+**Día 22 de Ringworld · 16-dic-2026, octavo cierre.** **4B.1 a medias:** ADR-006 (PROPUESTO, sus nueve preguntas decididas) y modelo de amenazas 4B, revisados dos veces por
+otros agentes Opus 5.5 y corregidos, y prototipo del puente. Prototipo probado por el PO. **Faltan Fable 5.2 y la aprobación del PO.** Nada de la 4B está en
 producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 
 ---
@@ -33,7 +33,7 @@ producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 | **La outbox no se entrega** | `order_events` de producción (16-dic) | 18 eventos, 0 entregados |
 | **Cualquier sesión puede aceptar una oferta sin leerla** | `has_column_privilege` en producción y `offers.ts` (16-dic) | `authenticated` actualiza `estado_oferta` |
 | **Una consulta no se lanza sin cifrar** | `create_inquiry` (`0086`) | Exige contenido cifrado y claves envueltas |
-| **Prototipo del puente: alta, oferta abierta, retirada y siguiente sin abrir** | 15 pruebas de `prototipos/puente` sobre las 111 migraciones en local, y el recorrido en el navegador (16-dic) | Pasan; al quitar cada uno de seis controles, falla alguna |
+| **Prototipo del puente: alta, oferta abierta, retirada y siguiente sin abrir** | 17 pruebas de `prototipos/puente` sobre las 111 migraciones en local, y el recorrido en el navegador (16-dic) | Pasan; incluidas las dos de la segunda revisión (N-1 y N-4) |
 | **`auth.uid()` no demuestra que haya una persona** | Prototipo: el rol de la API con una identidad puesta a mano (16-dic) | Aceptó y creó un pedido; con `session_user` se rechaza (ADR-006 D-4) |
 | **Las guardias de ofertas se saltan sin persona** | `0010:67`, `0055:387`, `0055:435` y el prototipo (16-dic) | Una función de la API no las tendría: ADR-006 D-4 |
 | **Toda función de Supabase tiene la clave de servicio** | Documentación de Supabase, «Default secrets» (16-dic) | Por eso ADR-006 D-13 propone Vercel |
@@ -143,5 +143,5 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ---
 
-*Día 22 de Ringworld · 16-dic-2026, séptimo cierre (`date -u`: Wed Dec 16 15:02:43 UTC 2026). Desde `6691196`, solo cambian herramientas de desarrollo de la app; el
+*Día 22 de Ringworld · 16-dic-2026, octavo cierre (`date -u`: Wed Dec 16 15:16:41 UTC 2026). Desde `6691196`, solo cambian herramientas de desarrollo de la app; el
 prototipo no se despliega. Comprobado contra el catálogo de producción, el código y el prototipo · Dirección Técnica, Nortex Systems*

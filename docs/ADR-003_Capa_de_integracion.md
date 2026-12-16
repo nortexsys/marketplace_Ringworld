@@ -650,6 +650,9 @@ modelo de Círculos dentro de la fundación.
 
 ## 14 · Enmienda del 16-dic-2026: la integración va antes del piloto
 
+> **`docs/ADR-006_Puente_y_principal_tecnico.md` (PROPUESTO, 16-dic) desarrolla esta enmienda** y, si el PO lo aprueba, modifica D-3
+> y D-4: el puente no es un miembro y no lleva respaldo de claves.
+
 **Decidida por el PO el 16-dic-2026** (`DECISIONES-V1.md`). Donde choque con los §3, §9, §10 o §13.4, manda esta. El
 Portal sigue mandando sobre todo.
 

@@ -12,9 +12,9 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 22 de Ringworld · 16-dic-2026, segundo cierre.** El PO aprueba construir la API, el MCP y el puente **antes** de la
-carga final, la seguridad y el piloto. **Lo siguiente es la fase 4B, bloque 4B.1 (diseño y prototipo del puente).** Nada
-de la 4B está construido. Historia: `diario/rw-dia-16.md`.
+**Día 22 de Ringworld · 16-dic-2026, tercer cierre.** **4B.1 a medias:** escritos ADR-006 (PROPUESTO) y el modelo de amenazas 4B, y
+hecho el prototipo del puente. **Faltan la revisión de Fable 5.2, la prueba del PO y su aprobación.** Nada de la 4B está en
+producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 
 ---
 
@@ -31,6 +31,9 @@ de la 4B está construido. Historia: `diario/rw-dia-16.md`.
 | **La outbox no se entrega** | `order_events` de producción (16-dic) | 18 eventos, 0 entregados |
 | **Cualquier sesión puede aceptar una oferta sin leerla** | `has_column_privilege` en producción y `offers.ts` (16-dic) | `authenticated` actualiza `estado_oferta` |
 | **Una consulta no se lanza sin cifrar** | `create_inquiry` (`0086`) | Exige contenido cifrado y claves envueltas |
+| **Prototipo del puente: alta, oferta abierta, retirada y siguiente sin abrir** | 14 pruebas de `prototipos/puente` sobre las 111 migraciones en local, y el recorrido en el navegador (16-dic) | Pasan; al quitar cada uno de cuatro controles, falla alguna |
+| **Las guardias de ofertas se saltan sin persona** | `0010:67`, `0055:387`, `0055:435` y el prototipo (16-dic) | Una función de la API no las tendría: ADR-006 D-4 |
+| **Toda función de Supabase tiene la clave de servicio** | Documentación de Supabase, «Default secrets» (16-dic) | Por eso ADR-006 D-13 propone Vercel |
 | **La marca de MGM no cubre software** | Ficha de la EUIPO 018249606 (16-dic) | Películas, DVD y televisión; registrada el 3-nov-2020 |
 
 ## 2 · Dónde estamos
@@ -54,9 +57,9 @@ de la 4B está construido. Historia: `diario/rw-dia-16.md`.
 
 ## 3 · Qué toca, en este orden
 
-1. **4B.1, diseño y prototipo del puente** (`PLAN-LANZAMIENTO-RINGWORLD.md`, fase 4B): ADR del puente y del principal
-   técnico, ampliación del modelo de amenazas, revisión de Fable 5.2 y prototipo. Las once cuestiones que tiene que
-   resolver están en el plan. **El ADR lo aprueba el PO antes de construir la 4B.2.**
+1. **Cerrar 4B.1**: (a) revisión de Fable 5.2 sobre `docs/ADR-006_Puente_y_principal_tecnico.md` y `MODELO-AMENAZAS-4B.md`, en
+   cuanto haya créditos; (b) incorporar sus hallazgos; (c) prueba del PO (`prototipos/puente/README.md`); (d) respuestas del PO
+   a Q-1..Q-7 y aprobación; (e) reestimar la 4B. **Sin (d) no se construye la 4B.2.**
 2. **En paralelo, sin migraciones nuevas** (P-a a P-d del plan): CI de seguridad, revisión de permisos contra el catálogo,
    estrés de lo construido (E1, E2, E4) y paquete criptográfico. El estrés empieza por **escribir los umbrales y que el PO
    los apruebe**, y va en un proyecto desechable: en e2e choca con la CI (`F-291`).
@@ -96,6 +99,7 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 | | Qué | Quién lo quita |
 |---|---|---|
+| 🔴 | **Créditos de uso para Fable 5.2**: sin ellos no hay revisión del diseño (HTTP 429 el 16-dic) | PO |
 | 🟡 | **Agente de la propiedad industrial y compra de `ringworld.es`**, antes de publicar la API (4B.2). Marca y dominio decididos el 4-dic | PO |
 | 🟡 | **Sociedad nueva, cesión del código y quién responde de los datos compartidos con Bearingworld**, antes del primer cliente | PO con asesor |
 | 🟡 | **Proveedor de correo**, antes de 4B.5; con él, los avisos de círculo | PO |
@@ -108,12 +112,12 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ## 6 · Lo que este fichero NO sabe
 
-- **Cómo encaja el puente en la base**: miembro técnico o tabla propia. Es la decisión más cara de 4B.1.
+- **Si el diseño de ADR-006 aguanta una revisión independiente**: no la ha tenido.
+- **La latencia de una función de Vercel hasta la base** (ADR-006 D-13): se mide al empezar la 4B.2.
+- **Cuántas pruebas del banco aceptan ofertas sin persona** y hay que adaptar en la 4B.2: se sabe que se para en la primera.
 - **Cuánto va a durar la 4B**: las cinco semanas del plan salen de un solo dato. Se reestima al cerrar 4B.1.
 - **Si hay datos de empresas reales de Bearingworld en la base de producción compartida** y si hay que separarlos.
-- **Si el correo operativo con precios (ADR-003 D-5 y D-8) queda fuera**: se propone, el PO no lo ha decidido.
 - **Si «Ringworld» se puede registrar para software**: lo dice el agente, no la ficha de la EUIPO.
-- **Si Fable 5.2 tiene créditos hoy**: el 30-nov no los tenía (`F-288`).
 - **Qué debe pasar con una oferta directa que abre el comprador** (una puja): hoy quien hace la primera oferta queda
   de proveedora (`F-310`), y ninguna spec distingue ese caso.
 - **Si un círculo disuelto asoma en otra pantalla** (`F-309`): admisiones y expulsiones no miran el estado del círculo.
@@ -131,5 +135,5 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ---
 
-*Día 22 de Ringworld · 16-dic-2026, segundo cierre (`date -u`: Wed Dec 16 11:53:12 UTC 2026). Sin código nuevo desde `6691196`. Comprobado contra el
-catálogo de producción, el código y la ficha de la EUIPO · Dirección Técnica, Nortex Systems*
+*Día 22 de Ringworld · 16-dic-2026, tercer cierre (`date -u`: Wed Dec 16 12:16:34 UTC 2026). Sin código de producto nuevo desde `6691196`; el
+prototipo no se despliega. Comprobado contra el catálogo de producción, el código y el prototipo · Dirección Técnica, Nortex Systems*

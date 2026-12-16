@@ -142,6 +142,10 @@ de cada cliente. El puente intercambia ficheros (Excel o CSV) con cualquiera.
 estimaron en 8–11 semanas y se hicieron en unas dos) y la instalación en equipos reales no se acelera igual. Se
 reestima al cerrar 4B.1. Las 9–14 semanas de ADR-003 §9 quedan sin valor.
 
+**4B.1, el 16-dic:** escritos `docs/ADR-006_Puente_y_principal_tecnico.md` (PROPUESTO), con respuesta a las once cuestiones, y
+`MODELO-AMENAZAS-4B.md`; prototipo en `prototipos/puente/`. **Faltan la revisión de Fable 5.2 (sin créditos de uso ese día), la
+prueba del PO y su aprobación del ADR.**
+
 **Lo que 4B.1 tiene que resolver** (comprobado en el código el 16-dic salvo donde dice propuesta):
 
 1. **Qué es el puente en la base.** Todas las tablas de claves apuntan a `members`, que son personas con login, rol y

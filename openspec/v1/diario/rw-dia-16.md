@@ -30,3 +30,19 @@
 - **La marca de MGM cubre películas y televisión, no software** (`MARCA-Y-DOMINIOS.md`).
 - **`F-311`:** el cuestionario del piloto prometía que el servidor no ve la cantidad. No se había enviado a nadie.
 - Sin código, sin migraciones y sin pruebas ejecutadas.
+
+## Tercera sesión del día (tarde): 4B.1, diseño y prototipo del puente
+
+- **Encargo:** «vamos a por 4b.1». Escritos `docs/ADR-006_Puente_y_principal_tecnico.md` y `MODELO-AMENAZAS-4B.md` (28 amenazas).
+- **Tabla propia y no un miembro técnico.** Lo decidió el catálogo: `authenticated` ejecuta 131 funciones `SECURITY DEFINER`. Con un
+  miembro técnico habría que quitarle permisos en todas; con una tabla propia, el olvido deja al puente sin una función.
+- **Lo que no se había visto:** las guardias de ofertas devuelven `new` cuando no hay persona, así que una función de la API
+  podría aceptar una oferta aunque nadie hubiera escrito esa operación. De ahí el disparador sin excepción de rol.
+- **Fable 5.2 no pudo revisar:** HTTP 429, sin créditos de uso. No se sustituyó por otro modelo.
+- **Prototipo** en `prototipos/puente/`: 14 pruebas sobre las migraciones reales en local. La primera prueba de la carrera entre
+  retirar y ofertar pasaba también sin el bloqueo; se rehízo con la retirada sin confirmar, y ya falla sin él.
+- **Corregido al repasar:** el ADR decía que la función de Supabase no llevaría la clave de servicio. La lleva siempre, por defecto.
+  La propuesta pasa a Vercel (D-13, Q-7).
+- El banco SQL completo, con el disparador como `0111` en una copia temporal, se para en `01_schema_smoke.sql:352`: acepta como
+  `postgres`. Queda anotado para la 4B.2.
+- Sin migraciones, sin despliegues y sin tocar producción ni e2e, salvo una lectura del catálogo de producción.

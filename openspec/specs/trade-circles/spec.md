@@ -505,3 +505,14 @@ llevar el sentido de un voto de una votación abierta, un precio, una cantidad n
 - THEN la base no se lo devuelve
 - AND sin proveedor de correo no se envía nada ni ningún texto dice que se ha enviado
 
+### Requirement: partners-notices-placement
+En la pantalla Socios, la sección «Avisos de tus círculos» SHALL ir la última, después de «Tus círculos», para que
+los datos de cada círculo se vean sin bajar por el historial de avisos.
+[Origen: PO, 15-dic-2026, recorrido de la fase 4; `partners-screen`; `circle-notifications`]
+
+#### Scenario: los avisos van al final
+- GIVEN un ADMIN de Alpha con un círculo y avisos de los últimos 30 días
+- WHEN abre Socios
+- THEN ve antes «Tus círculos», con el estado, las empresas y los botones de cada círculo, y después «Avisos de tus
+  círculos»
+

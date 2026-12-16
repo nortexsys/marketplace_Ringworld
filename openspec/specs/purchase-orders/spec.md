@@ -25,11 +25,13 @@ servidor no puede abrir.
 ---
 
 ### Requirement: order-from-offer
-El sistema SHALL crear un pedido `En curso` en la misma transacción en que una oferta pasa a Aceptada, con la
-empresa que aceptó como cliente y la que ofertó como proveedora. La base SHALL copiar de la oferta, sin que nadie
-los teclee, la referencia, la marca y la cantidad, y SHALL copiar byte a byte su contenido cifrado y sus claves
-envueltas. Ningún pedido de este origen SHALL existir sin una oferta aceptada que coincida.
-[Origen: ADR-003 D-9, «Origen»; I-4; I-6 enmendado en §13.1; `design.md` §3]
+El sistema SHALL crear un pedido `En curso` en la misma transacción en que una oferta pasa a Aceptada. Si la
+negociación nace de una consulta, la cliente SHALL ser la empresa que envió la consulta; si nace de una oferta directa,
+la proveedora SHALL ser la empresa que hizo la primera oferta. Ni quién acepta ni el número de contraofertas SHALL
+cambiar esos papeles. La base SHALL copiar de la oferta aceptada, sin que nadie los teclee, la referencia, la marca y
+la cantidad, y SHALL copiar byte a byte su contenido cifrado y sus claves envueltas. Ningún pedido de este origen SHALL
+existir sin una oferta aceptada que coincida.
+[Origen: ADR-003 D-9, «Origen»; I-4; I-6 enmendado en §13.1; `F-310`, PO 16-dic-2026]
 
 #### Scenario: aceptar una oferta crea el pedido
 - GIVEN una oferta Pendiente de `6205-2RS · SKF`, 40 unidades, de Beta a Alpha
@@ -60,7 +62,16 @@ envueltas. Ningún pedido de este origen SHALL existir sin una oferta aceptada q
 - GIVEN ofertas aceptadas antes de este cambio
 - THEN no tienen pedido, y su acuerdo se puede revertir como antes (`design.md` §10, Q-7)
 
----
+#### Scenario: la proveedora acepta la contraoferta de la cliente
+- GIVEN una consulta de Alpha a Beta, una oferta de Beta que la responde y una contraoferta de Alpha
+- WHEN un miembro de Beta acepta la contraoferta
+- THEN el pedido nace con cliente Alpha y proveedora Beta
+- AND ocurre lo mismo con cualquier número de rondas, acepte quien acepte
+
+#### Scenario: oferta directa contraofertada
+- GIVEN una oferta directa de Beta a Alpha, sin consulta, y una o más contraofertas
+- WHEN se acepta la última, sea de quien sea
+- THEN el pedido nace con proveedora Beta y cliente Alpha
 
 ### Requirement: direct-order
 El sistema SHALL permitir a un miembro con escritura en un círculo `ACTIVO` pedir una línea publicada de una socia
@@ -478,4 +489,52 @@ por RLS y escribir solo por las funciones del pedido, y toda función `SECURITY 
 - GIVEN las tablas de pedidos, claves, eventos y adjuntos
 - THEN `authenticated` no tiene INSERT, UPDATE ni DELETE directos sobre ellas
 - AND toda función `SECURITY DEFINER` nueva tiene `search_path` fijado en `proconfig` (T-21)
+
+### Requirement: supplier-over-stock
+El sistema SHALL avisar al proveedor, y solo a él, de los pedidos en curso que superan el stock que publica. Por cada
+línea, desde su última carga de stock, SHALL sumar en orden de llegada las cantidades de los pedidos en curso y
+entregados, tanto los directos como los nacidos de una oferta que responde a una consulta sobre esa línea; un pedido
+en curso supera el stock cuando lo acumulado hasta él, él incluido, pasa del stock publicado.
+Una línea que ya no se publica SHALL contar con stock 0. Los cancelados y devueltos no SHALL consumir stock. El aviso
+SHALL salir en Pedidos, en cada pedido afectado y en su ficha. No SHALL bloquear ni descontar nada.
+[Origen: PO, 15-dic-2026, recorrido de la fase 4; `inventory-upload-channels` (el stock se carga, no es en línea);
+`order-object#2` (cantidad en claro); `order-visibility`]
+
+#### Scenario: el pedido de la tarde también avisa
+- GIVEN una línea de Beta con 30 unidades, cargada esta mañana
+- AND Alpha le pide 25 a media mañana y 10 por la tarde
+- WHEN un ADMIN de Beta abre Pedidos
+- THEN ve «Tienes 1 pedido en curso que supera el stock que publicas en la plataforma»
+- AND el pedido de 10 lleva la marca «Supera stock», con 35 pedidas y 30 publicadas, y el de 25 no
+- AND su ficha dice que desde su última carga le han pedido 35 y publica 30
+
+#### Scenario: lo entregado consume; lo cancelado y lo devuelto no
+- GIVEN una línea de Beta con 50 unidades y, desde su carga, un pedido de 50 entregado, uno de 30 cancelado y uno de
+  30 devuelto
+- WHEN llega un pedido de 1
+- THEN ese pedido supera el stock (51 de 50) y los demás no se marcan
+
+#### Scenario: la carga siguiente vuelve a empezar
+- GIVEN un pedido en curso que superaba el stock de su línea
+- WHEN Beta carga de nuevo su inventario con esa línea
+- THEN el pedido deja de marcarse
+- AND un pedido que llegue después vuelve a sumar contra el stock nuevo
+
+#### Scenario: la empresa que pide no ve nada
+- GIVEN pedidos de Alpha que superan el stock de Beta
+- WHEN un miembro de Alpha abre Pedidos o la ficha de esos pedidos
+- THEN no ve ningún aviso ni marca de stock
+- AND sin sesión no se puede preguntar a la base
+
+#### Scenario: con ámbito por usuario
+- GIVEN Beta con el ámbito por usuario encendido y un EDITOR que solo tiene uno de los pedidos marcados
+- WHEN abre Pedidos
+- THEN ve marcado solo ese pedido, con la suma hecha sobre todos los de la empresa
+- AND el ADMIN de Beta los ve todos
+
+#### Scenario: la venta por oferta también cuenta
+- GIVEN una línea de Beta con 30 unidades y una consulta de Alpha sobre ella
+- WHEN Alpha acepta dos ofertas de Beta que responden a esa consulta, de 25 y de 10
+- THEN Beta ve un pedido marcado, con 35 pedidas y 30 publicadas
+- AND una oferta directa, o una que responde a una consulta sin línea, no suma
 

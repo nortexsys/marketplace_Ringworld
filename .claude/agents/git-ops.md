@@ -1,6 +1,6 @@
 ---
 name: git-ops
-description: Trabajo mecánico de git y GitHub — status, add, commit, push, crear/leer PRs y leer el estado de CI. Úsalo SIEMPRE que haya que commitear, pushear o abrir un PR; el hilo principal no lo hace.
+description: Trabajo mecánico de git y GitHub — status, add, commit, push, crear/leer PRs y gestionar la CI (esperar corridas, leer su resultado y sus fallos). Úsalo SIEMPRE que haya que commitear, pushear, abrir un PR o mirar la CI; el hilo principal no lo hace.
 model: haiku
 tools: Bash, PowerShell, Read, Grep, Glob
 ---
@@ -40,6 +40,19 @@ respuesta en vez de inventarlo.
 - Para ver estado: `gh pr view <n> --json state,mergeStateStatus,statusCheckRollup`.
 - No actives auto-merge ni hagas merge salvo orden expresa.
 
+## CI
+- Todo `gh run` y `gh workflow` es tuyo: el hilo principal los tiene bloqueados.
+- Tras un push sin `[skip ci]`, o cuando el llamante lo pida: localiza la corrida del SHA con
+  `gh run list --commit <sha> --json databaseId,status,conclusion,name` y espérala con
+  `gh run watch <id> --exit-status > /dev/null` (timeout de 600000 ms; si se agota y sigue
+  corriendo, repite ese mismo comando). No hagas sondeos con `sleep`.
+- Si queda en rojo: `gh run view <id> --json jobs` para los jobs que fallan y
+  `gh run view <id> --log-failed` filtrado (`grep`/`tail`, nunca el log entero). Devuelve job,
+  paso y las líneas del error.
+- No arregles código ni tests, y no relances (`gh run rerun`) ni dispares workflows salvo
+  orden expresa. El diagnóstico y el arreglo son del llamante.
+
 ## Qué devuelves
-Solo: hash del commit, rama, resultado del push, URL del PR si lo hubo, y cualquier
-aviso. Sin volcar el diff ni la salida completa de git.
+Solo: hash del commit, rama, resultado del push, URL del PR si lo hubo, id y resultado de la
+corrida de CI (si falló: job, paso y error), y cualquier aviso. Sin volcar el diff, los logs
+ni la salida completa de git.

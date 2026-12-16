@@ -12,6 +12,13 @@ process.stdin.on("end", () => {
   if (input.agent_id) process.exit(0); // ya es un subagente
   const cmd = (input.tool_input && input.tool_input.command) || "";
   const re = /\bgit\s+(?:-C\s+\S+\s+)?(commit|push)\b|\bgh\s+pr\s+(create|merge)\b/;
+  if (/\bgh\s+(run|workflow)\b/.test(cmd)) {
+    process.stderr.write(
+      "Bloqueado: la CI se gestiona desde el subagente git-ops (model: haiku). " +
+        "Lánzalo con Agent(subagent_type='git-ops') pasándole el SHA o el id de la corrida.\n"
+    );
+    process.exit(2);
+  }
   if (re.test(cmd)) {
     process.stderr.write(
       "Bloqueado: commits, pushes y PRs se delegan al subagente git-ops (model: haiku). " +

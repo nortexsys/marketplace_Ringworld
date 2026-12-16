@@ -60,7 +60,9 @@ Cada regla lleva su motivo; la historia está en el hallazgo que se cita.
    desplegado o su localhost, y un cambio sin subir no lo ve. `main` está congelada en `43bb222` y
    solo sirve los prototipos de GitHub Pages. Commit, push y PR los hace el subagente `git-ops`
    (Haiku, `.claude/agents/git-ops.md`); un hook de `PreToolUse` los bloquea en el hilo principal,
-   que le pasa ficheros, mensaje y trailer (§1.6).
+   que le pasa ficheros, mensaje y trailer (§1.6). **La CI también es suya** (PO, 16-dic): tras el
+   push espera la corrida y devuelve el resultado o el job que falla; el hook bloquea `gh run` y
+   `gh workflow` en el hilo principal, que se queda con el diagnóstico y el arreglo.
 
 5. **Repo correcto.** Este es Ringworld, remoto `github.com/nortexsys/marketplace_Ringworld`.
    `C:\Users\admin` es otro repo git que se traga lo que cuelga de él: antes de commitear,

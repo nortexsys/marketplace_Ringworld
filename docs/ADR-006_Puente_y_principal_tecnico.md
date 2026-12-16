@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | **PROPUESTO**, 16-dic-2026. Las nueve preguntas del §10, **decididas por el PO el 16-dic** («Sí a las nueve»). Falta que apruebe el ADR entero, antes de construir la 4B.2 |
+| **Estado** | **ACEPTADO** por el PO el 16-dic-2026 («Apruebo el ADR-006»), con las condiciones de la segunda revisión (§9.2) y sin esperar a la de Fable 5.2, que sigue pendiente |
 | **Decide** | Álvaro (PO) |
 | **Prepara** | Dirección Técnica (Opus 5.5) |
 | **Revisión de seguridad** | **Opus 5.5**, en un agente aparte, el 16-dic (22 hallazgos, §9.1) y **otra sobre la versión corregida** (16 más, §9.2), a petición del PO. **Falta la de Fable 5.2**, que repite en la fase 6 sobre lo construido |

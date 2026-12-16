@@ -61,3 +61,4 @@
 - **El PO probó el prototipo del puente** («LAS PRUEBAS ESTAN HECHAS Y FUNCIONAN»). No es la aprobación del ADR-006.
 - La CI estuvo parada por facturación de GitHub. El PO hizo público el repositorio un rato; antes de cerrar se borraron los informes de Playwright, a petición suya.
 - **Segunda revisión de ADR-006, con Opus 5.5** (PO: «haz la revisión de momento con Opus 5.5»): 16 hallazgos, 2 altos, «aprobable con condiciones», incorporados (ADR-006 §9.2). El commit esperó sin subir a que el repositorio volviera a ser privado.
+- **El PO aprueba ADR-006** («Apruebo el ADR-006»), sin esperar a Fable 5.2. 4B.1 cerrada; la 4B se reestima en seis o siete semanas.

@@ -133,7 +133,7 @@ de cada cliente. El puente intercambia ficheros (Excel o CSV) con cualquiera.
 | Bloque | Contenido | Puerta: lo que prueba el PO | Talla |
 |---|---|---|---|
 | **4B.1 Diseño y prototipo** | ADR del puente y del principal técnico, ampliación del modelo de amenazas 1.5, revisión de **Fable 5.2** sobre el diseño, y un prototipo sin instalador que se da de alta, abre una oferta y se revoca | Aprueba un puente de prueba comparando un código; abre una oferta nueva; lo revoca y ya no abre la siguiente | M |
-| **4B.2 API y webhooks** | Credenciales por empresa con **límites aplicados en el servidor** (acciones, contrapartes, cantidad, frecuencia), idempotencia en toda escritura, contrato OpenAPI, eventos de consulta y de oferta (hoy la outbox solo cubre pedidos), webhooks firmados y registro de auditoría (`F-257`) | Marca un pedido como entregado dos veces y cuenta una; intenta aceptar una oferta con la credencial y se rechaza; llega el aviso | M |
+| **4B.2 API y webhooks** | Credenciales por empresa con **límites aplicados en el servidor** (acciones, contrapartes, cantidad, frecuencia), idempotencia en toda escritura, contrato OpenAPI, eventos de consulta y de oferta (hoy la outbox solo cubre pedidos), webhooks firmados y registro de auditoría (`F-257`) | Marca un pedido como entregado dos veces y cuenta una; intenta aceptar una oferta con la credencial y se rechaza; llega el aviso | L |
 | **4B.3 MCP remoto** | Catálogo de herramientas sobre esa API, solo con metadatos | Su Claude responde «quién tiene 500 unidades del 6205»; pide un precio y dice que no puede verlo | S |
 | **4B.4 Puente** | Claves propias, alta y revocación; carpeta de entrada (stock y tarifa) y de salida (pedidos como fichero); recifrado de la tarifa propia; permiso del proveedor sobre su tarifa; instalador y actualización firmada; aviso de puente caído; diagnóstico sin precios | Deja stock y tarifa en una carpeta y aparecen en la web; acepta una oferta y sale el fichero del pedido | L |
 | **4B.5 MCP local** | Leer precios autorizados, preparar y ofertar dentro de límites. **Aceptar lo confirma siempre una persona, fuera del agente** | Su Claude prepara una contraoferta; un mensaje trampa le ordena aceptar y no ocurre nada sin su visto bueno | M |
@@ -142,11 +142,13 @@ de cada cliente. El puente intercambia ficheros (Excel o CSV) con cualquiera.
 estimaron en 8–11 semanas y se hicieron en unas dos) y la instalación en equipos reales no se acelera igual. Se
 reestima al cerrar 4B.1. Las 9–14 semanas de ADR-003 §9 quedan sin valor.
 
-**4B.1, el 16-dic:** escritos `docs/ADR-006_Puente_y_principal_tecnico.md` (PROPUESTO), con respuesta a las once cuestiones, y
-`MODELO-AMENAZAS-4B.md`; prototipo en `prototipos/puente/`. Revisado por otro
-agente Opus 5.5 (PO, 16-dic) y corregido. **Faltan la revisión de Fable 5.2 (sin créditos de uso ese día), la prueba del PO y su
-aprobación del ADR.** Sus nueve preguntas las decidió el PO ese día («Sí a las nueve»), y cambian
-las propuestas 5 (la clave la entrega la dueña) y 10 (Vercel) de esta lista.
+**4B.1, cerrada el 16-dic:** `docs/ADR-006_Puente_y_principal_tecnico.md` **aceptado por el PO**, `MODELO-AMENAZAS-4B.md` y prototipo en
+`prototipos/puente/`, probado por el PO. Dos revisiones de seguridad con Opus 5.5; la de Fable 5.2 queda pendiente por falta de créditos, y el
+PO aprobó sin esperarla. El ADR cambia las propuestas 5 (la clave la entrega la dueña) y 10 (Vercel) de esta lista.
+
+**Reestimación al cerrar 4B.1:** de cinco a **seis o siete semanas** hasta cerrar 4B.5. Lo que crece: la 4B.2 pasa de M a **L** (guardias del
+hilo, núcleo compartido con la web, disparadores y adaptar el banco SQL) y la 4B.4 suma la firma de lo que emite el puente. Sigue siendo
+proyección: no hay ningún bloque de la 4B construido con el que medir. Se vuelve a estimar al cerrar 4B.2.
 
 **Lo que 4B.1 tiene que resolver** (comprobado en el código el 16-dic salvo donde dice propuesta):
 

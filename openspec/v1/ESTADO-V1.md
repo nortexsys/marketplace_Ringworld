@@ -12,8 +12,8 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 22 de Ringworld · 16-dic-2026, octavo cierre.** **4B.1 a medias:** ADR-006 (PROPUESTO, sus nueve preguntas decididas) y modelo de amenazas 4B, revisados dos veces por
-otros agentes Opus 5.5 y corregidos, y prototipo del puente. Prototipo probado por el PO. **Faltan Fable 5.2 y la aprobación del PO.** Nada de la 4B está en
+**Día 22 de Ringworld · 16-dic-2026, noveno cierre.** **4B.1 cerrada:** ADR-006 (ACEPTADO por el PO) y modelo de amenazas 4B, revisados dos veces por
+otros agentes Opus 5.5 y corregidos, y prototipo del puente. Prototipo probado por el PO. **Fable 5.2, pendiente.** Nada de la 4B está en
 producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 
 ---
@@ -60,9 +60,8 @@ producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 
 ## 3 · Qué toca, en este orden
 
-1. **Cerrar 4B.1**: (a) revisión de Fable 5.2 sobre `docs/ADR-006_Puente_y_principal_tecnico.md` y `MODELO-AMENAZAS-4B.md`, en
-   cuanto haya créditos; (b) incorporar sus hallazgos; (c) ~~prueba del PO~~ hecha; (d) aprobación
-   del ADR por el PO (Q-1..Q-9 ya decididas); (e) reestimar la 4B. **Sin (d) no se construye la 4B.2.**
+1. **4B.2, API y webhooks** (ADR-006, talla L). Su primera migración lleva los disparadores de aceptar y pedido y lo marcado así en
+   ADR-006 §9.2 (N-1, N-3, N-9). Antes de que un puente oferte, N-2. **Pendiente en paralelo:** la revisión de Fable 5.2, con créditos.
 2. **En paralelo, sin migraciones nuevas** (P-b a P-d del plan; P-a construida, `seguridad.yml`): revisión de permisos contra el catálogo,
    estrés de lo construido (E1, E2, E4) y paquete criptográfico. El estrés empieza por **escribir los umbrales y que el PO
    los apruebe**, y va en un proyecto desechable: en e2e choca con la CI (`F-291`).
@@ -123,7 +122,7 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
   vuelto a revisar, y Fable 5.2 no la ha visto.
 - **La latencia de una función de Vercel hasta la base** (ADR-006 D-13): se mide al empezar la 4B.2.
 - **Cuántas pruebas del banco aceptan ofertas sin persona** y hay que adaptar en la 4B.2: se sabe que se para en la primera.
-- **Cuánto va a durar la 4B**: las cinco semanas del plan salen de un solo dato. Se reestima al cerrar 4B.1.
+- **Cuánto va a durar la 4B**: de seis a siete semanas es proyección. Se vuelve a estimar al cerrar 4B.2.
 - **Si hay datos de empresas reales de Bearingworld en la base de producción compartida** y si hay que separarlos.
 - **Si «Ringworld» se puede registrar para software**: lo dice el agente, no la ficha de la EUIPO.
 - **Qué debe pasar con una oferta directa que abre el comprador** (una puja): hoy quien hace la primera oferta queda
@@ -143,5 +142,5 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ---
 
-*Día 22 de Ringworld · 16-dic-2026, octavo cierre (`date -u`: Wed Dec 16 15:16:41 UTC 2026). Desde `6691196`, solo cambian herramientas de desarrollo de la app; el
+*Día 22 de Ringworld · 16-dic-2026, noveno cierre (`date -u`: Wed Dec 16 15:19:34 UTC 2026). Desde `6691196`, solo cambian herramientas de desarrollo de la app; el
 prototipo no se despliega. Comprobado contra el catálogo de producción, el código y el prototipo · Dirección Técnica, Nortex Systems*

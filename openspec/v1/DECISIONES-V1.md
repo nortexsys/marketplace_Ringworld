@@ -6,6 +6,7 @@ Nueva decisión: una fila arriba del todo, con fecha y quién decidió. Una deci
 
 | # | Decisión | Dónde |
 |---|---|---|
+| **ADR-006 aprobado**, con las condiciones de la segunda revisión de seguridad y sin esperar a la de Fable 5.2, que sigue pendiente. Abre la 4B.2 | 16-dic-2026, PO («Apruebo el ADR-006», a «¿Apruebas el ADR-006 con las condiciones de la segunda revisión, sin esperar a la revisión de Fable 5.2?») | ADR-006 §9.2 |
 | **Una consulta enviada por la API o por el MCP remoto va sin comentario y sin cifrar** (Q-1). El servidor ya ve la línea y la cantidad | 16-dic-2026, PO («Sí a las nueve»), sobre la recomendación de Claude Code (Opus 5.5) | ADR-006 D-10 |
 | **El puente no lleva respaldo de claves** (Q-2). Si se pierde el equipo se da de alta otro, que no lee lo antiguo. Cambia ADR-003 D-4 | 16-dic-2026, PO («Sí a las nueve»), sobre la recomendación de Claude Code (Opus 5.5) | ADR-006 D-5 |
 | **El puente no recibe los mensajes libres** (Q-3). Las notas de una oferta y el comentario de una consulta sí le llegan | 16-dic-2026, PO («Sí a las nueve»), sobre la recomendación de Claude Code (Opus 5.5) | ADR-006 D-6 |

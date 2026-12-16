@@ -73,7 +73,7 @@ test('alta: el código vale una vez y el puente queda pendiente, sin leer nada (
 
 test('la huella casa en los dos lados y no casa si el servidor cambia una clave (B-04)', async () => {
   [pendiente] = await web('alpha', 'puentes');
-  const d = { orgId: pendiente.org_id, id: pendiente.id, sign: hexABytes(pendiente.sign_public_key) };
+  const d = { sign: hexABytes(pendiente.sign_public_key) };
   assert.equal(await huella({ ...d, box: hexABytes(pendiente.box_public_key) }), await puente.huella());
   assert.notEqual(await huella({ ...d, box: randomBytes(32) }), await puente.huella());
 });
@@ -103,6 +103,11 @@ test('petición repetida, caducada, alterada o firmada por otro: rechazada (I-P7
   assert.equal(await ir('/v1/estado', h), 200);
   assert.equal(await ir('/v1/estado', h), 401, 'repetida');
   assert.equal(await ir('/v1/ofertas', await puente.cabeceras('GET', '/v1/estado')), 401, 'otra ruta');
+  assert.equal(await ir('/v1/ofertas?desde=1', await puente.cabeceras('GET', '/v1/ofertas')), 401, 'consulta añadida');
+  assert.equal(await ir('/v1/ofertas?desde=1', await puente.cabeceras('GET', '/v1/ofertas?desde=1')), 200, 'consulta firmada');
+  puente.servidor = 'otro.servidor';
+  assert.equal(await ir('/v1/estado', await puente.cabeceras('GET', '/v1/estado')), 401, 'firmada para otro servidor');
+  puente.servidor = new URL(url).host;
   assert.equal(await ir('/v1/estado', await puente.cabeceras('GET', '/v1/estado', { hora: Date.now() - 61_000 })), 401, 'vieja');
   const otro = await new Puente(url, join(dir, 'otro.json')).cargar();
   otro.datos.id = puente.datos.id;
@@ -128,6 +133,18 @@ test('la base exige envolver para el puente: ni falta ni sobra (D-6)', async () 
   await assert.rejects(web('beta', 'ofertar', await preparar({ ...d, puentes: [] }, 'SIN-PUENTE', 1)), { estado: 409 });
   const { rows } = await base.dueno.query(`select 1 from public.thread_items where part_number = 'SIN-PUENTE'`);
   assert.equal(rows.length, 0, 'la oferta tampoco queda a medias');
+
+  // Y tampoco entra escribiendo en la tabla sin pasar por la función.
+  await assert.rejects(base.comoPersona(BLAS.id, `insert into public.thread_items (thread_id, sender_org_id, sender_member_id,
+    item_type, part_number, brand, estado_oferta, quantity, content_ciphertext, content_iv)
+    values ($1, $2, $3, 'OFERTA', 'DIRECTA', 'SKF', 'Pendiente', 1, '\\x00', decode(repeat('00', 12), 'hex'))`,
+  [HILO, BLAS.org, BLAS.id]), /puentes de esta conversación/);
+});
+
+test('una pública que no sirve para cifrar no se da de alta (B-27)', async () => {
+  const p = await new Puente(url, join(dir, 'orden-bajo.json')).cargar();
+  p.par = { ...p.par, publicKey: new Uint8Array(32) };
+  await assert.rejects(p.darDeAlta(await codigoNuevo(), 'x'), /no sirve/);
 });
 
 test('ninguna máquina acepta: ni el rol de la API ni el dueño de la base sin persona (I-P1)', async () => {
@@ -136,6 +153,30 @@ test('ninguna máquina acepta: ni el rol de la API ni el dueño de la base sin p
   await assert.rejects(base.api.query(sql, [id]), /permission denied/);
   await assert.rejects(base.dueno.query(sql, [id]), /exige una persona/);
   await assert.rejects(base.comoPersona(BLAS.id, sql, [id]), /Una oferta la decide quien la recibe|exige una persona/);
+
+  // Una función de la API con un fallo, y alguien que se hace pasar por Ana en el ajuste de sesión.
+  await base.dueno.query(`create function api.con_fallo(p uuid) returns void language sql security definer
+    set search_path = public, pg_temp as $$ update public.thread_items set estado_oferta = 'Aceptada' where id = p $$`);
+  await base.dueno.query('grant execute on function api.con_fallo(uuid) to ringworld_api');
+  const c = await base.api.connect();
+  try {
+    await c.query(`select set_config('request.jwt.claim.sub', $1, false)`, [ANA.id]);
+    await assert.rejects(c.query('select api.con_fallo($1)', [id]), /exige una persona/, 'identidad falsificada');
+  } finally {
+    c.release(true);
+    await base.dueno.query('drop function api.con_fallo(uuid)');
+  }
+
+  // Ni naciendo ya aceptada, ni creando el pedido a mano.
+  await assert.rejects(base.dueno.query(`insert into public.thread_items (thread_id, sender_org_id, sender_member_id, item_type,
+    part_number, brand, estado_oferta, quantity, content_ciphertext, content_iv)
+    select thread_id, sender_org_id, sender_member_id, item_type, part_number, brand, 'Aceptada', quantity, content_ciphertext,
+           content_iv from public.thread_items where id = $1`, [id]), /exige una persona/);
+  await assert.rejects(base.dueno.query(`insert into public.orders (origin, customer_org_id, supplier_org_id, offer_item_id,
+    part_number, brand, quantity, content_ciphertext, content_iv)
+    select 'OFERTA', $2, sender_org_id, id, part_number, brand, quantity, content_ciphertext, content_iv
+      from public.thread_items where id = $1`, [id, ANA.org]), /Un pedido nace de una persona/);
+
   await base.comoPersona(ANA.id, sql, [id]);
   const { rows } = await base.dueno.query('select customer_org_id from public.orders where offer_item_id = $1', [id]);
   assert.equal(rows[0].customer_org_id, ANA.org, 'con una persona sí, y nace su pedido');

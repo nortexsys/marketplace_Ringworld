@@ -93,7 +93,7 @@ async function pintarPuentes() {
         ev.preventDefault();
         try {
           // La calcula este navegador con las claves que le da el servidor: si el servidor las cambió, no casa.
-          const mia = await huella({ orgId: p.org_id, id: p.id, box: hexABytes(p.box_public_key), sign: hexABytes(p.sign_public_key) });
+          const mia = await huella({ box: hexABytes(p.box_public_key), sign: hexABytes(p.sign_public_key) });
           if (normalizar(campo.value) !== normalizar(mia)) return decir('avisoA', 'La huella no coincide. No lo apruebes: retíralo y empieza de nuevo.');
           await llamar('alpha', 'aprobar', { id: p.id, box: p.box_public_key, sign: p.sign_public_key });
           decir('avisoA', 'Puente aprobado. Leerá las ofertas que lleguen desde ahora.', true);

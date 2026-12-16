@@ -38,9 +38,12 @@ export async function sha256(b: Uint8Array): Promise<Uint8Array<ArrayBuffer>> {
 
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sin I, O, 0 ni 1
 
-/** 80 bits de resumen: 16 caracteres en grupos de cuatro. */
-export async function huella(a: { orgId: string; id: string; box: Uint8Array; sign: Uint8Array }): Promise<string> {
-  const d = await sha256(codificar([ETIQUETA_HUELLA, a.orgId, a.id, a.box, a.sign]));
+/**
+ * 80 bits de resumen: 16 caracteres en grupos de cuatro. Solo entran las claves que generó el puente. Si entrara algo que
+ * elige el servidor (un id, la empresa), podría buscar dos valores que casen y 80 bits valdrían como 40.
+ */
+export async function huella(a: { box: Uint8Array; sign: Uint8Array }): Promise<string> {
+  const d = await sha256(codificar([ETIQUETA_HUELLA, a.box, a.sign]));
   let n = 0n;
   for (const b of d.slice(0, 10)) n = (n << 8n) | BigInt(b);
   let s = '';
@@ -93,12 +96,12 @@ export async function abrirComoPuente(w: WrappedCek, par: SessionKeyPair, c: Con
   }
 }
 
-/** Lo que firma el puente en cada petición (D-2). */
+/** Lo que firma el puente en cada petición (D-2). `ruta` lleva la consulta (`?…`) incluida. */
 export async function mensajeAFirmar(p: {
-  principal: string; metodo: string; ruta: string; cuerpo: string; hora: string; numero: string;
+  principal: string; servidor: string; metodo: string; ruta: string; cuerpo: string; hora: string; numero: string;
 }): Promise<Uint8Array<ArrayBuffer>> {
   return codificar([
-    ETIQUETA_PETICION, p.principal, p.metodo, p.ruta, await sha256(enc.encode(p.cuerpo)), p.hora, p.numero,
+    ETIQUETA_PETICION, p.principal, p.servidor, p.metodo, p.ruta, await sha256(enc.encode(p.cuerpo)), p.hora, p.numero,
   ]);
 }
 

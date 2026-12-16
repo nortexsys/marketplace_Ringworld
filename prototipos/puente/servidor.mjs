@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { stripTypeScriptTypes } from 'node:module';
 import { ANA, BLAS, HILO, SEMILLA } from './base.mjs';
+import { wrapBytesFor } from '../../app/src/lib/crypto.ts';
 import { mensajeAFirmar } from './comun.ts';
 
 const leer = (r) => readFileSync(new URL(r, import.meta.url), 'utf8');
@@ -50,15 +51,19 @@ export function crearServidor({ api, comoPersona }) {
   };
 
   async function v1(req, ruta, cuerpo) {
+    const servidor = req.headers.host; // en producción, el nombre fijo de la API y no la cabecera
     if (req.method === 'POST' && ruta === '/v1/alta') {
       const b = JSON.parse(cuerpo);
       if (!HEX32.test(b.box) || !HEX32.test(b.sign) || typeof b.codigo !== 'string' || typeof b.nombre !== 'string') {
         throw new Rechazo(400, 'Alta mal formada.');
       }
-      const m = await mensajeAFirmar({ principal: '', metodo: 'POST', ruta, cuerpo, hora: '', numero: '' });
+      const m = await mensajeAFirmar({ principal: '', servidor, metodo: 'POST', ruta, cuerpo, hora: '', numero: '' });
       if (!firmaVale(Buffer.from(b.sign, 'hex'), m, req.headers['x-rw-firma'])) {
         throw new Rechazo(401, 'La firma del alta no vale.');
       }
+      // Una pública de orden bajo no sirve para cifrar y dejaría sin enviar a quien escribiera a esta empresa (B-27).
+      await wrapBytesFor(new Uint8Array(32), new Uint8Array(Buffer.from(b.box, 'hex')), { info: 'ringworld/prueba-de-clave' })
+        .catch(() => { throw new Rechazo(400, 'La clave del puente no sirve.'); });
       const resumen = createHash('sha256').update(b.codigo).digest('hex');
       return (await api.query('select * from api.enroll($1, $2, $3, $4)', [resumen, b.nombre, b.box, b.sign])).rows[0];
     }
@@ -69,14 +74,15 @@ export function crearServidor({ api, comoPersona }) {
     }
     if (Math.abs(Date.now() - Number(hora)) > VENTANA_MS) throw new Rechazo(401, 'Petición caducada.');
     const publica = (await api.query('select api.sign_key($1) as k', [principal])).rows[0].k;
-    const m = await mensajeAFirmar({ principal, metodo: req.method, ruta, cuerpo, hora, numero });
+    const m = await mensajeAFirmar({ principal, servidor, metodo: req.method, ruta, cuerpo, hora, numero });
     if (!publica || !firmaVale(publica, m, firma)) throw new Rechazo(401, 'La firma no vale.');
     await api.query('select api.use_nonce($1, $2)', [principal, numero]);
 
-    if (req.method === 'GET' && ruta === '/v1/estado') {
+    const camino = ruta.split('?')[0];
+    if (req.method === 'GET' && camino === '/v1/estado') {
       return (await api.query('select api.my_state($1) as estado', [principal])).rows[0];
     }
-    if (req.method === 'GET' && ruta === '/v1/ofertas') {
+    if (req.method === 'GET' && camino === '/v1/ofertas') {
       return (await api.query('select * from api.offers($1)', [principal])).rows.map(aHex);
     }
     throw new Rechazo(404, 'No existe.');
@@ -102,7 +108,7 @@ export function crearServidor({ api, comoPersona }) {
       if (ruta === '/app/src/lib/crypto.ts') {
         return enviar(200, 'text/javascript', stripTypeScriptTypes(leer('../../app/src/lib/crypto.ts')));
       }
-      if (ruta.startsWith('/v1/')) return enviar(200, 'application/json', JSON.stringify(await v1(req, ruta, cuerpo)));
+      if (ruta.startsWith('/v1/')) return enviar(200, 'application/json', JSON.stringify(await v1(req, req.url, cuerpo)));
 
       const [, w, quien, accion] = ruta.split('/');
       if (w === 'web' && req.method === 'POST' && Object.hasOwn(yo, quien) && Object.hasOwn(web, accion)) {

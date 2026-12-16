@@ -67,22 +67,59 @@ end $$;
 create trigger technical_principals_guard before update on public.technical_principals
   for each row execute function app.guard_principal();
 
--- D-4: aceptar exige una persona activa de la empresa que recibe. Sin excepción de rol.
+-- D-4: lo que exige una persona. `auth.uid()` no basta: cualquier rol puede escribir ese ajuste de sesión. Por eso se
+-- mira antes `session_user`, que es quien abrió la conexión y no cambia dentro de una función SECURITY DEFINER.
+create function app.person_of(p_org uuid) returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select session_user <> 'ringworld_api' and exists (
+    select 1 from public.members m join public.organizations o on o.id = m.org_id and o.status = 'APPROVED'
+     where m.id = auth.uid() and m.state = 'ACTIVE' and m.org_id = p_org);
+$$;
+
 create function app.guard_accept_needs_person() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_receptora uuid;
 begin
-  if new.estado_oferta = 'Aceptada' and old.estado_oferta is distinct from 'Aceptada'
-     and not exists (
-       select 1 from public.members m
-         join public.organizations o on o.id = m.org_id and o.status = 'APPROVED'
-         join public.threads t on t.id = new.thread_id and m.org_id in (t.org_low_id, t.org_high_id)
-        where m.id = auth.uid() and m.state = 'ACTIVE' and m.org_id <> new.sender_org_id) then
-    raise exception 'Aceptar una oferta exige una persona de la empresa que la recibe (ADR-006 D-4).';
+  if new.estado_oferta is distinct from 'Aceptada' then return new; end if;
+  if tg_op = 'UPDATE' then
+    if old.estado_oferta = 'Aceptada' then return new; end if;
+    select case when t.org_low_id = old.sender_org_id then t.org_high_id else t.org_low_id end into v_receptora
+      from public.threads t where t.id = old.thread_id;
+    if app.person_of(v_receptora) then return new; end if;
   end if;
-  return new;
+  raise exception 'Aceptar una oferta exige una persona de la empresa que la recibe (ADR-006 D-4).';
 end $$;
-create trigger thread_items_accept_needs_person before update of estado_oferta on public.thread_items
+create trigger thread_items_accept_needs_person before insert or update on public.thread_items
   for each row execute function app.guard_accept_needs_person();
+
+create function app.guard_order_needs_person() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if new.origin = 'DIRECTO' and app.person_of(new.customer_org_id) then return new; end if;
+  if new.origin = 'OFERTA' and exists (select 1 from public.thread_items i
+       where i.id = new.offer_item_id and i.item_type = 'OFERTA' and i.estado_oferta = 'Aceptada') then return new; end if;
+  raise exception 'Un pedido nace de una persona de la empresa cliente o de una oferta aceptada (ADR-006 D-4).';
+end $$;
+create trigger orders_need_person before insert on public.orders
+  for each row execute function app.guard_order_needs_person();
+
+-- D-6: al confirmar la transacción, toda oferta lleva envoltura para cada puente activo de las dos empresas, entre por
+-- donde entre. Diferido, porque el elemento se inserta antes que sus envolturas.
+create function app.check_principal_keys() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if exists (select 1 from public.threads t
+               join public.technical_principals p on p.org_id in (t.org_low_id, t.org_high_id) and p.state = 'ACTIVO'
+              where t.id = new.thread_id and p.approved_at < new.created_at
+                and not exists (select 1 from public.thread_item_principal_keys k
+                                 where k.item_id = new.id and k.principal_id = p.id)) then
+    raise exception 'Los puentes de esta conversación han cambiado: vuelve a pedir los destinatarios.' using errcode = '40001';
+  end if;
+  return null;
+end $$;
+create constraint trigger thread_items_principal_keys after insert on public.thread_items
+  deferrable initially deferred for each row when (new.item_type = 'OFERTA')
+  execute function app.check_principal_keys();
 
 -- ── Web: las llama una persona con su sesión ────────────────────────────────
 
@@ -161,7 +198,7 @@ begin
 
   -- Bloquea los puentes del hilo: si hay una retirada en marcha, espera a que acabe y la ve.
   perform 1 from public.technical_principals p join public.threads t
-     on t.id = v_thread and p.org_id in (t.org_low_id, t.org_high_id) for share of p;
+     on t.id = v_thread and p.org_id in (t.org_low_id, t.org_high_id) order by p.id for share of p;
   if (select coalesce(array_agg(k.principal_id order by k.principal_id), '{}') from public.thread_principal_keys(v_thread) k)
      is distinct from
      (select coalesce(array_agg((k->>'principal_id')::uuid order by (k->>'principal_id')::uuid), '{}')
@@ -265,3 +302,6 @@ begin
 end $$;
 revoke execute on function app.guard_principal() from public;
 revoke execute on function app.guard_accept_needs_person() from public;
+revoke execute on function app.guard_order_needs_person() from public;
+revoke execute on function app.check_principal_keys() from public;
+revoke execute on function app.person_of(uuid) from public;

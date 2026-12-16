@@ -8,6 +8,7 @@ import { abrirComoPuente, hexABytes, huella, mensajeAFirmar, toHex } from './com
 export class Puente {
   constructor(url, fichero) {
     this.url = url;
+    this.servidor = new URL(url).host;
     this.fichero = fichero;
     this.rastro = []; // lo último que ha salido, para poder demostrar I-P6
   }
@@ -51,7 +52,7 @@ export class Puente {
 
   async darDeAlta(codigo, nombre) {
     const cuerpo = JSON.stringify({ codigo, nombre, box: toHex(this.par.publicKey), sign: this.datos.signPublica });
-    const m = await mensajeAFirmar({ principal: '', metodo: 'POST', ruta: '/v1/alta', cuerpo, hora: '', numero: '' });
+    const m = await mensajeAFirmar({ principal: '', servidor: this.servidor, metodo: 'POST', ruta: '/v1/alta', cuerpo, hora: '', numero: '' });
     const r = await this.#enviar('POST', '/v1/alta', cuerpo, {
       'x-rw-firma': sign(null, m, this.firmante).toString('hex'),
     });
@@ -61,14 +62,13 @@ export class Puente {
   }
 
   huella() {
-    return huella({
-      orgId: this.datos.org, id: this.datos.id, box: this.par.publicKey, sign: hexABytes(this.datos.signPublica),
-    });
+    return huella({ box: this.par.publicKey, sign: hexABytes(this.datos.signPublica) });
   }
 
   async cabeceras(metodo, ruta, { cuerpo = '', hora = Date.now() } = {}) {
     const p = {
-      principal: this.datos.id, metodo, ruta, cuerpo, hora: String(hora), numero: randomBytes(16).toString('hex'),
+      principal: this.datos.id, servidor: this.servidor, metodo, ruta, cuerpo, hora: String(hora),
+      numero: randomBytes(16).toString('hex'),
     };
     return {
       'x-rw-principal': p.principal,

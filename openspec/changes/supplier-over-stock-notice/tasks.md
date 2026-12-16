@@ -18,4 +18,5 @@ pasa por el arnés (`CLAUDE.md` §3); las pantallas cambian poco y van con ella.
 - [x] 3.3 `OrdersOverStock.test.tsx`; e2e en `recorrido-fase4.spec.ts`.
 
 ## 4. Pendiente
+- [ ] 4.0 `F-308`: contar también los pedidos que nacen de una oferta.
 - [ ] 4.1 Fable 5.2 sobre `0107`, con el resto de círculos y pedidos (aplazado por el PO el 9-dic).

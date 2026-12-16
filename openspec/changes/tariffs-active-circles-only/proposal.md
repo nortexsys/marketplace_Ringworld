@@ -20,7 +20,8 @@ Lo destapó la CI de `f2c7533`: `partner-prices.spec.ts` esperaba cero avisos y 
 
 ## Qué no cambia
 
-- `app.my_active_circle_ids()`, que usan otras once funciones con su propio filtro de estado.
+- `app.my_active_circle_ids()`. La usan también `own_tariff_rows` (la tarifa propia) y cuatro políticas de lectura de
+  admisiones y expulsiones, que no miran el estado del círculo (catálogo de producción, 16-dic-2026).
 - La entrada a INV-08 desde Inventario, que ya exigía un círculo `ACTIVO`.
 - Socios, que sigue enseñando el círculo disuelto con «Disuelto el… · hilos en solo lectura».
 

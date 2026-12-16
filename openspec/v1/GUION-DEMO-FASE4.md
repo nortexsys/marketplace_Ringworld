@@ -103,8 +103,9 @@ círculo pasa a «Disuelto» y nadie lo ve. Mientras ALPHA esté en un círculo 
 da por hecho que ALPHA no tiene ninguno («sin círculo activo, Inventario no ofrece «Precios para socios»») sale en
 rojo.
 
-Los pedidos de la demo se quedan en e2e. Si molestan a la CI, un agente los borra con la service key, como hace
-el `afterAll` del recorrido.
+Los pedidos de la demo se quedan en e2e y **ponen la CI en rojo** si ALPHA vende la 6205-2RS: `pedidos.spec` da por
+hecho que no es proveedora de ninguno (pasó el 15-dic, run `49632515787`). Al terminar, avisa a un agente para que los
+borre con la service key, como hace el `afterAll` del recorrido.
 
 ## Si algo falla
 

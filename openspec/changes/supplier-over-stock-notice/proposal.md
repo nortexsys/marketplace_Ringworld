@@ -32,6 +32,11 @@ ningún pedido lo descuenta. Quien tiene que saberlo es quien va a expedir.
 - **No se bloquea ni se descuenta nada.** El stock sigue siendo el de la última carga; el proveedor decide.
 - No hay estado nuevo de pedido: «por confirmar» es `EN_CURSO` (`order-states`).
 
+## Límite conocido
+
+- **Los pedidos que nacen de una oferta aceptada no entran en la cuenta** (`F-308`): `app.order_from_offer` no guarda
+  `inventory_line_id`. Hoy el aviso solo cubre los pedidos directos.
+
 ## Decisiones del PO (15-dic-2026)
 
 - Se suma desde la última carga de stock de la referencia, no todos los pedidos en curso.

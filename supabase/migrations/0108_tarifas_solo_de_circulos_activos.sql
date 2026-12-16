@@ -8,7 +8,8 @@
 --
 -- `circle-price-rights` da derecho de precio solo en un círculo ACTIVO, y la entrada a INV-08 ya lo exige
 -- (`hasActiveCircle`, `lib/partner-prices.ts`). El resumen se alinea: solo círculos ACTIVO. No se toca
--- `app.my_active_circle_ids()`, que usan otras once funciones con su propio filtro de estado.
+-- `app.my_active_circle_ids()`: la usan también `own_tariff_rows` y cuatro políticas de admisiones y expulsiones, que
+-- no miran el estado del círculo (comprobado en el catálogo el 16-dic).
 --
 -- Mismo cuerpo que 0088 más el filtro. Escrito por Claude Code (Opus 5.5); no pasa por el arnés.
 -- =============================================================================

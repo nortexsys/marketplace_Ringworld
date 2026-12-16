@@ -12,29 +12,29 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 20 de Ringworld · 14-dic-2026.** `add-trade-circles` y `add-purchase-orders` **archivados** con el visto bueno
-del PO, en `openspec/changes/archive/2026-12-14-*`. Sus specs ya están en `openspec/specs` y sus matrices en
-`openspec/v1/trazabilidad.csv`. No queda ningún change abierto. Fable y el correo de avisos siguen aplazados.
-Historia: `diario/rw-dia-14.md`.
+**Día 22 de Ringworld · 16-dic-2026.** **Fase 4 superada**: el PO recorrió el flujo con tres empresas y el operador
+(15-dic). Lo que pidió está en producción: avisos de Socios al final y aviso de stock al proveedor, este con un hueco
+(`F-308`). Cuatro changes construidos, sin archivar. Historia: `diario/rw-dia-15.md`.
 
 ---
 
-## 1 · Qué se ha comprobado hoy, y contra qué
+## 1 · Qué se ha comprobado, y contra qué
 
 | Afirmación | Verificado contra | Resultado |
 |---|---|---|
-| **CI de `9f48e84`** | `gh run` 49282531498 (14-dic) | `success` en todos los jobs, Playwright y los dos despliegues incluidos |
-| **Vercel despliega otra vez** | El bundle de `ringworld.vercel.app` (14-dic) | Contiene «Anular adjunto» y `estado_precio_socio`; ya no hay `TEAM_ACCESS_REQUIRED` |
-| **Archivo de los dos changes** | `openspec validate --all --strict` (14-dic) | 12 de 12 specs válidas; `openspec/changes` sin changes abiertos |
-| **Matriz central** | `python -m harness.tests.test_checks`, C-1 (14-dic) | «Todas en verde»: cada escenario de `openspec/specs` tiene fila y cada prueba citada existe |
-| **`0105` (anular adjunto)** | Banco 29 y `run.sh` en verde; `apply_migration` en e2e y producción; `paridad-migraciones.mjs` (13-dic) | Paridad: 106 registradas en las dos bases |
-| **e2e de la sesión de Playwright** | `circulo-tiempo-real-salida` + `partner-prices` + `zz-h5` contra e2e, en el orden de la CI (14-dic) | 11 pasados |
-| **C5 de pedidos y anular adjunto** | El PO, en su localhost contra producción (13-dic) | «todo probado y todo correcto» |
+| **CI de `0c833a8`** | `gh run` 49656250157 (15-dic) | `success` en todos los jobs, Playwright y los dos despliegues incluidos |
+| **Producción sirve `0c833a8`** | El bundle de `ringworld.vercel.app` (16-dic) | Contiene el SHA; el 15-dic, también `orders_over_stock` |
+| **`0106`, `0107` y `0108` en las dos bases** | `schema_migrations` (16-dic) y job de paridad de la CI | 109 registradas en cada una |
+| **Banco SQL hasta el 32** | `supabase/tests/run.sh` en local (15-dic) | «ESQUEMA VERDE» |
+| **Specs y changes** | `openspec validate --all --strict`, 1.4.1 (16-dic) | 16 de 16 |
+| **Matriz central** | `python -m harness.tests.test_checks` (16-dic) | «Todas en verde». Los cuatro changes llevan la suya aparte |
+| **Puerta de la fase 4** | El PO, en su localhost contra e2e (15-dic) | «Todas las pruebas han sido realizadas y son correctas» |
+| **e2e limpia tras el recorrido** | Consulta a la base (16-dic) | 0 círculos vivos, 0 pedidos |
 
 ## 2 · Dónde estamos
 
 - **Base heredada, válida por completo**: ADR-001, ADR-002, hilos, etiqueta y sin leer, VERA (Sonnet 5), banco SQL
-  (bancos hasta el 29), e2e con tres cuentas (ALPHA, BETA, GAMMA).
+  (bancos hasta el 32), e2e con tres cuentas (ALPHA, BETA, GAMMA).
 - **Infraestructura de Bearingworld, reutilizada** (PO, 28-nov): Supabase de producción `troxminloxkjwihwfevs`,
   de e2e `ogdhyzgjjbbikjbkhxmu`; Vercel equipo `rin-world-io`, proyecto `ringworld`. `RINGWORLD_INFRA=lista`.
 - **Documento rector: «Portal de socios habituales»** (PO, 24-nov). ADR-003 v2.4, ADR-004 y ADR-005 aceptados;
@@ -43,24 +43,23 @@ Historia: `diario/rw-dia-14.md`.
   - Socios, hilos por ámbito, precios para socios (INV-08), operador y búsqueda por círculo.
   - Avisos dentro de Socios.
   - VERA dice el ámbito de cada hilo, lleva a Socios y da el estado del precio de socio, nunca el importe.
-  - Base `0084`–`0098`.
+  - Base `0084`–`0098`. Después: `0106` (no se escribe a una suspendida) y `0108` (tarifas solo de círculos activos).
 - **Pedidos** (`archive/2026-12-14-add-purchase-orders`), construidos con su C5:
   - PED-01, PED-02, «Pedir» en la búsqueda (pedido directo al precio de socio), bloque del Panel y VERA.
   - Adjuntos cifrados que se anulan, no se borran.
-  - Base `0099`–`0105`.
+  - Base `0099`–`0105`. Después: `0107`, aviso de stock al proveedor, solo con pedidos directos (`F-308`).
+- **Fase 4**: `app/e2e/recorrido-fase4.spec.ts` la ensaya en cada CI; guion del PO en `GUION-DEMO-FASE4.md`.
 - **Arnés**: C1 corre el typecheck y solo los unitarios de la tarea (F-298). Nada que compile se edita mientras corre
   (`F-305`). Las tareas de pantalla apuntan sus specs a las rutas archivadas.
 - **HTML de v1 aprobados** (PO, 3-dic) en `openspec/design-gui/ringworld-v1/`.
 
 ## 3 · Qué toca, en este orden
 
-No hay change abierto. Lo siguiente lo decide el PO a partir del `PLAN-LANZAMIENTO-RINGWORLD.md`. Pendiente de él:
-
-1. **Escribir a una empresa suspendida en la plataforma**: hoy se puede, en mercado y en círculos, y la otra no lo lee
-   hasta que la reactiven. ¿Se bloquea? Pregunta sin responder del 13-dic.
-2. **Limpieza de `partners.spec`**: ¿hallazgo para que borre al empezar los círculos que deja una CI cancelada?
-   Pregunta sin responder del 14-dic.
-3. Lo aplazado: Fable 5.2 (API, MCP y puente) y el correo de los avisos (proveedor de correo).
+1. **`F-308`**: que el aviso de stock cuente también los pedidos que nacen de una oferta. Cierra lo que pidió el PO.
+2. **Archivar los cuatro changes** (`block-writes-to-suspended-org`, `partners-notices-last`,
+   `supplier-over-stock-notice`, `tariffs-active-circles-only`): necesita el visto bueno del PO. El tercero, tras `F-308`.
+3. **Fase 5**, estrés y carga (`PLAN-LANZAMIENTO-RINGWORLD.md`): contra e2e o un proyecto desechable, nunca producción.
+4. Lo aplazado: Fable 5.2 (API, MCP y puente) y el correo de los avisos (proveedor de correo).
 
 ## 4 · Decisiones vivas
 
@@ -69,10 +68,13 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 - **El «Portal de socios habituales» manda sobre el resto** (PO, 24-nov).
 - **Infraestructura de Bearingworld en uso; su repositorio, congelado** (PO, 28-nov). Antes de operar contra
   una base o un despliegue, comprobar que es uno de los tres destinos de `CLAUDE.md`.
-- **El localhost del PO apunta a producción** (`app/.env`): lo que se hace ahí es real. CIRCULO-1 existe en producción.
+- **`npm run dev` apunta a producción** (`app/.env`): lo que se hace ahí es real. CIRCULO-1 existe en producción. Para
+  probar contra e2e, `npm run dev:e2e-project` (puerto 5180); lo que se deje ahí puede poner la CI en rojo.
   La suite e2e va con `npm run e2e:e2e-project`; `playwright.config.ts` rechaza producción (F-299).
 - **e2e es la base de la puerta de Playwright**: nada que tome bloqueos o carga con la CI en marcha (`F-291`). Dos
   corridas e2e a la vez se pisan la demo. En un e2e, `signOut` siempre con `scope: 'local'`.
+- **El aviso de stock es solo para el proveedor** y cuenta desde la última carga de la referencia (PO, 15-dic).
+- **Vercel se despliega sin `.git`** (`F-307`): no volver a mandar los metadatos.
 - **Un adjunto del pedido no se borra: se anula**, solo una vez y por la empresa que lo subió. El de devolución no se
   anula (PO, 13-dic).
 - **La marca de tiempo del precio de socio la da la base** antes de cifrar y vale 15 minutos (PO, 13-dic; `0088`).
@@ -91,11 +93,10 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | | Qué | Quién lo quita |
 |---|---|---|
 | 🟡 | **Proveedor de correo**, y con él el correo de los avisos de círculo | PO |
-| 🟡 | **Fable 5.2** sobre círculos y pedidos (adjuntos, pedido directo, `0105`) | PO, cuando existan API, MCP y puente |
+| 🟡 | **Fable 5.2** sobre círculos y pedidos (adjuntos, pedido directo, `0105`–`0108`) | PO, cuando existan API, MCP y puente |
 | 🟡 | **Piloto, marca, dominio y precio de Círculos**: del PO, sin bloquear el desarrollo | PO |
-| 🟡 | **Seed de e2e sin círculo con tarifa**: `pedidos-directo.spec.ts` sigue en `test.skip` | Agente |
+| 🟡 | **`F-308`**: el aviso de stock no cuenta los pedidos que nacen de una oferta | Agente |
 | 🟡 | **La siembra de cobros de e2e caduca** con el mes (el 11-dic hubo que volver a correr `demo_billing.sql`) | Agente |
-| 🟡 | **CI cancelada deja restos en e2e** (un círculo de `partners.spec` a medias el 13-dic) | Agente, si el PO lo quiere |
 | 🟡 | **`F-297`**: la C2 del arnés y la CI se pisan en la base de e2e | Agente |
 | 🟡 | **`F-293`**: las socias activas leen el sentido de los votos (impacto menor) | Agente |
 | 🟡 | **`F-295`**: un timeout del arnés cuenta el tiempo dormido | Agente |
@@ -103,8 +104,10 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ## 6 · Lo que este fichero NO sabe
 
-- **Si «Pedir» funciona de punta a punta en producción con un pedido real**: el PO lo probó el 13-dic con el precio de
-  Nordwälz en CIRCULO-1; ninguna e2e lo recorre (falta el círculo con tarifa en la demo).
+- **Cuántas ventas por oferta se quedan fuera del aviso de stock**, ni en qué elementos del hilo viene la línea (`F-308`).
+- **Si un círculo disuelto asoma en otra pantalla**: `own_tariff_rows` y las políticas de admisiones y expulsiones no
+  miran el estado del círculo (`F-309`).
+- **Qué arregló `F-307`**: el PO reconectó la cuenta en Vercel el mismo día que se quitó `.git`.
 - **Si VERA usa bien `estado_precio_socio`, el ámbito de los hilos y `buscar` en Pedidos** con el modelo real: solo
   se prueban los retornos y el prompt (regla de no llamar al LLM en tests).
 - **Si el recifrado de tarifas cumple el límite de 100 ms por tarea** en un navegador real: medido a mano una vez
@@ -122,5 +125,5 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ---
 
-*Día 20 de Ringworld · 14-dic-2026 (`date -u`: Mon Dec 14 12:58 UTC 2026). Comprobado el 14-dic contra la CI de
-`9f48e84`, el bundle de Vercel, `openspec validate --strict` y el check C-1 del arnés · Dirección Técnica, Nortex Systems*
+*Día 22 de Ringworld · 16-dic-2026 (`date -u`: Wed Dec 16 08:19 UTC 2026). Comprobado contra la CI de `0c833a8`, el
+bundle de Vercel, el catálogo de las dos bases, `openspec validate` y el check C-1 · Dirección Técnica, Nortex Systems*

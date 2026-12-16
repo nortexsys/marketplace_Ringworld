@@ -116,7 +116,8 @@ alta con al menos un escenario.
 Despliegue en e2e y preview, recorrido completo con dos y tres empresas (crear círculo, admitir, pedido
 directo, cancelar, entregar, devolver, salir del círculo y comprobar que se pierde el acceso). Prueba del PO.
 
-**Puerta:** el PO recorre el flujo sin intervención de agentes.
+**Puerta:** el PO recorre el flujo sin intervención de agentes. **Superada el 15-dic-2026** en e2e, desde su localhost
+(«Todas las pruebas han sido realizadas y son correctas»).
 
 ---
 

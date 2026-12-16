@@ -68,6 +68,8 @@ producción ni en e2e. Historia: `diario/rw-dia-16.md`.
    los apruebe**, y va en un proyecto desechable: en e2e choca con la CI (`F-291`).
    **Del PO, como administrador del repositorio:** limitar los entornos `production` y `staging` a `mvp/bootstrap` (hoy no
    tienen ninguna regla) y activar «Dependabot security updates».
+   **La CI está parada desde `4f18e67`** (16-dic): GitHub no arranca los trabajos por un pago fallido o el límite de gasto de la
+   cuenta. Lo arregla el PO en «Billing & plans». `seguridad.yml` y las dependencias nuevas no han corrido nunca en la CI.
 3. Después, 4B.2 a 4B.5, y al final las fases 5, 6 y 7.
 
 ## 4 · Decisiones vivas

@@ -30,6 +30,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "5198", "--bind", "127.0.0.1", "--directory", "openspec/design-gui/ringworld-v1"],
       "port": 5198
+    },
+    {
+      "name": "prototipo-puente",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["prototipos/puente/arrancar.mjs"],
+      "port": 5190
     }
   ]
 }

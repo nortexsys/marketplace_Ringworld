@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puente · prototipo</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 680px; margin: 32px auto; padding: 0 16px; color: #1c2430; background: #eef1f4; }
+  h1 { font-size: 22px; margin: 0; }
+  section { background: #fff; border: 1px solid #cfd6de; border-radius: 8px; padding: 16px 20px; margin-top: 16px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  input { font: 18px ui-monospace, monospace; padding: 8px; width: 12em; border: 1px solid #8b97a5; border-radius: 6px; }
+  button { font: inherit; padding: 8px 14px; border: 0; border-radius: 6px; background: #1c4f82; color: #fff; cursor: pointer; }
+  #huella { font: 600 28px ui-monospace, monospace; letter-spacing: 1px; }
+  .mal { color: #a32020; } li { margin: 6px 0; } [hidden] { display: none; }
+</style>
+</head>
+<body>
+<h1>Puente de Rodamientos Alpha</h1>
+<p>Programa instalado en el equipo del cliente. Estado: <strong id="estado">…</strong></p>
+<p class="mal" id="aviso" role="status"></p>
+<section id="alta">
+  <h2>Dar de alta</h2>
+  <form><label>Código de alta que da la web<br><input id="codigo" autocomplete="off" required></label> <button>Enviar</button></form>
+  <p class="mal" id="error" role="alert"></p>
+</section>
+<section id="verHuella" hidden>
+  <h2>Huella de este puente</h2>
+  <div id="huella"></div>
+  <p>Escríbela en la web para aprobarlo.</p>
+</section>
+<section>
+  <h2>Ofertas que ha abierto</h2>
+  <ul id="ofertas"></ul>
+</section>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+async function pintar() {
+  try {
+    const e = await (await fetch('/estado')).json();
+    $('estado').textContent = e.estado;
+    $('aviso').textContent = e.aviso;
+    $('alta').hidden = !!e.huella;
+    $('verHuella').hidden = e.estado !== 'PENDIENTE';
+    $('huella').textContent = e.huella ?? '';
+    $('ofertas').replaceChildren(...(e.ofertas.length ? e.ofertas : [null]).map((o) => {
+      const li = document.createElement('li');
+      li.textContent = !o ? 'Ninguna todavía.'
+        : o.error ? `${o.referencia}: no se puede abrir. ${o.error}`
+        : `${o.referencia} ${o.marca}, ${o.cantidad} unidades a ${o.contenido.unitPrice} ${o.contenido.currency} (${o.de})`;
+      return li;
+    }));
+  } catch { $('aviso').textContent = 'El puente no responde.'; }
+}
+document.querySelector('form').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const r = await fetch('/alta', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codigo: $('codigo').value }) });
+  $('error').textContent = r.ok ? '' : (await r.json()).error;
+  pintar();
+};
+pintar();
+setInterval(pintar, 1000);
+</script>
+</body>
+</html>

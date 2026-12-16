@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La web · prototipo del puente</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 1080px; margin: 32px auto; padding: 0 16px; color: #1c2430; background: #f6f5f1; }
+  h1 { font-size: 22px; margin: 0; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+  section { background: #fff; border: 1px solid #d6d3c9; border-radius: 8px; padding: 16px 20px; }
+  h2 { font-size: 18px; margin: 0; } h3 { font-size: 15px; margin: 20px 0 6px; }
+  label { display: block; margin: 8px 0; }
+  input { font: inherit; padding: 8px; width: 100%; box-sizing: border-box; border: 1px solid #8b97a5; border-radius: 6px; }
+  button { font: inherit; padding: 8px 14px; border: 0; border-radius: 6px; background: #1c4f82; color: #fff; cursor: pointer; }
+  button.cortar { background: #a32020; }
+  .codigo { font: 600 24px ui-monospace, monospace; letter-spacing: 1px; }
+  .mal { color: #a32020; } .bien { color: #1d6b3a; } li { margin: 6px 0; }
+  .puente { border-top: 1px solid #d6d3c9; padding: 10px 0; }
+</style>
+</head>
+<body>
+<h1>La web</h1>
+<p>Prototipo con datos inventados y las dos sesiones en la misma página. El puente está en <a href="http://127.0.0.1:5191" target="_blank">su propia pantalla</a>.</p>
+<main>
+  <section>
+    <h2>Ana, administradora de Rodamientos Alpha</h2>
+    <h3>Puentes</h3>
+    <button id="pedirCodigo">Añadir un puente</button>
+    <div id="codigo"></div>
+    <div id="puentes"></div>
+    <p id="avisoA" role="status"></p>
+    <h3>Ofertas recibidas, abiertas por Ana</h3>
+    <ul id="ofertas"></ul>
+  </section>
+  <section>
+    <h2>Blas, vendedor de Suministros Beta</h2>
+    <h3>Enviar una oferta a Alpha</h3>
+    <form id="ofertar">
+      <label>Referencia <input name="referencia" value="6205-2RS" required maxlength="100"></label>
+      <label>Marca <input name="marca" value="SKF" required maxlength="100"></label>
+      <label>Cantidad <input name="cantidad" type="number" min="1" value="500" required></label>
+      <label>Precio por unidad, en euros <input name="precio" type="number" min="0.01" step="0.01" value="3.42" required></label>
+      <button>Cifrar y enviar</button>
+    </form>
+    <p id="avisoB" role="status"></p>
+  </section>
+</main>
+<script type="module">
+import { hexABytes, huella, normalizar, prepararOferta, sha256, toHex } from '/prototipos/puente/comun.ts';
+import { decryptContent, deriveKeyPairFromSeed, unwrapCek } from '/app/src/lib/crypto.ts';
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, texto, props = {}) => Object.assign(document.createElement(tag), { textContent: texto ?? '', ...props });
+async function llamar(quien, accion, datos = {}) {
+  const r = await fetch(`/web/${quien}/${accion}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(datos) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error);
+  return j;
+}
+const decir = (id, texto, bien) => { $(id).textContent = texto; $(id).className = bien ? 'bien' : 'mal'; };
+
+const ana = await llamar('alpha', 'yo');
+const blas = await llamar('beta', 'yo');
+const clavesAna = await deriveKeyPairFromSeed(ana.semilla, ana.id);
+
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+$('pedirCodigo').onclick = async () => {
+  try {
+    const codigo = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => LETRAS[b & 31]).join('');
+    await llamar('alpha', 'codigo', { resumen: toHex(await sha256(new TextEncoder().encode(codigo))) });
+    $('codigo').replaceChildren(el('p', 'Escríbelo en el puente. Vale 10 minutos y una sola vez.'), el('div', codigo, { className: 'codigo' }));
+  } catch (e) { decir('avisoA', e.message); }
+};
+
+let pintados = '';
+async function pintarPuentes() {
+  const lista = await llamar('alpha', 'puentes');
+  const ahora = JSON.stringify(lista);
+  if (ahora === pintados) return;
+  pintados = ahora;
+  $('puentes').replaceChildren(...lista.map((p) => {
+    const caja = el('div', '', { className: 'puente' });
+    caja.append(el('strong', `${p.name}: ${p.state}`));
+    if (p.state === 'PENDIENTE') {
+      $('codigo').replaceChildren();
+      const f = el('form');
+      const campo = el('input', '', { required: true, autocomplete: 'off' });
+      const etiqueta = el('label', 'Huella que enseña el puente');
+      etiqueta.append(campo);
+      f.append(etiqueta, el('button', 'Comprobar y aprobar'));
+      f.onsubmit = async (ev) => {
+        ev.preventDefault();
+        try {
+          // La calcula este navegador con las claves que le da el servidor: si el servidor las cambió, no casa.
+          const mia = await huella({ orgId: p.org_id, id: p.id, box: hexABytes(p.box_public_key), sign: hexABytes(p.sign_public_key) });
+          if (normalizar(campo.value) !== normalizar(mia)) return decir('avisoA', 'La huella no coincide. No lo apruebes: retíralo y empieza de nuevo.');
+          await llamar('alpha', 'aprobar', { id: p.id, box: p.box_public_key, sign: p.sign_public_key });
+          decir('avisoA', 'Puente aprobado. Leerá las ofertas que lleguen desde ahora.', true);
+          pintarPuentes();
+        } catch (e) { decir('avisoA', e.message); }
+      };
+      caja.append(f);
+    }
+    if (p.state !== 'REVOCADO') {
+      const b = el('button', 'Retirar este puente', { className: 'cortar' });
+      b.onclick = async () => {
+        try {
+          await llamar('alpha', 'retirar', { id: p.id });
+          decir('avisoA', 'Puente retirado. Lo que ya había leído, lo conserva.', true);
+          pintarPuentes();
+        } catch (e) { decir('avisoA', e.message); }
+      };
+      caja.append(el('p'), b);
+    }
+    return caja;
+  }));
+}
+
+async function pintarOfertas() {
+  const filas = await llamar('alpha', 'ofertas');
+  const textos = await Promise.all(filas.map(async (o) => {
+    try {
+      const cek = await unwrapCek({ wrappedCek: hexABytes(o.wrapped_cek), wrapIv: hexABytes(o.wrap_iv), ephemeralPublicKey: hexABytes(o.ephemeral_pubkey) }, clavesAna);
+      const c = await decryptContent(hexABytes(o.content_ciphertext), hexABytes(o.content_iv), cek);
+      return `${o.part_number} ${o.brand}, ${o.quantity} unidades a ${c.unitPrice} ${c.currency}`;
+    } catch (e) { return `${o.part_number}: no se puede abrir. ${e.message}`; }
+  }));
+  $('ofertas').replaceChildren(...(textos.length ? textos : ['Ninguna todavía.']).map((t) => el('li', t)));
+}
+
+$('ofertar').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const f = new FormData(ev.target);
+  try {
+    const cantidad = Number(f.get('cantidad'));
+    const d = await llamar('beta', 'destinatarios');
+    const oferta = await prepararOferta(blas.org, d, {
+      referencia: f.get('referencia').trim(), marca: f.get('marca').trim(), cantidad,
+      contenido: { kind: 'OFERTA', unitPrice: Number(f.get('precio')), currency: 'EUR', quantity: cantidad, leadTimeDays: null,
+        shippingCost: null, shippingCostCurrency: null, validUntil: null, notes: null },
+    });
+    await llamar('beta', 'ofertar', oferta);
+    decir('avisoB', `Enviada. Cifrada para ${d.personas.length} personas. Puentes: ${d.puentes.length}.`, true);
+    pintarOfertas();
+  } catch (e) { decir('avisoB', e.message); }
+};
+
+const ciclo = async () => {
+  try { await pintarPuentes(); await pintarOfertas(); } catch (e) { decir('avisoA', e.message); }
+  setTimeout(ciclo, 1500);
+};
+ciclo();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "prototipo-puente",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node arrancar.mjs",
+    "test": "node --test prueba.test.mjs"
+  },
+  "dependencies": { "pg": "8.23.1" }
+}

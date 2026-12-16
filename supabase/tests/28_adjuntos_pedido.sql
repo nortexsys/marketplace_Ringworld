@@ -44,6 +44,9 @@ begin
   insert into public.threads (id, org_low_id, org_high_id, created_by_org_id) values
     ('28d00000-0000-4000-8000-000000000001', least(a, b), greatest(a, b), a),
     ('28d00000-0000-4000-8000-000000000002', least(a, g), greatest(a, g), a);
+  -- Estado de partida montado a mano: desde 0111 ni una oferta nace aceptada ni un pedido sin una persona.
+  alter table public.thread_items disable trigger thread_items_needs_person;
+  alter table public.orders disable trigger orders_needs_person;
   insert into public.thread_items (id, thread_id, sender_org_id, sender_member_id, item_type, part_number, brand,
                                    quantity, estado_oferta, content_ciphertext, content_iv) values
     ('28e00000-0000-4000-8000-000000000001', '28d00000-0000-4000-8000-000000000001', b,
@@ -58,6 +61,8 @@ begin
      decode(repeat('c1', 64), 'hex'), decode(repeat('0f', 12), 'hex')),
     ('28f00000-0000-4000-8000-000000000002', 'OFERTA', a, g, '28e00000-0000-4000-8000-000000000002', '6306', 'FAG', 5,
      decode(repeat('c2', 64), 'hex'), decode(repeat('0f', 12), 'hex'));
+  alter table public.thread_items enable trigger thread_items_needs_person;
+  alter table public.orders enable trigger orders_needs_person;
   insert into public.order_keys (order_id, recipient_member_id, wrapped_cek, wrap_iv, ephemeral_pubkey)
   select '28f00000-0000-4000-8000-000000000001', m::uuid, decode(repeat('d2', 48), 'hex'), decode(repeat('e3', 12), 'hex'),
          decode(repeat('f4', 32), 'hex')

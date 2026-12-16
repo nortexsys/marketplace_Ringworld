@@ -349,8 +349,13 @@ select public.expect_fail(
     where id = '12000000-0000-0000-0000-000000000002'$$,
   'reabrir una oferta ya Superada por contraoferta');
 
-update public.thread_items set estado_oferta = 'Aceptada'
-  where id = '12000000-0000-0000-0000-000000000003';
+-- Desde 0111 la acepta una persona de la empresa que la recibe (Beta: la emitió Alpha).
+begin;
+  select set_config('request.jwt.claim.sub', '0b000001-0000-0000-0000-000000000001', true);
+  set local role authenticated;
+  update public.thread_items set estado_oferta = 'Aceptada'
+    where id = '12000000-0000-0000-0000-000000000003';
+commit;
 
 select public.expect_fail(
   $$update public.thread_items set estado_oferta = 'Rechazada'
@@ -6194,12 +6199,22 @@ declare
 begin
   select thread_id into h from public.thread_items
    where inventory_line_id = 'f5500000-0000-0000-0000-000000000001';
+  -- Desde 0111 ni `postgres` inserta una oferta ya aceptada. El estado heredado se monta sin el disparador.
+  perform public.expect_denied(format(
+    $q$insert into public.thread_items
+         (thread_id, sender_org_id, sender_member_id, item_type, part_number, brand, estado_oferta,
+          content_ciphertext, content_iv)
+       values (%L, '0e0e0e0e-0e0e-4e0e-8e0e-0e0e0e0e0e0e', 'ae000001-0000-0000-0000-000000000001',
+               'OFERTA', '6205-2RS', 'SKF', 'Aceptada', decode(repeat('f0', 96), 'hex'), decode(repeat('1c', 12), 'hex'))$q$, h),
+    '0111: postgres insertando una oferta ya Aceptada');
+  alter table public.thread_items disable trigger thread_items_needs_person;
   insert into public.thread_items
     (thread_id, sender_org_id, sender_member_id, item_type, part_number, brand,
      estado_oferta, content_ciphertext, content_iv)
   values (h, '0e0e0e0e-0e0e-4e0e-8e0e-0e0e0e0e0e0e', 'ae000001-0000-0000-0000-000000000001',
           'OFERTA', '6205-2RS', 'SKF', 'Aceptada',
           decode(repeat('f0', 96), 'hex'), decode(repeat('1c', 12), 'hex'));
+  alter table public.thread_items enable trigger thread_items_needs_person;
   update public.thread_items set content_ciphertext = decode(repeat('f1', 96), 'hex')
    where thread_id = h and item_type = 'OFERTA' and part_number = '6206-ZZ';
   raise notice 'OK · 0055: la siembra (postgres) inserta una oferta Aceptada y reescribe contenido, como hace demo_threads.sql';

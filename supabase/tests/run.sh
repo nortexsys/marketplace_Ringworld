@@ -82,6 +82,7 @@ migrate() {
   for m in "$ROOT"/supabase/migrations/*.sql; do
     run "$m" "$1"
   done
+  run "$ROOT/supabase/tests/00b_personas_del_banco.sql" "$1"
 }
 
 # -----------------------------------------------------------------------------
@@ -164,6 +165,12 @@ echo "· fase 1 · los pedidos que nacen de una oferta cuentan en el aviso de st
 run "$ROOT/supabase/tests/33_pedidos_sobre_stock_de_oferta.sql"
 echo "· fase 1 · cliente y proveedora del pedido tras una contraoferta (0110, F-310)"
 run "$ROOT/supabase/tests/34_pedido_tras_contraoferta.sql"
+echo "· fase 1 · lo que exige una persona (0111, ADR-006 D-4)"
+run "$ROOT/supabase/tests/35_persona_para_aceptar.sql"
+echo "· fase 1 · la API de credenciales (0112-0113, ADR-006 D-2, D-3, D-9)"
+run "$ROOT/supabase/tests/36_api.sql"
+echo "· fase 1 · eventos, webhooks e integraciones en la web (0114-0115)"
+run "$ROOT/supabase/tests/37_webhooks_e_integraciones.sql"
 
 echo
 echo "ESQUEMA VERDE"

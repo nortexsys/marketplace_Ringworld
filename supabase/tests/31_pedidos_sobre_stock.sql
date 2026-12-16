@@ -76,6 +76,9 @@ begin
 end;
 $$;
 
+-- Los pedidos de esta prueba se montan a mano, con su estado y su fecha: sin el disparador de 0111.
+alter table public.orders disable trigger orders_needs_person;
+
 create function public.t31_como(p_i int) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claim.sub', format('31b00000-0000-4000-8000-00000000000%s', p_i), true);
@@ -222,3 +225,5 @@ end $$;
 rollback;
 
 do $$ begin raise notice 'OK · 31_pedidos_sobre_stock: todo en verde'; end $$;
+
+alter table public.orders enable trigger orders_needs_person;

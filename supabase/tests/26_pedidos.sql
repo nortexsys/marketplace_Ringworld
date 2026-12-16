@@ -332,6 +332,7 @@ end $$;
 -- Estado heredado: un hilo A–G de mercado con una oferta de G ya Aceptada, sin pedido. Se inserta como el servicio
 -- (postgres) directamente en `Aceptada`: el disparador de 0099 es AFTER UPDATE, así que no se dispara, igual que
 -- no existía cuando se aceptaron de verdad las ofertas anteriores a 0099.
+alter table public.thread_items disable trigger thread_items_needs_person;
 do $$
 declare
   a uuid := '26a00000-0000-4000-8000-000000000001';
@@ -351,6 +352,8 @@ begin
     'order-from-offer#5: la oferta heredada no debía tener pedido';
 end
 $$;
+
+alter table public.thread_items enable trigger thread_items_needs_person;
 
 select public.t26_como('1');  -- aA, la compradora del acuerdo heredado
 update public.threads set state = 'ABIERTO' where id = '26d00000-0000-4000-8000-000000000009';

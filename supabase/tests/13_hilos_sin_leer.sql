@@ -181,8 +181,16 @@ $$;
 select public.mark_thread_read('13c00000-0000-4000-8000-000000000002');
 reset role;
 -- Z acepta la oferta de X dentro de 3 minutos (el disparador pondría `now()`, que aquí no avanza).
+select set_config('request.jwt.claim.sub',
+  (select m.id::text from public.members m join public.thread_items i on i.id = '13d00000-0000-4000-8000-000000000002'
+     join public.threads t on t.id = i.thread_id
+    where m.state = 'ACTIVE' and m.org_id in (t.org_low_id, t.org_high_id) and m.org_id <> i.sender_org_id
+    order by m.id limit 1), false);
+set role authenticated;
 update public.thread_items set estado_oferta = 'Aceptada'
  where id = '13d00000-0000-4000-8000-000000000002';
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
 update public.thread_items set estado_changed_at = now() + interval '3 minutes'
  where id = '13d00000-0000-4000-8000-000000000002';
 

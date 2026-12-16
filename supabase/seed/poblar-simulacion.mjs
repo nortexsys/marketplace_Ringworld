@@ -320,7 +320,8 @@ for (const [a, b] of paresUsados) {
     } else {
       const precio = Math.round(entre(1.5, 48) * 100) / 100;
       const r = rnd();
-      const estado = r < 0.4 ? 'Pendiente' : r < 0.75 ? 'Aceptada' : 'Rechazada';
+      // Sin «Aceptada»: aceptar es de una persona (0111, ADR-006 D-4) y la base rechaza que una oferta nazca así.
+      const estado = r < 0.7 ? 'Pendiente' : 'Rechazada';
       contenido = {
         kind: 'OFERTA', unitPrice: precio, currency: 'EUR', quantity: c.cantidad,
         leadTimeDays: l.lead_time_days ?? entero(2, 12), shippingCost: null, shippingCostCurrency: null,

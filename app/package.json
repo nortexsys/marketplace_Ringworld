@@ -22,29 +22,29 @@
     "dev:e2e-project": "node scripts/dev-e2e-project.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.45.0",
-    "@zxcvbn-ts/core": "4.2.0",
-    "@zxcvbn-ts/language-common": "4.1.3",
-    "@zxcvbn-ts/language-es-es": "4.1.2",
-    "hash-wasm": "4.12.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "@zxcvbn-ts/core": "4.3.0",
+    "@zxcvbn-ts/language-common": "4.2.0",
+    "@zxcvbn-ts/language-es-es": "4.1.3",
+    "hash-wasm": "4.13.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.47.0",
-    "@testing-library/dom": "^10.4.0",
+    "@playwright/test": "^1.65.2",
+    "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.5.0",
-    "@testing-library/react": "^16.0.1",
-    "@testing-library/user-event": "^14.5.2",
-    "@types/node": "^26.1.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/node": "^26.6.11",
     "@types/react": "^18.3.5",
     "@types/react-dom": "^18.3.0",
-    "@vitejs/plugin-react": "^6.0.5",
+    "@vitejs/plugin-react": "^6.3.1",
     "dotenv": "^17.4.2",
-    "fake-indexeddb": "6.2.5",
+    "fake-indexeddb": "6.2.8",
     "jsdom": "^25.0.0",
     "typescript": "^5.6.2",
-    "vite": "^8.2.6",
+    "vite": "^8.4.1",
     "vitest": "^4.1.10"
   }
 }

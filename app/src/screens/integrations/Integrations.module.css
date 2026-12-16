@@ -1,0 +1,308 @@
+/* Integraciones (4B.2). Sin un color literal: todo sale de `tokens.css`. Mismas medidas que INVT-01. */
+
+.screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--bw-screen-pad);
+  font-family: var(--bw-font-body);
+  color: var(--bw-deep-steel);
+}
+
+.eyebrow {
+  font-family: var(--bw-font-title);
+  font-weight: 600;
+  font-size: var(--bw-size-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-eyebrow);
+  color: var(--bw-brass);
+  margin-bottom: 8px;
+}
+
+.title {
+  font-family: var(--bw-font-title);
+  font-weight: 700;
+  font-size: var(--bw-size-title);
+  letter-spacing: var(--bw-ls-title);
+  line-height: 1.25;
+  color: var(--bw-deep-steel);
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--bw-steel-mist);
+  margin-bottom: 28px;
+  max-width: 760px;
+}
+
+.card {
+  padding: 20px 22px;
+  margin-bottom: 20px;
+  background: var(--bw-surface-mist);
+  border: 1px solid var(--bw-line-steel);
+  border-radius: 6px;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.cardTitle {
+  font-family: var(--bw-font-title);
+  font-weight: 600;
+  font-size: var(--bw-size-input);
+  color: var(--bw-deep-steel);
+}
+
+.empty,
+.status {
+  font-size: 14px;
+  color: var(--bw-steel-mist);
+}
+
+.alert {
+  font-size: 14px;
+  color: var(--bw-error-text);
+  margin-bottom: 14px;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-top: 1px solid var(--bw-line-steel);
+}
+
+.row:first-child {
+  border-top: none;
+}
+
+.rowMain {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-size: var(--bw-size-label);
+  line-height: 1.5;
+  color: var(--bw-steel-mist);
+}
+
+.rowActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.button,
+.secondary,
+.danger {
+  padding: 9px 14px;
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-body);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.button {
+  background: var(--bw-calibration-blue);
+  border: 1px solid var(--bw-calibration-blue);
+  color: var(--bw-warm-cream);
+}
+
+.secondary {
+  background: var(--bw-warm-cream);
+  border: 1px solid var(--bw-line-steel-strong);
+  color: var(--bw-ink-steel);
+  font-weight: 500;
+}
+
+.danger {
+  background: var(--bw-danger);
+  border: 1px solid var(--bw-danger);
+  color: var(--bw-warm-cream);
+}
+
+.button:hover:not(:disabled),
+.secondary:hover:not(:disabled),
+.danger:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.button:disabled,
+.secondary:disabled,
+.danger:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--bw-size-label);
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 8px 10px 8px 0;
+  border-top: 1px solid var(--bw-line-steel);
+  vertical-align: top;
+}
+
+.table th {
+  border-top: none;
+  font-weight: 600;
+  color: var(--bw-steel-mist);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--bw-sidebar-overlay);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 540px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 24px;
+  background: var(--bw-warm-cream);
+  border-radius: 6px;
+  box-shadow: 0 20px 60px var(--bw-sidebar-overlay);
+  font-family: var(--bw-font-body);
+  color: var(--bw-deep-steel);
+}
+
+.dialogTitle {
+  font-family: var(--bw-font-title);
+  font-weight: 700;
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+
+.text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--bw-ink-steel);
+  margin-bottom: 14px;
+}
+
+.warning {
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  background: var(--bw-sensitive-bg);
+  border-left: 3px solid var(--bw-danger);
+  border-radius: 0 var(--bw-radius) var(--bw-radius) 0;
+  font-size: var(--bw-size-label);
+  line-height: 1.5;
+  color: var(--bw-sensitive-text);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: var(--bw-size-label);
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--bw-pad-input);
+  background: var(--bw-warm-cream);
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-body);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--bw-input-text);
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--bw-calibration-blue);
+  box-shadow: var(--bw-focus-halo);
+}
+
+.secret {
+  font-family: var(--bw-font-mono);
+}
+
+.group {
+  border: 1px solid var(--bw-line-steel);
+  border-radius: var(--bw-radius);
+  padding: 10px 12px;
+  margin: 0 0 14px;
+  min-width: 0;
+}
+
+.group legend {
+  padding: 0 4px;
+  font-size: var(--bw-size-label);
+  font-weight: 600;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.options {
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}

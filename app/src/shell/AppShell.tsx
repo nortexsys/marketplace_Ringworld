@@ -69,6 +69,8 @@ interface Props {
    * backup de clave (ADR-001); sin esto no hay entrada. El shell no sabe qué hay detrás.
    */
   onOpenSecurity?: () => void;
+  /** Integraciones (4B.2), en el pie del menú lateral. La ve toda la empresa; gestionarla es del ADMIN. */
+  onOpenIntegrations?: () => void;
   /**
    * Contadores junto a un ítem del menú, por etiqueta (`add-purchase-orders`: el aviso de Pedidos, §10 Q-4). Solo
    * se pinta un número mayor que cero.
@@ -86,6 +88,7 @@ export function AppShell({
   vera,
   onOpenSettings,
   onOpenSecurity,
+  onOpenIntegrations,
   navCounts,
   children,
 }: Props) {
@@ -189,6 +192,19 @@ export function AppShell({
               >
                 <i className="ti ti-shield-lock" aria-hidden="true" />
                 Seguridad
+              </button>
+            ) : null}
+            {onOpenIntegrations ? (
+              <button
+                type="button"
+                className={`${styles.bwsbset} ${styles.bwsbsetBtn}`}
+                onClick={() => {
+                  setSidebarOpen(false);
+                  onOpenIntegrations();
+                }}
+              >
+                <i className="ti ti-plug" aria-hidden="true" />
+                Integraciones
               </button>
             ) : null}
             {onOpenSettings ? (

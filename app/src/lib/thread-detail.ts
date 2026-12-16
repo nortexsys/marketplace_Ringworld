@@ -424,6 +424,8 @@ interface ItemRow {
   superseded_by_item_id: string | null;
   content_ciphertext: string | null;
   content_iv: string | null;
+  quantity: number | null;
+  sender_principal_id: string | null;
   thread_item_keys: { wrapped_cek: string; wrap_iv: string; ephemeral_pubkey: string }[] | null;
   inventory_lines: { location_country: string | null } | null;
 }
@@ -443,7 +445,7 @@ interface ItemRow {
 const ITEM_COLUMNS =
   'id, item_type, sender_org_id, created_at, estado_changed_at, part_number, brand, ' +
   'estado_oferta, estado_consulta, responds_to_item_id, superseded_by_item_id, ' +
-  'content_ciphertext, content_iv, ' +
+  'content_ciphertext, content_iv, quantity, sender_principal_id, ' +
   'thread_item_keys(wrapped_cek, wrap_iv, ephemeral_pubkey), ' +
   'inventory_lines(location_country)';
 
@@ -495,15 +497,17 @@ export async function fetchThreadItems(threadId: string, orgId: string): Promise
       inquiryState: r.estado_consulta,
       respondsToItemId: r.responds_to_item_id,
       supersededByItemId: r.superseded_by_item_id,
-      content: await decryptItem(
-        {
-          type: r.item_type,
-          ciphertext: r.content_ciphertext,
-          iv: r.content_iv,
-          wrapped: toWrapped(r.thread_item_keys),
-        },
-        keyPair,
-      ),
+      content:
+        inquiryFromSystem(r) ??
+        (await decryptItem(
+          {
+            type: r.item_type,
+            ciphertext: r.content_ciphertext,
+            iv: r.content_iv,
+            wrapped: toWrapped(r.thread_item_keys),
+          },
+          keyPair,
+        )),
       // Mismos tres valores que acaban de entrar en `decryptItem`, retenidos en
       // vez de tirados: es lo único que hace falta para el panel de
       // vista-servidor, sin una consulta más (ver `RawRow`).
@@ -514,6 +518,19 @@ export async function fetchThreadItems(threadId: string, orgId: string): Promise
       },
     })),
   );
+}
+
+export const INQUIRY_FROM_SYSTEM = 'Enviada por el sistema de la empresa, sin comentario.';
+
+/**
+ * Una consulta enviada por la API de una empresa (0111) no lleva contenido cifrado: un sistema no
+ * tiene claves. Lo único que dice es la cantidad, que ya es un metadato en claro. Sin esto se
+ * pintaría como «cifrada», pidiendo una frase de seguridad que no abre nada.
+ */
+function inquiryFromSystem(r: ItemRow): InquiryContent | null {
+  if (r.item_type !== 'CONSULTA' || !r.sender_principal_id || r.content_ciphertext !== null) return null;
+  if (r.quantity === null) return null;
+  return { kind: 'CONSULTA', quantity: r.quantity, comment: INQUIRY_FROM_SYSTEM };
 }
 
 /** El embed llega como lista de 0 o 1 por RLS. Aquí se le pone nombre. */

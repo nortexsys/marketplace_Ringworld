@@ -23,6 +23,7 @@ import { onOrdersChanged } from './lib/realtime';
 import { OrganizationProfile } from './screens/directory/OrganizationProfile';
 import { NotAvailable } from './screens/NotAvailable';
 import { Suspended } from './screens/Suspended';
+import { Integrations } from './screens/integrations/Integrations';
 import { Invitations } from './screens/onboarding/Invitations';
 import { Welcome } from './screens/onboarding/Welcome';
 import { KeysIntro } from './screens/onboarding/KeysIntro';
@@ -412,6 +413,9 @@ export function App() {
    */
   const [securityOpen, setSecurityOpen] = useState(false);
 
+  /** Integraciones (4B.2), el tercer botón del pie del menú lateral. Mismo criterio que los otros dos. */
+  const [integrationsOpen, setIntegrationsOpen] = useState(false);
+
   /**
    * REC-01 (recuperar la clave). El miembro tiene backup (ADR-001) pero ESTE navegador no tiene
    * su privada: otro dispositivo, o los datos del sitio borrados. Se averigua una vez por
@@ -661,6 +665,7 @@ export function App() {
     setComposeOrgId(null);
     setSettingsOpen(false);
     setSecurityOpen(false);
+    setIntegrationsOpen(false);
     setVeraInventoryView(null);
     setVeraDirectoryView(null);
     setVeraOrdersQuery(null);
@@ -1104,6 +1109,7 @@ export function App() {
         ? {
             onOpenSettings: () => {
               setSecurityOpen(false);
+              setIntegrationsOpen(false);
               setSettingsOpen(true);
             },
           }
@@ -1112,13 +1118,21 @@ export function App() {
         ? {
             onOpenSecurity: () => {
               setSettingsOpen(false);
+              setIntegrationsOpen(false);
               setSecurityOpen(true);
             },
           }
         : {})}
+      onOpenIntegrations={() => {
+        setSettingsOpen(false);
+        setSecurityOpen(false);
+        setIntegrationsOpen(true);
+      }}
       {...(securityOpen ? { veraSubtitle: SECURITY_VERA_SUBTITLE } : veraSubtitle ? { veraSubtitle } : {})}
     >
-      {securityOpen && hasBackup ? (
+      {integrationsOpen ? (
+        <Integrations profile={state.profile} />
+      ) : securityOpen && hasBackup ? (
         /* SET-SEC-01. Sin `now`: nada de su pantalla es relativo al reloj. */
         <ChangePassphrase profile={state.profile} />
       ) : settingsOpen && state.profile.role === 'ADMIN' ? (

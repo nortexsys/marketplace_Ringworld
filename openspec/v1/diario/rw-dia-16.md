@@ -51,3 +51,4 @@
   puede escribir, y el rol de la API creó un pedido a nombre de otra persona. La prueba que lo «demostraba» no lo intentaba.
 - La revisión cambia tres cosas de fondo: una máquina que compra solo deja borradores (Q-8), las claves de tarifa las entrega su dueña y
   no cualquiera con la CK (Q-9), y un agente no escribe nada que lea otra empresa.
+- **El PO decide las nueve preguntas de ADR-006** («Sí a las nueve»). El ADR sigue PROPUESTO: no ha dicho que lo aprueba.

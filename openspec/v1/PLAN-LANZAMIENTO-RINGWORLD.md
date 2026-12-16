@@ -145,7 +145,8 @@ reestima al cerrar 4B.1. Las 9–14 semanas de ADR-003 §9 quedan sin valor.
 **4B.1, el 16-dic:** escritos `docs/ADR-006_Puente_y_principal_tecnico.md` (PROPUESTO), con respuesta a las once cuestiones, y
 `MODELO-AMENAZAS-4B.md`; prototipo en `prototipos/puente/`. Revisado por otro
 agente Opus 5.5 (PO, 16-dic) y corregido. **Faltan la revisión de Fable 5.2 (sin créditos de uso ese día), la prueba del PO y su
-aprobación del ADR.** El ADR cambia las propuestas 5 (la clave la entrega la dueña) y 10 (Vercel) de esta lista.
+aprobación del ADR.** Sus nueve preguntas las decidió el PO ese día («Sí a las nueve»), y cambian
+las propuestas 5 (la clave la entrega la dueña) y 10 (Vercel) de esta lista.
 
 **Lo que 4B.1 tiene que resolver** (comprobado en el código el 16-dic salvo donde dice propuesta):
 

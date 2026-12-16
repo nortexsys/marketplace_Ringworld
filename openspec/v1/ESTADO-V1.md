@@ -12,7 +12,7 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 22 de Ringworld · 16-dic-2026, cuarto cierre.** **4B.1 a medias:** ADR-006 (PROPUESTO) y modelo de amenazas 4B, revisados por
+**Día 22 de Ringworld · 16-dic-2026, quinto cierre.** **4B.1 a medias:** ADR-006 (PROPUESTO, sus nueve preguntas decididas) y modelo de amenazas 4B, revisados por
 otro agente Opus 5.5 y corregidos, y prototipo del puente. **Faltan Fable 5.2, la prueba del PO y su aprobación.** Nada de la 4B está en
 producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 
@@ -59,8 +59,8 @@ producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 ## 3 · Qué toca, en este orden
 
 1. **Cerrar 4B.1**: (a) revisión de Fable 5.2 sobre `docs/ADR-006_Puente_y_principal_tecnico.md` y `MODELO-AMENAZAS-4B.md`, en
-   cuanto haya créditos; (b) incorporar sus hallazgos; (c) prueba del PO (`prototipos/puente/README.md`); (d) respuestas del PO
-   a Q-1..Q-9 y aprobación; (e) reestimar la 4B. **Sin (d) no se construye la 4B.2.**
+   cuanto haya créditos; (b) incorporar sus hallazgos; (c) prueba del PO (`prototipos/puente/README.md`); (d) aprobación
+   del ADR por el PO (Q-1..Q-9 ya decididas); (e) reestimar la 4B. **Sin (d) no se construye la 4B.2.**
 2. **En paralelo, sin migraciones nuevas** (P-a a P-d del plan): CI de seguridad, revisión de permisos contra el catálogo,
    estrés de lo construido (E1, E2, E4) y paquete criptográfico. El estrés empieza por **escribir los umbrales y que el PO
    los apruebe**, y va en un proyecto desechable: en e2e choca con la CI (`F-291`).
@@ -70,7 +70,7 @@ producción ni en e2e. Historia: `diario/rw-dia-16.md`.
 
 Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
-- **Integración (PO, 16-dic):** ninguna máquina acepta un pedido sin una persona; el precio puede pasar por la IA del
+- **Integración (PO, 16-dic; ADR-006 §10):** ninguna máquina acepta un pedido sin una persona, **ni compra**; el precio puede pasar por la IA del
   cliente si la empresa lo activa y los socios lo saben; **cada proveedor decide por círculo si los sistemas de sus socios
   leen su tarifa**, apagado por defecto; la API no descarga el catálogo entero; sin conectores de ERP.
 - **Fable 5.2 entra ya, sobre el diseño, y otra vez en la fase 6** (PO, 16-dic).
@@ -137,5 +137,5 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ---
 
-*Día 22 de Ringworld · 16-dic-2026, cuarto cierre (`date -u`: Wed Dec 16 12:37:04 UTC 2026). Sin código de producto nuevo desde `6691196`; el
+*Día 22 de Ringworld · 16-dic-2026, quinto cierre (`date -u`: Wed Dec 16 12:42:56 UTC 2026). Sin código de producto nuevo desde `6691196`; el
 prototipo no se despliega. Comprobado contra el catálogo de producción, el código y el prototipo · Dirección Técnica, Nortex Systems*

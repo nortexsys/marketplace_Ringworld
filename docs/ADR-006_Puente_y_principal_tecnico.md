@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | **PROPUESTO**, 16-dic-2026. Lo aprueba el PO antes de construir la 4B.2 |
+| **Estado** | **PROPUESTO**, 16-dic-2026. Las nueve preguntas del §10, **decididas por el PO el 16-dic** («Sí a las nueve»). Falta que apruebe el ADR entero, antes de construir la 4B.2 |
 | **Decide** | Álvaro (PO) |
 | **Prepara** | Dirección Técnica (Opus 5.5) |
 | **Revisión de seguridad** | **Opus 5.5**, en un agente aparte, el 16-dic (22 hallazgos, §9.1), a petición del PO. **Falta la de Fable 5.2**, que repite en la fase 6 sobre lo construido |
@@ -392,7 +392,9 @@ de la puerta funciona en el navegador, y 15 pruebas automáticas pasan.
 
 ## 10 · Preguntas para el PO
 
-| # | Pregunta | Recomendación |
+**Las nueve, aceptadas como se recomendaban el 16-dic-2026** («Sí a las nueve»). No es la aprobación del ADR (`F-287`).
+
+| # | Pregunta | Recomendación, aceptada |
 |---|---|---|
 | Q-1 | Una consulta enviada por la API o por el MCP remoto, ¿puede ir sin comentario y sin cifrar? | **Sí.** El servidor ya ve la línea y la cantidad |
 | Q-2 | ¿El puente va sin respaldo de claves? Si se pierde el equipo, se da de alta otro, que no lee lo antiguo | **Sí.** Las personas conservan el histórico |

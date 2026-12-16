@@ -207,6 +207,8 @@ def call(messages, max_tokens):
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
     t0 = time.time()
     try:
+        # La URL es BASE, que fija quien lanza el arnés; no llega de fuera.
+        # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
         with urllib.request.urlopen(req, timeout=1800) as r:
             data = json.load(r)
     except urllib.error.HTTPError as e:

@@ -235,6 +235,8 @@ def call(messages: list, max_tokens: int, aviso=None) -> tuple:
     t0 = time.time()
     for vuelta in range(TRANSPORT_RETRIES):
         try:
+            # La URL es BASE, que fija quien lanza el arnés; no llega de fuera.
+            # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
             with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
                 datos = _reensamblar(r) if STREAM else json.load(r)
                 return datos, time.time() - t0

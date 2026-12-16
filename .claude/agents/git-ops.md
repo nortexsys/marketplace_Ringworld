@@ -47,6 +47,8 @@ respuesta en vez de inventarlo.
   `gh run watch <id> --exit-status --interval 60 > /dev/null` (con el intervalo por defecto
   GitHub corta la API con un 403; timeout de 600000 ms; si se agota y sigue
   corriendo, repite ese mismo comando). No hagas sondeos con `sleep`.
+- Hay **dos** corridas por push, `CI` y `Seguridad`: espera y devuelve las dos. `Seguridad` no frena el
+  despliegue, así que un rojo suyo solo se ve si lo dices.
 - Si queda en rojo: `gh run view <id> --json jobs` para los jobs que fallan y
   `gh run view <id> --log-failed` filtrado (`grep`/`tail`, nunca el log entero). Devuelve job,
   paso y las líneas del error.

@@ -1,0 +1,106 @@
+name: Seguridad
+
+# PLAN-LANZAMIENTO-RINGWORLD.md §6.5 (tarea P-a). Va aparte de `ci.yml` a propósito: un aviso nuevo
+# sobre una dependencia aparece sin que nadie toque el código, y no puede dejar sin desplegar un
+# arreglo urgente. Por eso corre también cada lunes, aunque no haya commits.
+#
+# Ningún trabajo recibe secretos. Las imágenes van fijadas por resumen y las acciones por SHA: una
+# etiqueta se puede mover a otro código. Para subir de versión, se cambian las dos cosas a mano
+# (Dependabot propone las acciones).
+
+on:
+  push:
+    branches: [main, 'mvp/**']
+  pull_request:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secretos:
+    name: Secretos en todo el historial (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # `--redact`: si aparece uno, el registro de la corrida no lo repite. Un secreto que ya se ha
+      # subido se cambia en su servicio; borrarlo del código no basta. Los falsos positivos, uno a uno
+      # en `.gitleaksignore`.
+      - name: gitleaks v8.30.1
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" \
+            zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --redact=100 --no-banner --verbose --gitleaks-ignore-path /repo/.gitleaksignore
+
+  dependencias:
+    name: Dependencias vulnerables e inventario (npm, pip)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      # Lo que llega al navegador del cliente: falla con cualquier gravedad.
+      - name: App · lo que va a producción
+        working-directory: app
+        run: npm audit --package-lock-only --omit=dev --audit-level=low
+      - name: App · herramientas de desarrollo
+        if: ${{ !cancelled() }}
+        working-directory: app
+        run: npm audit --package-lock-only --audit-level=high
+      - name: Prototipo del puente
+        if: ${{ !cancelled() }}
+        working-directory: prototipos/puente
+        run: npm audit --package-lock-only --audit-level=high
+      - name: Arnés
+        if: ${{ !cancelled() }}
+        run: |
+          pip install --quiet pip-audit==2.10.1
+          pip-audit -r harness/requirements.txt
+      - name: Inventario de lo que va a producción (SBOM)
+        if: ${{ !cancelled() }}
+        working-directory: app
+        run: npm sbom --package-lock-only --omit=dev --sbom-format=cyclonedx > "$RUNNER_TEMP/sbom-app.cdx.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: sbom-app
+          path: ${{ runner.temp }}/sbom-app.cdx.json
+          retention-days: 90
+
+  codigo:
+    name: Análisis del código (Semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # CodeQL pide licencia de pago en un repositorio privado. El programa va fijado; sus reglas se
+      # bajan en cada corrida, así que puede aparecer un aviso nuevo sin cambiar el código. Incluye la
+      # regla que rechaza una acción de GitHub sin fijar por SHA. Un falso positivo se marca en su
+      # línea con `nosemgrep: <regla>` y el motivo.
+      - name: Semgrep
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src \
+            semgrep/semgrep@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8 \
+            semgrep scan --error --metrics=off \
+              --config p/typescript --config p/javascript --config p/react --config p/python \
+              --config p/security-audit --config p/github-actions --config p/secrets \
+              --exclude node_modules --exclude dist --exclude openspec

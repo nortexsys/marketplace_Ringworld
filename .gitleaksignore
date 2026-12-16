@@ -1,0 +1,17 @@
+# Falsos positivos de gitleaks, revisados uno a uno el 16-dic-2026. Formato: commit:fichero:regla:línea.
+# Aquí solo entra lo que no es un secreto. Uno de verdad se cambia en su servicio, no se apunta.
+
+# plantilla o variable vacía
+06953ebe9ad3852b2bc3ab360b7bd49a9f58c266:app/.env.example:generic-api-key:30
+75e68b033fa9ca5a954d39ee215b7086334ee45a:openspec/design-gui/generator/.env.example:generic-api-key:2
+
+# vectores de prueba públicos
+10a61bdc32be29fdee72c45441d6ad81c54484be:app/src/lib/circle-crypto.vectors.json:generic-api-key:60
+10a61bdc32be29fdee72c45441d6ad81c54484be:app/src/lib/circle-crypto.vectors.json:generic-api-key:73
+
+# valor inventado de una prueba
+6330c5e8af5224d13ca4ed29852dce73eeb3d52f:app/src/lib/ingest-email.precio.test.ts:generic-api-key:19
+6dd46630a325a478c82de16b6560d4c5dfd6cfcd:app/src/lib/vera-tools.circulos.test.ts:generic-api-key:37
+b02f445296a59988187bf73f3b527d1193fe42c1:app/e2e/operator-circles.spec.ts:generic-api-key:24
+6a3d68ceab99d92c36fd668da9ef064ff352ca76:app/src/lib/ingest-email.xlsx.test.ts:generic-api-key:161
+69b76e3e3b066e97efdaf18150c1b4d7d30fe996:app/src/lib/ingest-email.pipeline.test.ts:generic-api-key:23

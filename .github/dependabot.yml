@@ -1,0 +1,32 @@
+# PLAN-LANZAMIENTO-RINGWORLD.md §6.5. Una propuesta agrupada al mes por ecosistema; las de seguridad llegan
+# cuando salen, si el PO activa «Dependabot security updates» en los ajustes del repositorio.
+# En sus PR no corre Playwright (`ci.yml`): no reciben secretos y e2e es una base compartida.
+# Espera de 14 días: un paquete recién publicado es como entran los ataques a la cadena de suministro.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    groups:
+      menores:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    groups:
+      acciones:
+        patterns: ['*']
+
+  # El arnés fija versiones exactas a propósito (`harness/requirements.txt`): solo seguridad.
+  - package-ecosystem: pip
+    directory: /harness
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0

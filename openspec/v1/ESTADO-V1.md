@@ -61,9 +61,10 @@ enviador de webhooks están en el repositorio (`api-publica/`) y **no están pub
 1. **El PO prueba la puerta de la 4B.2** y ve la pantalla «Integraciones» (no tiene C5 todavía).
 2. **4B.3, MCP remoto** (talla S), sobre la API ya construida. **Pendiente en paralelo:** la revisión de Fable 5.2, con créditos,
    antes de publicar la API.
-3. **Publicar la API en el VPS de Arsys del PO** (decisión del 17-dic, ADR-006 D-13 enmendada): ficheros listos en
-   `api-publica/despliegue/vps/`, pasos y quién hace cada uno en `api-publica/README.md`. Falta el dominio, ejecutarlos en el
-   servidor y medir la latencia. Abrirla a empresas sigue esperando al agente de PI y a la revisión de Fable 5.2.
+3. **Abrir la API a empresas.** Montada el 17-dic en el VPS de Arsys del PO (`https://api.ringworld.es`, contra producción):
+   `comprobar.sh` en verde, roles con login y catálogo comprobado, latencia medida (ADR-006 D-13). Falta lo que ve el PO: crear
+   una credencial en «Integraciones», una llamada real y un aviso recibido (`api-publica/README.md`, paso 12); y, para abrirla,
+   la respuesta del agente de PI y la revisión de Fable 5.2.
 4. **En paralelo, sin migraciones nuevas** (P-b a P-d del plan): revisión de permisos contra el catálogo, estrés de lo construido
    (E1, E2, E4; **primero los umbrales, aprobados por el PO**, en un proyecto desechable, `F-291`) y paquete criptográfico.
    **Del PO, como administrador del repositorio:** limitar los entornos `production` y `staging` a `mvp/bootstrap` y activar
@@ -117,9 +118,8 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ## 6 · Lo que este fichero NO sabe
 
-- **Si la API funciona desplegada**: se ha probado contra un Postgres desechable. No ha corrido en el VPS ni ha entrado en
-  Supabase como `ringworld_api` por el pooler, y **su latencia no está medida** (ADR-006 D-13). Los scripts del servidor se
-  probaron en contenedores Linux (nginx -t, systemd-analyze, arranque por enlace), no en el VPS.
+- **Si la API funciona con una credencial real**: en el VPS solo ha contestado sin credencial (401) y con secreto inexistente
+  (la base responde); ninguna llamada autorizada ha pasado todavía por `api.ringworld.es`. La latencia medida es de 40 ms (p50).
 - **Si el enviador de webhooks aguanta en marcha continua**: va a correr como servicio de systemd en el VPS; no hay aviso si se para.
 - **Cuánto crecen `integration_events`, `integration_audit` y `api_idempotency`**: ninguna tiene purga programada.
 - **Si la versión corregida de ADR-006 y lo construido aguantan una revisión**: Fable 5.2 no ha visto ninguna de las dos cosas.

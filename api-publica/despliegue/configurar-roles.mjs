@@ -8,7 +8,7 @@
 // descarga de «Database settings» y se deja en /etc/ringworld/supabase-ca.crt.
 import { execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { existsSync, writeFileSync } from 'node:fs'
+import { existsSync, realpathSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { clavePrivada, clavePublica } from '../enviador/enviar.mjs'
 import { contrasenaNueva, verificador } from './scram.mjs'
@@ -54,7 +54,8 @@ function argumentos(argv) {
   return o
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// `realpath`: se arranca por el enlace `…/actual` y Node resuelve el enlace en `import.meta.url`; sin esto no hacía nada.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   try {
     if (process.getuid?.() !== 0) throw new Error('Se ejecuta como root: escribe en /etc/ringworld.')
     const { host, ref, puerto, rotar } = argumentos(process.argv.slice(2))

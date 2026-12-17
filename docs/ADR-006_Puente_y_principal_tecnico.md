@@ -310,6 +310,12 @@ de Supabase, que solo sabe canjear un permiso de un solo uso (pedido, objeto, op
 > una misma máquina, que es más débil; el parcheo y la vigilancia del servidor pasan a ser del PO. El dominio sigue siendo el que
 > lleva el puente, así que mover la API otra vez no toca los equipos de los clientes. La función de Vercel (`api/index.mjs`)
 > queda en el repositorio como alternativa, sin uso.
+>
+> **Medido el 17-dic-2026, desde el VPS (Ubuntu 24.04, `217.154.179.85`) al pooler de sesión de producción
+> (`aws-1-eu-west-1`, TLS comprobado con la raíz «Supabase Root 2021 CA»):** una llamada a `api.call` con un secreto inexistente
+> (401 sin escribir) tarda p50 40,0 ms y p95 40,5 ms de una en una; con tres a la vez, p50 40,3 ms, p95 46,1 ms y un máximo de
+> 340,8 ms (25 y 67 llamadas por segundo). Es el coste del viaje de ida y vuelta más buscar el secreto; una operación que escribe
+> añade lo que cueste su transacción. La medida no incluye una llamada con credencial real.
 
 ### D-14 · Correo con precios: fuera
 

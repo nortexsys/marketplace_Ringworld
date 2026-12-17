@@ -22,7 +22,9 @@ for u in rwapi rwavisos; do
   id "$u" >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin "$u"
 done
 install -d -m 0755 /opt/ringworld /opt/ringworld/api /opt/ringworld/api/releases
-install -d -m 0750 -o root -g root /etc/ringworld
+# 0755: los servicios leen el certificado de la base desde aquí con su propio usuario. Lo que es secreto (los .env) se protege
+# por fichero: 640, de root y del grupo de su servicio.
+install -d -m 0755 -o root -g root /etc/ringworld
 
 echo "== Node ${NODE_VERSION}"
 if [ ! -x /opt/ringworld/node/bin/node ] || [ "$(/opt/ringworld/node/bin/node -v)" != "v${NODE_VERSION}" ]; then

@@ -15,6 +15,10 @@
 >   (`app/scripts/paridad-migraciones.mjs`) se comprueba después.
 > - **Antes de cualquier operación contra una base o un despliegue, comprueba que el destino es uno
 >   de esos tres.** Cualquier otro ref o proyecto no es de este producto: para.
+>   **Excepción, 17-dic-2026 (PO):** la API pública y el enviador de avisos (`api-publica/`) corren
+>   en el **VPS de Arsys del PO**, no en Vercel. Claude Code no entra en el servidor: prepara los
+>   ficheros de `api-publica/despliegue/vps/` y el PO los ejecuta por SSH. Contra la base de
+>   producción sigue valiendo lo de arriba. La cuenta nueva de Vercel que el PO abrió no es destino.
 > - La variable de repositorio `RINGWORLD_INFRA` vale `lista` desde el 29-nov-2026, con los
 >   secretos ya en este repositorio de GitHub (`PLAN-LANZAMIENTO-RINGWORLD.md`, tarea 0.3), así
 >   que la CI corre paridad, e2e y despliegues. Si se quita, esos jobs dejan de correr sin avisar

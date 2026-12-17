@@ -1,4 +1,5 @@
 // La conexión a Postgres. Se entra como `ringworld_api`, un rol que solo puede ejecutar `api.call`.
+import { readFileSync } from 'node:fs'
 import pg from 'pg'
 
 const REINTENTABLES = new Set(['40001', '40P01'])
@@ -11,6 +12,17 @@ export function opcionesDeConexion(cadena, ca) {
     connectionString: cadena,
     ssl: local ? false : { rejectUnauthorized: true, ...(ca ? { ca } : {}) },
   }
+}
+
+/**
+ * El certificado con el que se comprueba la base: el propio PEM en `RINGWORLD_API_DATABASE_CA`, o la ruta de un fichero en
+ * `RINGWORLD_API_DATABASE_CA_FILE`. Un PEM tiene varias líneas y un `EnvironmentFile` de systemd no las admite bien: en un
+ * servidor se usa el fichero.
+ */
+export function leerCa(env = process.env) {
+  if (env.RINGWORLD_API_DATABASE_CA) return env.RINGWORLD_API_DATABASE_CA
+  if (env.RINGWORLD_API_DATABASE_CA_FILE) return readFileSync(env.RINGWORLD_API_DATABASE_CA_FILE, 'utf8')
+  return undefined
 }
 
 export function crearLlamador(cadena, { ca, max = 3 } = {}) {

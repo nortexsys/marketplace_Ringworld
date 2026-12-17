@@ -302,6 +302,15 @@ de Supabase, que solo sabe canjear un permiso de un solo uso (pedido, objeto, op
 
 **El puente solo abre conexiones hacia fuera**: pregunta por novedades con un cursor. No hay que abrir puertos en el cliente.
 
+> **Enmienda del 17-dic-2026 (PO: «Sí, usar el VPS»).** La API y el enviador corren en el **VPS de Arsys del PO**, no en Vercel:
+> la API como `src/local.mjs` y el enviador como `enviador/enviador.mjs`, cada uno con su usuario, su `EnvironmentFile` y su
+> servicio de systemd, y nginx delante con HTTPS y límite por IP (`api-publica/despliegue/vps/`). Se mantiene lo que D-13
+> exigía: nada de la clave de servicio de Supabase en ninguno de los dos, solo la contraseña de `ringworld_api` en la API, y la
+> clave de firma solo en el enviador. **Se pierde algo:** la separación ya no es entre dos proyectos sino entre dos usuarios de
+> una misma máquina, que es más débil; el parcheo y la vigilancia del servidor pasan a ser del PO. El dominio sigue siendo el que
+> lleva el puente, así que mover la API otra vez no toca los equipos de los clientes. La función de Vercel (`api/index.mjs`)
+> queda en el repositorio como alternativa, sin uso.
+
 ### D-14 · Correo con precios: fuera
 
 ADR-003 D-5 (nivel operativo) y D-8 (aceptar por correo) no se construyen en la 4B. La aceptación por correo choca además con

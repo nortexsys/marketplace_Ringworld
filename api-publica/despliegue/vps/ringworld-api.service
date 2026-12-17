@@ -1,0 +1,36 @@
+[Unit]
+Description=Ringworld · API pública
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rwapi
+Group=rwapi
+EnvironmentFile=/etc/ringworld/api.env
+Environment=NODE_ENV=production PORT=8787
+ExecStart=/opt/ringworld/node/bin/node /opt/ringworld/api/actual/src/local.mjs
+Restart=always
+RestartSec=2
+TimeoutStopSec=15
+
+# Solo ve su código y su fichero de entorno. No escribe en ningún sitio.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+UMask=0077
+MemoryMax=512M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,41 @@
+[Unit]
+Description=Ringworld · enviador de avisos (webhooks)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rwavisos
+Group=rwavisos
+# Otro usuario y otro fichero que la API: la clave con la que se firma no está donde llegan las peticiones.
+EnvironmentFile=/etc/ringworld/avisos.env
+Environment=NODE_ENV=production
+ExecStart=/opt/ringworld/node/bin/node /opt/ringworld/api/actual/enviador/enviador.mjs
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+UMask=0077
+MemoryMax=256M
+TasksMax=64
+
+# Este programa llama a direcciones que ponen los clientes. El enviador ya rechaza las privadas (enviar.mjs, SSRF); esto
+# lo repite en el núcleo. Si el resolvedor DNS del VPS está en una de estas redes, hay que añadirlo a IPAddressAllow.
+IPAddressDeny=10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16 100.64.0.0/10
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

@@ -2,15 +2,18 @@
 
 Deja que el sistema de una empresa hable con Bearingworld.io: consultar inventario, enviar consultas, publicar su
 inventario, seguir sus pedidos y recibir avisos de lo que cambia. Diseño: `docs/ADR-006_Puente_y_principal_tecnico.md`.
-Contrato: [`openapi.json`](openapi.json).
+Contrato: [`openapi.json`](openapi.json). **Dónde corre: el VPS de Arsys del PO, con nginx delante (ADR-006 D-13, enmendada el
+17-dic-2026).** La función de Vercel (`api/`, `vercel.json`) sigue en el repositorio como alternativa, pero no se usa.
 
 ## Qué hay aquí
 
 | | |
 |---|---|
 | `src/manejador.mjs` | Traduce HTTP a una llamada a `api.call`. No decide nada: eso lo hace la base (migraciones 0111 a 0115) |
-| `api/index.mjs` | La función de Vercel (D-13) |
+| `src/local.mjs` | El servidor de la API como programa de Node: lo que arranca el servicio del VPS |
 | `enviador/` | El programa que manda los avisos, firmados. Aparte de la API, para que la clave de firma no viva donde llegan las peticiones |
+| `despliegue/vps/` | Lo que se instala en el servidor: servicios de systemd, nginx y tres scripts (`instalar`, `publicar-version`, `comprobar`) |
+| `despliegue/*.mjs` | Contraseñas y claves de los dos roles, y la medida de latencia |
 | `puerta/` | La puerta de la fase, de punta a punta contra un Postgres desechable |
 | `test/` | Pruebas sin base ni red. Lo que decide la base se prueba en `supabase/tests/35`, `36` y `37` |
 
@@ -32,23 +35,65 @@ npm run puerta
 
 ## Variables
 
+Las escribe `despliegue/configurar-roles.mjs` en `/etc/ringworld/api.env` y `/etc/ringworld/avisos.env`; no se editan a mano.
+
 | Variable | Quién la usa | Qué es |
 |---|---|---|
 | `RINGWORLD_API_DATABASE_URL` | API | Conexión como `ringworld_api`. **Es el único secreto de la API** |
-| `RINGWORLD_API_DATABASE_CA` | API y enviador | Certificado de la base, en PEM, si no lo firma una autoridad pública |
+| `RINGWORLD_API_DATABASE_CA_FILE` | API y enviador | Ruta del certificado de la base (`/etc/ringworld/supabase-ca.crt`). `RINGWORLD_API_DATABASE_CA` admite el PEM en la propia variable |
 | `RINGWORLD_WEBHOOK_PUBLIC_KEY` | API | `whpk_…`, la que se publica en `/v1/webhook-key` |
 | `RINGWORLD_WEBHOOKS_DATABASE_URL` | enviador | Conexión como `ringworld_webhooks` |
-| `RINGWORLD_WEBHOOK_SIGNING_KEY` | enviador | `whsk_…`, la clave privada. Se crea con `node enviador/nueva-clave.mjs <fichero>` |
+| `RINGWORLD_WEBHOOK_SIGNING_KEY` | enviador | `whsk_…`, la clave privada |
 
 La clave de servicio de Supabase **no entra nunca** ni en la API ni en el enviador.
 
-## Publicarla
+## Publicarla en el VPS
 
-Todavía no está publicada, y publicarla lo decide el PO (dominio y respuesta del agente de propiedad industrial). Cuando toque:
+Todavía no está publicada, y abrirla a empresas lo decide el PO (respuesta del agente de propiedad industrial y revisión de
+seguridad). Montar el servidor y dejarlo probado se puede hacer antes. **Quién hace cada cosa:** el PO por SSH y en los paneles
+de Arsys, Supabase y del registrador; Claude Code prepara los ficheros y no entra en el servidor.
 
-1. Un proyecto de Vercel **distinto del de la web**, con esta carpeta como raíz, en la región de la base.
-2. Contraseña a `ringworld_api` y `LOGIN` (nace `NOLOGIN` en 0113), por el pooler en modo transacción. Solo esa variable y la clave pública.
-3. Contraseña a `ringworld_webhooks` y `LOGIN` (nace `NOLOGIN` en 0114). El enviador se pone donde pueda correr cada minuto
-   (`npm run avisos -- --una-vez`) o quedarse en marcha (`npm run avisos`).
-4. Medir la latencia de la función a la base antes de darla a nadie (ADR-006 D-13, «sin medir»).
-5. Comprobar contra el catálogo de esa base que `ringworld_api` solo alcanza `api.call` (la consulta está en `supabase/tests/36_api.sql`, «I-P2»).
+Se da por hecho Debian 12 o Ubuntu 22.04 o superior, con los puertos 80 y 443 abiertos y el dominio apuntando a la IP del VPS.
+
+| # | Qué | Quién | Se comprueba |
+|---|---|---|---|
+| 1 | Registrar `ringworld.es` y crear el registro `A` de `api` hacia la IP del VPS | PO | `nslookup api.ringworld.es` da la IP |
+| 2 | En el panel de Arsys, abrir 22, 80 y 443 y nada más | PO | `comprobar.sh` (puertos) |
+| 3 | Empaquetar el código: `git archive --format=tar.gz -o api-publica.tgz HEAD:api-publica`, y copiar el `.tgz` y la carpeta `despliegue/vps` con `scp` | PO | los ficheros están en el servidor |
+| 4 | `sudo bash instalar.sh api.ringworld.es` | PO | termina sin error y lista los siguientes pasos |
+| 5 | `sudo certbot --nginx -d api.ringworld.es` | PO | `https://api.ringworld.es/v1/openapi.json` carga |
+| 6 | Bajar el certificado de Supabase («Database settings») a `/etc/ringworld/supabase-ca.crt` | PO | el fichero existe |
+| 7 | `sudo bash publicar-version.sh api-publica.tgz` | PO | «Versión en marcha» |
+| 8 | `sudo /opt/ringworld/node/bin/node /opt/ringworld/api/actual/despliegue/configurar-roles.mjs --host <pooler> --ref <ref>` (los dos datos están en «Connect», «Session pooler») | PO | escribe los dos `.env`; **las contraseñas no salen por pantalla** |
+| 9 | Aplicar en la base de producción el SQL que saca el paso 8 (dos `alter role`) y reiniciar: `sudo systemctl restart ringworld-api ringworld-avisos` | Claude Code por el MCP, o el PO en el editor SQL | catálogo: `ringworld_api` solo alcanza `api.call` (consulta «I-P2» de `supabase/tests/36_api.sql`) |
+| 10 | Medir la latencia desde el servidor (ver abajo) | PO ejecuta, Claude Code lee la salida | p95 de `api.call` anotado en ADR-006 |
+| 11 | `sudo bash comprobar.sh api.ringworld.es` | PO | **TODO EN VERDE** |
+| 12 | Crear una credencial en «Integraciones», hacer una llamada real con `curl` y ver llegar un aviso | PO | respuesta 200 y aviso recibido |
+
+El paso 8 usa el pooler en modo sesión (puerto 5432). El modo transacción (6543) también sirve para la API; no para el enviador
+si algún día usa `LISTEN`.
+
+### Medir la latencia (ADR-006 D-13, «sin medir»)
+
+```bash
+sudo systemd-run --pty --wait -p User=rwapi -p EnvironmentFile=/etc/ringworld/api.env \
+  /opt/ringworld/node/bin/node /opt/ringworld/api/actual/despliegue/medir-latencia.mjs
+```
+
+Manda llamadas con un secreto inexistente: la base contesta 401 sin escribir nada.
+
+### Actualizar
+
+Pasos 3 y 7. Si la versión nueva no arranca, `publicar-version.sh` vuelve a la anterior. Se conservan las tres últimas en
+`/opt/ringworld/api/releases/`.
+
+### Contraseñas
+
+Rotarlas: `configurar-roles.mjs --rotar`, aplicar el SQL nuevo y reiniciar. El script exige estar en el servidor y como root, para
+que las contraseñas se generen y se guarden allí sin pasar por ningún chat ni repositorio.
+
+## Qué queda del lado del servidor
+
+- **Parches de seguridad**: `unattended-upgrades` activado, y Node actualizado con `NODE_VERSION=… sudo bash instalar.sh`.
+- **Vigilar que corre**: no hay alerta si el enviador se para (ESTADO-V1 §6). `systemctl status ringworld-avisos` y `journalctl -u ringworld-avisos`.
+- **Límites por IP en nginx** (`nginx-limites.conf`): 20 peticiones por segundo con ráfaga de 40, y 20 conexiones. Los límites por credencial están en la base.

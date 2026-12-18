@@ -40,15 +40,20 @@ La base decide quién es, qué puede y cuánto (ADR-006 D-3); el servidor solo t
 
 El PO pidió que la aplicación avise **con una antelación de al menos 7 días y 1 día**.
 
-- **Se calcula al leer, no se programa.** Una función web (`public.integration_expiring_agents()`, en el estilo de
+- **Se calcula al leer, no se programa.** Una función web (`public.integration_expiring_principals()`, en el estilo de
   `integration_notices`, `0115`) devuelve los agentes de la empresa con `expires_at` a 7 días o menos, y los días que quedan. No hay
   `pg_cron` ni tabla de avisos enviados: un trabajo que se pare en silencio dejaría a la persona sin aviso (`F-136`), y una fecha no
   se para. Cubre los dos umbrales por construcción: el aviso existe desde el día 7 y sube de nivel a los 1 día o menos.
-- **A quién:** a la persona por la que actúa el agente (`acts_for_member_id`) y a los ADMIN de la empresa. A nadie más.
+- **Qué cubre (PO, 18-dic-2026: «Sí, inclúyelas»):** los AGENTE y también las **CREDENCIAL de ERP** (un año, ADR-006 D-2), con el mismo
+  cálculo sobre `technical_principals.expires_at`. La función devuelve la clase para que la pantalla elija qué renovar.
+- **A quién:** a los ADMIN de la empresa y, si es un agente, a la persona por la que actúa (`acts_for_member_id`). A nadie más.
 - **Dónde:** un aviso en el cascarón de la aplicación, visible en cualquier pantalla al abrir la web (no solo en «Integraciones», que
   solo visita un ADMIN), y el detalle en «Agentes conectados». A 1 día o menos pasa a urgente y va por encima de los demás avisos de
   integraciones. Lleva el nombre de la IA (dato del cliente, marcado como ajeno) y los días que quedan.
-- **Renovar** es una función web como la de aprobar: contraseña escrita en los últimos 10 minutos (ampliar la vida de un acceso es
+- **Renovar una credencial de ERP** es lo que ya hace `integration_rotate_credential` (`0115`): secreto nuevo y un año más. El aviso solo
+  abre ese diálogo («Renovar secreto»). Los antiguos secretos dejan de valer al rotar, así que el aviso advierte de que el sistema del ERP
+  tendrá que usar el nuevo.
+- **Renovar un agente** es una función web como la de aprobar: contraseña escrita en los últimos 10 minutos (ampliar la vida de un acceso es
   ampliar un permiso, ADR-006 D-5), caducidad = ahora + 90 días, mismo mandato y misma persona, y una fila en la auditoría. No hace
   falta volver a emparejar la IA: su refresco sigue valiendo hasta la nueva fecha.
 - **Caducado** es un 401 como el de un revocado (I-P4); se vuelve a conectar con un consentimiento nuevo.
@@ -98,6 +103,5 @@ auditable (Riesgo #1, `CLAUDE.md` §7).
 - **Lista de `redirect_uris`**: sin verificar (propuesta, tarea 3.1).
 - ~~**Caducidades**: 1 h y 90 días son del ADR (propuesta, no cerradas por el PO).~~ **Aprobadas por el PO el 18-dic-2026**, con la
   exigencia de avisar a 7 días y a 1 día (§2.1).
-- **Credenciales de ERP** (ADR-006: un año): tienen la misma caducidad y el mismo riesgo (una integración que se cae sin avisar).
-  `integration_expiring_agents` podría cubrirlas con el mismo mecanismo; **no está en este change** y se pregunta al PO.
+- ~~**Credenciales de ERP**: ¿entran en el aviso?~~ **Sí, el PO lo decidió el 18-dic-2026** (§2.1).
 - **Dónde vive la pantalla**: la web de Vercel, igual que «Integraciones». El servidor de autorización del VPS solo redirige a ella.

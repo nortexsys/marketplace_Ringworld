@@ -15,7 +15,7 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
 - [ ] 3.1 Verificar qué `redirect_uris` y método de registro usan claude.ai y Claude Desktop; el PO cierra la lista.
 - [ ] 3.2 `0116`: clientes, códigos y testigos (solo SHA-256); `api.call` admite AGENTE con el filtro del miembro.
 - [ ] 3.3 `api.oauth_*` para el servidor y funciones web para aprobar, listar y revocar, con contraseña reciente y aviso.
-- [ ] 3.3b `public.integration_expiring_agents()` y `renovar agente` (contraseña reciente, caducidad = ahora + 90 días, auditoría); la
+- [ ] 3.3b `public.integration_expiring_principals()` (agentes y credenciales de ERP) y `renovar agente` (contraseña reciente, caducidad = ahora + 90 días, auditoría); la
       caducidad de la concesión no la alarga el refresco.
 - [ ] 3.4 Banco `38_*` en `run.sh` y las invariantes de `design.md` §5.
 - [ ] 3.5 Aplicar en e2e y en producción de una en una; paridad de migraciones.
@@ -28,7 +28,7 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
 
 ## 5. Web
 - [ ] 5.1 HTML de la pantalla de consentimiento y del bloque «Agentes conectados», aprobados por el PO antes de escribirlas.
-- [ ] 5.1b HTML del aviso de caducidad (7 días y urgente a 1 día) en el cascarón, aprobado por el PO.
+- [ ] 5.1b HTML del aviso de caducidad de agentes y de credenciales de ERP (7 días y urgente a 1 día) en el cascarón, aprobado por el PO.
 - [ ] 5.2 `/conectar-ia` y el bloque en «Integraciones»; foco atrapado en el diálogo, tokens del sistema de diseño.
 
 ## 6. Puerta

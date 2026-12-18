@@ -17,6 +17,7 @@ remote-mcp/remote-mcp-catalog#2;remote-mcp;remote-mcp-catalog;pedir un precio;PE
 remote-mcp/remote-mcp-catalog#3;remote-mcp;remote-mcp-catalog;el catálogo no tiene nada más;PENDIENTE;;;Sin construir (18-dic-2026)
 remote-mcp/remote-mcp-catalog#4;remote-mcp;remote-mcp-catalog;sin testigo no se entra;PENDIENTE;;;Sin construir (18-dic-2026)
 remote-mcp/agent-expiry-notice#1;remote-mcp;agent-expiry-notice;a 7 días sale el aviso;PENDIENTE;;;Sin construir (18-dic-2026)
+remote-mcp/agent-expiry-notice#6;remote-mcp;agent-expiry-notice;una credencial de ERP avisa igual;PENDIENTE;;;Sin construir (18-dic-2026)
 remote-mcp/agent-expiry-notice#2;remote-mcp;agent-expiry-notice;a 1 día el aviso es urgente;PENDIENTE;;;Sin construir (18-dic-2026)
 remote-mcp/agent-expiry-notice#3;remote-mcp;agent-expiry-notice;el aviso no depende de un trabajo programado;PENDIENTE;;;Sin construir (18-dic-2026)
 remote-mcp/agent-expiry-notice#4;remote-mcp;agent-expiry-notice;renovar quita el aviso y no cambia el mandato;PENDIENTE;;;Sin construir (18-dic-2026)

@@ -1,0 +1,35 @@
+# Tareas: add-remote-mcp
+
+Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pasan por el arnés** (autenticación y RLS, `CLAUDE.md` §3).
+`0116` y el servidor de autorización los escribe **Opus 5.5**, esfuerzo `xhigh`; Fable 5.2 los revisa antes de abrir a empresas.
+
+## 1. Especificación
+- [x] 1.1 `proposal.md`, `design.md`, delta de `remote-mcp` y `trazabilidad.csv` (18-dic-2026).
+- [ ] 1.2 El PO revisa el diseño, sobre todo caducidades y el aviso a la empresa.
+
+## 2. Antes de escribir
+- [ ] 2.1 Leer `0111`–`0115` y `app.password_recent`; comprobar contra el catálogo de producción qué alcanza `ringworld_api` (I-P2).
+- [ ] 2.2 Cómo se filtra hoy por el ámbito de un miembro (ADR-002 D-8) y qué función lo da; `api.call` no la usa.
+
+## 3. Base (Opus 5.5)
+- [ ] 3.1 Verificar qué `redirect_uris` y método de registro usan claude.ai y Claude Desktop; el PO cierra la lista.
+- [ ] 3.2 `0116`: clientes, códigos y testigos (solo SHA-256); `api.call` admite AGENTE con el filtro del miembro.
+- [ ] 3.3 `api.oauth_*` para el servidor y funciones web para aprobar, listar y revocar, con contraseña reciente y aviso.
+- [ ] 3.4 Banco `38_*` en `run.sh` y las invariantes de `design.md` §5.
+- [ ] 3.5 Aplicar en e2e y en producción de una en una; paridad de migraciones.
+
+## 4. Servidor
+- [ ] 4.1 Metadatos de recurso y de servidor, registro, `/authorize`, `/token`, `/revoke`.
+- [ ] 4.2 `/mcp` (Streamable HTTP, 2026-07-28) con las siete herramientas; `get_price` sin base.
+- [ ] 4.3 Pruebas de `api-publica/test` y ampliación de `npm run puerta` con un cliente MCP de prueba.
+- [ ] 4.4 Nginx y despliegue en el VPS (`despliegue/vps/`); lo ejecuta el PO por SSH.
+
+## 5. Web
+- [ ] 5.1 HTML de la pantalla de consentimiento y del bloque «Agentes conectados», aprobados por el PO antes de escribirlas.
+- [ ] 5.2 `/conectar-ia` y el bloque en «Integraciones»; foco atrapado en el diálogo, tokens del sistema de diseño.
+
+## 6. Puerta
+- [ ] 6.1 El PO conecta su Claude, pregunta por 500 unidades del 6205 y pide un precio.
+
+## 7. Pendiente
+- [ ] 7.1 Fable 5.2 sobre `0116`, el servidor de autorización y el MCP, junto con la API (créditos, `ESTADO-V1` §5).

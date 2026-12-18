@@ -5,6 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { MemberProfile } from '../../lib/session';
 
 const mainRpc = vi.fn();
@@ -126,6 +127,28 @@ describe('Integraciones', () => {
     expect(screen.queryByLabelText('Secreto')).toBeNull();
     expect(document.body.innerHTML).not.toContain(secret);
   });
+
+  it('el foco no sale del diálogo con Tab ni con Mayús+Tab, y al cerrarlo vuelve a quien lo abrió', async () => {
+    const user = userEvent.setup();
+    render(<Integrations profile={admin} />);
+    const opener = await screen.findByRole('button', { name: 'Nueva credencial' });
+    await user.click(opener);
+    const dialog = screen.getByRole('dialog', { name: 'Nueva credencial' });
+
+    // Más pulsaciones que elementos enfocables (unos 18): si el foco pudiera salir, saldría.
+    for (let i = 0; i < 25; i++) {
+      await user.tab();
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    }
+    for (let i = 0; i < 25; i++) {
+      await user.tab({ shift: true });
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    }
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  }, 30_000);
 
   it('con la contraseña mal no se crea nada', async () => {
     signIn.mockResolvedValue({ error: { status: 400, message: 'Invalid login credentials' } });

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
 import {
   ACTIONS,
   DEFAULT_MANDATE,
@@ -65,10 +65,47 @@ interface DialogProps {
   children: ReactNode;
 }
 
+const FOCUSABLE = 'input:not([disabled]), button:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]';
+
+/**
+ * Un diálogo modal no deja salir al foco: Tab y Mayús+Tab dan la vuelta dentro, y al cerrarlo el foco vuelve a quien
+ * lo abrió. Va declarado antes que el foco inicial para guardar el elemento que lo tenía.
+ */
+function useFocusTrap(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    function onKeyDown(event: KeyboardEvent) {
+      const box = ref.current;
+      if (event.key !== 'Tab' || !box) return;
+      const items = Array.from(box.querySelectorAll<HTMLElement>(FOCUSABLE));
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      if (!active || !box.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      if (opener?.isConnected) opener.focus();
+    };
+  }, [ref]);
+}
+
 function FormDialog({ title, confirm, danger, disabled, onSubmit, onClose, children }: DialogProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  useFocusTrap(ref);
 
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>('input, button')?.focus();
@@ -281,6 +318,8 @@ function SecretDialog({ secret, onClose }: { secret: string; onClose: () => void
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(boxRef);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -300,7 +339,7 @@ function SecretDialog({ secret, onClose }: { secret: string; onClose: () => void
 
   return (
     <div className={styles.overlay}>
-      <div role="dialog" aria-modal="true" aria-label="Secreto de la credencial" className={styles.dialog}>
+      <div ref={boxRef} role="dialog" aria-modal="true" aria-label="Secreto de la credencial" className={styles.dialog}>
         <h2 className={styles.dialogTitle}>Secreto de la credencial</h2>
         <p className={styles.warning}>
           Cópialo ahora y guárdalo en el sistema que lo va a usar. No se vuelve a mostrar: no lo tenemos. Si se pierde, se
@@ -337,7 +376,7 @@ function NoticeList({ notices }: { notices: Notice[] }) {
       {notices.map((n, i) => (
         <li key={`${n.occurredAt}-${i}`} className={styles.row}>
           <span className={styles.rowMain}>
-            <span>{noticeText(n)}</span>
+            <span className={styles.noticeText}>{noticeText(n)}</span>
             <span className={styles.meta}>{dateTimeFormat.format(new Date(n.occurredAt))}</span>
           </span>
         </li>

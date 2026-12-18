@@ -113,3 +113,34 @@ El servidor MCP remoto SHALL ofrecer solo `search_inventory`, `list_inquiries`, 
 - GIVEN una petición a `/mcp` sin testigo, caducado o revocado
 - WHEN llega
 - THEN contesta 401 con `WWW-Authenticate` y la dirección de los metadatos del recurso
+
+### Requirement: agent-expiry-notice
+El sistema SHALL avisar dentro de la web de que un acceso de IA va a caducar, **con una antelación de al menos 7 días y de 1 día**, a la persona por la que actúa el agente y a los ADMIN de su empresa, y SHALL permitir renovarlo desde el propio aviso. Un acceso caduca en una fecha fija (90 días desde la aprobación) que ni el uso ni la rotación del testigo de refresco alargan; solo lo renueva una persona.
+[Origen: PO, 18-dic-2026 («es importante prever un mecanismo para que la aplicación le informe al usuario de la caducidad […] con una antelación de al menos 7 días y 1 día»); ADR-006 D-2]
+
+#### Scenario: a 7 días sale el aviso
+- GIVEN un agente de Alpha que caduca dentro de 7 días o menos
+- WHEN la persona del agente o un ADMIN de Alpha abre la web
+- THEN ve un aviso con el nombre de la IA y los días que le quedan, y un botón «Renovar»
+- AND un miembro que no es ni esa persona ni ADMIN no lo ve
+
+#### Scenario: a 1 día el aviso es urgente
+- GIVEN un agente que caduca dentro de 1 día o menos
+- WHEN la persona abre la web
+- THEN el aviso dice que caduca mañana (u hoy) y se muestra por encima de los demás avisos de integraciones
+
+#### Scenario: el aviso no depende de un trabajo programado
+- GIVEN un agente a 6 días de caducar y ninguna tarea programada ejecutada en las últimas 48 horas
+- WHEN la persona abre la web
+- THEN el aviso aparece igualmente, porque se calcula al leer desde la fecha de caducidad
+
+#### Scenario: renovar quita el aviso y no cambia el mandato
+- GIVEN un agente con aviso
+- WHEN la persona lo renueva con la contraseña escrita en los últimos 10 minutos
+- THEN su caducidad pasa a 90 días desde ese momento, el aviso desaparece y el mandato no cambia
+- AND la renovación queda en la auditoría
+
+#### Scenario: caducado, deja de valer
+- GIVEN un agente cuya fecha de caducidad ha pasado
+- WHEN la IA presenta su testigo de acceso o su refresco
+- THEN recibe 401 y no puede renovarse sin un consentimiento nuevo de una persona

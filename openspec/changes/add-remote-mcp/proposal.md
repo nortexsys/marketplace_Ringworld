@@ -23,7 +23,10 @@ y no hay flujo de consentimiento, así que ninguna IA puede conectarse sin reuti
 - **Servidor (`api-publica/`)**: `/mcp` (Streamable HTTP, revisión 2026-07-28), metadatos de recurso protegido y de servidor de
   autorización, registro de clientes, `/authorize` (redirige a la web), `/token` y `/revoke`. Un solo proceso con la API, detrás del
   mismo nginx.
-- **Web**: pantalla de consentimiento (`/conectar-ia`) y bloque «Agentes conectados» en «Integraciones», con revocación.
+- **Web**: pantalla de consentimiento (`/conectar-ia`) y bloque «Agentes conectados» en «Integraciones», con revocación y renovación.
+- **Aviso de caducidad (PO, 18-dic-2026)**: la caducidad de la concesión es fija (90 días desde la aprobación; el testigo de acceso,
+  1 hora). La web avisa a la persona del agente y a los ADMIN **a 7 días y a 1 día como mínimo**, calculado al leer, con botón
+  «Renovar». Sin correo hasta que haya proveedor.
 - **Catálogo de herramientas** (columna «AGENTE por MCP remoto» de ADR-006 D-10): `search_inventory`, `list_inquiries`,
   `list_offers`, `list_orders`, `get_order`, `create_inquiry` (sin comentario) y `get_price`, que **no devuelve datos**: contesta que el
   precio solo se ve en la web o con el puente.

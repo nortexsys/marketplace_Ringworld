@@ -5,7 +5,7 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
 
 ## 1. Especificación
 - [x] 1.1 `proposal.md`, `design.md`, delta de `remote-mcp` y `trazabilidad.csv` (18-dic-2026).
-- [ ] 1.2 El PO revisa el diseño, sobre todo caducidades y el aviso a la empresa.
+- [x] 1.2 Caducidades aprobadas por el PO el 18-dic-2026 (1 h y 90 días), con el aviso a 7 días y 1 día. Falta que revise el resto del diseño.
 
 ## 2. Antes de escribir
 - [ ] 2.1 Leer `0111`–`0115` y `app.password_recent`; comprobar contra el catálogo de producción qué alcanza `ringworld_api` (I-P2).
@@ -15,6 +15,8 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
 - [ ] 3.1 Verificar qué `redirect_uris` y método de registro usan claude.ai y Claude Desktop; el PO cierra la lista.
 - [ ] 3.2 `0116`: clientes, códigos y testigos (solo SHA-256); `api.call` admite AGENTE con el filtro del miembro.
 - [ ] 3.3 `api.oauth_*` para el servidor y funciones web para aprobar, listar y revocar, con contraseña reciente y aviso.
+- [ ] 3.3b `public.integration_expiring_agents()` y `renovar agente` (contraseña reciente, caducidad = ahora + 90 días, auditoría); la
+      caducidad de la concesión no la alarga el refresco.
 - [ ] 3.4 Banco `38_*` en `run.sh` y las invariantes de `design.md` §5.
 - [ ] 3.5 Aplicar en e2e y en producción de una en una; paridad de migraciones.
 
@@ -26,6 +28,7 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
 
 ## 5. Web
 - [ ] 5.1 HTML de la pantalla de consentimiento y del bloque «Agentes conectados», aprobados por el PO antes de escribirlas.
+- [ ] 5.1b HTML del aviso de caducidad (7 días y urgente a 1 día) en el cascarón, aprobado por el PO.
 - [ ] 5.2 `/conectar-ia` y el bloque en «Integraciones»; foco atrapado en el diálogo, tokens del sistema de diseño.
 
 ## 6. Puerta

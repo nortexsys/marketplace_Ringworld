@@ -30,8 +30,31 @@ La base decide quién es, qué puede y cuánto (ADR-006 D-3); el servidor solo t
 - **El agente nace con `acts_for_member_id` = quien aprueba** y de una sola empresa. Es un `technical_principals` `kind = 'AGENTE'`
   (`0111`): `secret_hash` y `expires_at` obligatorios. Su mandato lo fija la base: `actions = {search, read, inquiry.create}`, sin
   poder ampliarlo desde fuera.
-- **Testigos**: acceso de 1 hora, refresco de 90 días (ADR-006 D-2), rotatorio. Un refresco usado dos veces revoca toda la
-  concesión. Se guarda solo el SHA-256. El de acceso no sirve para refrescar ni al revés.
+- **Testigos**: acceso de 1 hora, refresco de 90 días (ADR-006 D-2; **valores aprobados por el PO el 18-dic-2026**), rotatorio.
+  Un refresco usado dos veces revoca toda la concesión. Se guarda solo el SHA-256. El de acceso no sirve para refrescar ni al revés.
+- **La caducidad es de la concesión, no del testigo.** `technical_principals.expires_at` se fija al aprobar (ahora + 90 días) y **ni
+  el uso ni la rotación del refresco la alargan**: los testigos nuevos nunca pasan de ella. Solo la mueve una persona, al renovar
+  (§2.1). Sin esto, una IA usada a diario no caducaría nunca y el aviso no tendría fecha que anunciar.
+
+### 2.1 · Aviso de caducidad y renovación (PO, 18-dic-2026)
+
+El PO pidió que la aplicación avise **con una antelación de al menos 7 días y 1 día**.
+
+- **Se calcula al leer, no se programa.** Una función web (`public.integration_expiring_agents()`, en el estilo de
+  `integration_notices`, `0115`) devuelve los agentes de la empresa con `expires_at` a 7 días o menos, y los días que quedan. No hay
+  `pg_cron` ni tabla de avisos enviados: un trabajo que se pare en silencio dejaría a la persona sin aviso (`F-136`), y una fecha no
+  se para. Cubre los dos umbrales por construcción: el aviso existe desde el día 7 y sube de nivel a los 1 día o menos.
+- **A quién:** a la persona por la que actúa el agente (`acts_for_member_id`) y a los ADMIN de la empresa. A nadie más.
+- **Dónde:** un aviso en el cascarón de la aplicación, visible en cualquier pantalla al abrir la web (no solo en «Integraciones», que
+  solo visita un ADMIN), y el detalle en «Agentes conectados». A 1 día o menos pasa a urgente y va por encima de los demás avisos de
+  integraciones. Lleva el nombre de la IA (dato del cliente, marcado como ajeno) y los días que quedan.
+- **Renovar** es una función web como la de aprobar: contraseña escrita en los últimos 10 minutos (ampliar la vida de un acceso es
+  ampliar un permiso, ADR-006 D-5), caducidad = ahora + 90 días, mismo mandato y misma persona, y una fila en la auditoría. No hace
+  falta volver a emparejar la IA: su refresco sigue valiendo hasta la nueva fecha.
+- **Caducado** es un 401 como el de un revocado (I-P4); se vuelve a conectar con un consentimiento nuevo.
+- **Correo: no hay proveedor** (`ESTADO-V1` §5, antes de la 4B.5). Hoy el aviso es solo dentro de la web, la misma regla que los
+  avisos de círculo y los de permisos (`F-223`, decisión del 17-dic). **Límite que se declara:** quien no abra la web en esos 7 días
+  no lo ve. Cuando haya correo, la misma función alimenta el envío de los dos umbrales.
 - **Código de autorización**: un solo uso, 60 s, ligado a cliente, `redirect_uri` exacto, PKCE y persona.
 
 ## 3 · Lo que ve un agente (I-P11)
@@ -65,10 +88,16 @@ auditable (Riesgo #1, `CLAUDE.md` §7).
 - `api-publica/test`: forma de los metadatos, 401 con `resource_metadata`, cabeceras `Mcp-Method` y `Mcp-Name`, rechazo de versión
   desconocida, y que `get_price` no toca la base.
 - `npm run puerta`: de punta a punta contra un Postgres desechable, con un cliente MCP de prueba.
+- Banco, caducidad: con `expires_at` a 8, 7, 1 y 0 días la función devuelve lo que toca y a quien toca (la persona y los ADMIN, nadie
+  más); renovar mueve la fecha a 90 días y exige contraseña reciente; un testigo nunca pasa de la fecha de la concesión aunque el
+  refresco se use cada día.
 - Puerta del PO: su Claude contesta «quién tiene 500 unidades del 6205» y, al pedirle un precio, dice que no puede verlo.
 
 ## 6 · Decisiones abiertas
 
 - **Lista de `redirect_uris`**: sin verificar (propuesta, tarea 3.1).
-- **Caducidades**: 1 h y 90 días son del ADR (propuesta, no cerradas por el PO).
+- ~~**Caducidades**: 1 h y 90 días son del ADR (propuesta, no cerradas por el PO).~~ **Aprobadas por el PO el 18-dic-2026**, con la
+  exigencia de avisar a 7 días y a 1 día (§2.1).
+- **Credenciales de ERP** (ADR-006: un año): tienen la misma caducidad y el mismo riesgo (una integración que se cae sin avisar).
+  `integration_expiring_agents` podría cubrirlas con el mismo mecanismo; **no está en este change** y se pregunta al PO.
 - **Dónde vive la pantalla**: la web de Vercel, igual que «Integraciones». El servidor de autorización del VPS solo redirige a ella.

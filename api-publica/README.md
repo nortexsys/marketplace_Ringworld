@@ -82,6 +82,16 @@ sudo systemd-run --pty --wait -p User=rwapi -p EnvironmentFile=/etc/ringworld/ap
 
 Manda llamadas con un secreto inexistente: la base contesta 401 sin escribir nada.
 
+### Probar un aviso (paso 12)
+
+Hace falta una dirección `https` que reciba. Con `despliegue/vps/recibir-aviso.mjs` se monta una temporal en el propio VPS:
+
+1. Copiarlo al servidor y añadir en nginx, en el bloque `server`, una ruta temporal `location = /hook-prueba { proxy_pass http://127.0.0.1:9099; }` (guardar antes una copia del fichero del sitio).
+2. Arrancar `node recibir-aviso.mjs`: coge la clave pública de `/v1/webhook-key`, comprueba la firma de cada aviso y se cierra al recibir el primero válido o a los 10 minutos.
+3. En «Integraciones», «Avisos a tu sistema», dar de alta `https://<dominio>/hook-prueba`.
+4. Provocar un evento. Sin pedidos de verdad, con `app.emit_integration_event(...)` desde el editor SQL con un identificador inventado, y borrarlo después (`integration_events`; las entregas se van en cascada).
+5. Retirar el aviso, restaurar nginx y borrar el receptor.
+
 ### Actualizar
 
 Pasos 3 y 7. Si la versión nueva no arranca, `publicar-version.sh` vuelve a la anterior. Se conservan las tres últimas en

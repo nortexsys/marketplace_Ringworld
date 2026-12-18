@@ -12,9 +12,9 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 23 de Ringworld · 17-dic-2026, primer cierre.** **4B.2 construida y desplegada en la web y en las dos bases.** La API y el
-enviador de webhooks están en el repositorio (`api-publica/`) y **no están publicados**. Falta que el PO pruebe la puerta.
-**Fable 5.2, pendiente.** Historia: `diario/rw-dia-17.md`.
+**Día 24 de Ringworld · 18-dic-2026.** **4B.2 construida y desplegada; la API y el enviador de avisos corren en el VPS de Arsys del PO**
+(`https://api.ringworld.es`, contra producción), probados con una credencial real y un aviso. **Sin abrir a empresas.**
+**Fable 5.2, pendiente.** Historia: `diario/rw-dia-17.md` y `diario/rw-dia-18.md`.
 
 ---
 
@@ -22,13 +22,14 @@ enviador de webhooks están en el repositorio (`api-publica/`) y **no están pub
 
 | Afirmación | Verificado contra | Resultado |
 |---|---|---|
-| **CI de `d915921`** (último con código) | `gh run` 49935197298 y 49935197338 (17-dic) | CI y Seguridad en verde, despliegues incluidos |
-| **Producción sirve la pantalla Integraciones** | El bundle de `ringworld.vercel.app` (17-dic, 00:11 UTC) | Contiene `integration_overview` e `integration_create_credential` |
+| **CI de `3b25be7`** (VPS) | Pestaña Actions de GitHub, vista por el PO (17-dic) | `success`, 19 min 47 s. **`6a59348` (script y docs) no se esperó** |
 | **Migraciones hasta la `0115` en las dos bases** | `app/scripts/paridad-migraciones.mjs` (17-dic) | 116 registradas en cada una; repo, producción y e2e cuadran |
 | **Banco SQL hasta el 37** | `supabase/tests/run.sh` en local y en la CI (17-dic) | «ESQUEMA VERDE», «CATALOGO VERDE» |
-| **El rol de la API no toca ninguna tabla** | Catálogo de producción y de e2e (17-dic) | `ringworld_api` solo ejecuta `api.call`; `ringworld_webhooks`, solo `api_hooks.claim` y `report`. Los dos, `NOLOGIN` |
+| **El rol de la API no toca ninguna tabla** | Catálogo de producción y de e2e (17-dic) | `ringworld_api` solo ejecuta `api.call`; `ringworld_webhooks`, solo `api_hooks.claim` y `report`. Los dos con login y límite 10 y 5 (aplicado el 17-dic) |
 | **La puerta de 4B.2, en automático** | `npm run puerta` en `api-publica/`, en local y en la CI (17-dic) | Entregado dos veces cuenta una; aceptar con la credencial da 403; el webhook llega firmado |
-| **Dar una credencial desde la web funciona con Supabase real** | e2e, sesión de ALPHA contra GoTrue (17-dic) | `amr` trae `password`; crear y retirar, bien |
+| **La API en el VPS** | `comprobar.sh` en el servidor y `curl` desde fuera (17-dic) | `TODO EN VERDE`; HTTPS válido hasta el 17-mar-2027; 401 sin credencial; latencia al pooler p50 40 ms |
+| **Una credencial real, de punta a punta** | `integration_audit` de producción (17-dic) | `me`, `search`, `events` en 200; escribir da 403 `action_not_allowed`; las cuatro llamadas y el alta quedaron auditadas |
+| **Un aviso se entrega** | `webhook_deliveries` de producción, 17-dic 19:48 y 18-dic 08:33 UTC | Entregado a la primera, 200, las dos veces. El receptor de prueba solo contesta 200 con firma Ed25519 válida; **su salida la vio el PO, no yo** |
 | **Los flujos de siempre con las migraciones nuevas** | Playwright en la CI de `d915921` (17-dic) | `success` |
 | **Sin secretos en el historial** | gitleaks, job de `seguridad.yml` sobre `d915921` (17-dic) | `success` |
 | **VERA con pedidos y círculos** | El PO, en producción con el modelo real (16-dic) | «todo ha ido bien» |
@@ -61,10 +62,8 @@ enviador de webhooks están en el repositorio (`api-publica/`) y **no están pub
 1. **El PO prueba la puerta de la 4B.2** y ve la pantalla «Integraciones» (no tiene C5 todavía).
 2. **4B.3, MCP remoto** (talla S), sobre la API ya construida. **Pendiente en paralelo:** la revisión de Fable 5.2, con créditos,
    antes de publicar la API.
-3. **Abrir la API a empresas.** Montada el 17-dic en el VPS de Arsys del PO (`https://api.ringworld.es`, contra producción):
-   `comprobar.sh` en verde, roles con login y catálogo comprobado, latencia medida (ADR-006 D-13). Falta lo que ve el PO: crear
-   una credencial en «Integraciones», una llamada real y un aviso recibido (`api-publica/README.md`, paso 12); y, para abrirla,
-   la respuesta del agente de PI y la revisión de Fable 5.2.
+3. **Abrir la API a empresas.** Está montada y probada en lectura (§1). Para abrirla faltan la respuesta del agente de PI y la revisión
+   de Fable 5.2 (§5); y probar una escritura real y un aviso de un pedido de verdad (§6). Se repite con `api-publica/README.md`, paso 12.
 4. **En paralelo, sin migraciones nuevas** (P-b a P-d del plan): revisión de permisos contra el catálogo, estrés de lo construido
    (E1, E2, E4; **primero los umbrales, aprobados por el PO**, en un proyecto desechable, `F-291`) y paquete criptográfico.
    **Del PO, como administrador del repositorio:** limitar los entornos `production` y `staging` a `mvp/bootstrap` y activar
@@ -105,7 +104,8 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | | Qué | Quién lo quita |
 |---|---|---|
 | 🔴 | **Créditos de uso para Fable 5.2**: sin ellos no hay revisión de seguridad de ADR-006 ni de la API antes de publicarla | PO |
-| 🟡 | **Agente de la propiedad industrial y compra de `ringworld.es`**, antes de publicar la API | PO |
+| 🟡 | **Agente de la propiedad industrial**, antes de abrir la API (`ringworld.es` ya está registrado, 17-dic) | PO |
+| 🟡 | **El VPS**: se entra como `root` con contraseña, pide reinicio y 59 actualizaciones; falta usuario con `sudo`, `unattended-upgrades` y aviso si el enviador se para | PO |
 | 🟡 | **Sociedad nueva, cesión del código y quién responde de los datos compartidos con Bearingworld**, antes del primer cliente | PO con asesor |
 | 🟡 | **Proveedor de correo**, antes de 4B.5; con él, los avisos de círculo y los de permisos dados a sistemas (hoy solo en la web) | PO |
 | 🟡 | **Soporte del puente**: pospuesto (PO, 16-dic), antes del primer cliente | PO |
@@ -118,9 +118,9 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ## 6 · Lo que este fichero NO sabe
 
-- **Si la API funciona con una credencial real**: en el VPS solo ha contestado sin credencial (401) y con secreto inexistente
-  (la base responde); ninguna llamada autorizada ha pasado todavía por `api.ringworld.es`. La latencia medida es de 40 ms (p50).
-- **Si el enviador de webhooks aguanta en marcha continua**: va a correr como servicio de systemd en el VPS; no hay aviso si se para.
+- **Si una escritura por la API funciona** (consulta, inventario, entrega) **y si llega el aviso de un pedido real**: la credencial de prueba
+  solo leía y el evento era sintético (borrado).
+- **Si el enviador aguanta en marcha continua**: corre como servicio de systemd en el VPS; no hay aviso si se para.
 - **Cuánto crecen `integration_events`, `integration_audit` y `api_idempotency`**: ninguna tiene purga programada.
 - **Si la versión corregida de ADR-006 y lo construido aguantan una revisión**: Fable 5.2 no ha visto ninguna de las dos cosas.
 - **Cuánto va a durar lo que queda de la 4B**: lo que más pesa es la 4B.4 (instalador, firma, equipos reales), sin medir.
@@ -140,5 +140,5 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ---
 
-*Día 23 de Ringworld · 17-dic-2026, primer cierre (`date -u`: 2026-12-17 00:11 UTC). Comprobado contra la CI de `d915921`, el catálogo
-de producción y de e2e, la paridad y el bundle desplegado · Dirección Técnica, Nortex Systems*
+*Día 24 de Ringworld · 18-dic-2026 (`date -u`: 2026-12-18 08:37 UTC). Comprobado contra el catálogo y la auditoría de producción, `comprobar.sh` del
+VPS y la CI de `3b25be7` · Dirección Técnica, Nortex Systems*

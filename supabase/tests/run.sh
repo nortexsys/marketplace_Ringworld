@@ -171,6 +171,8 @@ echo "· fase 1 · la API de credenciales (0112-0113, ADR-006 D-2, D-3, D-9)"
 run "$ROOT/supabase/tests/36_api.sql"
 echo "· fase 1 · eventos, webhooks e integraciones en la web (0114-0115)"
 run "$ROOT/supabase/tests/37_webhooks_e_integraciones.sql"
+echo "· fase 1 · el MCP remoto: OAuth, consentimiento, el AGENTE y el aviso de caducidad (0116, add-remote-mcp)"
+run "$ROOT/supabase/tests/38_mcp_remoto.sql"
 
 echo
 echo "ESQUEMA VERDE"

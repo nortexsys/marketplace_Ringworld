@@ -9,15 +9,22 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
 
 ## 2. Antes de escribir
 - [ ] 2.1 Leer `0111`–`0115` y `app.password_recent`; comprobar contra el catálogo de producción qué alcanza `ringworld_api` (I-P2).
-- [ ] 2.2 Cómo se filtra hoy por el ámbito de un miembro (ADR-002 D-8) y qué función lo da; `api.call` no la usa.
+      Leídos (18-dic). **Falta el catálogo de producción**: no se ha consultado ninguna base remota; el banco `38_*` lo comprueba en local.
+- [x] 2.2 Cómo se filtra hoy por el ámbito de un miembro (ADR-002 D-8) y qué función lo da; `api.call` no la usa.
+      No hay una función con el miembro como argumento: lo dicen las políticas `thread_items_select_participant` (0019, 0051, con
+      `app.caller_bypasses_visibility_scope`) y `app.order_access` (0099), las dos desde la sesión. `0116` las repite con el miembro
+      como argumento: `app.member_sees_item_for` y `app.member_sees_order_for`.
 
 ## 3. Base (Opus 5.5)
 - [ ] 3.1 Verificar qué `redirect_uris` y método de registro usan claude.ai y Claude Desktop; el PO cierra la lista.
-- [ ] 3.2 `0116`: clientes, códigos y testigos (solo SHA-256); `api.call` admite AGENTE con el filtro del miembro.
-- [ ] 3.3 `api.oauth_*` para el servidor y funciones web para aprobar, listar y revocar, con contraseña reciente y aviso.
-- [ ] 3.3b `public.integration_expiring_principals()` (agentes y credenciales de ERP) y `renovar agente` (contraseña reciente, caducidad = ahora + 90 días, auditoría); la
-      caducidad de la concesión no la alarga el refresco.
-- [ ] 3.4 Banco `38_*` en `run.sh` y las invariantes de `design.md` §5.
+- [x] 3.2 `0116`: clientes, códigos y testigos (solo SHA-256); `api.call` admite AGENTE con el filtro del miembro.
+      `0116_mcp_remoto_agentes_y_oauth.sql` (18-dic, Opus 5.5). Sin aplicar en e2e ni en producción (3.5).
+- [x] 3.3 `api.oauth_*` para el servidor y funciones web para aprobar, listar y revocar, con contraseña reciente y aviso.
+      `api.oauth_register`, `api.oauth_authorize`, `api.oauth_token`, `api.oauth_revoke`; `public.oauth_consent_open`,
+      `public.oauth_consent_approve`, `public.oauth_consent_deny`, `public.integration_agents`, `public.integration_revoke_agent`.
+- [x] 3.3b `public.integration_expiring_principals()` (agentes y credenciales de ERP) y `renovar agente` (contraseña reciente, caducidad = ahora + 90 días, auditoría); la
+      caducidad de la concesión no la alarga el refresco. Renovar: `public.integration_reapprove_agent`.
+- [x] 3.4 Banco `38_*` en `run.sh` y las invariantes de `design.md` §5. `38_mcp_remoto.sql`; `36_api.sql` admite las cuatro `api.oauth_*`.
 - [ ] 3.5 Aplicar en e2e y en producción de una en una; paridad de migraciones.
 
 ## 4. Servidor

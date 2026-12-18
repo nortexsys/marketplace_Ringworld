@@ -114,10 +114,12 @@ begin
      and p.proname !~ '^t[0-9]+';   -- las ayudas de las pruebas del banco no son del esquema
   assert malos is null, 'I-P2: ringworld_api ejecuta funciones de dueño fuera de api: ' || array_to_string(malos, ', ');
 
+  -- 0116 añade las cuatro del servidor de autorización del MCP remoto; `38_mcp_remoto.sql` las prueba.
   select array_agg(p.proname) into malos
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-   where n.nspname = 'api' and has_function_privilege('ringworld_api', p.oid, 'execute') and p.proname <> 'call';
-  assert malos is null, 'de api solo se ejecuta call, y se ejecuta: ' || array_to_string(malos, ', ');
+   where n.nspname = 'api' and has_function_privilege('ringworld_api', p.oid, 'execute')
+     and p.proname not in ('call', 'oauth_register', 'oauth_authorize', 'oauth_token', 'oauth_revoke');
+  assert malos is null, 'de api solo se ejecutan call y las oauth_* de 0116, y se ejecuta: ' || array_to_string(malos, ', ');
 
   assert not exists (select 1 from pg_roles where rolname = 'ringworld_api' and (rolbypassrls or rolsuper or rolcreaterole or rolcanlogin)),
     'ringworld_api nace sin login, sin bypassrls y sin privilegios de rol';

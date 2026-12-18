@@ -92,6 +92,12 @@ Hace falta una dirección `https` que reciba. Con `despliegue/vps/recibir-aviso.
 4. Provocar un evento. Sin pedidos de verdad, con `app.emit_integration_event(...)` desde el editor SQL con un identificador inventado, y borrarlo después (`integration_events`; las entregas se van en cascada).
 5. Retirar el aviso, restaurar nginx y borrar el receptor.
 
+**Con un pedido de verdad y una escritura real**, todo en un paso: `bash probar-escritura.sh <id-del-pedido> <valor-nuevo> <valor-original>`,
+**dentro del SSH** (cópialo antes desde tu PC con `scp` junto a `recibir-aviso.mjs`). Antes: una credencial con «Leer» y «Escribir nuestro
+número de pedido o de envío», y el aviso a `/hook-prueba` dado de alta, que tiene que estar **antes** de escribir. Monta y deshace nginx,
+pide el secreto sin eco, escribe, espera el aviso, comprueba su firma y devuelve el valor original. El historial del pedido solo se
+añade: quedan dos `order.number_set` de la credencial. Después, retirar la credencial y el aviso.
+
 ### Actualizar
 
 Pasos 3 y 7. Si la versión nueva no arranca, `publicar-version.sh` vuelve a la anterior. Se conservan las tres últimas en

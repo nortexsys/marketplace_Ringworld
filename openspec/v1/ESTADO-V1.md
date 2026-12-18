@@ -12,9 +12,10 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 24 de Ringworld · 18-dic-2026.** **4B.2 construida y desplegada; la API y el enviador de avisos corren en el VPS de Arsys del PO**
-(`https://api.ringworld.es`, contra producción), probados con una credencial real y un aviso. **Sin abrir a empresas.**
-**Fable 5.2, pendiente.** Historia: `diario/rw-dia-17.md` y `diario/rw-dia-18.md`.
+**Día 24 de Ringworld · 18-dic-2026, cierre 10:30 UTC.** **4B.2 construida y desplegada; la API y el enviador de avisos corren en el VPS de Arsys del PO**
+(`https://api.ringworld.es`, contra producción), probados con una credencial real, **una escritura real y el aviso de un pedido de
+verdad. El PO aprobó la pantalla «Integraciones».** **4B.2 sin cerrar y sin abrir a empresas**: arrastra la revisión de Fable 5.2 y la
+respuesta del agente de PI (§5). Historia: `diario/rw-dia-17.md` y `diario/rw-dia-18.md`.
 
 ---
 
@@ -30,6 +31,8 @@ Empieza por §6 y luego §3.
 | **La API en el VPS** | `comprobar.sh` en el servidor y `curl` desde fuera (17-dic) | `TODO EN VERDE`; HTTPS válido hasta el 17-mar-2027; 401 sin credencial; latencia al pooler p50 40 ms |
 | **Una credencial real, de punta a punta** | `integration_audit` de producción (17-dic) | `me`, `search`, `events` en 200; escribir da 403 `action_not_allowed`; las cuatro llamadas y el alta quedaron auditadas |
 | **Un aviso se entrega** | `webhook_deliveries` de producción, 17-dic 19:48 y 18-dic 08:33 UTC | Entregado a la primera, 200, las dos veces. El receptor de prueba solo contesta 200 con firma Ed25519 válida; **su salida la vio el PO, no yo** |
+| **Una escritura real y el aviso de un pedido de verdad** | `integration_audit`, `order_events`, `webhook_deliveries` de producción (18-dic 10:25 UTC) | `PUT customer-order-number` en 200 dos veces, `ped-2-api` y vuelta a `ped-2`; el pedido `35d108b5` queda `EN_CURSO` con `ped-2`. Dos `order.number_set` más en su historial, hechos por la credencial. Aviso entregado con 200 y **firma válida, salida vista por mí** |
+| **La pantalla «Integraciones»** | Playwright con teclado real contra e2e, 18-dic; `tsc`; 4219 pruebas de la app | Foco atrapado en los dos diálogos y devuelto al cerrar (prueba nueva); sin `font-size` literal; en 375 px nada se recorta. `7fffc66`; **la CI de ese y de `ef380ce` no se esperó** |
 | **Los flujos de siempre con las migraciones nuevas** | Playwright en la CI de `d915921` (17-dic) | `success` |
 | **Sin secretos en el historial** | gitleaks, job de `seguridad.yml` sobre `d915921` (17-dic) | `success` |
 | **VERA con pedidos y círculos** | El PO, en producción con el modelo real (16-dic) | «todo ha ido bien» |
@@ -59,11 +62,12 @@ Empieza por §6 y luego §3.
 
 ## 3 · Qué toca, en este orden
 
-1. **El PO prueba la puerta de la 4B.2** y ve la pantalla «Integraciones» (no tiene C5 todavía).
+1. **Cerrar la 4B.2**, cuando el PO lo decida. Ya probó la puerta, una escritura real con su aviso y aprobó «Integraciones» (§1,
+   `DECISIONES-V1.md`). **Arrastra** la revisión de Fable 5.2 y la respuesta del agente de PI (§5): sin ellas no se cierra.
 2. **4B.3, MCP remoto** (talla S), sobre la API ya construida. **Pendiente en paralelo:** la revisión de Fable 5.2, con créditos,
    antes de publicar la API.
-3. **Abrir la API a empresas.** Está montada y probada en lectura (§1). Para abrirla faltan la respuesta del agente de PI y la revisión
-   de Fable 5.2 (§5); y probar una escritura real y un aviso de un pedido de verdad (§6). Se repite con `api-publica/README.md`, paso 12.
+3. **Abrir la API a empresas.** Está probada en lectura y en una escritura real con su aviso (§1). Faltan la respuesta del agente
+   de PI y la revisión de Fable 5.2 (§5). Sin probar con datos reales: consulta, inventario y entrega (§6). Ver `probar-escritura.sh`.
 4. **En paralelo, sin migraciones nuevas** (P-b a P-d del plan): revisión de permisos contra el catálogo, estrés de lo construido
    (E1, E2, E4; **primero los umbrales, aprobados por el PO**, en un proyecto desechable, `F-291`) y paquete criptográfico.
    **Del PO, como administrador del repositorio:** limitar los entornos `production` y `staging` a `mvp/bootstrap` y activar
@@ -118,8 +122,9 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ## 6 · Lo que este fichero NO sabe
 
-- **Si una escritura por la API funciona** (consulta, inventario, entrega) **y si llega el aviso de un pedido real**: la credencial de prueba
-  solo leía y el evento era sintético (borrado).
+- **Si funcionan con datos reales las demás escrituras** (consulta, inventario, Nº de envío, entrega): solo se probó el Nº de pedido del
+  cliente. Las otras las cubre `npm run puerta` con datos de prueba. En producción queda una fila de `webhook_deliveries` (evento 4)
+  sin entregar: el aviso está retirado y el enviador ya no la toma.
 - **Si el enviador aguanta en marcha continua**: corre como servicio de systemd en el VPS; no hay aviso si se para.
 - **Cuánto crecen `integration_events`, `integration_audit` y `api_idempotency`**: ninguna tiene purga programada.
 - **Si la versión corregida de ADR-006 y lo construido aguantan una revisión**: Fable 5.2 no ha visto ninguna de las dos cosas.

@@ -39,7 +39,21 @@ generador de contraseñas y claves, la medida de latencia y un receptor de prueb
   identificador inventado, emitido a mano. Entregado a la primera con 200, dos veces (17-dic y 18-dic). Después se borró el
   evento, se retiró el aviso y se deshizo la ruta temporal de nginx.
 
+## Por la tarde: la escritura real y la pantalla
+
+- **Escritura real.** Sobre el pedido `35d108b5` de producción (el PO es el cliente: no podía entregarlo, solo escribir su Nº de pedido).
+  `probar-escritura.sh`, en el VPS: ruta temporal en nginx con copia del fichero que se restaura al salir, receptor con comprobación
+  de firma, secreto leído sin eco. `ped-2-api` y vuelta a `ped-2`, los dos en 200. El aviso `order.number_set` llegó con firma válida.
+  El segundo evento dio 404 (receptor ya cerrado): esperado.
+- **Orden que importa**: el aviso se da de alta **antes** de escribir, porque `emit_integration_event` solo emite a quien ya lo espera.
+- **Pantalla «Integraciones».** Verificada en navegador contra e2e por un subagente. Sin trampa de foco en los diálogos: arreglada con
+  una prueba que falló antes. Ningún `font-size` literal, campo y etiquetas según §3 del sistema de diseño, y en móvil el botón y la
+  URL del aviso ya no se recortan. No se tocó lo que viene de los colores del sistema (contrastes), ni radios, casillas ni el botón
+  desactivado. El diálogo del secreto no se cierra con Esc, a propósito.
+- **Un tropiezo repetido**: el PO ejecutó dos veces el script en su PowerShell local, y una vez sin haber copiado el fichero. Ahora
+  el README separa «en tu PC» de «dentro del SSH».
+
 ## Lo que queda
 
-Escrituras reales por la API, un aviso de un pedido de verdad, revisión de Fable 5.2, agente de PI y endurecer el VPS (usuario con
-`sudo`, parches, aviso si el enviador se para). Ver `ESTADO-V1.md` §3, §5 y §6.
+Revisión de Fable 5.2 y agente de PI (el PO los arrastra), consulta, inventario y entrega con datos reales, y endurecer el VPS (usuario
+con `sudo`, parches, aviso si el enviador se para; los scripts ya están, falta que el PO los ejecute). Ver `ESTADO-V1.md` §3, §5 y §6.

@@ -21,8 +21,39 @@ La base decide quién es, qué puede y cuánto (ADR-006 D-3); el servidor solo t
 - Se sigue la revisión **2026-07-28**: 401 con `WWW-Authenticate: Bearer resource_metadata="…"`, metadatos de recurso protegido
   (RFC 9728) con `authorization_servers`, metadatos del servidor (RFC 8414), PKCE S256 obligatorio y testigos ligados al recurso
   (`resource`, RFC 8707). Sin PKCE o con `plain`, rechazo.
-- **Registro de clientes**: dinámico (RFC 7591), sin secreto, y solo con `redirect_uris` de la lista permitida (tarea 3.1). Un cliente
+- **Registro de clientes**: dinámico (RFC 7591), sin secreto, y solo con `redirect_uris` de la lista permitida (§2.2). Un cliente
   registrado no da ningún acceso: solo puede pedir consentimiento.
+
+### 2.2 · Lo que Claude exige y usa (comprobado el 18-dic-2026)
+
+Leído de `claude.com/docs/connectors/building/authentication` y `…/claude-desktop/mcp-sign-in` (la tercera fuente, un artículo del centro
+de ayuda, devolvió 404 y no se leyó). **Es lo que dicen esas páginas, no una prueba contra un cliente real**: lo prueba la puerta (§5).
+
+- **Redirecciones.** claude.ai web, móvil y Desktop hospedado: `https://claude.ai/api/mcp/auth_callback`. Una búsqueda avisa de que podría
+  pasar a `claude.com`: se permiten las dos. **Claude Code**: bucle local RFC 8252 en puerto efímero (`http://localhost:<puerto>/callback`
+  y `http://127.0.0.1:<puerto>/callback`), así que para esas dos formas **se ignora el puerto** y solo ahí. Claude Desktop con servidores
+  gestionados usa `http://127.0.0.1:53280/callback`; la página no aclara si aplica a conectores como el nuestro, pero **el PO admite
+  Claude Desktop (18-dic-2026)**, así que se permite exactamente esa dirección, con ese puerto.
+- **Registro.** Soportan DCR (RFC 7591) y CIMD «por defecto»; usan CIMD solo si los metadatos del servidor anuncian
+  `client_id_metadata_document_supported: true` y `none` en `token_endpoint_auth_methods_supported`. **Se implementa DCR; CIMD queda
+  fuera** (no anunciarlo hace que Claude caiga a DCR).
+- **Metadatos del servidor.** `code_challenge_methods_supported: ["S256"]` y RFC 8414. `/register` en `application/json`; `/token` acepta
+  `application/x-www-form-urlencoded`. El `resource` de los metadatos del recurso **coincide exactamente** con la URL del servidor MCP, y
+  el `resource` que envía el cliente es esa URL o un camino padre del mismo origen.
+- **Scopes.** Claude pide el `scope` del 401 y, si no hay, `scopes_supported`; añade `offline_access` si el servidor lo lista. Se
+  listan `mcp:read` y `offline_access`; sin `offline_access` no habría refresco y el acceso de 1 hora obligaría a reconectar cada hora.
+- **Refresco.** Rotatorio para clientes públicos, con el testigo nuevo en la misma respuesta. Claude refresca al recibir un 401 y hasta
+  5 minutos antes de caducar. **Hace falta un periodo de gracia de al menos 30 s** tras rotar (si la respuesta se pierde, el cliente
+  repite el refresco antiguo): dentro de la gracia, repetir **no** revoca y devuelve el mismo par; fuera de ella, sí (spec
+  `oauth-token-safety#3`). Un refresco inválido da `invalid_grant` (RFC 6749).
+- **Plazos.** Descubrimiento, registro y token, 10 s; refresco, 30 s.
+- **Versión del protocolo.** Esas páginas enlazan la revisión **2025-11-25**, y el ADR-003 y la spec consultada dicen **2026-07-28**. No
+  se sabe cuál habla hoy Claude: **el servidor negocia las dos** (con `initialize` y sesión para la anterior, sin estado para la
+  nueva). **Coste pequeño porque el servidor no guarda sesión:** un cliente de la revisión antigua hace `initialize` y sigue sin
+  `Mcp-Session-Id` (la sesión es opcional en esa revisión), y un cliente de la nueva manda `MCP-Protocol-Version` y `Mcp-Method` en cada
+  petición. Las dos acaban en el mismo `tools/list` y `tools/call`. **2026-07-28 es la revisión más reciente por fecha**; que Claude
+  documente la de 2025-11-25 no dice que no hable la nueva, y no hay prueba de que el documento de julio esté desfasado. Cuál habla
+  hoy se ve en la puerta, con el cliente real, y se anota.
 - **Consentimiento** en la web, con sesión de persona. Muestra empresa, nombre del cliente tal como lo registró (marcado como dato
   ajeno), qué podrá hacer y qué no (**no lee precios, no escribe, no acepta**) y su caducidad. Pide contraseña escrita en los últimos 10
   minutos (`app.password_recent`) y avisa a la empresa (ADR-006 D-5). Se aprueba con un `state` de la propia pantalla enlazado a la
@@ -100,7 +131,7 @@ auditable (Riesgo #1, `CLAUDE.md` §7).
 
 ## 6 · Decisiones abiertas
 
-- **Lista de `redirect_uris`**: sin verificar (propuesta, tarea 3.1).
+- ~~**Lista de `redirect_uris`**: sin verificar~~ **Verificada en la documentación de Claude el 18-dic (§2.2)**; **Claude Desktop admitido por el PO el 18-dic** (`http://127.0.0.1:53280/callback`).
 - ~~**Caducidades**: 1 h y 90 días son del ADR (propuesta, no cerradas por el PO).~~ **Aprobadas por el PO el 18-dic-2026**, con la
   exigencia de avisar a 7 días y a 1 día (§2.1).
 - ~~**Credenciales de ERP**: ¿entran en el aviso?~~ **Sí, el PO lo decidió el 18-dic-2026** (§2.1).

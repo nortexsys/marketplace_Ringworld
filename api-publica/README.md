@@ -102,6 +102,22 @@ Pasos 3 y 7. Si la versión nueva no arranca, `publicar-version.sh` vuelve a la 
 Rotarlas: `configurar-roles.mjs --rotar`, aplicar el SQL nuevo y reiniciar. El script exige estar en el servidor y como root, para
 que las contraseñas se generen y se guarden allí sin pasar por ningún chat ni repositorio.
 
+## Endurecer el servidor
+
+`despliegue/vps/endurecer.sh`, en este orden y como `root`. Cada parte se puede repetir; solo `ssh` puede dejarte fuera, y por eso exige una bandera.
+
+| # | Qué | Cómo |
+|---|---|---|
+| 1 | Un usuario con `sudo` que entra con clave | `bash endurecer.sh usuario <nombre> "<clave pública ssh>"`, luego `passwd <nombre>` |
+| 2 | Entrar con ese usuario **desde otra ventana** y probar `sudo -v` | `ssh <nombre>@<ip>` |
+| 3 | Cerrar `root` y las contraseñas por SSH | `bash endurecer.sh ssh --ya-he-entrado-con-clave` (no cierres la sesión hasta abrir otra) |
+| 4 | Parches de seguridad automáticos (reinicio a las 4:30 si hace falta) y `fail2ban` | `bash endurecer.sh parches` |
+| 5 | Comprobación cada 5 minutos | `bash endurecer.sh vigilancia` |
+
+Una vez hecho el 5, para que **te avise a ti** si algo falla o el servidor se cae, crea una comprobación en healthchecks.io (periodo de 5 minutos, margen de 5) y pega su «Ping URL»
+en `/etc/ringworld/vigilancia.env` (`HEALTHCHECK_URL=…`). La URL es un secreto. Sin ella, la vigilancia solo deja el resultado en `journalctl -t ringworld-vigilar`.
+Comprueba: servicios y nginx activos, la API contestando en local, ≥5 fallos del enviador en 10 minutos, disco al 85 %, certificado a menos de 14 días.
+
 ## Qué queda del lado del servidor
 
 - **Parches de seguridad**: `unattended-upgrades` activado, y Node actualizado con `NODE_VERSION=… sudo bash instalar.sh`.

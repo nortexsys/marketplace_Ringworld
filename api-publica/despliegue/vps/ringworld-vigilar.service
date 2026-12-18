@@ -1,0 +1,20 @@
+[Unit]
+Description=Ringworld · comprobación de que el servidor sirve
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/ringworld/vigilar.sh
+EnvironmentFile=-/etc/ringworld/vigilancia.env
+# Corre como root para leer el certificado y el registro de los servicios; no escribe en ningún sitio.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+TimeoutStartSec=60

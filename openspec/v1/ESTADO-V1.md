@@ -32,7 +32,7 @@ respuesta del agente de PI (§5). Historia: `diario/rw-dia-17.md` y `diario/rw-d
 | **Una credencial real, de punta a punta** | `integration_audit` de producción (17-dic) | `me`, `search`, `events` en 200; escribir da 403 `action_not_allowed`; las cuatro llamadas y el alta quedaron auditadas |
 | **Un aviso se entrega** | `webhook_deliveries` de producción, 17-dic 19:48 y 18-dic 08:33 UTC | Entregado a la primera, 200, las dos veces. El receptor de prueba solo contesta 200 con firma Ed25519 válida; **su salida la vio el PO, no yo** |
 | **Una escritura real y el aviso de un pedido de verdad** | `integration_audit`, `order_events`, `webhook_deliveries` de producción (18-dic 10:25 UTC) | `PUT customer-order-number` en 200 dos veces, `ped-2-api` y vuelta a `ped-2`; el pedido `35d108b5` queda `EN_CURSO` con `ped-2`. Dos `order.number_set` más en su historial, hechos por la credencial. Aviso entregado con 200 y **firma válida, salida vista por mí** |
-| **La pantalla «Integraciones»** | Playwright con teclado real contra e2e, 18-dic; `tsc`; 4219 pruebas de la app | Foco atrapado en los dos diálogos y devuelto al cerrar (prueba nueva); sin `font-size` literal; en 375 px nada se recorta. `7fffc66`; **la CI de ese y de `ef380ce` no se esperó** |
+| **La pantalla «Integraciones»** | Playwright con teclado real contra e2e, 18-dic; `tsc`; 4219 pruebas de la app | Foco atrapado en los dos diálogos y devuelto al cerrar (prueba nueva); sin `font-size` literal; en 375 px nada se recorta. `7fffc66`: CI y despliegue en verde (18-dic 10:25 UTC); el selector del foco está en el paquete de `ringworld.vercel.app` |
 | **Los flujos de siempre con las migraciones nuevas** | Playwright en la CI de `d915921` (17-dic) | `success` |
 | **Sin secretos en el historial** | gitleaks, job de `seguridad.yml` sobre `d915921` (17-dic) | `success` |
 | **VERA con pedidos y círculos** | El PO, en producción con el modelo real (16-dic) | «todo ha ido bien» |
@@ -123,8 +123,9 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 ## 6 · Lo que este fichero NO sabe
 
 - **Si funcionan con datos reales las demás escrituras** (consulta, inventario, Nº de envío, entrega): solo se probó el Nº de pedido del
-  cliente. Las otras las cubre `npm run puerta` con datos de prueba. En producción queda una fila de `webhook_deliveries` (evento 4)
-  sin entregar: el aviso está retirado y el enviador ya no la toma.
+  cliente; las otras las cubre `npm run puerta`. Queda en producción una entrega sin enviar (evento 4); el enviador ya no la toma.
+- **Por qué falla a ratos el Playwright de la CI**: `ef380ce` en `thread-tabs.spec.ts:149`, `1b9411e` en `thread-scope-circulo.spec.ts:195` y
+  `:275`, y este pasó repetido sin tocar código (18-dic). Sin solape de e2e en este repositorio; Bearingworld comparte la base y no se miró (`F-297`).
 - **Si el enviador aguanta en marcha continua**: corre como servicio de systemd en el VPS; no hay aviso si se para.
 - **Cuánto crecen `integration_events`, `integration_audit` y `api_idempotency`**: ninguna tiene purga programada.
 - **Si la versión corregida de ADR-006 y lo construido aguantan una revisión**: Fable 5.2 no ha visto ninguna de las dos cosas.

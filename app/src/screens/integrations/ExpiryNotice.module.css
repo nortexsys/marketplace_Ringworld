@@ -1,0 +1,143 @@
+/* AVISO-CAD · la banda de caducidad, por encima del contenido de cualquier pantalla del cascarón. Ámbar a 7 días,
+   rojo a un día o menos. Sin un color ni un tamaño de letra literal: todo sale de `tokens.css`. */
+
+.notice {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 28px;
+  background: var(--bw-badge-warning-bg);
+  border-bottom: 1px solid var(--bw-line-steel);
+  border-left: 3px solid var(--bw-warning);
+  font-family: var(--bw-font-body);
+  font-size: var(--bw-size-input);
+  line-height: 1.5;
+  color: var(--bw-ink-steel);
+}
+
+.notice > .ti {
+  flex-shrink: 0;
+  margin-top: 1px;
+  width: 18px;
+  height: 18px;
+  color: var(--bw-warning);
+}
+
+.urg {
+  background: var(--bw-sensitive-bg);
+  border-left-color: var(--bw-error-text);
+}
+
+.urg > .ti {
+  color: var(--bw-error-text);
+}
+
+.notice strong {
+  font-weight: 600;
+  color: var(--bw-deep-steel);
+}
+
+.sub {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--bw-size-label);
+  color: var(--bw-steel-mist);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.acts {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.sublist {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--bw-line-steel);
+}
+
+.sublist li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--bw-divider-mist);
+}
+
+.what {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  font-weight: 500;
+  letter-spacing: var(--bw-ls-hint);
+  text-transform: uppercase;
+}
+
+.badgeWarn {
+  background: var(--bw-badge-warning-bg);
+  color: var(--bw-warning-dark);
+}
+
+.badgeUrg {
+  background: var(--bw-sensitive-bg);
+  color: var(--bw-error-text);
+}
+
+.primary,
+.secondary {
+  padding: 7px 12px;
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-body);
+  font-size: var(--bw-size-label);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--bw-calibration-blue);
+  border: 1px solid var(--bw-calibration-blue);
+  color: var(--bw-warm-cream);
+}
+
+.primary:hover {
+  background: var(--bw-primary-dark);
+}
+
+.secondary {
+  background: var(--bw-warm-cream);
+  border: 1px solid var(--bw-line-steel-strong);
+  color: var(--bw-ink-steel);
+  font-weight: 500;
+}
+
+.secondary:hover {
+  background: var(--bw-hover-surface);
+  border-color: var(--bw-hover-border);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--bw-calibration-blue);
+  outline-offset: 2px;
+}

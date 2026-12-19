@@ -90,7 +90,8 @@ describe('Integraciones', () => {
     expect(await screen.findByText('Ana autorizó un sistema nuevo, «ERP del almacén».')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Nueva credencial' })).toBeNull();
     expect(screen.queryByText('Registro de actividad')).toBeNull();
-    expect(mainRpc.mock.calls.map((c) => c[0])).toEqual(['integration_notices']);
+    // Desde 4B.3 también «Mis IA conectadas» (INTEG-IA, propuesta, decisión 4): sus propias IA, nada de gestión.
+    expect(mainRpc.mock.calls.map((c) => c[0]).sort()).toEqual(['integration_agents', 'integration_notices']);
   });
 
   it('el administrador ve las credenciales con sus permisos y el intento de aceptar en el registro', async () => {

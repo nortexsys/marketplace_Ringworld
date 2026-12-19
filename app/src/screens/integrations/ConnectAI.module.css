@@ -1,0 +1,364 @@
+/* CONECT-01 · Conectar una IA. La tarjeta blanca con esquinas de latón de la maqueta (la de REG-01), dentro del
+   cascarón. Sin un color ni un tamaño de letra literal: todo sale de `tokens.css`. Cabecera con los tokens de toda
+   pantalla del shell (título 28, eyebrow y subtítulo 14; PO, 10-oct-2026). */
+
+.screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--bw-screen-pad);
+  background: var(--bw-cold-white);
+  font-family: var(--bw-font-body);
+  color: var(--bw-deep-steel);
+}
+
+.card {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 900px;
+  padding: 36px var(--bw-pad-panel) 44px;
+  background: var(--bw-warm-cream);
+  border: 1px solid var(--bw-line-steel);
+  border-radius: 8px;
+}
+
+.c {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: var(--bw-brass);
+  border-style: solid;
+  opacity: 0.6;
+}
+.tl { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
+.tr { top: 12px; right: 12px; border-width: 1px 1px 0 0; }
+.bl { bottom: 12px; left: 12px; border-width: 0 0 1px 1px; }
+.br { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }
+
+.eyebrow {
+  font-family: var(--bw-font-title);
+  font-weight: 600;
+  font-size: var(--bw-size-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: var(--bw-ls-eyebrow);
+  color: var(--bw-brass);
+  margin-bottom: 8px;
+}
+
+.title {
+  font-family: var(--bw-font-title);
+  font-weight: 700;
+  font-size: var(--bw-size-title);
+  letter-spacing: var(--bw-ls-title);
+  line-height: 1.25;
+  color: var(--bw-deep-steel);
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  font-size: var(--bw-size-subtitle);
+  line-height: 1.6;
+  color: var(--bw-steel-mist);
+}
+
+.gap {
+  margin-bottom: 22px;
+}
+
+.center {
+  text-align: center;
+}
+
+.kv {
+  margin: 0 0 22px;
+  background: var(--bw-surface-mist);
+  border: 1px solid var(--bw-line-steel);
+  border-radius: var(--bw-radius);
+}
+
+.kvRow {
+  display: flex;
+  gap: 14px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--bw-divider-mist);
+  font-size: var(--bw-size-input);
+}
+
+.kvRow:last-child {
+  border-bottom: none;
+}
+
+.kvK {
+  width: 120px;
+  flex-shrink: 0;
+  padding-top: 2px;
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  font-weight: 500;
+  letter-spacing: var(--bw-ls-hint);
+  text-transform: uppercase;
+  color: var(--bw-steel-mist);
+}
+
+.kvV {
+  min-width: 0;
+  font-weight: 500;
+  color: var(--bw-deep-steel);
+  overflow-wrap: anywhere;
+}
+
+.kvV small {
+  font-size: var(--bw-size-input);
+  font-weight: 400;
+  color: var(--bw-steel-mist);
+}
+
+/* La etiqueta de un dato ajeno («sin verificar»): el tag del sistema de diseño (§3). */
+.tag {
+  display: inline-block;
+  padding: 1px 6px;
+  background: var(--bw-tag-bg);
+  border: 1px solid var(--bw-tag-border);
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  font-weight: 500;
+  letter-spacing: var(--bw-ls-hint);
+  text-transform: uppercase;
+  color: var(--bw-deep-steel);
+  vertical-align: 1px;
+}
+
+.yn {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 0 0 22px;
+}
+
+.yn > div {
+  padding: 14px 16px;
+  border: 1px solid var(--bw-line-steel);
+  border-radius: var(--bw-radius);
+  font-size: var(--bw-size-label);
+  line-height: 1.55;
+  color: var(--bw-ink-steel);
+}
+
+.yn h3 {
+  margin-bottom: 8px;
+  font-family: var(--bw-font-title);
+  font-size: var(--bw-size-label);
+  font-weight: 600;
+  letter-spacing: var(--bw-ls-eyebrow);
+  text-transform: uppercase;
+  color: var(--bw-deep-steel);
+}
+
+.yn ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.yn li {
+  display: flex;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.ti {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.yes .ti {
+  color: var(--bw-success-dark);
+}
+
+.no .ti {
+  color: var(--bw-error-text);
+}
+
+@media (max-width: 760px) {
+  .yn {
+    grid-template-columns: 1fr;
+  }
+}
+
+.roleNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 11px 15px;
+  background: var(--bw-tag-bg);
+  border-left: 3px solid var(--bw-brass);
+  border-radius: 0 var(--bw-radius) var(--bw-radius) 0;
+  font-size: var(--bw-size-label);
+  line-height: 1.55;
+  color: var(--bw-steel-mist);
+}
+
+.roleNotice svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--bw-brass);
+}
+
+.roleNotice strong {
+  color: var(--bw-deep-steel);
+  font-weight: 600;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fl {
+  font-size: var(--bw-size-label);
+  font-weight: 500;
+  letter-spacing: var(--bw-ls-label);
+  color: var(--bw-deep-steel);
+}
+
+.req {
+  color: var(--bw-brass);
+  font-weight: 700;
+}
+
+.fi {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--bw-pad-input);
+  background: var(--bw-warm-cream);
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-body);
+  font-size: var(--bw-size-input);
+  color: var(--bw-input-text);
+  outline: none;
+}
+
+.fi::placeholder {
+  color: var(--bw-input-placeholder);
+}
+
+.fi:focus {
+  border-color: var(--bw-calibration-blue);
+  box-shadow: var(--bw-focus-halo);
+}
+
+.fi.bad {
+  border-color: var(--bw-error-text);
+}
+
+.fh {
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  letter-spacing: var(--bw-ls-hint);
+  text-transform: uppercase;
+  color: var(--bw-steel-mist);
+}
+
+.err {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: var(--bw-size-label);
+  color: var(--bw-error-text);
+}
+
+.err .ti {
+  margin-top: 0;
+}
+
+.primary {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  background: var(--bw-calibration-blue);
+  border: none;
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-body);
+  font-size: var(--bw-size-subtitle);
+  font-weight: 600;
+  color: var(--bw-warm-cream);
+  cursor: pointer;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--bw-primary-dark);
+}
+
+.primary:disabled {
+  background: var(--bw-chip-active-border);
+  cursor: not-allowed;
+}
+
+.ghost {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  background: none;
+  border: none;
+  font-family: var(--bw-font-body);
+  font-size: var(--bw-size-label);
+  color: var(--bw-steel-mist);
+  cursor: pointer;
+}
+
+.ghost:hover:not(:disabled) {
+  color: var(--bw-deep-steel);
+  text-decoration: underline;
+}
+
+.primary:focus-visible,
+.ghost:focus-visible {
+  outline: 2px solid var(--bw-calibration-blue);
+  outline-offset: 2px;
+}
+
+.ok {
+  padding: 12px 0 4px;
+  text-align: center;
+  color: var(--bw-success-dark);
+}
+
+.banner {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 4px 0 22px;
+  padding: 13px 16px;
+  background: var(--bw-badge-warning-bg);
+  border-left: 3px solid var(--bw-warning);
+  border-radius: 0 var(--bw-radius) var(--bw-radius) 0;
+  font-size: var(--bw-size-input);
+  line-height: 1.55;
+  color: var(--bw-deep-steel);
+}
+
+.bannerError {
+  background: var(--bw-sensitive-bg);
+  border-left-color: var(--bw-error-text);
+}
+
+.banner strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.alert {
+  margin: 8px 0 14px;
+  font-size: var(--bw-size-subtitle);
+  color: var(--bw-error-text);
+}

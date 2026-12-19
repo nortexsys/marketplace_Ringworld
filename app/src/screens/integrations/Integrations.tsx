@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ACTIONS,
   DEFAULT_MANDATE,
   activityLabel,
+  announceIntegrationsChanged,
   createCredential,
   createWebhook,
   fetchNotices,
@@ -10,10 +11,10 @@ import {
   fetchScopeOptions,
   needsPassword,
   noticeText,
+  onIntegrationsChanged,
   resultLabel,
   revokeCredential,
   revokeWebhook,
-  rotateCredential,
   setMandate,
   type Credential,
   type Mandate,
@@ -23,6 +24,8 @@ import {
   type Webhook,
 } from '../../lib/integrations';
 import { errorMessage, type MemberProfile } from '../../lib/session';
+import { ConnectedAgents } from './ConnectedAgents';
+import { FormDialog, PasswordField, RotateCredentialDialog, SecretDialog } from './IntegrationDialogs';
 import styles from './Integrations.module.css';
 
 const dateFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeZone: 'Europe/Madrid' });
@@ -53,123 +56,6 @@ function summary(m: Mandate): string {
   }
   if (m.max_quantity !== null) parts.push(`hasta ${m.max_quantity} unidades por consulta`);
   return parts.join(' — ');
-}
-
-interface DialogProps {
-  title: string;
-  confirm: string;
-  danger?: boolean;
-  disabled?: boolean;
-  onSubmit: () => Promise<void>;
-  onClose: () => void;
-  children: ReactNode;
-}
-
-const FOCUSABLE = 'input:not([disabled]), button:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]';
-
-/**
- * Un diálogo modal no deja salir al foco: Tab y Mayús+Tab dan la vuelta dentro, y al cerrarlo el foco vuelve a quien
- * lo abrió. Va declarado antes que el foco inicial para guardar el elemento que lo tenía.
- */
-function useFocusTrap(ref: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    function onKeyDown(event: KeyboardEvent) {
-      const box = ref.current;
-      if (event.key !== 'Tab' || !box) return;
-      const items = Array.from(box.querySelectorAll<HTMLElement>(FOCUSABLE));
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (!first || !last) return;
-      const active = document.activeElement;
-      if (!active || !box.contains(active)) {
-        event.preventDefault();
-        first.focus();
-      } else if (event.shiftKey && active === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && active === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      if (opener?.isConnected) opener.focus();
-    };
-  }, [ref]);
-}
-
-function FormDialog({ title, confirm, danger, disabled, onSubmit, onClose, children }: DialogProps) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
-  useFocusTrap(ref);
-
-  useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('input, button')?.focus();
-  }, []);
-
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !busy) onClose();
-    }
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [busy, onClose]);
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      await onSubmit();
-    } catch (e) {
-      setError(errorMessage(e));
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className={styles.overlay}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={styles.dialog}>
-        <h2 className={styles.dialogTitle}>{title}</h2>
-        <form onSubmit={(e) => void submit(e)}>
-          {children}
-          {error !== null && (
-            <p className={styles.alert} role="alert">
-              {error}
-            </p>
-          )}
-          <div className={styles.actions}>
-            <button type="button" className={styles.secondary} onClick={onClose} disabled={busy}>
-              Cancelar
-            </button>
-            <button type="submit" className={danger ? styles.danger : styles.button} disabled={busy || disabled}>
-              {confirm}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
-
-function PasswordField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  return (
-    <label className={styles.field}>
-      Tu contraseña
-      <input
-        type="password"
-        className={styles.input}
-        autoComplete="current-password"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        required
-      />
-    </label>
-  );
 }
 
 function ScopePicker(props: {
@@ -314,59 +200,6 @@ function MandateFields({
   );
 }
 
-function SecretDialog({ secret, onClose }: { secret: string; onClose: () => void }) {
-  const [copied, setCopied] = useState(false);
-  const [copyFailed, setCopyFailed] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const boxRef = useRef<HTMLDivElement>(null);
-  useFocusTrap(boxRef);
-
-  useEffect(() => {
-    inputRef.current?.focus();
-    inputRef.current?.select();
-  }, []);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(secret);
-      setCopied(true);
-      setCopyFailed(false);
-    } catch {
-      setCopyFailed(true);
-      inputRef.current?.select();
-    }
-  }
-
-  return (
-    <div className={styles.overlay}>
-      <div ref={boxRef} role="dialog" aria-modal="true" aria-label="Secreto de la credencial" className={styles.dialog}>
-        <h2 className={styles.dialogTitle}>Secreto de la credencial</h2>
-        <p className={styles.warning}>
-          Cópialo ahora y guárdalo en el sistema que lo va a usar. No se vuelve a mostrar: no lo tenemos. Si se pierde, se
-          renueva.
-        </p>
-        <label className={styles.field}>
-          Secreto
-          <input ref={inputRef} className={`${styles.input} ${styles.secret}`} readOnly value={secret} />
-        </label>
-        {copyFailed && (
-          <p className={styles.alert} role="alert">
-            No se pudo copiar. Selecciona el secreto y cópialo a mano.
-          </p>
-        )}
-        <div className={styles.actions}>
-          <button type="button" className={styles.secondary} onClick={() => void copy()}>
-            {copied ? 'Copiado' : 'Copiar'}
-          </button>
-          <button type="button" className={styles.button} onClick={onClose}>
-            Ya lo he guardado
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function NoticeList({ notices }: { notices: Notice[] }) {
   if (notices.length === 0) {
     return <p className={styles.empty}>En los últimos 30 días no se ha autorizado nada nuevo.</p>;
@@ -417,6 +250,8 @@ export function Integrations({ profile }: { profile: MemberProfile }) {
 
   useEffect(() => {
     void load();
+    // Renovar o desconectar una IA, aquí o desde el aviso del cascarón, sale en «Autorizado en los últimos 30 días».
+    return onIntegrationsChanged(() => void load());
   }, [load]);
 
   const close = useCallback(() => {
@@ -434,15 +269,16 @@ export function Integrations({ profile }: { profile: MemberProfile }) {
     setOpen(next);
   }
 
+  // Lo que cambia aquí lo vuelven a leer esta pantalla y el aviso de caducidad del cascarón.
   function done() {
     close();
-    void load();
+    announceIntegrationsChanged();
   }
 
   function reveal(secret: string) {
     setPassword('');
     setOpen({ kind: 'secret', secret });
-    void load();
+    announceIntegrationsChanged();
   }
 
   async function saveMandate(credential: Credential) {
@@ -461,7 +297,7 @@ export function Integrations({ profile }: { profile: MemberProfile }) {
       <h1 className={styles.title}>Integraciones</h1>
       <p className={styles.subtitle}>
         {admin
-          ? 'Conecta el sistema de tu empresa con Bearingworld.io. Cada credencial hace solo lo que le permitas aquí, y nunca ve precios ni mensajes: van cifrados de extremo a extremo.'
+          ? 'Conecta el sistema de tu empresa y las IA con Bearingworld.io. Cada acceso hace solo lo que le permitas aquí, y nunca ve precios ni mensajes: van cifrados de extremo a extremo.'
           : 'Aquí ves qué sistemas se han autorizado a actuar en nombre de tu empresa. Los gestiona un administrador.'}
       </p>
 
@@ -514,7 +350,14 @@ export function Integrations({ profile }: { profile: MemberProfile }) {
               </ul>
             )}
           </section>
+        </>
+      )}
 
+      {/* INTEG-IA: entre «Credenciales de la API» y «Avisos a tu sistema»; quien no es administrador ve las suyas. */}
+      {(!admin || overview !== null) && <ConnectedAgents profile={profile} />}
+
+      {admin && overview !== null && (
+        <>
           <section className={styles.card} aria-labelledby="integraciones-avisos">
             <div className={styles.cardHead}>
               <h2 id="integraciones-avisos" className={styles.cardTitle}>
@@ -646,17 +489,7 @@ export function Integrations({ profile }: { profile: MemberProfile }) {
       )}
 
       {open?.kind === 'rotate' && (
-        <FormDialog
-          title={`Renovar el secreto de «${open.credential.name}»`}
-          confirm="Renovar"
-          onClose={close}
-          onSubmit={async () => reveal(await rotateCredential(profile.email, password, open.credential.id))}
-        >
-          <p className={styles.text}>
-            El secreto actual deja de valer en el acto: el sistema que lo usa se quedará sin acceso hasta que le pongas el nuevo.
-          </p>
-          <PasswordField value={password} onChange={setPassword} />
-        </FormDialog>
+        <RotateCredentialDialog email={profile.email} credential={open.credential} onClose={close} onSecret={reveal} />
       )}
 
       {open?.kind === 'revoke' && (

@@ -24,6 +24,7 @@ const RAICES: [string, string][] = [
   ['inventory/Inventory', 'body'],
   ['onboarding/Invitations', 'screen'],
   ['integrations/Integrations', 'screen'],
+  ['integrations/ConnectAI', 'screen'],
   ['messages/Messages', 'page'],
   ['panel/Panel', 'body'],
   ['search/SearchResults', 'page'],

@@ -52,6 +52,11 @@ vi.mock('./lib/realtime', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./lib/realtime')>()),
   onOrdersChanged: () => () => undefined,
 }));
+// El aviso de caducidad del cascarón (AVISO-CAD, 4B.3) también pide su RPC al entrar: se aísla por lo mismo.
+vi.mock('./lib/ai-agents', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./lib/ai-agents')>()),
+  fetchExpiring: () => Promise.resolve([]),
+}));
 
 // INV-01 de verdad pide su inventario a la base; aquí basta con que entregue un archivo.
 let nextFile: File;

@@ -76,6 +76,11 @@ interface Props {
    * se pinta un número mayor que cero.
    */
   navCounts?: Readonly<Partial<Record<string, number>>>;
+  /**
+   * Una banda por encima del contenido, en cualquier pantalla (AVISO-CAD, 4B.3: el aviso de caducidad). **Opcional**:
+   * el shell no sabe qué hay dentro ni de dónde sale; quien lo monta decide si lo pasa.
+   */
+  notice?: ReactNode;
   children: ReactNode;
 }
 
@@ -90,6 +95,7 @@ export function AppShell({
   onOpenSecurity,
   onOpenIntegrations,
   navCounts,
+  notice,
   children,
 }: Props) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -235,7 +241,10 @@ export function AppShell({
           </div>
         </aside>
 
-        <main className={styles.bwcnt}>{children}</main>
+        <main className={styles.bwcnt}>
+          {notice}
+          {children}
+        </main>
 
         <VeraPanel
           {...(veraSubtitle ? { subtitle: veraSubtitle } : {})}

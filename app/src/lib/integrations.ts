@@ -114,12 +114,36 @@ export function needsPassword(error: unknown): boolean {
   return typeof error === 'object' && error !== null && (error as { hint?: unknown }).hint === 'password_required';
 }
 
-type Rpc = Pick<SupabaseClient, 'rpc'>;
+/** La contraseña escrita no es la de la cuenta. El mensaje es el de siempre; la clase deja distinguirlo sin leerlo. */
+export class WrongPasswordError extends Error {
+  constructor() {
+    super('La contraseña no es correcta.');
+    this.name = 'WrongPasswordError';
+  }
+}
 
-async function call<T>(client: Rpc, fn: string, args?: Record<string, unknown>): Promise<T> {
+export type Rpc = Pick<SupabaseClient, 'rpc'>;
+
+export async function call<T>(client: Rpc, fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await client.rpc(fn, args);
   if (error) throw error;
   return data as T;
+}
+
+/**
+ * Algo de integraciones ha cambiado (una credencial, una IA): quien pinta algo de ellas —la pantalla, la tarjeta de
+ * las IA o el aviso de caducidad del cascarón— vuelve a leer. Un evento de `window` y no un estado compartido: los
+ * tres viven en ramas distintas del árbol y ninguno tiene que saber de los otros.
+ */
+const CHANGED = 'bw-integraciones-cambiadas';
+
+export function announceIntegrationsChanged(): void {
+  window.dispatchEvent(new Event(CHANGED));
+}
+
+export function onIntegrationsChanged(listener: () => void): () => void {
+  window.addEventListener(CHANGED, listener);
+  return () => window.removeEventListener(CHANGED, listener);
 }
 
 /**
@@ -136,7 +160,7 @@ export async function withPassword<T>(
   });
   const { error } = await client.auth.signInWithPassword({ email, password });
   if (error) {
-    throw error.status === 400 ? new Error('La contraseña no es correcta.') : error;
+    throw error.status === 400 ? new WrongPasswordError() : error;
   }
   try {
     return await fn(client);
@@ -285,6 +309,10 @@ const ACTIVITY_LABELS: Record<string, string> = {
   'mandate.reduced': 'Redujo los permisos',
   'webhook.created': 'Dio de alta un aviso',
   'webhook.revoked': 'Retiró un aviso',
+  // IA conectadas (0116, 0117). En la tabla, con quién lo hizo en «Quién» y la IA entre comillas en «Qué».
+  'agent.approved': 'Conectó la IA',
+  'agent.renewed': 'Renovó la IA',
+  'agent.revoked': 'Desconectó la IA',
 };
 
 export function activityLabel(action: string): string {
@@ -306,6 +334,12 @@ const RESULT_LABELS: Record<string, string> = {
   idempotency_key_required: 'Rechazada: sin clave de idempotencia',
   idempotency_key_reused: 'Rechazada: clave de idempotencia reutilizada',
   internal_error: 'Falló',
+  // Por qué cayó una IA (`app.agent_revoke`, 0116; `person_deleted`, 0117).
+  person_inactive: 'Hecho: la persona dejó de estar activa',
+  person_deleted: 'Hecho: se borró a la persona',
+  code_reused: 'Hecho: su código se usó dos veces',
+  refresh_reused: 'Hecho: su testigo de refresco se usó dos veces',
+  client_revoked: 'Hecho: la propia IA pidió desconectarse',
 };
 
 export function resultLabel(code: string): string {
@@ -313,6 +347,12 @@ export function resultLabel(code: string): string {
 }
 
 export function noticeText(n: Notice): string {
+  // Una IA la conecta o la renueva una persona, no necesariamente un administrador (INTEG-IA).
+  if (n.action === 'agent.approved' || n.action === 'agent.renewed') {
+    const person = n.member ?? 'Una persona que ya no está en Bearingworld.io';
+    const ai = n.credential ? `la IA «${n.credential}»` : 'una IA';
+    return `${person} ${n.action === 'agent.approved' ? 'conectó' : 'renovó'} ${ai}`;
+  }
   const who = n.member ?? 'Un administrador';
   const what = n.credential ? `«${n.credential}»` : 'una credencial';
   switch (n.action) {

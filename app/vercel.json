@@ -5,6 +5,12 @@
       "mvp/bootstrap": false
     }
   },
+  "rewrites": [
+    {
+      "source": "/conectar-ia",
+      "destination": "/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

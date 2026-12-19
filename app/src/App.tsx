@@ -24,6 +24,9 @@ import { OrganizationProfile } from './screens/directory/OrganizationProfile';
 import { NotAvailable } from './screens/NotAvailable';
 import { Suspended } from './screens/Suspended';
 import { Integrations } from './screens/integrations/Integrations';
+import { ConnectAI } from './screens/integrations/ConnectAI';
+import { ExpiryNotice } from './screens/integrations/ExpiryNotice';
+import { consentRequestFrom } from './lib/ai-agents';
 import { Invitations } from './screens/onboarding/Invitations';
 import { Welcome } from './screens/onboarding/Welcome';
 import { KeysIntro } from './screens/onboarding/KeysIntro';
@@ -417,6 +420,21 @@ export function App() {
   const [integrationsOpen, setIntegrationsOpen] = useState(false);
 
   /**
+   * CONECT-01 (`/conectar-ia?request=<id>`, 4B.3): la IA trae aquí a la persona para que la apruebe. Se lee de la
+   * dirección al cargar, como `?invitacion=`: sin sesión, la rama anónima pinta el inicio de sesión de siempre (sin
+   * nada de la petición) y la dirección sigue ahí, así que al entrar se pinta el consentimiento. No se guarda en el
+   * navegador. Al salir de la pantalla se limpia la dirección.
+   */
+  const [consentRequest, setConsentRequest] = useState<string | null>(() =>
+    typeof window === 'undefined' ? null : consentRequestFrom(window.location),
+  );
+  const leaveConsent = () => {
+    if (consentRequest === null) return;
+    window.history.replaceState(null, '', '/');
+    setConsentRequest(null);
+  };
+
+  /**
    * REC-01 (recuperar la clave). El miembro tiene backup (ADR-001) pero ESTE navegador no tiene
    * su privada: otro dispositivo, o los datos del sitio borrados. Se averigua una vez por
    * sesión con el llavero (`ensureKeyring` es idempotente). No bloquea: `recoveryDismissed`
@@ -666,6 +684,7 @@ export function App() {
     setSettingsOpen(false);
     setSecurityOpen(false);
     setIntegrationsOpen(false);
+    leaveConsent();
     setVeraInventoryView(null);
     setVeraDirectoryView(null);
     setVeraOrdersQuery(null);
@@ -1097,17 +1116,28 @@ export function App() {
     );
   }
 
+  const openIntegrations = () => {
+    leaveConsent();
+    setSettingsOpen(false);
+    setSecurityOpen(false);
+    setIntegrationsOpen(true);
+  };
+
   return (
     <AppShell
       profile={state.profile}
       onSignOut={signOut}
-      activeNav={nav}
+      /* En CONECT-01 no se marca ningún ítem: no es ninguno de ellos. */
+      activeNav={consentRequest !== null ? -1 : nav}
       onNavigate={navigate}
       vera={vera}
       navCounts={{ Pedidos: ordersUnseen }}
+      /* AVISO-CAD (4B.3): por encima del contenido, en todas las pantallas del cascarón. */
+      notice={<ExpiryNotice profile={state.profile} />}
       {...(state.profile.role === 'ADMIN'
         ? {
             onOpenSettings: () => {
+              leaveConsent();
               setSecurityOpen(false);
               setIntegrationsOpen(false);
               setSettingsOpen(true);
@@ -1117,20 +1147,24 @@ export function App() {
       {...(hasBackup
         ? {
             onOpenSecurity: () => {
+              leaveConsent();
               setSettingsOpen(false);
               setIntegrationsOpen(false);
               setSecurityOpen(true);
             },
           }
         : {})}
-      onOpenIntegrations={() => {
-        setSettingsOpen(false);
-        setSecurityOpen(false);
-        setIntegrationsOpen(true);
-      }}
+      onOpenIntegrations={openIntegrations}
       {...(securityOpen ? { veraSubtitle: SECURITY_VERA_SUBTITLE } : veraSubtitle ? { veraSubtitle } : {})}
     >
-      {integrationsOpen ? (
+      {consentRequest !== null ? (
+        <ConnectAI
+          profile={state.profile}
+          requestId={consentRequest}
+          onGoToPanel={() => navigate(HOME_NAV)}
+          onGoToIntegrations={openIntegrations}
+        />
+      ) : integrationsOpen ? (
         <Integrations profile={state.profile} />
       ) : securityOpen && hasBackup ? (
         /* SET-SEC-01. Sin `now`: nada de su pantalla es relativo al reloj. */

@@ -52,12 +52,26 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
       conectar Claude, necesita la pantalla `/conectar-ia` (5.2).
 
 ## 5. Web
-- [ ] 5.1 HTML de la pantalla de consentimiento y del bloque «Agentes conectados», aprobados por el PO antes de escribirlas.
-      **Maquetas preparadas el 19-dic-2026, sin aprobar:** `openspec/v1/diseno/CONECT-01 · IA v1.0.html` (consentimiento) e `INTEG-IA · IA conectadas v1.0.html`
-      (tarjeta en «Integraciones»), con las decisiones para el PO en `PROPUESTA-4B3-PANTALLAS.md`. No se escribe React hasta que las apruebe.
-- [ ] 5.1b HTML del aviso de caducidad de agentes y de credenciales de ERP (7 días y urgente a 1 día) en el cascarón, aprobado por el PO.
-      Maqueta preparada el 19-dic-2026, sin aprobar: `openspec/v1/diseno/AVISO-CAD · Caducidad v1.0.html` (decisiones 1 y 2 de la propuesta).
+- [x] 5.1 HTML de la pantalla de consentimiento y del bloque «Agentes conectados», aprobados por el PO antes de escribirlas.
+      `openspec/v1/diseno/CONECT-01 · IA v1.0.html` (consentimiento) e `INTEG-IA · IA conectadas v1.0.html` (tarjeta en «Integraciones»), con las
+      diez decisiones de `PROPUESTA-4B3-PANTALLAS.md`. **Aprobadas por el PO el 19-dic-2026** («Aprobadas, construye»).
+- [x] 5.1b HTML del aviso de caducidad de agentes y de credenciales de ERP (7 días y urgente a 1 día) en el cascarón, aprobado por el PO.
+      `openspec/v1/diseno/AVISO-CAD · Caducidad v1.0.html` (decisiones 1 y 2 de la propuesta). **Aprobada por el PO el 19-dic-2026.**
 - [ ] 5.2 `/conectar-ia` y el bloque en «Integraciones»; foco atrapado en el diálogo, tokens del sistema de diseño.
+      **Construido (19-dic-2026, Opus 5.5), sin migraciones:** `app/src/screens/integrations/ConnectAI.tsx` (CONECT-01, los siete estados),
+      `ConnectedAgents.tsx` (INTEG-IA, entre «Credenciales» y «Avisos a tu sistema»; «Mis IA conectadas» para quien no es ADMIN),
+      `ExpiryNotice.tsx` (AVISO-CAD, banda del cascarón por `AppShell.notice`), los diálogos comunes en `IntegrationDialogs.tsx` («Renovar
+      secreto» es el mismo en «Integraciones» y en el aviso) y `app/src/lib/ai-agents.ts`. La dirección del conector es la constante
+      `MCP_CONNECTOR_URL`. Sin sesión, `/conectar-ia` pinta el inicio de sesión de siempre y la dirección se queda: al entrar sale el
+      consentimiento. `app/vercel.json` reescribe `/conectar-ia` a `index.html` (Vercel no lo hace solo en una SPA de Vite); que no se
+      pueda embeber ya lo cubre la CSP de siempre (`frame-ancestors 'none'` en todas las rutas). Vitest: `ConnectAI.test.tsx`, `ConnectedAgents.test.tsx`,
+      `ExpiryNotice.test.tsx`, `AppConnectAI.test.tsx`, `lib/ai-agents.test.ts`.
+      **Falta:** (a) **0118 propuesta**: `oauth_consent_approve` exige a la vez la contraseña reciente (`amr`) y la misma sesión que abrió la
+      pantalla, y el patrón de «Integraciones» comprueba la contraseña en una sesión aparte; hoy aprobar desde la web solo funciona si se entró
+      con contraseña hace menos de 10 minutos (p. ej., llegando sin sesión). La pantalla prueba primero con su sesión y, si la base pide la
+      contraseña, con la recién autenticada: con la 0118 funciona sin tocar la web. (b) Verificación en navegador y e2e: no hay e2e de
+      «Integraciones» y ver CONECT-01 de verdad exige crear una petición OAuth en una base remota. (c) `iss` en la vuelta (RFC 9207, design
+      §2.2): la web no lo pone todavía; va junto con anunciarlo en el servidor.
 
 ## 6. Puerta
 - [ ] 6.1 El PO conecta su Claude, pregunta por 500 unidades del 6205 y pide un precio.

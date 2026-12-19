@@ -317,3 +317,144 @@
   gap: 10px;
   margin-top: 6px;
 }
+
+/* ── 4B.3 · IA conectadas (INTEG-IA) y los diálogos de renovar y desconectar. Solo tokens. ── */
+
+.button:focus-visible,
+.secondary:focus-visible,
+.danger:focus-visible {
+  outline: 2px solid var(--bw-calibration-blue);
+  outline-offset: 2px;
+}
+
+.help {
+  font-size: var(--bw-size-label);
+  line-height: 1.5;
+  color: var(--bw-steel-mist);
+  margin-bottom: 12px;
+  max-width: 720px;
+}
+
+.urlBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.urlCode {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  background: var(--bw-warm-cream);
+  border: 1px solid var(--bw-line-steel-strong);
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-label);
+  font-weight: 500;
+  color: var(--bw-deep-steel);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.icon {
+  vertical-align: -2px;
+}
+
+.agentList {
+  margin-top: 14px;
+  border-top: 1px solid var(--bw-line-steel);
+}
+
+.agentList .row:first-child {
+  border-top: none;
+}
+
+.afterUrl {
+  margin-top: 12px;
+}
+
+.agentName {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: var(--bw-size-subtitle);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* La etiqueta de un dato que escribió otro («sin verificar»): el tag del sistema (§3), en mono. */
+.tag {
+  display: inline-block;
+  padding: 1px 6px;
+  background: var(--bw-tag-bg);
+  border: 1px solid var(--bw-tag-border);
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  font-weight: 500;
+  letter-spacing: var(--bw-ls-hint);
+  text-transform: uppercase;
+  color: var(--bw-deep-steel);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--bw-radius);
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  font-weight: 500;
+  letter-spacing: var(--bw-ls-hint);
+  text-transform: uppercase;
+}
+
+.badge_ok {
+  background: var(--bw-badge-success-bg);
+  color: var(--bw-success-dark);
+}
+
+.badge_warn {
+  background: var(--bw-badge-warning-bg);
+  color: var(--bw-warning-dark);
+}
+
+.badge_urg {
+  background: var(--bw-sensitive-bg);
+  color: var(--bw-error-text);
+}
+
+.badge_off {
+  background: var(--bw-badge-neutral-bg);
+  color: var(--bw-ink-steel-soft);
+}
+
+/* El campo de contraseña de las maquetas de 4B.3 (CONECT-01, INTEG-IA, AVISO-CAD): etiqueta, campo y pista. */
+.fieldBox {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.fieldLabel {
+  font-size: var(--bw-size-label);
+  font-weight: 500;
+  letter-spacing: var(--bw-ls-label);
+  color: var(--bw-deep-steel);
+}
+
+.req {
+  color: var(--bw-brass);
+  font-weight: 700;
+}
+
+.hint {
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-hint);
+  letter-spacing: var(--bw-ls-hint);
+  text-transform: uppercase;
+  color: var(--bw-steel-mist);
+}

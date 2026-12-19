@@ -53,7 +53,10 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
 
 ## 5. Web
 - [ ] 5.1 HTML de la pantalla de consentimiento y del bloque «Agentes conectados», aprobados por el PO antes de escribirlas.
+      **Maquetas preparadas el 19-dic-2026, sin aprobar:** `openspec/v1/diseno/CONECT-01 · IA v1.0.html` (consentimiento) e `INTEG-IA · IA conectadas v1.0.html`
+      (tarjeta en «Integraciones»), con las decisiones para el PO en `PROPUESTA-4B3-PANTALLAS.md`. No se escribe React hasta que las apruebe.
 - [ ] 5.1b HTML del aviso de caducidad de agentes y de credenciales de ERP (7 días y urgente a 1 día) en el cascarón, aprobado por el PO.
+      Maqueta preparada el 19-dic-2026, sin aprobar: `openspec/v1/diseno/AVISO-CAD · Caducidad v1.0.html` (decisiones 1 y 2 de la propuesta).
 - [ ] 5.2 `/conectar-ia` y el bloque en «Integraciones»; foco atrapado en el diálogo, tokens del sistema de diseño.
 
 ## 6. Puerta

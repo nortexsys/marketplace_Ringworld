@@ -49,8 +49,9 @@ guardar de cada testigo solo su SHA-256. Un testigo de refresco usado dos veces 
 
 ### Requirement: agent-scope
 El sistema SHALL limitar a un AGENTE a lo que ve su persona, no solo su empresa, y SHALL revocar todos sus accesos cuando la persona o
-la empresa dejan de estar activas o un ADMIN lo revoca.
-[Origen: ADR-006 D-12, I-P4, I-P11]
+la empresa dejan de estar activas o un ADMIN lo revoca. SHALL dejar que la persona vea lo que hizo su agente, y SHALL conservar lo
+que escribió un agente aunque se borre a su persona.
+[Origen: ADR-006 D-1, D-6, D-9, D-12, I-P4, I-P11]
 
 #### Scenario: un editor restringido no ve lo de sus compañeros
 - GIVEN un EDITOR de Alpha restringido a su ámbito y un hilo de un compañero fuera de él
@@ -66,6 +67,17 @@ la empresa dejan de estar activas o un ADMIN lo revoca.
 - GIVEN un agente conectado
 - WHEN un ADMIN de la empresa lo revoca desde «Integraciones»
 - THEN su testigo de acceso y el de refresco dejan de valer y la revocación queda en la auditoría
+
+#### Scenario: la persona ve la consulta de su agente
+- GIVEN un EDITOR de Alpha restringido a su ámbito cuyo agente lanzó una consulta, y el agente de un compañero otra en el mismo hilo
+- WHEN el EDITOR abre sus conversaciones en la web, o su agente lista consultas
+- THEN ve la consulta de su agente y su hilo, y no la del agente del compañero; nadie más de Alpha ve algo que antes no viera
+
+#### Scenario: borrar a la persona no borra lo que hizo su agente
+- GIVEN una persona cuyo agente lanzó una consulta
+- WHEN se borra a la persona (de Auth)
+- THEN se borra; el hilo y la consulta siguen firmados por el agente, que queda revocado, sin persona y sin testigos, y su auditoría
+  sigue entera
 
 ### Requirement: agent-never-commits
 El sistema SHALL impedir que un AGENTE acepte, rechace o cancele nada, cree un pedido, suba stock, escriba números de pedido o de envío,

@@ -33,7 +33,10 @@ de ayuda, devolvió 404 y no se leyó). **Es lo que dicen esas páginas, no una 
   pasar a `claude.com`: se permiten las dos. **Claude Code**: bucle local RFC 8252 en puerto efímero (`http://localhost:<puerto>/callback`
   y `http://127.0.0.1:<puerto>/callback`), así que para esas dos formas **se ignora el puerto** y solo ahí. Claude Desktop con servidores
   gestionados usa `http://127.0.0.1:53280/callback`; la página no aclara si aplica a conectores como el nuestro, pero **el PO admite
-  Claude Desktop (18-dic-2026)**, así que se permite exactamente esa dirección, con ese puerto.
+  Claude Desktop (18-dic-2026)**. **Nota (0116, 18-dic):** esa dirección no tiene regla propia: entra por la del bucle local (cualquier
+  puerto, y al casar la petición con el registro se ignora el puerto), así que la base no distingue Claude Desktop de Claude Code ni de
+  cualquier otro cliente en bucle local. Sin cambio de código: el puerto no autentica nada; lo que defiende es PKCE, el consentimiento
+  con contraseña reciente y que la redirección se quede en la máquina de quien aprueba.
 - **Registro.** Soportan DCR (RFC 7591) y CIMD «por defecto»; usan CIMD solo si los metadatos del servidor anuncian
   `client_id_metadata_document_supported: true` y `none` en `token_endpoint_auth_methods_supported`. **Se implementa DCR; CIMD queda
   fuera** (no anunciarlo hace que Claude caiga a DCR).
@@ -43,9 +46,13 @@ de ayuda, devolvió 404 y no se leyó). **Es lo que dicen esas páginas, no una 
 - **Scopes.** Claude pide el `scope` del 401 y, si no hay, `scopes_supported`; añade `offline_access` si el servidor lo lista. Se
   listan `mcp:read` y `offline_access`; sin `offline_access` no habría refresco y el acceso de 1 hora obligaría a reconectar cada hora.
 - **Refresco.** Rotatorio para clientes públicos, con el testigo nuevo en la misma respuesta. Claude refresca al recibir un 401 y hasta
-  5 minutos antes de caducar. **Hace falta un periodo de gracia de al menos 30 s** tras rotar (si la respuesta se pierde, el cliente
-  repite el refresco antiguo): dentro de la gracia, repetir **no** revoca y devuelve el mismo par; fuera de ella, sí (spec
-  `oauth-token-safety#3`). Un refresco inválido da `invalid_grant` (RFC 6749).
+  5 minutos antes de caducar. **Hace falta un periodo de gracia** tras rotar (si la respuesta se pierde, el cliente repite el refresco
+  antiguo); **la base da 60 s** (`0116`, `api.oauth_token`): dentro de la gracia, repetir **no** revoca y devuelve el mismo par; fuera
+  de ella, sí (spec `oauth-token-safety#3`). Un refresco inválido da `invalid_grant` (RFC 6749).
+- **Límite de ritmo de `/register` y `/authorize`: en nginx** (`api-publica/despliegue/vps/`, tarea 4.4), no en la base. Las filas de
+  DCR (`oauth_clients`) y las peticiones (`oauth_requests`) **no tienen tope en la base**: solo se limpian al paso, en cada registro
+  (clientes de más de un día sin concesión y peticiones caducadas hace más de un día, de 100 en 100). Sin el límite de nginx, un
+  registro en bucle llena esas dos tablas.
 - **Plazos.** Descubrimiento, registro y token, 10 s; refresco, 30 s.
 - **Versión del protocolo.** Esas páginas enlazan la revisión **2025-11-25**, y el ADR-003 y la spec consultada dicen **2026-07-28**. No
   se sabe cuál habla hoy Claude: **el servidor negocia las dos** (con `initialize` y sesión para la anterior, sin estado para la
@@ -100,6 +107,22 @@ las conversaciones de sus compañeros. Si se da de baja a la persona (`members` 
 concesiones caen**. La consulta que lanza el agente queda en el hilo como suya (`sender_principal_id`) y la leen su persona y los
 ADMIN (ADR-006 D-6).
 
+**0117 (18-dic-2026), dos huecos de la 0116:**
+
+- **La persona ve lo que hizo su agente.** Con el ámbito por persona encendido, un EDITOR no veía la consulta de su agente (no lleva
+  contenido ni claves). Ahora ve esa **fila** (metadatos en claro) y su **hilo**: en la web, por las políticas `thread_items_select_participant`
+  y `threads_select_participant` (también Realtime, que las reutiliza, `0011`), y por la API de su agente (`app.member_sees_item_for`).
+  Condición única: el firmante es un AGENTE con `acts_for_member_id` = quien lee (también los ya revocados). Nadie más ve nada nuevo; el
+  ADMIN ya lo veía todo. «Mis agentes» se calcula una vez por consulta (`app.my_agent_ids()`, InitPlan) con índice.
+- **Borrar a la persona** (de Auth; `members` en cascada) ya no choca con la consulta de su agente: el agente **no se borra**, queda
+  como lápida (`acts_for_member_id` a nulo, REVOCADO), sin concesión ni testigos de OAuth, con `agent.revoked` / `person_deleted` en la
+  auditoría. Se descartó `on delete set null` en `thread_items.sender_principal_id`: borrar el principal arrastra su auditoría
+  (`integration_audit.principal_id` en cascada, y la auditoría es solo de añadir, D-9) y dejaría la consulta sin firmante (D-1). Quien
+  escribió con su mano sigue sin poder borrarse (`sender_member_id`, `restrict`), como antes.
+- **Límite que queda (contenido cifrado):** la 0117 solo abre filas y metadatos. Lo que conteste la otra empresa se lee con clave, y el
+  reparto no se toca (ADR-002 §10 Q-1). Ver §6: en un hilo que abrió un agente, el reparto actual da la clave de la respuesta a **todos**
+  los miembros activos de la empresa del agente.
+
 ## 4 · Catálogo
 
 | Herramienta | Operación de `api.call` | Notas |
@@ -120,6 +143,9 @@ auditable (Riesgo #1, `CLAUDE.md` §7).
 
 - Banco SQL `38_*`: código de un solo uso, PKCE, `redirect_uri` exacto, refresco rotatorio y reuso, caducidad, revocación, baja de la
   persona, ámbito del miembro (I-P11), cupos, y aceptar una oferta con un AGENTE da 403 (I-P1).
+- Banco SQL `39_*` (0117): matriz de quién ve qué consulta de agente y qué hilo (ADMIN, la persona, otra persona con agente, un
+  compañero sin agente, las otras dos empresas y una ajena), la misma respuesta por `inquiries.list` del agente, el plan (InitPlan, no
+  por fila), y borrar de Auth a la persona: la consulta y el hilo siguen, el agente queda lápida sin OAuth y su auditoría entera.
 - Volcado de respuestas (I-P3 e I-P14): ningún campo de precio, divisa, transporte ni texto en ninguna respuesta de agente.
 - `api-publica/test`: forma de los metadatos, 401 con `resource_metadata`, cabeceras `Mcp-Method` y `Mcp-Name`, rechazo de versión
   desconocida, y que `get_price` no toca la base.
@@ -136,3 +162,11 @@ auditable (Riesgo #1, `CLAUDE.md` §7).
   exigencia de avisar a 7 días y a 1 día (§2.1).
 - ~~**Credenciales de ERP**: ¿entran en el aviso?~~ **Sí, el PO lo decidió el 18-dic-2026** (§2.1).
 - **Dónde vive la pantalla**: la web de Vercel, igual que «Integraciones». El servidor de autorización del VPS solo redirige a ella.
+- **Reparto de la clave en un hilo que abrió un agente (hallazgo de la 0117, sin resolver; ADR-002 §10 Q-1).** `public.thread_public_keys`
+  (`0086`, comprobado en el catálogo de e2e el 18-dic) da la clave a los miembros de la otra empresa que ya participan en el hilo y, si
+  no participa ninguno (`not exists participa_otra`), **a todos sus miembros activos**. Una consulta de agente no tiene `sender_member_id`
+  ni claves, así que cuando la otra empresa contesta, la clave de la respuesta llega a todos los EDITOR de la empresa del agente, no solo
+  a su persona y a los ADMIN: con el ámbito encendido, esos compañeros ven el hilo y la oferta (tienen clave) aunque no vean la consulta.
+  Lo que debería pasar —la persona del agente como participante— es reparto de claves y no lo decide la 0117.
+- **Lápidas de agente en «Agentes conectados»**: `integration_agents()` las lista al ADMIN con `person` nulo (la persona se borró). La
+  pantalla (5.2) tiene que pintarlo («persona eliminada»), no esconderlo.

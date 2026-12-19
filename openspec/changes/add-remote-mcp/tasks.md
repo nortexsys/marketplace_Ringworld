@@ -18,14 +18,20 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
 ## 3. Base (Opus 5.5)
 - [ ] 3.1 Verificar qué `redirect_uris` y método de registro usan claude.ai y Claude Desktop; el PO cierra la lista.
 - [x] 3.2 `0116`: clientes, códigos y testigos (solo SHA-256); `api.call` admite AGENTE con el filtro del miembro.
-      `0116_mcp_remoto_agentes_y_oauth.sql` (18-dic, Opus 5.5). Sin aplicar en e2e ni en producción (3.5).
+      `0116_mcp_remoto_agentes_y_oauth.sql` (18-dic, Opus 5.5). Aplicada en e2e y en producción (3.5).
 - [x] 3.3 `api.oauth_*` para el servidor y funciones web para aprobar, listar y revocar, con contraseña reciente y aviso.
       `api.oauth_register`, `api.oauth_authorize`, `api.oauth_token`, `api.oauth_revoke`; `public.oauth_consent_open`,
       `public.oauth_consent_approve`, `public.oauth_consent_deny`, `public.integration_agents`, `public.integration_revoke_agent`.
 - [x] 3.3b `public.integration_expiring_principals()` (agentes y credenciales de ERP) y `renovar agente` (contraseña reciente, caducidad = ahora + 90 días, auditoría); la
       caducidad de la concesión no la alarga el refresco. Renovar: `public.integration_reapprove_agent`.
 - [x] 3.4 Banco `38_*` en `run.sh` y las invariantes de `design.md` §5. `38_mcp_remoto.sql`; `36_api.sql` admite las cuatro `api.oauth_*`.
-- [ ] 3.5 Aplicar en e2e y en producción de una en una; paridad de migraciones.
+- [x] 3.4b `0117` (18-dic, Opus 5.5), dos huecos de la 0116 (design §3): (a) borrar de Auth a una persona cuyo agente escribió una
+      consulta ya no falla: el agente queda como lápida revocada y sin persona, sin concesión ni testigos, y la consulta y la auditoría
+      siguen firmadas por él; (b) con el ámbito por persona encendido, la persona ve la consulta de su agente y su hilo (web, Realtime y
+      `inquiries.list` del agente), y nadie más ve nada nuevo. Banco `39_agentes_borrado_y_visibilidad.sql` en `run.sh`. **Sin aplicar**.
+      Queda fuera, como hallazgo (design §6): el reparto de la clave de la respuesta en un hilo que abrió un agente (ADR-002 §10 Q-1).
+- [ ] 3.5 Aplicar en e2e y en producción de una en una; paridad de migraciones. `0116` aplicada en las dos (registrada en
+      `schema_migrations` de e2e y de producción, comprobado el 18-dic); **falta `0117`**.
 
 ## 4. Servidor
 - [ ] 4.1 Metadatos de recurso y de servidor, registro, `/authorize`, `/token`, `/revoke`.

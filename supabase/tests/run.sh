@@ -16,7 +16,7 @@ NAME="bw-schema-test"
 PORT="${PGPORT_TEST:-55432}"
 IMAGE="postgres:16-alpine"
 
-cleanup() { docker rm -f "$NAME" >/dev/null 2>&1 || true; }
+cleanup() { docker rm -f -v "$NAME" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 cleanup
 
@@ -173,6 +173,8 @@ echo "· fase 1 · eventos, webhooks e integraciones en la web (0114-0115)"
 run "$ROOT/supabase/tests/37_webhooks_e_integraciones.sql"
 echo "· fase 1 · el MCP remoto: OAuth, consentimiento, el AGENTE y el aviso de caducidad (0116, add-remote-mcp)"
 run "$ROOT/supabase/tests/38_mcp_remoto.sql"
+echo "· fase 1 · agentes de IA: borrar a su persona y lo que ella ve de ellos (0117, add-remote-mcp)"
+run "$ROOT/supabase/tests/39_agentes_borrado_y_visibilidad.sql"
 
 echo
 echo "ESQUEMA VERDE"

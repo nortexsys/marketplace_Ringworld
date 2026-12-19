@@ -34,10 +34,22 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
       `schema_migrations` de e2e y de producción, comprobado el 18-dic); **falta `0117`**.
 
 ## 4. Servidor
-- [ ] 4.1 Metadatos de recurso y de servidor, registro, `/authorize`, `/token`, `/revoke`.
-- [ ] 4.2 `/mcp` (Streamable HTTP, 2026-07-28) con las siete herramientas; `get_price` sin base.
-- [ ] 4.3 Pruebas de `api-publica/test` y ampliación de `npm run puerta` con un cliente MCP de prueba.
+- [x] 4.1 Metadatos de recurso y de servidor, registro, `/authorize`, `/token`, `/revoke`.
+      `api-publica/src/oauth.mjs` (19-dic, Opus 5.5) sobre `api.oauth_*`; `resource` tiene que ser `<RINGWORLD_PUBLIC_URL>/mcp`
+      (RFC 8707) y un error con cliente o dirección que no casan nunca redirige. Sin CIMD y sin `iss` todavía (design §2.2).
+- [x] 4.2 `/mcp` (Streamable HTTP) con las siete herramientas; `get_price` sin base.
+      `src/mcp.mjs` y `src/herramientas.mjs` (19-dic, Opus 5.5): revisiones 2026-07-28 y 2025-11-25, comprobadas en la fuente
+      (design §2.2); sin estado, sin SSE, JSON-RPC a mano (sin dependencias nuevas). Audiencias: en `/mcp` solo `rwat_`; en `/v1`
+      se rechazan `rwat_`, `rwrt_` y `rwc_`. Dos choques con la letra de la spec, para el PO (design §6).
+- [x] 4.3 Pruebas de `api-publica/test` y ampliación de `npm run puerta` con un cliente MCP de prueba.
+      `test/mcp.test.mjs`, `test/oauth.test.mjs` y lo de nginx en `test/despliegue.test.mjs` (84 pruebas en verde, 19-dic);
+      `puerta/mcp.mjs`: el recorrido entero con las dos revisiones, en verde contra un Postgres desechable. Mutación: 12 defectos
+      metidos a mano, 11 cazados; el que sobrevive es equivalente (quitar el aviso de `Mcp-Name` ausente sigue dando 400 -32020).
 - [ ] 4.4 Nginx y despliegue en el VPS (`despliegue/vps/`); lo ejecuta el PO por SSH.
+      **Preparado (19-dic):** `nginx-mcp.conf`, zonas en `nginx-limites.conf`, `activar-mcp.sh` (con vuelta atrás si `nginx -t`
+      falla), `mcp.env.ejemplo`, la unidad con `EnvironmentFile=-/etc/ringworld/mcp.env` y la sección «MCP remoto» de
+      `comprobar.sh` y del README. **Falta que el PO lo ejecute** (README, «Encenderlo en el VPS», pasos 1 a 4). El paso 5,
+      conectar Claude, necesita la pantalla `/conectar-ia` (5.2).
 
 ## 5. Web
 - [ ] 5.1 HTML de la pantalla de consentimiento y del bloque «Agentes conectados», aprobados por el PO antes de escribirlas.

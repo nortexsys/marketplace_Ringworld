@@ -1,4 +1,5 @@
-// La conexión a Postgres. Se entra como `ringworld_api`, un rol que solo puede ejecutar `api.call`.
+// La conexión a Postgres. Se entra como `ringworld_api`, un rol que solo puede ejecutar `api.call` y las cuatro
+// `api.oauth_*` del servidor de autorización (0116).
 import { readFileSync } from 'node:fs'
 import pg from 'pg'
 
@@ -36,11 +37,10 @@ export function crearLlamador(cadena, { ca, max = 3 } = {}) {
   })
   pool.on('error', () => {})
 
-  async function llamar(secreto, op, clave, args) {
+  async function consultar(sql, valores) {
     for (let intento = 1; ; intento++) {
       try {
-        const r = await pool.query('select api.call($1, $2, $3, $4::jsonb) as r', [secreto, op, clave, JSON.stringify(args)])
-        return r.rows[0].r
+        return (await pool.query(sql, valores)).rows[0].r
       } catch (e) {
         // Un interbloqueo deshizo la transacción entera: repetirla es seguro.
         if (!REINTENTABLES.has(e?.code) || intento >= 3) throw e
@@ -48,5 +48,16 @@ export function crearLlamador(cadena, { ca, max = 3 } = {}) {
     }
   }
 
-  return { llamar, cerrar: () => pool.end() }
+  const llamar = (secreto, op, clave, args) =>
+    consultar('select api.call($1, $2, $3, $4::jsonb) as r', [secreto, op, clave, JSON.stringify(args)])
+
+  /** El servidor de autorización (0116): `api.oauth_<fn>(jsonb)`, que devuelve `{status, body[, redirect]}`. */
+  function oauth(fn, params) {
+    if (!FUNCIONES_OAUTH.has(fn)) return Promise.reject(new Error('Función OAuth desconocida.'))
+    return consultar(`select api.oauth_${fn}($1::jsonb) as r`, [JSON.stringify(params)])
+  }
+
+  return { llamar, oauth, cerrar: () => pool.end() }
 }
+
+const FUNCIONES_OAUTH = new Set(['register', 'authorize', 'token', 'revoke'])

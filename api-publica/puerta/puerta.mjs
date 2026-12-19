@@ -1,12 +1,16 @@
-// La puerta de la 4B.2, de punta a punta y en esta máquina:
+// Las puertas de la 4B.2 y de la 4B.3, de punta a punta y en esta máquina:
 //   1. marca un pedido como entregado dos veces y cuenta una
 //   2. intenta aceptar una oferta con la credencial y se rechaza
 //   3. llega el aviso, firmado
+//   4. MCP remoto (add-remote-mcp, 4.3), con cada una de las dos revisiones del protocolo: registro, /authorize,
+//      consentimiento de una persona en la base, /token con PKCE, tools/list, «quién tiene 500 unidades del 6205»,
+//      get_price, herramientas que no existen, una consulta, refresco con rotación, revocación y 401 después
 //
 //   npm run puerta        (necesita Docker; no toca ninguna base de Supabase)
 //
-// Levanta un Postgres desechable, le aplica las migraciones del repositorio, sirve la API de verdad contra él con
-// el rol `ringworld_api` y manda los avisos con el rol `ringworld_webhooks`. Al acabar borra el contenedor.
+// Levanta un Postgres desechable, le aplica las migraciones del repositorio, sirve la API y el MCP de verdad contra él
+// con el rol `ringworld_api` y manda los avisos con el rol `ringworld_webhooks`. Al acabar borra el contenedor.
+// El contenedor lleva un nombre propio de esta ejecución y un puerto libre: no toca contenedores ajenos.
 import { spawnSync } from 'node:child_process'
 import { createHash, createPublicKey, randomBytes, verify } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -15,13 +19,14 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pg from 'pg'
 import { crearLlamador } from '../src/base.mjs'
-import { crearManejador } from '../src/manejador.mjs'
+import { crearServidorPublico } from '../src/servidor.mjs'
 import { leerOpenapi, servir } from '../src/local.mjs'
 import { clavePrivada, clavePublica, vuelta } from '../enviador/enviar.mjs'
+import { recorridoMcp } from './mcp.mjs'
 
 const RAIZ = fileURLToPath(new URL('../..', import.meta.url))
-const NOMBRE = 'rw-puerta-4b2'
-const PUERTO = process.env.PGPORT_PUERTA || '55439'
+const NOMBRE = process.env.PUERTA_CONTENEDOR || `rw-puerta-${process.pid}-${randomBytes(3).toString('hex')}`
+let PUERTO = process.env.PGPORT_PUERTA || ''
 
 function docker(args, entrada) {
   const r = spawnSync('docker', args, { input: entrada, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
@@ -49,11 +54,12 @@ function comprobar(bien, frase) {
 const cerrar = []
 try {
   console.log('Preparando una base desechable…')
-  docker(['rm', '-f', NOMBRE])
-  const arranque = docker(['run', '-d', '--name', NOMBRE, '-e', 'POSTGRES_HOST_AUTH_METHOD=trust',
+  const arranque = docker(['run', '-d', '--name', NOMBRE, '--label', 'rw-puerta=1', '-e', 'POSTGRES_HOST_AUTH_METHOD=trust',
     '-p', `127.0.0.1:${PUERTO}:5432`, 'postgres:16-alpine'])
   if (arranque.status !== 0) throw new Error(`No arranca Docker:\n${arranque.stderr}`)
-  cerrar.push(() => docker(['rm', '-f', NOMBRE]))
+  cerrar.push(() => docker(['rm', '-f', '-v', NOMBRE]))
+  if (!PUERTO) PUERTO = /:(\d+)\s*$/.exec(docker(['port', NOMBRE, '5432/tcp']).stdout.split('\n')[0])?.[1] ?? ''
+  if (!PUERTO) throw new Error('Docker no dice en qué puerto quedó Postgres.')
 
   // La imagen arranca dos veces (F-053): se exige una consulta de verdad, cinco veces seguidas.
   for (let seguidas = 0, n = 0; seguidas < 5; n++) {
@@ -106,8 +112,15 @@ try {
 
   const base = crearLlamador(`postgres://ringworld_api@127.0.0.1:${PUERTO}/postgres`, { max: 8 })
   cerrar.push(() => base.cerrar())
-  const servidor = await servir(crearManejador({ llamar: base.llamar, openapi: leerOpenapi() }))
+  // El servidor público entero (API y MCP). Su URL pública es la de esta máquina, que solo se sabe al escuchar.
+  let manejar = null
+  const servidor = await servir((request) => manejar(request))
   cerrar.push(() => servidor.close())
+  const PUBLICA = `http://127.0.0.1:${servidor.address().port}`
+  manejar = crearServidorPublico({
+    llamar: base.llamar, oauth: base.oauth, openapi: leerOpenapi(),
+    mcp: { publicUrl: PUBLICA, webUrl: 'https://web.puerta.test', origenes: [] },
+  })
   const api = async (metodo, camino, clave) => {
     const r = await fetch(`http://127.0.0.1:${servidor.address().port}${camino}`, {
       method: metodo,
@@ -185,6 +198,8 @@ try {
   comprobar(Boolean(delPedido) && verify(null, Buffer.from(`${h['webhook-id']}.${h['webhook-timestamp']}.${delPedido.cuerpo}`), clave,
     Buffer.from(String(h['webhook-signature']).replace(/^v1a,/, ''), 'base64')), 'la firma se comprueba con la clave pública')
   comprobar(Number(await uno(`select count(*) from public.webhook_deliveries where delivered_at is null`)) === 0, 'no queda ningún aviso sin entregar')
+
+  await recorridoMcp({ RAIZ, PUERTO, PUBLICA, admin, psql, comprobar, id, llamar: base.llamar })
 
   console.log(fallos ? `\nPUERTA EN ROJO: ${fallos} comprobaciones fallan.` : '\nPUERTA EN VERDE.')
 } catch (e) {

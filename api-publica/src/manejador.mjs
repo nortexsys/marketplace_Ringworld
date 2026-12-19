@@ -101,6 +101,13 @@ export function crearManejador({ llamar, openapi, clavePublicaWebhooks, registra
 
     const bearer = /^Bearer ([\x21-\x7e]{1,512})$/i.exec(request.headers.get('authorization') ?? '')
     if (!bearer) return error(401, 'unauthorized', 'Credencial no válida.', { 'www-authenticate': 'Bearer' })
+    // Separación de audiencias (RFC 8707): lo que emite el servidor de autorización del MCP (acceso `rwat_`, refresco
+    // `rwrt_`, código `rwc_`) vale solo en /mcp. Se rechaza aquí, sin llegar a la base, que no distingue la ruta.
+    if (/^rw(at|rt|c)_/.test(bearer[1])) {
+      return error(401, 'invalid_token', 'Ese testigo es de un agente de IA conectado por MCP: solo vale en /mcp.', {
+        'www-authenticate': 'Bearer error="invalid_token"',
+      })
+    }
 
     const args = { ...ruta.fijos }
     if (id) args.id = id.toLowerCase()

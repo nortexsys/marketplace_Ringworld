@@ -61,6 +61,35 @@ de ayuda, devolvió 404 y no se leyó). **Es lo que dicen esas páginas, no una 
   petición. Las dos acaban en el mismo `tools/list` y `tools/call`. **2026-07-28 es la revisión más reciente por fecha**; que Claude
   documente la de 2025-11-25 no dice que no hable la nueva, y no hay prueba de que el documento de julio esté desfasado. Cuál habla
   hoy se ve en la puerta, con el cliente real, y se anota.
+- **Las dos revisiones, comprobadas en la fuente primaria el 19-dic-2026** (Claude Code, Opus 5.5; WebFetch de
+  `modelcontextprotocol.io/specification/…`: `versioning`, `2026-07-28/changelog`, `…/basic/transports/streamable-http`,
+  `…/basic/versioning`, `…/basic/index`, `…/server/discover`, `…/server/tools`, `…/server/utilities/caching`, `…/schema`,
+  `…/basic/authorization` y sus páginas de descubrimiento y seguridad; y `2025-11-25/basic/transports` y `…/basic/lifecycle`).
+  **El documento de julio está al día:** la página de versiones dice literalmente que la revisión vigente («Current») es
+  **2026-07-28**; no hay otra posterior. Diferencias reales con 2025-11-25 que afectan al servidor:
+  - **Sin `initialize` ni sesión** (SEP-2575, SEP-2567): cada petición lleva en `_meta`
+    `io.modelcontextprotocol/protocolVersion` y `…/clientCapabilities` (obligatorias; si faltan, 400 con -32602) y
+    `…/clientInfo` (recomendada). `server/discover` es **obligatorio** (versiones, capacidades, `serverInfo`). Se quitan `ping`,
+    `logging/setLevel` y el flujo `GET` (este pasa a `subscriptions/listen`, que no usamos).
+  - **Cabeceras en cada POST** (SEP-2243): `MCP-Protocol-Version` (igual a la de `_meta`), `Mcp-Method` (igual a `method`) y
+    `Mcp-Name` (igual a `params.name`) en `tools/call`; `Mcp-Name` admite Base64 con el centinela `=?base64?…?=`. Falta o no casa:
+    400 con **-32020 `HeaderMismatch`**. Versión que no se habla: 400 con **-32022 `UnsupportedProtocolVersion`** y
+    `data.supported`. Método que no existe: **404 con -32601**.
+  - **`resultType: "complete"`** obligatorio en todo resultado; `ttlMs` y `cacheScope` obligatorios en `tools/list` y
+    `server/discover` (SEP-2549); `serverInfo` en el `_meta` de cada resultado (recomendado).
+  - **Herramientas:** sin cambios de forma que nos toquen (`content`, `structuredContent`, `isError`, las cuatro anotaciones con
+    sus valores por defecto). **Una herramienta desconocida es -32602** («Tools · Error Handling»), no -32601; ver §4.
+  - **Compatibilidad:** un servidor «dual-era» atiende `initialize` con la semántica antigua y lo demás sin estado; una petición
+    sin `MCP-Protocol-Version` que no sea `initialize` se rechaza con 400 -32020. `GET`/`DELETE` en el extremo: 405; un
+    `Mcp-Session-Id` que llegue se ignora y no se emite ninguno.
+  - **Autorización:** DCR (RFC 7591) **pasa a obsoleto** frente a CIMD, pero sigue admitido por compatibilidad (y Claude cae a DCR si
+    no se anuncia CIMD). Nuevo **SHOULD**: `iss` en la respuesta de autorización (RFC 9207); quien lo pone **MUST** anunciar
+    `authorization_response_iss_parameter_supported: true`. **No se anuncia todavía**: la vuelta con el código la construye la web
+    (5.2) y anunciarlo sin que la web ponga `iss` haría que Claude rechazara la vuelta. Se activa cuando el error de `/authorize` y
+    la web lo lleven a la vez (tarea en 5.2). El recurso **no** lista `offline_access` en sus metadatos ni en el 401 (SHOULD NOT);
+    el servidor de autorización sí, en `scopes_supported`.
+  **Sin comprobar:** qué revisión habla hoy Claude (la página de Claude enlaza 2025-11-25). El servidor habla las dos y lo anota
+  en el registro (`mcp: initialize… se habla 2025-11-25` o `mcp: tools/list con la revisión …`); se lee en la puerta 6.1.
 - **Consentimiento** en la web, con sesión de persona. Muestra empresa, nombre del cliente tal como lo registró (marcado como dato
   ajeno), qué podrá hacer y qué no (**no lee precios, no escribe, no acepta**) y su caducidad. Pide contraseña escrita en los últimos 10
   minutos (`app.password_recent`) y avisa a la empresa (ADR-006 D-5). Se aprueba con un `state` de la propia pantalla enlazado a la
@@ -130,11 +159,34 @@ ADMIN (ADR-006 D-6).
 | `search_inventory` | `search` | Referencia de 3 caracteres como mínimo, tope de 50 y cupo diario del mandato (B-20) |
 | `list_inquiries`, `list_offers` | `inquiries.list`, `offers.list` | Solo metadatos; el estado, nunca precio ni texto |
 | `list_orders`, `get_order` | `orders.list`, `orders.get` | Solo metadatos y números de pedido |
-| `create_inquiry` | `inquiries.create` | Sin comentario (ADR-006 D-10, Q-1). `Idempotency-Key` la pone el servidor desde el `id` de la petición MCP |
-| `get_price` | ninguna | No consulta la base. Devuelve un error de política: el precio solo se ve en la web o con el puente |
+| `create_inquiry` | `inquiries.create` | Sin comentario (ADR-006 D-10, Q-1). `Idempotency-Key` la pone el servidor **desde los argumentos y la ventana de 10 minutos** (ver abajo) |
+| `get_price` | ninguna | No consulta la base. Devuelve un error de política (`isError`): el precio solo se ve en la web o con el puente |
 
 Cada resultado marca como dato lo que escribió otra empresa (referencia, marca, nombre) y lo recorta (ADR-006 D-11.2). **Ninguna
 herramienta devuelve texto libre ajeno**: ni notas de oferta ni comentario de consulta; dice que existen (I-P14).
+
+**Construido (19-dic-2026, Opus 5.5, `api-publica/src/herramientas.mjs` y `mcp.mjs`).** El catálogo no cambia. Lo decidido al
+construir:
+
+- **`Idempotency-Key` de `create_inquiry`: `mcp-` + SHA-256 de (línea, círculo, cantidad, ventana de 10 minutos)**, no el `id`
+  JSON-RPC. El `id` solo es único entre las peticiones en vuelo de un cliente: los clientes lo reinician (1, 2, 3…) en cada
+  conversación, así que una consulta legítima de otro día con el mismo `id` recibiría la respuesta guardada (la base guarda 30
+  días) o un 422 `idempotency_key_reused`. Y no sirve para lo que se quería: en 2026-07-28 un reintento **debe** llevar un `id`
+  nuevo (Streamable HTTP, SEP-2575). Con la clave de los argumentos, un reintento o una repetición en 10 minutos no envía otra
+  consulta (también frena a un agente engañado que repita en bucle) y se le dice a la IA. Límite: un reintento que cruce el
+  cambio de ventana envía una segunda; la base no admite dos consultas pendientes de la misma referencia al mismo distribuidor.
+- **Salida por lista cerrada:** cada campo que sale se copia uno a uno desde `app.api_item_json`, `app.api_order_json` y la
+  búsqueda (0113, 0116); un campo nuevo de la base no pasa. Lo ajeno (referencia, marca, nombres, números de pedido y de envío)
+  pierde controles, marcas bidi e invisibles y se recorta a 64 o 100 caracteres; cada resultado lleva una `nota` que lo marca
+  como dato.
+- **Herramienta desconocida: -32602**, como pide la especificación MCP; un **método** desconocido sí es -32601 «Method not found»
+  (404 en 2026-07-28). **Choca con la letra del escenario `remote-mcp-catalog#3`** («cualquier otra llamada da `Method not
+  found`»): se sigue el protocolo y se deja para el PO (§6).
+- **`get_price` no toca la base, tampoco para validar el testigo** (spec `remote-mcp-catalog#2`: «sin consultar la base»).
+  Exige un testigo con forma de acceso de agente; uno revocado pero bien formado recibe el texto fijo, que no lleva ningún dato.
+  **Choca con `remote-mcp-catalog#4`** («revocado → 401») solo en esa herramienta; todo lo demás sí da 401 (§6).
+- **Errores de negocio** de la base (403, 404, 409, 422, 429) vuelven como resultado `isError` con su mensaje; 401 es un 401 HTTP
+  con `WWW-Authenticate`; una base caída, 503 con `Retry-After`.
 
 `get_price` existe aposta: sin ella, la IA improvisaría o diría «no tengo esa herramienta». Con ella, contesta con una frase fija y
 auditable (Riesgo #1, `CLAUDE.md` §7).
@@ -168,5 +220,8 @@ auditable (Riesgo #1, `CLAUDE.md` §7).
   ni claves, así que cuando la otra empresa contesta, la clave de la respuesta llega a todos los EDITOR de la empresa del agente, no solo
   a su persona y a los ADMIN: con el ámbito encendido, esos compañeros ven el hilo y la oferta (tienen clave) aunque no vean la consulta.
   Lo que debería pasar —la persona del agente como participante— es reparto de claves y no lo decide la 0117.
+- **Dos choques del servidor con la letra de la spec, para el PO (19-dic-2026, §4):** (a) una herramienta que no existe da
+  -32602 (protocolo MCP) y no «Method not found»; (b) `get_price` con un testigo revocado contesta el texto fijo en vez de 401,
+  porque la spec le prohíbe consultar la base. Las dos se cambian en una línea si el PO prefiere la otra lectura.
 - **Lápidas de agente en «Agentes conectados»**: `integration_agents()` las lista al ADMIN con `person` nulo (la persona se borró). La
   pantalla (5.2) tiene que pintarlo («persona eliminada»), no esconderlo.

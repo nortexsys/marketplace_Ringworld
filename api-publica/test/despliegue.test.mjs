@@ -2,7 +2,7 @@
 // El verificador se contrastó una vez contra un Postgres 16 real (mismo resultado y entrada por SCRAM); aquí queda el vector.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { contrasenaNueva, verificador } from '../despliegue/scram.mjs'
@@ -80,4 +80,37 @@ test('leerCa: el PEM en la variable, o el de un fichero, o nada', () => {
 test('fuera de la máquina la conexión lleva TLS comprobado; en local, sin TLS', () => {
   assert.deepEqual(opcionesDeConexion('postgres://u:p@db.supabase.com:5432/postgres', 'CA').ssl, { rejectUnauthorized: true, ca: 'CA' })
   assert.equal(opcionesDeConexion('postgres://u:p@127.0.0.1:5432/postgres').ssl, false)
+})
+
+// ── MCP remoto en el VPS (add-remote-mcp, 4.4) ───────────────────────────────────────────────────────────────
+const vps = (f) => readFileSync(new URL(`../despliegue/vps/${f}`, import.meta.url), 'utf8')
+
+test('nginx: cada ruta del MCP y del servidor de autorización tiene su location, con límite y cuerpo mayor que el de Node', async () => {
+  const { crearOAuth, MAX_OAUTH } = await import('../src/oauth.mjs')
+  const { MAX_MCP } = await import('../src/mcp.mjs')
+  const trozo = vps('nginx-mcp.conf')
+  const rutas = [...Object.keys(crearOAuth({ oauth: null, publicUrl: 'https://x.test', webUrl: 'https://w.test', registrar: () => {} })), '/mcp']
+  const bloques = Object.fromEntries([...trozo.matchAll(/location = (\S+) \{([^}]*)\}/g)].map((m) => [m[1], m[2]]))
+  assert.deepEqual(Object.keys(bloques).sort(), rutas.sort())
+  const kib = (b) => { const m = /client_max_body_size (\d+)k;/.exec(b); return m ? Number(m[1]) * 1024 : 1024 * 1024 }
+  for (const [ruta, b] of Object.entries(bloques)) {
+    assert.match(b, /limit_req zone=rw_\w+/, ruta)
+    assert.match(b, /proxy_pass http:\/\/rw_api;/, ruta)
+    // Las que reciben cuerpo: el tope de nginx por encima del de Node, para que el rechazo lo dé el servidor en JSON.
+    if (['/mcp', '/register', '/token', '/revoke'].includes(ruta)) assert.ok(kib(b) > (ruta === '/mcp' ? MAX_MCP : MAX_OAUTH), ruta)
+  }
+  assert.match(bloques['/register'], /zone=rw_registro_total/)
+  assert.match(bloques['/mcp'], /proxy_buffering off;/)
+  // Toda zona que se usa está definida, y el sitio incluye el trozo.
+  const limites = vps('nginx-limites.conf')
+  for (const [, zona] of trozo.matchAll(/zone=(\w+)/g)) assert.match(limites, new RegExp(`zone=${zona}:`), zona)
+  assert.match(vps('nginx-sitio.conf'), /include \/etc\/nginx\/snippets\/ringworld-mcp\.conf;/)
+})
+
+test('systemd y entorno del MCP: fichero aparte, opcional y sin secretos', () => {
+  assert.match(vps('ringworld-api.service'), /^EnvironmentFile=-\/etc\/ringworld\/mcp\.env$/m)
+  const ejemplo = vps('mcp.env.ejemplo')
+  for (const v of ['RINGWORLD_PUBLIC_URL', 'RINGWORLD_WEB_URL', 'RINGWORLD_MCP_ALLOWED_ORIGINS']) assert.match(ejemplo, new RegExp(`^${v}=`, 'm'))
+  assert.doesNotMatch(ejemplo, /DATABASE_URL|SIGNING_KEY|PASSWORD|SECRET=/)
+  assert.match(vps('activar-mcp.sh'), /chown root:rwapi "\$ENTORNO"/)
 })

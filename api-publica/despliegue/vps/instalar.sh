@@ -50,6 +50,10 @@ systemctl enable ringworld-api ringworld-avisos >/dev/null 2>&1
 
 echo "== nginx"
 install -m 0644 "$AQUI/nginx-limites.conf" /etc/nginx/conf.d/ringworld-limites.conf
+install -d -m 0755 /etc/nginx/snippets
+install -m 0644 "$AQUI/nginx-mcp.conf" /etc/nginx/snippets/ringworld-mcp.conf
+# Ojo: en un servidor ya pasado por certbot esto pisa el sitio con la versión solo-80. Para actualizar uno en marcha,
+# activar-mcp.sh, que no lo reescribe.
 sed "s/api\.ringworld\.es/${DOMINIO}/" "$AQUI/nginx-sitio.conf" > /etc/nginx/sites-available/ringworld-api
 ln -sf /etc/nginx/sites-available/ringworld-api /etc/nginx/sites-enabled/ringworld-api
 nginx -t

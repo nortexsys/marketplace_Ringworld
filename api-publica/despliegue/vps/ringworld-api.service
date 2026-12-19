@@ -8,6 +8,9 @@ Type=simple
 User=rwapi
 Group=rwapi
 EnvironmentFile=/etc/ringworld/api.env
+# MCP remoto (no secreto): RINGWORLD_PUBLIC_URL, RINGWORLD_WEB_URL, RINGWORLD_MCP_ALLOWED_ORIGINS. Sin el fichero, el
+# servicio arranca solo con /v1. Lo escribe activar-mcp.sh.
+EnvironmentFile=-/etc/ringworld/mcp.env
 Environment=NODE_ENV=production PORT=8787
 ExecStart=/opt/ringworld/node/bin/node /opt/ringworld/api/actual/src/local.mjs
 Restart=always

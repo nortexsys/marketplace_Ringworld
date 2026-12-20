@@ -31,6 +31,7 @@ revisión de Fable 5.2 (§5) y dos decisiones del PO sobre la spec. Historia: `d
 | **Desconectar corta al instante** | El PO, «IA conectadas» y Claude (20-dic) | La tarjeta mostró «Activa», «sin verificar», 90 días; tras «Desconectar», Claude dijo que la conexión fue rechazada |
 | **La app con las pantallas y el rebind** | Mi `typecheck`, `check:palette` y `build`; 58 pruebas de los ficheros tocados (20-dic) | En verde. Suite entera: 4262 de 4412; los 7 fallos son tiempos agotados (`F-313`) y los 4 ficheros pasan solos, 61 de 61 |
 | **`api-publica` en local** | `npm test` y `npm run puerta` en `api-publica/`, míos (19-dic) | 84 de 84 y «PUERTA EN VERDE», sin contenedor residual |
+| **VPS endurecido** | Salida de `endurecer.sh` pegada por el PO, `ssh root@` desde su PC y `comprobar.sh` tras reiniciar (20-dic) | `permitrootlogin no`, `passwordauthentication no`; `root` da «permiso denegado»; `rwadmin` entra con la clave; parches automáticos y `fail2ban`; todo en verde tras el reinicio |
 | **Sin secretos en el historial** | gitleaks en la CI de `d30bb3b` (20-dic) | `success` |
 | **VERA con pedidos y círculos** | El PO, en producción con el modelo real (16-dic) | «todo ha ido bien» |
 
@@ -61,8 +62,8 @@ revisión de Fable 5.2 (§5) y dos decisiones del PO sobre la spec. Historia: `d
    protocolo (`design.md` §6): `remote-mcp-catalog#3` (herramienta desconocida: -32602 frente a «Method not found») y `#4` (`get_price` con un testigo
    revocado pero bien formado devuelve el texto fijo en vez de 401). Opus propuso una migración opcional, **la siguiente es la `0119`**:
    `api.agent_whoami(p_secret)` (validar el testigo sin gastar cupo ni auditoría), separar las audiencias en la base y limitar `oauth_clients` y `oauth_requests`.
-2. **Endurecer el VPS** (§5): averiguar por qué `rwadmin` no entra con la clave, y solo entonces cerrar `root` y las contraseñas con
-   `endurecer.sh ssh --ya-he-entrado-con-clave`. Es lo único que puede dejar al PO fuera.
+2. **Aviso externo de la vigilancia del VPS** (§5): crear la comprobación en healthchecks.io y pegar su URL en `/etc/ringworld/vigilancia.env`.
+   Lo demás del endurecimiento ya está hecho (20-dic, §1).
 3. **Abrir la API y el MCP a empresas.** Faltan la revisión de Fable 5.2 y la respuesta del agente de PI (§5). Sin probar con datos reales: consulta, inventario
    y entrega por la API (§6).
 4. **En paralelo, sin migraciones nuevas** (P-b a P-d del plan): revisión de permisos contra el catálogo, estrés (E1, E2, E4; **primero los umbrales,
@@ -102,7 +103,7 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | | Qué | Quién lo quita |
 |---|---|---|
 | 🔴 | **Créditos de uso para Fable 5.2**: sin ellos no hay revisión de ADR-006, de la API ni del MCP (`0116` a `0118`, OAuth, `/mcp`) antes de abrirlos a empresas | PO |
-| 🔴 | **El VPS sigue con `root` abierto por contraseña**, 58 actualizaciones y reinicio pendiente. Existe `rwadmin` con `sudo`, pero su clave SSH no se acepta (pide contraseña, causa sin investigar); falta cerrar `root`, `unattended-upgrades` y aviso si el enviador se para | PO, con ayuda |
+| 🟡 | **El VPS no avisa de que cae**: la vigilancia cada 5 minutos solo escribe en `journalctl -t ringworld-vigilar`. Falta la URL de healthchecks.io (la cuenta la crea el PO; la URL es un secreto). Si el enviador se para, tampoco hay aviso propio | PO |
 | 🟡 | **Agente de la propiedad industrial**, antes de abrir la API (`ringworld.es` ya está registrado, 17-dic) | PO |
 | 🟡 | **Sociedad nueva, cesión del código y quién responde de los datos compartidos con Bearingworld**, antes del primer cliente | PO con asesor |
 | 🟡 | **Proveedor de correo**, antes de 4B.5; con él, los avisos de caducidad de IA y de círculo (hoy solo en la web) | PO |
@@ -123,7 +124,7 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 - **Si Claude Desktop conecta** por el bucle local `127.0.0.1:53280`, y **si la revisión 2025-11-25** responde con un cliente de verdad.
 - **Cómo se portan los límites por IP de nginx** con las pocas IP de Anthropic compartidas por todos sus usuarios.
 - **Si el reparto de la clave en hilos de agentes se puede arreglar sin un change grande** (`F-314`).
-- **Por qué `rwadmin` no entra con la clave SSH** (la clave pública se guardó por `endurecer.sh usuario`); puede ser un permiso, el `sshd` o la clave.
+- **Por qué `rwadmin` pidió contraseña la primera vez y luego entró con la clave** (20-dic): sin investigar; pudo ser una ventana distinta del PO.
 - **Qué cambió `prototipos/puente/base.mjs`** (un `docker rm -f -v`): está modificado sin commitear y no lo hizo ninguna de estas sesiones.
 - **Si funcionan con datos reales las demás escrituras de la API** (consulta, inventario, Nº de envío, entrega): solo se probó el Nº de pedido del cliente.
   Queda en producción una entrega sin enviar (evento 4); el enviador ya no la toma.

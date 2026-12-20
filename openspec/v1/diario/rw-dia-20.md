@@ -44,7 +44,15 @@ Todas en `DECISIONES-V1.md`, con la pregunta y la respuesta del PO:
 - **El Playwright de la CI falló a ratos** (`thread-tabs`); repetir lo dejó en verde. Es `F-313`.
 - **Dos veces se cortó el subagente de `git-ops` por la red** tras hacer el commit y el push; comprobé en git y lancé otro solo para esperar la CI.
 - **Mis instrucciones al PO eran demasiado largas** y el PO se perdió (tecleó un comando en la ventana equivocada, un `sudo` de Windows). Pasé a un paso por mensaje.
-  El VPS solo tenía `root` con contraseña; se creó `rwadmin`. Su clave SSH no se aceptó (pedía contraseña): no se investigó la causa.
+  El VPS solo tenía `root` con contraseña; se creó `rwadmin`. Su clave SSH no se aceptó la primera vez (pedía contraseña) y más tarde sí; no se investigó
+  la causa.
+
+## El VPS, endurecido (20-dic, por la tarde)
+
+Con el PO, paso a paso: se comprobó que `rwadmin` entra con la clave y tiene `sudo`, `endurecer.sh ssh --ya-he-entrado-con-clave` cerró `root` y las
+contraseñas por SSH (el PO comprobó desde otra ventana que sigue entrando y que `root` da «permiso denegado»), `endurecer.sh parches` instaló
+`unattended-upgrades` y `fail2ban`, se reinició el servidor, `comprobar.sh` salió en verde y `endurecer.sh vigilancia` dejó la comprobación cada 5
+minutos, sin aviso externo todavía (el PO prefirió dejarlo para otro día).
 
 ## Lo que queda abierto
 

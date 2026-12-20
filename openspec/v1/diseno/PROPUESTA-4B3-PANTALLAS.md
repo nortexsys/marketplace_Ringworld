@@ -1,7 +1,7 @@
-# Propuesta de diseño — IA conectadas (4B.3, tareas 5.1 y 5.1b) · SIN APROBAR
+# Propuesta de diseño — IA conectadas (4B.3, tareas 5.1 y 5.1b) · APROBADA
 
-**Estado: pendiente de que el PO las apruebe (19-dic-2026).** No se escribe ninguna pantalla en React hasta entonces (`tasks.md` 5.1, `CLAUDE.md` §1.3 y
-la regla de HTML antes de construir). Los HTML de esta carpeta son **maquetas de revisión**: llevan una barra «Propuesta · estados» que **no formaría
+**Estado: aprobada por el PO el 19-dic-2026 («Aprobadas, construye») y construida** (`tasks.md` 5.2; probada con una conexión real el 20-dic-2026).
+Antes de eso no se escribió ninguna pantalla en React (`CLAUDE.md` §1.3 y la regla de HTML antes de construir). Los HTML de esta carpeta son **maquetas de revisión**: llevan una barra «Propuesta · estados» que **no formaría
 parte de la pantalla real**, y el panel de VERA y los textos del cascarón son los de `ACT-02`, arrastrados solo para que la maqueta tenga su marco.
 Parten de la misma cáscara que `INVT-02` y `ACT-02`; lo único nuevo es el CSS del final de cada fichero, con tokens de `design-system.md` §1.1, §1.4
 y §1.5 (ningún color ni tamaño inventado). Los iconos son SVG en línea, sin depender de ninguna fuente externa.

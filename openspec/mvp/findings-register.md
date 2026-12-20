@@ -400,3 +400,5 @@ fallback P-256.
 | [F-310](findings/F-310.md) | 2026-12-16 | `DESIGN` | Si el cliente contraoferta y el proveedor acepta, el pedido nace con cliente y proveedor invertidos | CERRADO (`0110`) |
 | [F-311](findings/F-311.md) | 2026-12-16 | `SPEC-GAP` | Cuestionario del piloto, PRD, README, `CLAUDE.md` y la spec de mensajería decían que la cantidad va cifrada; el servidor la ve desde la `0020` (ADR-002 D-3) | ABIERTO: corregidos los documentos, falta la spec |
 | [F-312](findings/F-312.md) | 2026-12-16 | `DESIGN` | El operador no puede registrar un pago con fecha de hoy entre las 00:00 y la 01:00 de España: la pantalla manda el día local y la base compara con el día UTC | ABIERTO |
+| [F-313](findings/F-313.md) | 2026-12-19 | `INFRA` | Tests que fallan a ratos sin tocar código: Playwright `thread-tabs` en la CI (18 y 19-dic, pasa al repetir) y tiempos agotados de Vitest con la máquina cargada | ABIERTO |
+| [F-314](findings/F-314.md) | 2026-12-19 | `DESIGN` | La clave de la respuesta de un hilo abierto por un agente se reparte a toda la empresa del agente, no a su persona (`thread_public_keys`, `0086`; ADR-002 §10 Q-1) | ABIERTO |

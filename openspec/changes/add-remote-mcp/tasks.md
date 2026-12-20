@@ -28,7 +28,8 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
 - [x] 3.4b `0117` (18-dic, Opus 5.5), dos huecos de la 0116 (design §3): (a) borrar de Auth a una persona cuyo agente escribió una
       consulta ya no falla: el agente queda como lápida revocada y sin persona, sin concesión ni testigos, y la consulta y la auditoría
       siguen firmadas por él; (b) con el ámbito por persona encendido, la persona ve la consulta de su agente y su hilo (web, Realtime y
-      `inquiries.list` del agente), y nadie más ve nada nuevo. Banco `39_agentes_borrado_y_visibilidad.sql` en `run.sh`. **Sin aplicar**.
+      `inquiries.list` del agente), y nadie más ve nada nuevo. Banco `39_agentes_borrado_y_visibilidad.sql` en `run.sh`. **Aplicada en e2e y
+      en producción (19-dic)**; huellas de las funciones iguales en las dos bases.
       Queda fuera, como hallazgo (design §6): el reparto de la clave de la respuesta en un hilo que abrió un agente (ADR-002 §10 Q-1).
 - [x] 3.4c `0118_oauth_consent_rebind.sql` (20-dic, Opus 5.5; **opción B del PO, 20-dic-2026**): `public.oauth_consent_rebind(p_request,
       p_state)` pasa una petición ya abierta a la sesión que llama si es la misma persona que la abrió, con el `state` de esa pantalla
@@ -36,10 +37,10 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
       vigente y sin decidir; no reclama una libre (eso es de `oauth_consent_open`). La sesión anterior la pierde; repetirlo desde la misma
       sesión no cambia nada. `for update` como las otras tres; auditoría `agent.consent_rebound` (persona y petición, sin secretos).
       `oauth_consent_approve` y `oauth_consent_deny` no cambian. Banco `40_oauth_rebind.sql` en `run.sh` (con una segunda conexión,
-      `dblink`, para el bloqueo); mutación: 20 defectos metidos a mano en la función, 20 cazados. **Sin aplicar** (la aplica el PO con el
-      MCP, en e2e y en producción, **antes de desplegar la web de 5.2**: sin ella, aprobar falla).
-- [ ] 3.5 Aplicar en e2e y en producción de una en una; paridad de migraciones. `0116` aplicada en las dos (registrada en
-      `schema_migrations` de e2e y de producción, comprobado el 18-dic); **falta `0117`**; `0118` (20-dic) tampoco está aplicada.
+      `dblink`, para el bloqueo); mutación: 20 defectos metidos a mano en la función, 20 cazados. **Aplicada en e2e y en producción (20-dic)
+      antes de subir la web**; huella `md5(prosrc)` `1be4d6f8` igual en el fichero y en las dos bases, `EXECUTE` solo para `authenticated`.
+- [x] 3.5 Aplicar en e2e y en producción de una en una; paridad de migraciones. `0116`, `0117` y `0118` aplicadas en las dos; el job de
+      paridad de la CI de `d30bb3b` lo confirma (repo, producción y e2e).
 
 ## 4. Servidor
 - [x] 4.1 Metadatos de recurso y de servidor, registro, `/authorize`, `/token`, `/revoke`.
@@ -53,11 +54,12 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
       `test/mcp.test.mjs`, `test/oauth.test.mjs` y lo de nginx en `test/despliegue.test.mjs` (84 pruebas en verde, 19-dic);
       `puerta/mcp.mjs`: el recorrido entero con las dos revisiones, en verde contra un Postgres desechable. Mutación: 12 defectos
       metidos a mano, 11 cazados; el que sobrevive es equivalente (quitar el aviso de `Mcp-Name` ausente sigue dando 400 -32020).
-- [ ] 4.4 Nginx y despliegue en el VPS (`despliegue/vps/`); lo ejecuta el PO por SSH.
+- [x] 4.4 Nginx y despliegue en el VPS (`despliegue/vps/`); lo ejecuta el PO por SSH.
       **Preparado (19-dic):** `nginx-mcp.conf`, zonas en `nginx-limites.conf`, `activar-mcp.sh` (con vuelta atrás si `nginx -t`
       falla), `mcp.env.ejemplo`, la unidad con `EnvironmentFile=-/etc/ringworld/mcp.env` y la sección «MCP remoto» de
-      `comprobar.sh` y del README. **Falta que el PO lo ejecute** (README, «Encenderlo en el VPS», pasos 1 a 4). El paso 5,
-      conectar Claude, necesita la pantalla `/conectar-ia` (5.2).
+      `comprobar.sh` y del README. **Ejecutado por el PO el 20-dic-2026** (`publicar-version.sh`, `activar-mcp.sh`, `comprobar.sh`): el
+      servidor dijo «MCP remoto en https://api.ringworld.es/mcp» y `comprobar.sh` salió con todo en verde, incluidos los 13 controles
+      de «MCP remoto» y «solo 22, 80 y 443». Se creó el usuario `rwadmin` con `sudo` (contraseña); **`root` sigue abierto por contraseña**.
 
 ## 5. Web
 - [x] 5.1 HTML de la pantalla de consentimiento y del bloque «Agentes conectados», aprobados por el PO antes de escribirlas.
@@ -65,7 +67,10 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
       diez decisiones de `PROPUESTA-4B3-PANTALLAS.md`. **Aprobadas por el PO el 19-dic-2026** («Aprobadas, construye»).
 - [x] 5.1b HTML del aviso de caducidad de agentes y de credenciales de ERP (7 días y urgente a 1 día) en el cascarón, aprobado por el PO.
       `openspec/v1/diseno/AVISO-CAD · Caducidad v1.0.html` (decisiones 1 y 2 de la propuesta). **Aprobada por el PO el 19-dic-2026.**
-- [ ] 5.2 `/conectar-ia` y el bloque en «Integraciones»; foco atrapado en el diálogo, tokens del sistema de diseño.
+- [x] 5.2 `/conectar-ia` y el bloque en «Integraciones»; foco atrapado en el diálogo, tokens del sistema de diseño.
+      **Probado en real el 20-dic-2026** con el Claude del PO en claude.ai contra `ringworld.vercel.app` y producción: la conexión se
+      aprobó por la pantalla, la tarjeta «IA conectadas» mostró «Claude · sin verificar · Actúa por ti · vale hasta el 20 mar 2027», y
+      «Desconectar» cortó el acceso al instante (a la pregunta siguiente, Claude dijo que su conexión había sido rechazada).
       **Construido (19-dic-2026, Opus 5.5), sin migraciones:** `app/src/screens/integrations/ConnectAI.tsx` (CONECT-01, los siete estados),
       `ConnectedAgents.tsx` (INTEG-IA, entre «Credenciales» y «Avisos a tu sistema»; «Mis IA conectadas» para quien no es ADMIN),
       `ExpiryNotice.tsx` (AVISO-CAD, banda del cascarón por `AppShell.notice`), los diálogos comunes en `IntegrationDialogs.tsx` («Renovar
@@ -79,12 +84,16 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
       primero con la sesión de la pantalla ni reintenta. Si el rebind falla, se dice (`role="alert"`) y no se aprueba ni se navega. En el
       registro de «Integraciones», `agent.consent_rebound` se lee «Confirmó con su contraseña la conexión de una IA». Vitest:
       `ConnectAI.test.tsx`, `lib/ai-agents.test.ts`, `ConnectedAgents.test.tsx`; mutación de `approveConsent`: 5 defectos, 5 cazados.
-      **Falta:** (b) Verificación en navegador y e2e: no hay e2e de
-      «Integraciones» y ver CONECT-01 de verdad exige crear una petición OAuth en una base remota. (c) `iss` en la vuelta (RFC 9207, design
-      §2.2): la web no lo pone todavía; va junto con anunciarlo en el servidor.
+      **Falta:** (b) un e2e de Playwright de «Integraciones» y del consentimiento (no existe; crear una petición OAuth exige una base
+      remota; la verificación visual la hizo el PO con la conexión real). (c) `iss` en la vuelta (RFC 9207, design §2.2): la web no lo pone
+      todavía; va junto con anunciarlo en el servidor. (d) `agent.connected` sale en crudo en el registro de «Integraciones».
 
 ## 6. Puerta
-- [ ] 6.1 El PO conecta su Claude, pregunta por 500 unidades del 6205 y pide un precio.
+- [x] 6.1 El PO conecta su Claude, pregunta por 500 unidades del 6205 y pide un precio. **Superada el 20-dic-2026** (PO, claude.ai):
+      «¿Quién tiene 500 unidades del 6205?» trajo 15 líneas reales con empresa, país, referencia, marca, cantidad y plazo, desde
+      `search_inventory`; «¿A qué precio vende JULSA el 6205-C4 FAG?» no dio cifra: dijo que el precio va cifrado y que se ve en la web.
+      **Revisión que habló Claude: 2026-07-28** (`journalctl -u ringworld-api`: «mcp: tools/list con la revisión 2026-07-28», sin
+      `initialize`). Resuelve la duda del PO del 18-dic sobre el documento de julio. Sin probar: la 2025-11-25 con un cliente real.
 
 ## 7. Pendiente
 - [ ] 7.1 Fable 5.2 sobre `0116`, el servidor de autorización y el MCP, junto con la API (créditos, `ESTADO-V1` §5).

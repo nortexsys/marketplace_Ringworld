@@ -30,8 +30,16 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
       siguen firmadas por él; (b) con el ámbito por persona encendido, la persona ve la consulta de su agente y su hilo (web, Realtime y
       `inquiries.list` del agente), y nadie más ve nada nuevo. Banco `39_agentes_borrado_y_visibilidad.sql` en `run.sh`. **Sin aplicar**.
       Queda fuera, como hallazgo (design §6): el reparto de la clave de la respuesta en un hilo que abrió un agente (ADR-002 §10 Q-1).
+- [x] 3.4c `0118_oauth_consent_rebind.sql` (20-dic, Opus 5.5; **opción B del PO, 20-dic-2026**): `public.oauth_consent_rebind(p_request,
+      p_state)` pasa una petición ya abierta a la sesión que llama si es la misma persona que la abrió, con el `state` de esa pantalla
+      (su SHA-256, como `oauth_consent_approve`), con la contraseña escrita hace menos de 10 minutos en esa sesión y con la petición
+      vigente y sin decidir; no reclama una libre (eso es de `oauth_consent_open`). La sesión anterior la pierde; repetirlo desde la misma
+      sesión no cambia nada. `for update` como las otras tres; auditoría `agent.consent_rebound` (persona y petición, sin secretos).
+      `oauth_consent_approve` y `oauth_consent_deny` no cambian. Banco `40_oauth_rebind.sql` en `run.sh` (con una segunda conexión,
+      `dblink`, para el bloqueo); mutación: 20 defectos metidos a mano en la función, 20 cazados. **Sin aplicar** (la aplica el PO con el
+      MCP, en e2e y en producción, **antes de desplegar la web de 5.2**: sin ella, aprobar falla).
 - [ ] 3.5 Aplicar en e2e y en producción de una en una; paridad de migraciones. `0116` aplicada en las dos (registrada en
-      `schema_migrations` de e2e y de producción, comprobado el 18-dic); **falta `0117`**.
+      `schema_migrations` de e2e y de producción, comprobado el 18-dic); **falta `0117`**; `0118` (20-dic) tampoco está aplicada.
 
 ## 4. Servidor
 - [x] 4.1 Metadatos de recurso y de servidor, registro, `/authorize`, `/token`, `/revoke`.
@@ -66,10 +74,12 @@ Construcción a mano por Claude Code: la base, el OAuth y las pantallas **no pas
       consentimiento. `app/vercel.json` reescribe `/conectar-ia` a `index.html` (Vercel no lo hace solo en una SPA de Vite); que no se
       pueda embeber ya lo cubre la CSP de siempre (`frame-ancestors 'none'` en todas las rutas). Vitest: `ConnectAI.test.tsx`, `ConnectedAgents.test.tsx`,
       `ExpiryNotice.test.tsx`, `AppConnectAI.test.tsx`, `lib/ai-agents.test.ts`.
-      **Falta:** (a) **0118 propuesta**: `oauth_consent_approve` exige a la vez la contraseña reciente (`amr`) y la misma sesión que abrió la
-      pantalla, y el patrón de «Integraciones» comprueba la contraseña en una sesión aparte; hoy aprobar desde la web solo funciona si se entró
-      con contraseña hace menos de 10 minutos (p. ej., llegando sin sesión). La pantalla prueba primero con su sesión y, si la base pide la
-      contraseña, con la recién autenticada: con la 0118 funciona sin tocar la web. (b) Verificación en navegador y e2e: no hay e2e de
+      **Aprobar con la web abierta desde hace más de 10 minutos (20-dic, con la 0118, 3.4c):** la pantalla comprueba la contraseña con
+      `withPassword` y, con ese cliente recién autenticado, llama a `oauth_consent_rebind` y después a `oauth_consent_approve`; ya no prueba
+      primero con la sesión de la pantalla ni reintenta. Si el rebind falla, se dice (`role="alert"`) y no se aprueba ni se navega. En el
+      registro de «Integraciones», `agent.consent_rebound` se lee «Confirmó con su contraseña la conexión de una IA». Vitest:
+      `ConnectAI.test.tsx`, `lib/ai-agents.test.ts`, `ConnectedAgents.test.tsx`; mutación de `approveConsent`: 5 defectos, 5 cazados.
+      **Falta:** (b) Verificación en navegador y e2e: no hay e2e de
       «Integraciones» y ver CONECT-01 de verdad exige crear una petición OAuth en una base remota. (c) `iss` en la vuelta (RFC 9207, design
       §2.2): la web no lo pone todavía; va junto con anunciarlo en el servidor.
 

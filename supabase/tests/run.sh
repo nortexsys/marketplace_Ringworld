@@ -175,6 +175,8 @@ echo "· fase 1 · el MCP remoto: OAuth, consentimiento, el AGENTE y el aviso de
 run "$ROOT/supabase/tests/38_mcp_remoto.sql"
 echo "· fase 1 · agentes de IA: borrar a su persona y lo que ella ve de ellos (0117, add-remote-mcp)"
 run "$ROOT/supabase/tests/39_agentes_borrado_y_visibilidad.sql"
+echo "· fase 1 · conectar una IA con la web abierta hace más de 10 minutos: rebind del consentimiento (0118, add-remote-mcp)"
+run "$ROOT/supabase/tests/40_oauth_rebind.sql"
 
 echo
 echo "ESQUEMA VERDE"

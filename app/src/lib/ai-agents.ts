@@ -10,7 +10,7 @@
  * petición en el navegador; o volver a una dirección que no sea la que devuelve la base.
  */
 import { supabase } from './supabase';
-import { call, needsPassword, withPassword, WrongPasswordError } from './integrations';
+import { call, withPassword, WrongPasswordError } from './integrations';
 
 /**
  * La dirección del conector MCP que se añade en la IA (Claude: Ajustes › Conectores). Constante y no `VITE_*`: hay un
@@ -154,23 +154,19 @@ interface ConsentDecision {
 /**
  * Aprueba y devuelve la dirección de vuelta con el código (60 s, un solo uso), lista para navegar.
  *
- * La contraseña se comprueba como en «Integraciones» (`withPassword`: un cliente aparte que no guarda sesión). La
- * base exige a la vez la contraseña escrita hace menos de 10 minutos (`app.password_recent`) y **la misma sesión que
- * abrió la pantalla** (`oauth_consent_approve`, 0116). Se pide primero con esa sesión, que vale si se entró con
- * contraseña hace menos de 10 minutos (lo normal al llegar sin sesión y pasar por el inicio de sesión); si la base
- * contesta `password_required`, con la sesión recién autenticada. Hoy la base rechaza esa segunda por no ser la que
- * abrió la pantalla: es el hueco de la 0118 propuesta (`tasks.md` 5.2). El código solo existe dentro de la dirección
- * que se devuelve.
+ * La contraseña se comprueba como en «Integraciones» (`withPassword`: un cliente aparte que entra con ella, no guarda
+ * sesión y la cierra al acabar). La base exige a la vez la contraseña escrita hace menos de 10 minutos
+ * (`app.password_recent`) y la sesión que tiene la petición (`oauth_consent_approve`, 0116), y la que la abrió es la de
+ * la pantalla. Por eso, con ese cliente recién autenticado y en este orden: `oauth_consent_rebind` (0118) le pasa la
+ * petición —solo si es la misma persona que la abrió, con el `state` de esta pantalla y la contraseña recién escrita—
+ * y `oauth_consent_approve` aprueba. La sesión de la pantalla no aprueba nunca. El código solo existe dentro de la
+ * dirección que se devuelve.
  */
 export async function approveConsent(email: string, password: string, requestId: string, state: string): Promise<string> {
   const args = { p_request: requestId, p_state: state };
   const decision = await withPassword(email, password, async (fresh) => {
-    try {
-      return await call<ConsentDecision>(supabase, 'oauth_consent_approve', args);
-    } catch (e) {
-      if (!needsPassword(e)) throw e;
-      return call<ConsentDecision>(fresh, 'oauth_consent_approve', args);
-    }
+    await call(fresh, 'oauth_consent_rebind', args);
+    return call<ConsentDecision>(fresh, 'oauth_consent_approve', args);
   });
   return returnUrl(decision.redirect_uri, { code: decision.code ?? null, state: decision.state });
 }

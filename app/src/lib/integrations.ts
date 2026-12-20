@@ -313,6 +313,8 @@ const ACTIVITY_LABELS: Record<string, string> = {
   'agent.approved': 'Conectó la IA',
   'agent.renewed': 'Renovó la IA',
   'agent.revoked': 'Desconectó la IA',
+  // 0118: al conectar una IA, la petición pasa a la sesión en la que se acaba de escribir la contraseña. Sin IA aún.
+  'agent.consent_rebound': 'Confirmó con su contraseña la conexión de una IA',
 };
 
 export function activityLabel(action: string): string {

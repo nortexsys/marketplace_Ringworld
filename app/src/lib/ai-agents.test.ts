@@ -1,10 +1,25 @@
 /**
  * Las piezas puras de las IA conectadas (4B.3): a qué dirección se puede volver, cómo se lee `/conectar-ia`, las fechas
- * como las escriben las maquetas y qué estado de CONECT-01 corresponde a cada error de la base.
+ * como las escriben las maquetas y qué estado de CONECT-01 corresponde a cada error de la base. Y el orden de la
+ * aprobación (0118): contraseña en un cliente aparte, rebind y aprobar con ese cliente.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const m = vi.hoisted(() => {
+  const mainRpc = vi.fn();
+  const reauthRpc = vi.fn();
+  const signIn = vi.fn();
+  const signOut = vi.fn();
+  return { mainRpc, reauthRpc, signIn, signOut };
+});
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: vi.fn(() => ({ rpc: m.reauthRpc, auth: { signInWithPassword: m.signIn, signOut: m.signOut } })),
+}));
+vi.mock('./supabase', () => ({ supabase: { rpc: m.mainRpc } }));
+
 import {
   agentStatus,
+  approveConsent,
   consentProblem,
   consentRequestFrom,
   InvalidReturnError,
@@ -18,7 +33,10 @@ import {
 } from './ai-agents';
 import { WrongPasswordError } from './integrations';
 
-afterEach(() => window.localStorage.clear());
+afterEach(() => {
+  window.localStorage.clear();
+  vi.clearAllMocks();
+});
 
 describe('la vuelta a la IA', () => {
   it('solo https o el bucle local de RFC 8252, sin credenciales en la dirección', () => {
@@ -80,6 +98,51 @@ describe('los errores de la base, en estados de CONECT-01', () => {
     ).toBe('other_session');
     expect(consentProblem({ message: 'Como mucho diez IA conectadas por persona: desconecta alguna antes.' })).toBe('limit');
     expect(consentProblem({ message: 'Esta aprobación no viene de la pantalla de tu sesión: vuelve a iniciar la conexión desde tu IA.' })).toBeNull();
+  });
+});
+
+describe('aprobar (0118): rebind y aprobación con la sesión recién autenticada', () => {
+  const REQ = '6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f';
+  const args = { p_request: REQ, p_state: 'estado-de-pantalla' };
+  beforeEach(() => {
+    m.signIn.mockResolvedValue({ error: null });
+    m.signOut.mockResolvedValue({ error: null });
+    m.mainRpc.mockResolvedValue({ data: null, error: { message: 'la sesión de la pantalla no aprueba', code: '42501' } });
+    m.reauthRpc.mockImplementation((fn: string) =>
+      Promise.resolve(
+        fn === 'oauth_consent_rebind'
+          ? { data: { ok: true }, error: null }
+          : { data: { redirect_uri: 'https://claude.ai/api/mcp/auth_callback', code: 'rwc_c', state: 'e' }, error: null },
+      ),
+    );
+  });
+
+  it('entra con la contraseña, liga y aprueba con ese cliente, en ese orden, y cierra la sesión de paso', async () => {
+    const url = await approveConsent('ana@alpha.test', 'clave', REQ, 'estado-de-pantalla');
+    expect(url).toBe('https://claude.ai/api/mcp/auth_callback?code=rwc_c&state=e');
+    expect(m.signIn).toHaveBeenCalledWith({ email: 'ana@alpha.test', password: 'clave' });
+    expect(m.reauthRpc.mock.calls).toEqual([
+      ['oauth_consent_rebind', args],
+      ['oauth_consent_approve', args],
+    ]);
+    expect(m.mainRpc).not.toHaveBeenCalled();
+    expect(m.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+
+  it('si el rebind falla, no se aprueba y el error de la base sale tal cual', async () => {
+    const rejected = { message: 'Esta aprobación no viene de la pantalla de tu sesión: vuelve a iniciar la conexión desde tu IA.', code: '42501' };
+    m.reauthRpc.mockResolvedValueOnce({ data: null, error: rejected });
+    await expect(approveConsent('ana@alpha.test', 'clave', REQ, 'estado-de-pantalla')).rejects.toBe(rejected);
+    expect(m.reauthRpc.mock.calls.map((c) => c[0])).toEqual(['oauth_consent_rebind']);
+    expect(m.mainRpc).not.toHaveBeenCalled();
+    expect(m.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+
+  it('con la contraseña mal: WrongPasswordError y ninguna llamada a la base', async () => {
+    m.signIn.mockResolvedValue({ error: { status: 400, message: 'Invalid login credentials' } });
+    await expect(approveConsent('ana@alpha.test', 'otra', REQ, 'estado-de-pantalla')).rejects.toBeInstanceOf(WrongPasswordError);
+    expect(m.reauthRpc).not.toHaveBeenCalled();
+    expect(m.mainRpc).not.toHaveBeenCalled();
   });
 });
 

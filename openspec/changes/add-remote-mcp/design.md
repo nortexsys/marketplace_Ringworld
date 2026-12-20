@@ -93,7 +93,9 @@ de ayuda, devolvió 404 y no se leyó). **Es lo que dicen esas páginas, no una 
 - **Consentimiento** en la web, con sesión de persona. Muestra empresa, nombre del cliente tal como lo registró (marcado como dato
   ajeno), qué podrá hacer y qué no (**no lee precios, no escribe, no acepta**) y su caducidad. Pide contraseña escrita en los últimos 10
   minutos (`app.password_recent`) y avisa a la empresa (ADR-006 D-5). Se aprueba con un `state` de la propia pantalla enlazado a la
-  sesión: sin eso, un enlace ajeno aprobaría un agente de otro.
+  sesión: sin eso, un enlace ajeno aprobaría un agente de otro. La contraseña la comprueba la web en una sesión aparte, recién
+  autenticada; `oauth_consent_rebind` (`0118`, opción B del PO, 20-dic-2026) le pasa la petición solo a la misma persona, con el mismo
+  `state` y con la contraseña recién escrita, y aprobar sigue exigiendo contraseña reciente y sesión de la petición a la vez.
 - **El agente nace con `acts_for_member_id` = quien aprueba** y de una sola empresa. Es un `technical_principals` `kind = 'AGENTE'`
   (`0111`): `secret_hash` y `expires_at` obligatorios. Su mandato lo fija la base: `actions = {search, read, inquiry.create}`, sin
   poder ampliarlo desde fuera.

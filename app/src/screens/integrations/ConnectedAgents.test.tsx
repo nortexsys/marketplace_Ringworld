@@ -66,6 +66,7 @@ const overview = {
   webhooks: [],
   activity: [
     { id: 9, occurred_at: '2026-12-02T10:00:00Z', action: 'agent.approved', status: 200, code: 'ok', credential: 'Claude', member: 'Ana Ruiz' },
+    { id: 8, occurred_at: '2026-12-02T09:59:50Z', action: 'agent.consent_rebound', status: 200, code: 'ok', credential: null, member: 'Ana Ruiz' },
   ],
 };
 const notices = [
@@ -196,6 +197,8 @@ describe('INTEG-IA · lo que ve cada uno', () => {
     expect(await screen.findByText('Ana Ruiz conectó la IA «Claude»')).toBeTruthy();
     expect(screen.getByText('Juan Martínez renovó la IA «Claude»')).toBeTruthy();
     expect(screen.getByText('Conectó la IA «Claude»')).toBeTruthy();
+    // 0118: el paso de la petición a la sesión recién autenticada tiene su texto; aún no hay IA que nombrar.
+    expect(screen.getByText('Confirmó con su contraseña la conexión de una IA')).toBeTruthy();
   });
 });
 

@@ -1,8 +1,9 @@
 /**
  * CONECT-01 · Conectar una IA (4B.3, `add-remote-mcp` 5.2). Lo que decide la pantalla: los siete estados de la maqueta,
  * que solo se vuelve a la `redirect_uri` que devuelve la base y nunca a una que no sea https o bucle local, que el nombre
- * de la IA es texto, el foco y Esc, y que ni el `state` ni el código salen de donde tienen que estar. Que la base lo
- * haga cumplir se prueba en supabase/tests/38_mcp_remoto.sql.
+ * de la IA es texto, el foco y Esc, que se liga y se aprueba con la sesión recién autenticada (0118), y que ni el `state`
+ * ni el código salen de donde tienen que estar. Que la base lo haga cumplir se prueba en supabase/tests/38_mcp_remoto.sql
+ * y supabase/tests/40_oauth_rebind.sql.
  */
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -53,17 +54,37 @@ function opened(name = 'Claude', redirect = RETURN) {
 }
 
 let openAnswer: () => unknown;
+let rebindAnswer: () => unknown;
 let approveAnswer: () => unknown;
 let denyAnswer: () => unknown;
 
+const NOT_FROM_SCREEN = 'Esta aprobación no viene de la pantalla de tu sesión: vuelve a iniciar la conexión desde tu IA.';
+
 beforeEach(() => {
   openAnswer = () => ({ data: opened(), error: null });
+  rebindAnswer = () => ({ data: { ok: true }, error: null });
   approveAnswer = () => ({ data: { redirect_uri: RETURN, code: CODE, state: CLIENT_STATE }, error: null });
   denyAnswer = () => ({ data: { redirect_uri: RETURN, error: 'access_denied', state: CLIENT_STATE }, error: null });
+  // La sesión de la pantalla abre y niega; si alguna vez aprobara, la base la rechazaría como hoy (0116, 0118).
   mainRpc.mockImplementation((fn: string) =>
-    Promise.resolve(fn === 'oauth_consent_open' ? openAnswer() : fn === 'oauth_consent_approve' ? approveAnswer() : fn === 'oauth_consent_deny' ? denyAnswer() : { data: null, error: null }),
+    Promise.resolve(
+      fn === 'oauth_consent_open'
+        ? openAnswer()
+        : fn === 'oauth_consent_deny'
+          ? denyAnswer()
+          : { data: null, error: { message: NOT_FROM_SCREEN, code: '42501' } },
+    ),
   );
-  reauthRpc.mockResolvedValue({ data: { redirect_uri: RETURN, code: CODE, state: CLIENT_STATE }, error: null });
+  // La sesión recién autenticada con la contraseña: rebind y aprobar (0118).
+  reauthRpc.mockImplementation((fn: string) =>
+    Promise.resolve(
+      fn === 'oauth_consent_rebind'
+        ? rebindAnswer()
+        : fn === 'oauth_consent_approve'
+          ? approveAnswer()
+          : { data: null, error: { message: `inesperado: ${fn}`, code: 'P0001' } },
+    ),
+  );
   signIn.mockResolvedValue({ error: null });
   signOut.mockResolvedValue({ error: null });
 });
@@ -163,9 +184,9 @@ describe('CONECT-01 · conectar', () => {
     expect(url.searchParams.get('code')).toBe(CODE);
     expect(url.searchParams.get('state')).toBe(CLIENT_STATE);
     expect([...url.searchParams.keys()].sort()).toEqual(['code', 'state']);
-    // La contraseña se comprueba en un cliente aparte y la aprobación lleva el state de la pantalla.
+    // La contraseña se comprueba en un cliente aparte, y con ese cliente se liga y se aprueba con el state de la pantalla.
     expect(signIn).toHaveBeenCalledWith({ email: 'ana@alpha.test', password: PASSWORD });
-    expect(mainRpc).toHaveBeenCalledWith('oauth_consent_approve', { p_request: REQUEST, p_state: SCREEN_STATE });
+    expect(reauthRpc).toHaveBeenCalledWith('oauth_consent_approve', { p_request: REQUEST, p_state: SCREEN_STATE });
     expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
   });
 
@@ -182,29 +203,49 @@ describe('CONECT-01 · conectar', () => {
     expect((screen.queryByLabelText(/^Tu contraseña/) as HTMLInputElement | null)).toBeNull();
   });
 
-  it('si la sesión de la pantalla no tiene la contraseña reciente, se aprueba con la sesión recién autenticada', async () => {
-    approveAnswer = () => ({
-      data: null,
-      error: { message: 'Escribe tu contraseña para conectar una IA: vale durante 10 minutos.', code: '42501', hint: 'password_required' },
-    });
+  it('0118: con la sesión recién autenticada, primero rebind y después aprobar, y la sesión de la pantalla no aprueba', async () => {
     const { leave } = mount();
     await typePasswordAndConnect();
     await waitFor(() => expect(leave).toHaveBeenCalledTimes(1));
-    expect(reauthRpc).toHaveBeenCalledWith('oauth_consent_approve', { p_request: REQUEST, p_state: SCREEN_STATE });
+    const args = { p_request: REQUEST, p_state: SCREEN_STATE };
+    expect(reauthRpc.mock.calls).toEqual([
+      ['oauth_consent_rebind', args],
+      ['oauth_consent_approve', args],
+    ]);
+    // Las dos, después de entrar con la contraseña y antes de cerrar esa sesión de paso.
+    expect(signIn.mock.invocationCallOrder[0]!).toBeLessThan(reauthRpc.mock.invocationCallOrder[0]!);
+    expect(signOut.mock.invocationCallOrder[0]!).toBeGreaterThan(reauthRpc.mock.invocationCallOrder[1]!);
+    expect(mainRpc.mock.calls.map((c) => c[0])).toEqual(['oauth_consent_open']);
   });
 
-  it('hueco de la base de hoy (0118 propuesta): si rechaza la sesión recién autenticada, se dice y se puede reintentar', async () => {
-    approveAnswer = () => ({
-      data: null,
-      error: { message: 'Escribe tu contraseña para conectar una IA: vale durante 10 minutos.', code: '42501', hint: 'password_required' },
-    });
-    const other = 'Esta aprobación no viene de la pantalla de tu sesión: vuelve a iniciar la conexión desde tu IA.';
-    reauthRpc.mockResolvedValue({ data: null, error: { message: other, code: '42501' } });
+  it('0118: si la base rechaza el rebind, se dice con role="alert", no se aprueba ni se navega y se puede reintentar', async () => {
+    rebindAnswer = () => ({ data: null, error: { message: NOT_FROM_SCREEN, code: '42501' } });
     const { leave } = mount();
     await typePasswordAndConnect();
-    expect((await screen.findByRole('alert')).textContent).toContain(other);
+    expect((await screen.findByRole('alert')).textContent).toContain(NOT_FROM_SCREEN);
     expect(screen.getByRole('heading', { level: 1, name: 'Conectar una IA a Bearingworld.io' })).toBeTruthy();
-    expect(screen.getByLabelText(/^Tu contraseña/)).toBeTruthy();
+    expect((screen.getByLabelText(/^Tu contraseña/) as HTMLInputElement).value).toBe('');
+    expect(reauthRpc.mock.calls.map((c) => c[0])).toEqual(['oauth_consent_rebind']);
+    expect(mainRpc.mock.calls.some((c) => c[0] === 'oauth_consent_approve')).toBe(false);
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect(leave).not.toHaveBeenCalled();
+
+    // Reintentar: otra contraseña, otro cliente de paso, y esta vez la base liga y aprueba.
+    rebindAnswer = () => ({ data: { ok: true }, error: null });
+    await typePasswordAndConnect();
+    await waitFor(() => expect(leave).toHaveBeenCalledTimes(1));
+    expect(reauthRpc.mock.calls.map((c) => c[0])).toEqual(['oauth_consent_rebind', 'oauth_consent_rebind', 'oauth_consent_approve']);
+  });
+
+  it('0118: si el enlace ha caducado al ligarlo, se dice que ya no vale y no se navega', async () => {
+    rebindAnswer = () => ({
+      data: null,
+      error: { message: 'Este enlace de conexión ya no vale: vuelve a iniciar la conexión desde tu IA.', code: 'P0001' },
+    });
+    const { leave } = mount();
+    await typePasswordAndConnect();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Este enlace de conexión ya no vale' })).toBeTruthy();
+    expect(reauthRpc.mock.calls.map((c) => c[0])).toEqual(['oauth_consent_rebind']);
     expect(leave).not.toHaveBeenCalled();
   });
 
@@ -242,6 +283,8 @@ describe('CONECT-01 · conectar', () => {
     expect(field.value).toBe('');
     await waitFor(() => expect(document.activeElement).toBe(field));
     expect(mainRpc.mock.calls.some((c) => c[0] === 'oauth_consent_approve')).toBe(false);
+    // Con la contraseña mal no hay sesión de paso: ni rebind ni aprobación.
+    expect(reauthRpc).not.toHaveBeenCalled();
     expect(leave).not.toHaveBeenCalled();
   });
 

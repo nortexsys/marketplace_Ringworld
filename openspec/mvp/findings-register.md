@@ -402,5 +402,5 @@ fallback P-256.
 | [F-312](findings/F-312.md) | 2026-12-16 | `DESIGN` | El operador no puede registrar un pago con fecha de hoy entre las 00:00 y la 01:00 de España: la pantalla manda el día local y la base compara con el día UTC | ABIERTO |
 | [F-313](findings/F-313.md) | 2026-12-19 | `INFRA` | Tests que fallan a ratos sin tocar código: Playwright `thread-tabs` en la CI (18 y 19-dic, pasa al repetir) y tiempos agotados de Vitest con la máquina cargada | ABIERTO |
 | [F-314](findings/F-314.md) | 2026-12-19 | `DESIGN` | La clave de la respuesta de un hilo abierto por un agente se reparte a toda la empresa del agente, no a su persona (`thread_public_keys`, `0086`; ADR-002 §10 Q-1) | ABIERTO |
-| [F-315](findings/F-315.md) | 2026-12-21 | `DESIGN` | `organization_admin_name` da el nombre de la persona administradora de empresas que no están en el directorio del llamante | ABIERTO: decide el PO |
+| [F-315](findings/F-315.md) | 2026-12-21 | `DESIGN` | `organization_admin_name` da el nombre de la persona administradora de empresas que no están en el directorio del llamante | CERRADO (`0119`) |
 | [F-316](findings/F-316.md) | 2026-12-21 | `INFRA` | Nueve funciones están sin comentarios en producción frente a e2e; la paridad solo compara nombres y no lo ve | ABIERTO |

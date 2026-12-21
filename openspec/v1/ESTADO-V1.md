@@ -23,7 +23,7 @@ revisión de Fable 5.2 (§5) y dos decisiones del PO sobre la spec. Historia: `d
 | Afirmación | Verificado contra | Resultado |
 |---|---|---|
 | **CI de `d30bb3b`** (la `0118` y su web) | Informe de `git-ops` sobre las corridas 50614557879 y 50614557827 (20-dic) | `success` los 9 jobs y los 3 de Seguridad, también paridad, Playwright y los dos despliegues. Antes, `6c65e29` y `b37d3ba` en verde |
-| **Migraciones hasta la `0118` en las dos bases** | Job de paridad de esa CI y `md5(prosrc)` de la función, por el MCP (20-dic) | Repo, producción y e2e cuadran; huella `1be4d6f8` igual en el fichero y en las dos; `EXECUTE` solo para `authenticated` |
+| **Migraciones hasta la `0119` en las dos bases** (21-dic, `F-315`; revisión de permisos en `REVISION-PERMISOS-2026-12-21.md`) | Job de paridad de esa CI y `md5(prosrc)` de la función, por el MCP (20-dic) | Repo, producción y e2e cuadran; huella `1be4d6f8` igual en el fichero y en las dos; `EXECUTE` solo para `authenticated` |
 | **Banco SQL hasta el 40** | `bash supabase/tests/run.sh` en local, mío (20-dic) | `EXIT=0`: 36 a 40, ESQUEMA, CATALOGO y FRESCURA en verde |
 | **Servidor MCP en el VPS** | `comprobar.sh` en el servidor, salida pegada por el PO (20-dic) | Todo en verde; 13 controles de «MCP remoto»; solo puertos 22, 80 y 443 |
 | **Conexión real de Claude** | El PO en claude.ai, y `journalctl -u ringworld-api` en el servidor (20-dic) | Conector `https://api.ringworld.es/mcp`, DCR, consentimiento en la web, «Conectar»; el registro dice `tools/list con la revisión 2026-07-28` |
@@ -60,7 +60,7 @@ revisión de Fable 5.2 (§5) y dos decisiones del PO sobre la spec. Historia: `d
 
 1. **Cerrar la 4B.3**, cuando el PO lo decida. Falta la revisión de Fable 5.2 (`tasks.md` 7.1) y dos decisiones suyas sobre la letra de la spec frente al
    protocolo (`design.md` §6): `remote-mcp-catalog#3` (herramienta desconocida: -32602 frente a «Method not found») y `#4` (`get_price` con un testigo
-   revocado pero bien formado devuelve el texto fijo en vez de 401). Opus propuso una migración opcional, **la siguiente es la `0119`**:
+   revocado pero bien formado devuelve el texto fijo en vez de 401). Opus propuso una migración opcional, **la siguiente es la `0120`**:
    `api.agent_whoami(p_secret)` (validar el testigo sin gastar cupo ni auditoría), separar las audiencias en la base y limitar `oauth_clients` y `oauth_requests`.
 2. **Aviso externo de la vigilancia del VPS** (§5): crear la comprobación en healthchecks.io y pegar su URL en `/etc/ringworld/vigilancia.env`.
    Lo demás del endurecimiento ya está hecho (20-dic, §1).

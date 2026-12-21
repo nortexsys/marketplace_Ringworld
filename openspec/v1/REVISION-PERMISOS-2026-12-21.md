@@ -31,6 +31,8 @@ diferencia de comentarios entre las dos bases (`F-316`).
 **Paridad de permisos entre las dos bases:** huellas idénticas de privilegios de función, de tabla y de columna, de políticas, triggers y
 `USAGE` de esquemas. El cuerpo de 9 funciones difiere solo en comentarios (`F-316`).
 
+**Después del informe (mismo día):** el PO aprobó la `0119`, aplicada a las dos bases; `F-315` queda cerrado.
+
 ## 2 · Avisos de Supabase (seguridad, producción)
 
 | Aviso | Nº | Valoración |

@@ -177,6 +177,8 @@ echo "· fase 1 · agentes de IA: borrar a su persona y lo que ella ve de ellos 
 run "$ROOT/supabase/tests/39_agentes_borrado_y_visibilidad.sql"
 echo "· fase 1 · conectar una IA con la web abierta hace más de 10 minutos: rebind del consentimiento (0118, add-remote-mcp)"
 run "$ROOT/supabase/tests/40_oauth_rebind.sql"
+echo "· fase 1 · el nombre de la persona administradora, solo de empresas del directorio (0119, F-315)"
+run "$ROOT/supabase/tests/41_nombre_admin_solo_directorio.sql"
 
 echo
 echo "ESQUEMA VERDE"

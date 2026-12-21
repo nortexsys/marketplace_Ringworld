@@ -51,5 +51,5 @@ La misma orden cancelada y entregada a la vez, 1.000 repeticiones; y 100 pedidos
 
 ## Pendiente antes de medir (no entra en la aprobación)
 
-1. Crear el proyecto `ringworld-stress` y aceptar su coste.
+1. ~~Crear el proyecto~~ Hecho el 21-dic por el PO: `fcyseofunexfinarvidi` (eu-west-1).
 2. Qué portátiles cuentan como «medio» y «gama baja» para E2.

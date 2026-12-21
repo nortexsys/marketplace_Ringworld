@@ -318,3 +318,5 @@ Nueva decisión: una fila arriba del todo, con fecha y quién decidió. Una deci
 ## 21-dic-2026 · Umbrales de estrés
 
 El PO: «Apruebo los umbrales». Son los de E1, E2 y E4 de `UMBRAL-ESTRES-RINGWORLD.md`. No incluye crear `ringworld-stress` ni su coste.
+
+**Proyecto de estrés (21-dic):** el PO creó `fcyseofunexfinarvidi` y pegó su dirección para las pruebas de carga. Es un destino válido solo para E1 a E11, desechable; su conexión está en `app/.env.stress` (`STRESS_DB_URL`, ignorado por git).

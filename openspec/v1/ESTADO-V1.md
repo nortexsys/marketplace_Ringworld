@@ -33,6 +33,7 @@ Lo anterior del día (permisos, `0119`, MCP) sigue igual. Historia: `diario/rw-d
 | **VPS endurecido** | Salida de `endurecer.sh` pegada por el PO, `ssh root@` desde su PC y `comprobar.sh` tras reiniciar (20-dic) | `permitrootlogin no`, `passwordauthentication no`; `root` da «permiso denegado»; `rwadmin` entra con la clave; parches automáticos y `fail2ban`; todo en verde tras el reinicio |
 | **Vitest entero tras la deuda pequeña** | `npx vitest run` en `app/`, mío (21-dic) | 263 ficheros pasados y 4 saltados; 4273 pruebas, 143 saltadas |
 | **CI y despliegue de `8293b7a`** | `git-ops` y el paquete servido por `ringworld.vercel.app`, mío (21-dic) | Playwright falló una vez (`F-313`) y pasó al relanzar; app y VERA desplegadas; la etiqueta nueva está en la web |
+| **Proyecto de estrés** | `psql` contra `fcyseofunexfinarvidi` y `pg_settings` de producción por el MCP (21-dic) | 60 tablas, 291 funciones, 3 tareas de cron; `max_connections`, `shared_buffers` y `work_mem` iguales |
 | **VERA con pedidos y círculos** | El PO, en producción con el modelo real (16-dic) | «todo ha ido bien» |
 
 ## 2 · Dónde estamos
@@ -60,8 +61,8 @@ Lo anterior del día (permisos, `0119`, MCP) sigue igual. Historia: `diario/rw-d
 
 1. **Auditoría de seguridad, 24-dic** (PO). Material: `REVISION-PERMISOS-2026-12-21.md`, `MODELO-AMENAZAS-1.5.md`, ADR-006 y `add-remote-mcp`
    (`tasks.md` 7.1, revisión pendiente). Falta la matriz de acceso entre inquilinos (plan 6.1).
-2. **En paralelo, sin migraciones nuevas:** estrés (E1, E2, E4), con umbrales aprobados. Antes de medir: el PO crea `ringworld-stress` y acepta su
-   coste (`F-291`) y dice qué portátiles usa E2; faltan los generadores de datos y los guiones de k6. Paquete criptográfico (P-d), sin empezar: Opus 5.5.
+2. **En paralelo, sin migraciones nuevas:** estrés (E1, E2, E4), con umbrales aprobados. `ringworld-stress` = `fcyseofunexfinarvidi` (conexión en `app/.env.stress`, sin `psql` local: se usa el de Docker), con las 119
+   migraciones y la talla de producción. Faltan generadores de datos, guiones de k6 (sin instalar) y qué portátiles usa E2. Paquete P-d, sin empezar: Opus 5.5.
 3. **Proteger los entornos de GitHub y activar Dependabot**: el PO lo hace con un agente en otra sesión, con el texto que se le dio el 21-dic.
 4. **Abrir la API y el MCP a empresas:** después de la auditoría. Sin probar con datos reales: consulta, inventario y entrega por la API (§6).
 5. Después, 4B.4, 4B.5, y al final las fases 5, 6 y 7. `iss` (RFC 9207) y un e2e de Playwright para «Integraciones» y el consentimiento, pendientes.

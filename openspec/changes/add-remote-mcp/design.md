@@ -224,6 +224,6 @@ auditable (Riesgo #1, `CLAUDE.md` §7).
   Lo que debería pasar —la persona del agente como participante— es reparto de claves y no lo decide la 0117.
 - **Dos choques del servidor con la letra de la spec, para el PO (19-dic-2026, §4):** (a) una herramienta que no existe da
   -32602 (protocolo MCP) y no «Method not found»; (b) `get_price` con un testigo revocado contesta el texto fijo en vez de 401,
-  porque la spec le prohíbe consultar la base. Las dos se cambian en una línea si el PO prefiere la otra lectura.
+  porque la spec le prohíbe consultar la base. Las dos se cambian en una línea si el PO prefiere la otra lectura. **El PO decidió el 21-dic-2026 quedarse como está en las dos.**
 - **Lápidas de agente en «Agentes conectados»**: `integration_agents()` las lista al ADMIN con `person` nulo (la persona se borró). La
   pantalla (5.2) tiene que pintarlo («persona eliminada»), no esconderlo.

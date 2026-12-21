@@ -12,9 +12,9 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 26 de Ringworld · 20-dic-2026, cierre 18:18 UTC.** **4B.3 (MCP remoto) construida, desplegada y probada con el Claude del PO: la puerta 6.1 está
-superada.** El servidor MCP corre en el VPS de Arsys y el PO conectó su Claude en claude.ai. **4B.3 sin cerrar y sin abrir a empresas**: arrastra la
-revisión de Fable 5.2 (§5) y dos decisiones del PO sobre la spec. Historia: `diario/rw-dia-20.md`.
+**Día 27 de Ringworld · 21-dic-2026, cierre 09:10 UTC.** **Revisión de permisos contra el catálogo (P-b) hecha** y `F-315` cerrado con la `0119`,
+en las dos bases. **La 4B.3 (MCP remoto) está construida y probada**, sin abrir a empresas: sin revisiones de seguridad hasta la **auditoría del
+24-dic** (PO). Historia: `diario/rw-dia-21.md`.
 
 ---
 
@@ -22,17 +22,15 @@ revisión de Fable 5.2 (§5) y dos decisiones del PO sobre la spec. Historia: `d
 
 | Afirmación | Verificado contra | Resultado |
 |---|---|---|
-| **CI de `d30bb3b`** (la `0118` y su web) | Informe de `git-ops` sobre las corridas 50614557879 y 50614557827 (20-dic) | `success` los 9 jobs y los 3 de Seguridad, también paridad, Playwright y los dos despliegues. Antes, `6c65e29` y `b37d3ba` en verde |
-| **Migraciones hasta la `0119` en las dos bases** (21-dic, `F-315`; revisión de permisos en `REVISION-PERMISOS-2026-12-21.md`) | Job de paridad de esa CI y `md5(prosrc)` de la función, por el MCP (20-dic) | Repo, producción y e2e cuadran; huella `1be4d6f8` igual en el fichero y en las dos; `EXECUTE` solo para `authenticated` |
-| **Banco SQL hasta el 40** | `bash supabase/tests/run.sh` en local, mío (20-dic) | `EXIT=0`: 36 a 40, ESQUEMA, CATALOGO y FRESCURA en verde |
+| **Migraciones hasta la `0119` en las dos bases** | Paridad en la CI de `4ce9e95`; `md5(prosrc)` y `proacl` por el MCP (21-dic) | Fichero, producción y e2e cuadran; `EXECUTE` solo `authenticated` y `service_role` |
+| **Permisos de la base (P-b)** | Catálogo de las dos bases y avisos de Supabase, míos (21-dic): `REVISION-PERMISOS-2026-12-21.md` | `anon` sin acceso; todas las tablas de `public` con RLS; `F-315` cerrado, `F-316` abierto. Sin matriz entre inquilinos |
+| **CI de `4ce9e95` y `c3783dd`** | Informes de `git-ops` (21-dic) | `success` CI y Seguridad; en `c3783dd`, solo documentación, Playwright y despliegues saltados |
+| **Banco SQL hasta el 41** | `bash supabase/tests/run.sh` en local, mío (21-dic) | `EXIT=0`; la prueba 41 falló antes de la `0119` |
 | **Servidor MCP en el VPS** | `comprobar.sh` en el servidor, salida pegada por el PO (20-dic) | Todo en verde; 13 controles de «MCP remoto»; solo puertos 22, 80 y 443 |
 | **Conexión real de Claude** | El PO en claude.ai, y `journalctl -u ringworld-api` en el servidor (20-dic) | Conector `https://api.ringworld.es/mcp`, DCR, consentimiento en la web, «Conectar»; el registro dice `tools/list con la revisión 2026-07-28` |
 | **Puerta 6.1** | El PO, en claude.ai (20-dic) | 500 unidades del 6205: 15 líneas reales de `search_inventory`; el precio no lo dio. **Salida vista por mí en el chat del PO** |
 | **Desconectar corta al instante** | El PO, «IA conectadas» y Claude (20-dic) | La tarjeta mostró «Activa», «sin verificar», 90 días; tras «Desconectar», Claude dijo que la conexión fue rechazada |
-| **La app con las pantallas y el rebind** | Mi `typecheck`, `check:palette` y `build`; 58 pruebas de los ficheros tocados (20-dic) | En verde. Suite entera: 4262 de 4412; los 7 fallos son tiempos agotados (`F-313`) y los 4 ficheros pasan solos, 61 de 61 |
-| **`api-publica` en local** | `npm test` y `npm run puerta` en `api-publica/`, míos (19-dic) | 84 de 84 y «PUERTA EN VERDE», sin contenedor residual |
 | **VPS endurecido** | Salida de `endurecer.sh` pegada por el PO, `ssh root@` desde su PC y `comprobar.sh` tras reiniciar (20-dic) | `permitrootlogin no`, `passwordauthentication no`; `root` da «permiso denegado»; `rwadmin` entra con la clave; parches automáticos y `fail2ban`; todo en verde tras el reinicio |
-| **Sin secretos en el historial** | gitleaks en la CI de `d30bb3b` (20-dic) | `success` |
 | **VERA con pedidos y círculos** | El PO, en producción con el modelo real (16-dic) | «todo ha ido bien» |
 
 ## 2 · Dónde estamos
@@ -58,17 +56,16 @@ revisión de Fable 5.2 (§5) y dos decisiones del PO sobre la spec. Historia: `d
 
 ## 3 · Qué toca, en este orden
 
-1. **Cerrar la 4B.3**, cuando el PO lo decida. Falta la revisión de Fable 5.2 (`tasks.md` 7.1) y dos decisiones suyas sobre la letra de la spec frente al
-   protocolo (`design.md` §6): `remote-mcp-catalog#3` (herramienta desconocida: -32602 frente a «Method not found») y `#4` (`get_price` con un testigo
-   revocado pero bien formado devuelve el texto fijo en vez de 401). Opus propuso una migración opcional, **la siguiente es la `0120`**:
-   `api.agent_whoami(p_secret)` (validar el testigo sin gastar cupo ni auditoría), separar las audiencias en la base y limitar `oauth_clients` y `oauth_requests`.
-2. **Aviso externo de la vigilancia del VPS: hecho** (PO, 21-dic: ya se reciben avisos; no comprobado por mí).
-3. **Abrir la API y el MCP a empresas.** Faltan la revisión de Fable 5.2 y la respuesta del agente de PI (§5). Sin probar con datos reales: consulta, inventario
-   y entrega por la API (§6).
-4. **En paralelo, sin migraciones nuevas** (P-b a P-d del plan): revisión de permisos contra el catálogo, estrés (E1, E2, E4; **primero los umbrales,
-   aprobados por el PO**, en un proyecto desechable, `F-291`) y paquete criptográfico. **Del PO, como administrador del repositorio:** limitar los
-   entornos `production` y `staging` a `mvp/bootstrap` y activar «Dependabot security updates».
+1. **Auditoría de seguridad, 24-dic** (PO). Material: `REVISION-PERMISOS-2026-12-21.md`, `MODELO-AMENAZAS-1.5.md`, ADR-006 y `add-remote-mcp`
+   (`tasks.md` 7.1, revisión pendiente). Falta la matriz de acceso entre inquilinos (plan 6.1).
+2. **En paralelo, sin migraciones nuevas:** estrés (E1, E2, E4; **primero los umbrales, aprobados por el PO**, en un proyecto desechable, `F-291`)
+   y paquete criptográfico (P-c y P-d). Deuda pequeña de §5 (`F-312`, `F-311`, `agent.connected`).
+3. **Proteger los entornos de GitHub y activar Dependabot**: el PO lo hace con un agente en otra sesión, con el texto que se le dio el 21-dic.
+4. **Abrir la API y el MCP a empresas:** después de la auditoría. Sin probar con datos reales: consulta, inventario y entrega por la API (§6).
 5. Después, 4B.4, 4B.5, y al final las fases 5, 6 y 7. `iss` (RFC 9207) y un e2e de Playwright para «Integraciones» y el consentimiento, pendientes.
+   Migración opcional propuesta para la 4B.3 (**la siguiente es la `0120`**): `api.agent_whoami`, separar audiencias y limitar `oauth_clients` y `oauth_requests`.
+
+---
 
 ## 4 · Decisiones vivas
 
@@ -78,7 +75,8 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
   cliente si la empresa lo activa y los socios lo saben; **cada proveedor decide por círculo si los sistemas de sus socios
   leen su tarifa**, apagado por defecto; la API no descarga el catálogo entero; sin conectores de ERP.
 - **El MCP remoto es de solo lectura más consulta sin comentario; autoriza una persona en la web, 90 días fijos, aviso a 7 y a 1 día** (PO, 18-dic).
-- **Fable 5.2 entra ya, sobre el diseño, y otra vez en la fase 6** (PO, 16-dic).
+- **Fable 5.2 entra ya, sobre el diseño, y otra vez en la fase 6** (PO, 16-dic). **Hasta el 24-dic se sigue sin revisiones** (PO, 21-dic).
+- **El MCP se queda como está** frente a la letra de la spec: -32602 y texto fijo de `get_price` (PO, 21-dic).
 - **Sociedad nueva** (PO, 16-dic): requisito del primer cliente real, no del desarrollo.
 - **El «Portal de socios habituales» manda sobre el resto** (PO, 24-nov).
 - **Commit, push y CI por `git-ops` (Haiku)** (PO, 16-dic): un hook bloquea los tres en el hilo principal. Un autor
@@ -107,6 +105,8 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | 🟡 | **Proveedor de correo**, antes de 4B.5; con él, los avisos de caducidad de IA y de círculo (hoy solo en la web) | PO |
 | 🟡 | **Soporte del puente**: pospuesto (PO, 16-dic), antes del primer cliente | PO |
 | 🟡 | **`F-314`**: la clave de la respuesta de un hilo abierto por un agente se reparte a toda la empresa del agente | PO decide, Agente |
+| 🟡 | **Entornos de GitHub sin limitar de rama** (`deployment_branch_policy` nulo, 21-dic) y Dependabot sin comprobar | PO |
+| 🟡 | **`F-316`**: nueve funciones sin comentarios en producción; la paridad solo compara nombres | Agente |
 | 🟡 | **`F-313`**: el Playwright de la CI y cuatro ficheros de Vitest fallan a ratos sin tocar código | Agente |
 | 🟡 | **`F-312`**: el operador no puede registrar un pago con fecha de hoy entre las 00:00 y la 01:00 de España | Agente |
 | 🟡 | **`F-311`**: la spec de mensajería dice que la cantidad no se puede leer en el servidor; hace falta un change | Agente |
@@ -123,7 +123,9 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 - **Cómo se portan los límites por IP de nginx** con las pocas IP de Anthropic compartidas por todos sus usuarios.
 - **Si el reparto de la clave en hilos de agentes se puede arreglar sin un change grande** (`F-314`).
 - **Por qué `rwadmin` pidió contraseña la primera vez y luego entró con la clave** (20-dic): sin investigar; pudo ser una ventana distinta del PO.
-- **Qué cambió `prototipos/puente/base.mjs`** (un `docker rm -f -v`): está modificado sin commitear y no lo hizo ninguna de estas sesiones.
+- **Quién cambió `prototipos/puente/base.mjs` y `openspec/v1/MARCA-Y-DOMINIOS.md`** (ficha de la EUIPO): siguen sin commitear; no son de esta sesión.
+- **Si las funciones que comprueban al llamante comprueban lo correcto**: la revisión del 21-dic leyó una muestra y no cruzó inquilinos.
+- **Si el aviso de caída del VPS salta de verdad**: el PO dice que ya se reciben avisos; no lo he comprobado.
 - **Si funcionan con datos reales las demás escrituras de la API** (consulta, inventario, Nº de envío, entrega): solo se probó el Nº de pedido del cliente.
   Queda en producción una entrega sin enviar (evento 4); el enviador ya no la toma.
 - **Si el enviador aguanta en marcha continua**: corre como servicio de systemd; no hay aviso si se para.
@@ -141,5 +143,5 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ---
 
-*Día 26 de Ringworld · 20-dic-2026 (`date -u`: 2026-12-20 18:18 UTC). Comprobado contra la CI de `d30bb3b`, el catálogo de las dos bases, `comprobar.sh`
-del VPS y la conexión real de Claude del PO · Dirección Técnica, Nortex Systems*
+*Día 27 de Ringworld · 21-dic-2026 (`date -u`: 2026-12-21 09:06 UTC). Comprobado contra el catálogo de las dos bases, el banco SQL y la CI de
+`c3783dd` · Dirección Técnica, Nortex Systems*

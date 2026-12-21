@@ -404,3 +404,4 @@ fallback P-256.
 | [F-314](findings/F-314.md) | 2026-12-19 | `DESIGN` | La clave de la respuesta de un hilo abierto por un agente se reparte a toda la empresa del agente, no a su persona (`thread_public_keys`, `0086`; ADR-002 §10 Q-1) | ABIERTO |
 | [F-315](findings/F-315.md) | 2026-12-21 | `DESIGN` | `organization_admin_name` da el nombre de la persona administradora de empresas que no están en el directorio del llamante | CERRADO (`0119`) |
 | [F-316](findings/F-316.md) | 2026-12-21 | `INFRA` | Nueve funciones están sin comentarios en producción frente a e2e; la paridad solo compara nombres y no lo ve | ABIERTO |
+| [F-317](findings/F-317.md) | 2026-12-21 | `DESIGN` | La búsqueda puede recalcular las empresas visibles por cada línea: 1,9 s con 100k líneas; 30 ms con la lista calculada una vez | ABIERTO |

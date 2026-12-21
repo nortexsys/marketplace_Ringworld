@@ -32,6 +32,7 @@ Lo anterior del día (permisos, `0119`, MCP) sigue igual. Historia: `diario/rw-d
 | **Desconectar corta al instante** | El PO, «IA conectadas» y Claude (20-dic) | La tarjeta mostró «Activa», «sin verificar», 90 días; tras «Desconectar», Claude dijo que la conexión fue rechazada |
 | **VPS endurecido** | Salida de `endurecer.sh` pegada por el PO, `ssh root@` desde su PC y `comprobar.sh` tras reiniciar (20-dic) | `permitrootlogin no`, `passwordauthentication no`; `root` da «permiso denegado»; `rwadmin` entra con la clave; parches automáticos y `fail2ban`; todo en verde tras el reinicio |
 | **Vitest entero tras la deuda pequeña** | `npx vitest run` en `app/`, mío (21-dic) | 263 ficheros pasados y 4 saltados; 4273 pruebas, 143 saltadas |
+| **CI y despliegue de `8293b7a`** | `git-ops` y el paquete servido por `ringworld.vercel.app`, mío (21-dic) | Playwright falló una vez (`F-313`) y pasó al relanzar; app y VERA desplegadas; la etiqueta nueva está en la web |
 | **VERA con pedidos y círculos** | El PO, en producción con el modelo real (16-dic) | «todo ha ido bien» |
 
 ## 2 · Dónde estamos
@@ -107,8 +108,9 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | 🟡 | **Soporte del puente**: pospuesto (PO, 16-dic), antes del primer cliente | PO |
 | 🟡 | **`F-314`**: la clave de la respuesta de un hilo abierto por un agente se reparte a toda la empresa del agente | PO decide, Agente |
 | 🟡 | **Entornos de GitHub** (21-dic, comprobado en la web): `production` limitado a `mvp/bootstrap`; `staging` sin restricción por decisión del PO, porque sus secretos están a nivel de repositorio y el entorno no los protege. Riesgo abierto: una PR de una rama del repo puede ejecutar `e2e` con esos secretos. Dependabot alerts y security updates, activados. Revisar si `e2e` debe correr solo en push | PO |
+| 🟡 | **Dependabot: 12 alertas** (21-dic): 11 en `openspec/mvp/spikes/SP-1/` (desarrollo, no se despliega; una crítica de vite) y una media de `langgraph` en `harness/`. Ninguna en `app/` ni `api-publica/`. Sin tocar | Agente |
 | 🟡 | **`F-316`**: nueve funciones sin comentarios en producción; la paridad solo compara nombres | Agente |
-| 🟡 | **`F-313`**: el Playwright de la CI falla a ratos; a las cuatro pruebas de Vitest se les subió el plazo a 20 s | Agente |
+| 🟡 | **`F-313`**: el Playwright de la CI falla a ratos; volvió a pasar en `8293b7a` (tres pruebas); a las cuatro de Vitest se les subió el plazo a 20 s | Agente |
 | 🟡 | **`F-312`**: el operador no puede registrar un pago con fecha de hoy entre las 00:00 y la 01:00 de España. Se arregla en la base, con la siguiente migración | Agente |
 | 🟡 | **`F-311`**: change `amend-msg-cantidad-en-claro` escrito y validado, **sin archivar: falta el OK del PO** | PO |
 | 🟡 | **`F-257`**: las acciones de VERA siguen sin registro; obligatorio antes de que VERA escriba | Agente |

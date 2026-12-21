@@ -314,3 +314,7 @@ Nueva decisión: una fila arriba del todo, con fecha y quién decidió. Una deci
 | **La respuesta pendiente del agente de PI no detiene el trabajo** | 21-dic-2026, PO: «para software no va a haber problemas, pienso que podamos continuar para no pararnos» | `ESTADO-V1.md` §5 |
 | **La protección contra contraseñas filtradas de Supabase se queda como está** | 21-dic-2026, PO: «Lo de supabase de momento seguimos como estamos» | `REVISION-PERMISOS-2026-12-21.md` §2 |
 | **El MCP se queda como está en los dos choques con la letra de la spec**: herramienta desconocida con -32602 y `get_price` con testigo revocado contesta el texto fijo | 21-dic-2026, PO: «1. Nos quedamos como estamos», al punto 1 de un mensaje que describía las dos decisiones | `openspec/changes/add-remote-mcp/design.md` §6 |
+
+## 21-dic-2026 · Umbrales de estrés
+
+El PO: «Apruebo los umbrales». Son los de E1, E2 y E4 de `UMBRAL-ESTRES-RINGWORLD.md`. No incluye crear `ringworld-stress` ni su coste.

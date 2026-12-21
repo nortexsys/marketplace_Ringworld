@@ -13,7 +13,7 @@ Empieza por §6 y luego §3.
 ---
 
 **Día 27 de Ringworld · 21-dic-2026, segunda sesión, cierre 09:25 UTC.** **Deuda pequeña de §5:** etiqueta `agent.connected` puesta, plazo de cuatro pruebas
-de Vitest, change de spec de `F-311` escrito y **umbrales de estrés propuestos, sin aprobar**. Sin migraciones ni operaciones contra las bases.
+de Vitest, change de spec de `F-311` escrito y **umbrales de estrés aprobados por el PO** (`UMBRAL-ESTRES-RINGWORLD.md`). Sin migraciones ni operaciones contra las bases.
 Lo anterior del día (permisos, `0119`, MCP) sigue igual. Historia: `diario/rw-dia-21.md`.
 
 ---
@@ -60,8 +60,8 @@ Lo anterior del día (permisos, `0119`, MCP) sigue igual. Historia: `diario/rw-d
 
 1. **Auditoría de seguridad, 24-dic** (PO). Material: `REVISION-PERMISOS-2026-12-21.md`, `MODELO-AMENAZAS-1.5.md`, ADR-006 y `add-remote-mcp`
    (`tasks.md` 7.1, revisión pendiente). Falta la matriz de acceso entre inquilinos (plan 6.1).
-2. **En paralelo, sin migraciones nuevas:** estrés (E1, E2, E4): los umbrales están propuestos en `UMBRAL-ESTRES-RINGWORLD.md` y **el PO tiene que
-   aprobarlos** antes de medir (`F-291`). Paquete criptográfico (P-c es el estrés y P-d el paquete): P-d sin empezar, es trabajo de Opus 5.5 (`CLAUDE.md` §3).
+2. **En paralelo, sin migraciones nuevas:** estrés (E1, E2, E4), con umbrales aprobados. Antes de medir: el PO crea `ringworld-stress` y acepta su
+   coste (`F-291`) y dice qué portátiles usa E2; faltan los generadores de datos y los guiones de k6. Paquete criptográfico (P-d), sin empezar: Opus 5.5.
 3. **Proteger los entornos de GitHub y activar Dependabot**: el PO lo hace con un agente en otra sesión, con el texto que se le dio el 21-dic.
 4. **Abrir la API y el MCP a empresas:** después de la auditoría. Sin probar con datos reales: consulta, inventario y entrega por la API (§6).
 5. Después, 4B.4, 4B.5, y al final las fases 5, 6 y 7. `iss` (RFC 9207) y un e2e de Playwright para «Integraciones» y el consentimiento, pendientes.

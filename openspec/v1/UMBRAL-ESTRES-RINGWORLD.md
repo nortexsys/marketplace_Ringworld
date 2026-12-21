@@ -1,7 +1,7 @@
 # Umbrales de estrés de Ringworld · E1, E2 y E4
 
-**Estado: PROPUESTA del 21-dic-2026, sin aprobar.** No se mide nada hasta que el PO la apruebe (plan 5.1). Una vez
-aprobada, no se reescribe después de ver un resultado. E3 y E5 a E11 se escriben al cerrar la 4B.
+**Estado: APROBADO por el PO el 21-dic-2026** («Apruebo los umbrales», sobre las tablas de E1, E2 y E4 de abajo). No se reescribe
+después de ver un resultado. E3 y E5 a E11 se escriben al cerrar la 4B.
 
 ## Condiciones comunes
 
@@ -49,8 +49,7 @@ La misma orden cancelada y entregada a la vez, 1.000 repeticiones; y 100 pedidos
 | p95 de escritura | < 1 s | > 2 s |
 | Errores que no sean el rechazo previsto de la máquina de estados | < 0,5 % | > 1 % |
 
-## Lo que el PO tiene que decidir
+## Pendiente antes de medir (no entra en la aprobación)
 
-1. Si estos números valen o cuáles cambia.
-2. Si se puede crear el proyecto `ringworld-stress` y con qué coste.
-3. Qué portátiles cuentan como «medio» y «gama baja» para E2.
+1. Crear el proyecto `ringworld-stress` y aceptar su coste.
+2. Qué portátiles cuentan como «medio» y «gama baja» para E2.

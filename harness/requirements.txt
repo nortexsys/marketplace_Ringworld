@@ -6,7 +6,7 @@
 # test_runner.py junto a `historico`, el harness depende de como LangGraph pasa
 # el estado entre nodos, y eso es precisamente el tipo de detalle interno que
 # cambia entre versiones sin avisar en el changelog.
-langgraph==1.2.6
+langgraph==1.2.14
 
 # D-B (25-nov-2026) · el SDK de Anthropic para el nodo Reviewer (Opus 5.5). Solo se
 # importa si la bandera `--reviewer` esta encendida y la llamada es de verdad:

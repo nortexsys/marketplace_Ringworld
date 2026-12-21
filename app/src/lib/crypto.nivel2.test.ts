@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   IV_BYTES,
   fromBytea,
@@ -9,6 +9,9 @@ import {
   wrapCekFor,
   unwrapCek,
 } from './crypto';
+
+// F-313: con la suite entera y la máquina cargada estas pruebas pasan de los 5 s por defecto.
+vi.setConfig({ testTimeout: 20_000 });
 
 /**
  * Corriente C · nivel 2 del plan v2.3 (§5.1): «que el cifrado protege de verdad».

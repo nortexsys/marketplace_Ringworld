@@ -12,9 +12,9 @@ Empieza por §6 y luego §3.
 
 ---
 
-**Día 27 de Ringworld · 21-dic-2026, cierre 09:10 UTC.** **Revisión de permisos contra el catálogo (P-b) hecha** y `F-315` cerrado con la `0119`,
-en las dos bases. **La 4B.3 (MCP remoto) está construida y probada**, sin abrir a empresas: sin revisiones de seguridad hasta la **auditoría del
-24-dic** (PO). Historia: `diario/rw-dia-21.md`.
+**Día 27 de Ringworld · 21-dic-2026, segunda sesión, cierre 09:25 UTC.** **Deuda pequeña de §5:** etiqueta `agent.connected` puesta, plazo de cuatro pruebas
+de Vitest, change de spec de `F-311` escrito y **umbrales de estrés propuestos, sin aprobar**. Sin migraciones ni operaciones contra las bases.
+Lo anterior del día (permisos, `0119`, MCP) sigue igual. Historia: `diario/rw-dia-21.md`.
 
 ---
 
@@ -31,6 +31,7 @@ en las dos bases. **La 4B.3 (MCP remoto) está construida y probada**, sin abrir
 | **Puerta 6.1** | El PO, en claude.ai (20-dic) | 500 unidades del 6205: 15 líneas reales de `search_inventory`; el precio no lo dio. **Salida vista por mí en el chat del PO** |
 | **Desconectar corta al instante** | El PO, «IA conectadas» y Claude (20-dic) | La tarjeta mostró «Activa», «sin verificar», 90 días; tras «Desconectar», Claude dijo que la conexión fue rechazada |
 | **VPS endurecido** | Salida de `endurecer.sh` pegada por el PO, `ssh root@` desde su PC y `comprobar.sh` tras reiniciar (20-dic) | `permitrootlogin no`, `passwordauthentication no`; `root` da «permiso denegado»; `rwadmin` entra con la clave; parches automáticos y `fail2ban`; todo en verde tras el reinicio |
+| **Vitest entero tras la deuda pequeña** | `npx vitest run` en `app/`, mío (21-dic) | 263 ficheros pasados y 4 saltados; 4273 pruebas, 143 saltadas |
 | **VERA con pedidos y círculos** | El PO, en producción con el modelo real (16-dic) | «todo ha ido bien» |
 
 ## 2 · Dónde estamos
@@ -58,8 +59,8 @@ en las dos bases. **La 4B.3 (MCP remoto) está construida y probada**, sin abrir
 
 1. **Auditoría de seguridad, 24-dic** (PO). Material: `REVISION-PERMISOS-2026-12-21.md`, `MODELO-AMENAZAS-1.5.md`, ADR-006 y `add-remote-mcp`
    (`tasks.md` 7.1, revisión pendiente). Falta la matriz de acceso entre inquilinos (plan 6.1).
-2. **En paralelo, sin migraciones nuevas:** estrés (E1, E2, E4; **primero los umbrales, aprobados por el PO**, en un proyecto desechable, `F-291`)
-   y paquete criptográfico (P-c y P-d). Deuda pequeña de §5 (`F-312`, `F-311`, `agent.connected`).
+2. **En paralelo, sin migraciones nuevas:** estrés (E1, E2, E4): los umbrales están propuestos en `UMBRAL-ESTRES-RINGWORLD.md` y **el PO tiene que
+   aprobarlos** antes de medir (`F-291`). Paquete criptográfico (P-c es el estrés y P-d el paquete): P-d sin empezar, es trabajo de Opus 5.5 (`CLAUDE.md` §3).
 3. **Proteger los entornos de GitHub y activar Dependabot**: el PO lo hace con un agente en otra sesión, con el texto que se le dio el 21-dic.
 4. **Abrir la API y el MCP a empresas:** después de la auditoría. Sin probar con datos reales: consulta, inventario y entrega por la API (§6).
 5. Después, 4B.4, 4B.5, y al final las fases 5, 6 y 7. `iss` (RFC 9207) y un e2e de Playwright para «Integraciones» y el consentimiento, pendientes.
@@ -107,11 +108,10 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | 🟡 | **`F-314`**: la clave de la respuesta de un hilo abierto por un agente se reparte a toda la empresa del agente | PO decide, Agente |
 | 🟡 | **Entornos de GitHub** (21-dic, comprobado en la web): `production` limitado a `mvp/bootstrap`; `staging` sin restricción por decisión del PO, porque sus secretos están a nivel de repositorio y el entorno no los protege. Riesgo abierto: una PR de una rama del repo puede ejecutar `e2e` con esos secretos. Dependabot alerts y security updates, activados. Revisar si `e2e` debe correr solo en push | PO |
 | 🟡 | **`F-316`**: nueve funciones sin comentarios en producción; la paridad solo compara nombres | Agente |
-| 🟡 | **`F-313`**: el Playwright de la CI y cuatro ficheros de Vitest fallan a ratos sin tocar código | Agente |
-| 🟡 | **`F-312`**: el operador no puede registrar un pago con fecha de hoy entre las 00:00 y la 01:00 de España | Agente |
-| 🟡 | **`F-311`**: la spec de mensajería dice que la cantidad no se puede leer en el servidor; hace falta un change | Agente |
+| 🟡 | **`F-313`**: el Playwright de la CI falla a ratos; a las cuatro pruebas de Vitest se les subió el plazo a 20 s | Agente |
+| 🟡 | **`F-312`**: el operador no puede registrar un pago con fecha de hoy entre las 00:00 y la 01:00 de España. Se arregla en la base, con la siguiente migración | Agente |
+| 🟡 | **`F-311`**: change `amend-msg-cantidad-en-claro` escrito y validado, **sin archivar: falta el OK del PO** | PO |
 | 🟡 | **`F-257`**: las acciones de VERA siguen sin registro; obligatorio antes de que VERA escriba | Agente |
-| 🟡 | **`agent.connected` sale en crudo** en el registro de «Integraciones» (sin etiqueta) | Agente |
 | 🟡 | **La siembra de cobros de e2e caduca** con el mes (volver a correr `demo_billing.sql`); **`F-297`**: la C2 y la CI se pisan en e2e | Agente |
 | 🟡 | **`F-293`**, **`F-295`** y `F-286` punto 2 | Agente |
 
@@ -143,5 +143,4 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 ---
 
-*Día 27 de Ringworld · 21-dic-2026 (`date -u`: 2026-12-21 09:06 UTC). Comprobado contra el catálogo de las dos bases, el banco SQL y la CI de
-`c3783dd` · Dirección Técnica, Nortex Systems*
+*Día 27 de Ringworld · 21-dic-2026 (`date -u`: 2026-12-21 09:25 UTC). Comprobado con Vitest entero en local; lo de las bases y la CI de §1 es de la primera sesión · Dirección Técnica, Nortex Systems*

@@ -3,6 +3,9 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { MemberProfile } from './lib/session';
 
+// F-313: con la suite entera y la máquina cargada estas pruebas pasan de los 5 s por defecto.
+vi.setConfig({ testTimeout: 20_000 });
+
 /**
  * CONTRATO DE CABLEADO · INV-01 → INV-02 → INV-03 en `App.tsx`. Lo escribe Claude Code (el
  * wiring es suyo, no del Coder): el archivo que entrega la subida manual abre INV-02, y

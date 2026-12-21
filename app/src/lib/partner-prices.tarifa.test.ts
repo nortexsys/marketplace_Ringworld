@@ -8,7 +8,7 @@
  * en hex y base64). Sin red. Escrito por Claude Code (Sonnet 5.5); no es contrato del arnés.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCircleKeyBytes, decryptCirclePrice, importCircleKey, timestampToMicros } from './circle-crypto';
 import type { CircleKeyring, Me } from './circle-keyring';
 import { fromBytea, toHex } from './crypto';
@@ -24,6 +24,9 @@ import {
   savePrices,
   tariffFileName,
 } from './partner-prices';
+
+// F-313: con la suite entera y la máquina cargada estas pruebas pasan de los 5 s por defecto.
+vi.setConfig({ testTimeout: 20_000 });
 
 const NORTE = '00000000-0000-4000-8000-00000000000a';
 const SUR = '00000000-0000-4000-8000-00000000000b';

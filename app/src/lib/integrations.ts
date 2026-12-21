@@ -311,6 +311,8 @@ const ACTIVITY_LABELS: Record<string, string> = {
   'webhook.revoked': 'Retiró un aviso',
   // IA conectadas (0116, 0117). En la tabla, con quién lo hizo en «Quién» y la IA entre comillas en «Qué».
   'agent.approved': 'Conectó la IA',
+  // La escribe el canje del código (0116): la conexión queda completada. Va a nombre de la persona que autorizó.
+  'agent.connected': 'Completó la conexión de la IA',
   'agent.renewed': 'Renovó la IA',
   'agent.revoked': 'Desconectó la IA',
   // 0118: al conectar una IA, la petición pasa a la sesión en la que se acaba de escribir la contraseña. Sin IA aún.

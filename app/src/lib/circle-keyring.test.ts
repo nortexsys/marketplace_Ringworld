@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type CircleKey,
   type Price,
@@ -28,6 +28,9 @@ import { WRITE_BATCH } from './circle-prices';
 import { READ_PAGE, reencryptOwnCirclePrices } from './circle-reencrypt';
 import { reencryptRows } from './circle-reencrypt-rows';
 import { type SessionKeyPair, fromBytea, generateKeyPair, toBytea, toHex } from './crypto';
+
+// F-313: con la suite entera y la máquina cargada estas pruebas pasan de los 5 s por defecto.
+vi.setConfig({ testTimeout: 20_000 });
 
 /**
  * Tarea 2.3 de `add-trade-circles`: reparto pendiente con la regla de T-03, reparación, rotación y recifrado

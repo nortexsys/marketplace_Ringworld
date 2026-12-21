@@ -17,3 +17,9 @@ contraseñas de Supabase y los dos choques del MCP con la spec se quedan como es
 ## Lo que queda suelto
 
 Los entornos de GitHub (lo hace el PO con otro agente) y dos ficheros modificados que no son de esta sesión (`base.mjs`, `MARCA-Y-DOMINIOS.md`).
+
+## Segunda sesión · deuda pequeña y umbrales
+
+El PO pidió avanzar sin él. Etiqueta `agent.connected` en «Integraciones»; plazo de 20 s en cuatro ficheros de Vitest (`F-313`); change
+`amend-msg-cantidad-en-claro` (`F-311`), sin archivar; `F-312` sin tocar porque su arreglo es una migración y esta tanda iba sin ellas; propuesta
+de umbrales de estrés en `UMBRAL-ESTRES-RINGWORLD.md`. Sin métricas de arnés: no hubo tarea del Coder.

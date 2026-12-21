@@ -26,7 +26,7 @@ const [guion = 'e1.k6.js'] = process.argv.slice(2);
 const r = spawnSync(
   'docker',
   ['run', '--rm', '-i', '-e', 'STRESS_API_URL', '-e', 'STRESS_API_KEY', '-e', 'STRESS_USER_PW', '-e', 'DURACION', '-e', 'INICIO_LOTES',
-    'grafana/k6', 'run', '-'],
+    'grafana/k6', 'run', '--quiet', '-'],
   {
     input: readFileSync(join(aqui, guion)),
     stdio: ['pipe', 'inherit', 'inherit'],

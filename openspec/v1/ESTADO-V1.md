@@ -62,7 +62,7 @@ Lo anterior del día (permisos, `0119`, MCP) sigue igual. Historia: `diario/rw-d
 1. **Auditoría de seguridad, 24-dic** (PO). Material: `REVISION-PERMISOS-2026-12-21.md`, `MODELO-AMENAZAS-1.5.md`, ADR-006 y `add-remote-mcp`
    (`tasks.md` 7.1, revisión pendiente). Falta la matriz de acceso entre inquilinos (plan 6.1).
 2. **Estrés** (umbrales aprobados), en `fcyseofunexfinarvidi` (`app/.env.stress`): **E1 empezado** (`ESTRES-E1-RINGWORLD.md`, `supabase/estres/`), 500k líneas.
-   `e1.k6.js` sin probar: falta `STRESS_API_KEY`. El PO decide la `0120` (`F-317`). E2 y E4 sin empezar; P-d, sin empezar (Opus 5.5).
+   **E1 con 500k no pasa:** p95 21,6 s (10,7 s con el arreglo de `F-317`; rechazo > 1 s). El PO decide la `0120`; falta saber qué satura y medir 1M. E2, E4 y P-d sin empezar.
 3. **Proteger los entornos de GitHub y activar Dependabot**: el PO lo hace con un agente en otra sesión, con el texto que se le dio el 21-dic.
 4. **Abrir la API y el MCP a empresas:** después de la auditoría. Sin probar con datos reales: consulta, inventario y entrega por la API (§6).
 5. Después, 4B.4, 4B.5, y al final las fases 5, 6 y 7. `iss` (RFC 9207) y un e2e de Playwright para «Integraciones» y el consentimiento, pendientes.
@@ -110,7 +110,7 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | 🟡 | **`F-314`**: la clave de la respuesta de un hilo abierto por un agente se reparte a toda la empresa del agente | PO decide, Agente |
 | 🟡 | **Entornos de GitHub** (21-dic, comprobado en la web): `production` limitado a `mvp/bootstrap`; `staging` sin restricción por decisión del PO, porque sus secretos están a nivel de repositorio y el entorno no los protege. Riesgo abierto: una PR de una rama del repo puede ejecutar `e2e` con esos secretos. Dependabot alerts y security updates, activados. Revisar si `e2e` debe correr solo en push | PO |
 | 🟡 | **Dependabot: 12 alertas** (21-dic): 11 en `openspec/mvp/spikes/SP-1/` (desarrollo, no se despliega; una crítica de vite) y una media de `langgraph` en `harness/`. Ninguna en `app/` ni `api-publica/`. Sin tocar | Agente |
-| 🔴 | **`F-317`**: la búsqueda puede tardar 1,9 s con 100k líneas por recalcular permisos por línea. Arreglo probado en estrés; falta la migración `0120` | PO |
+| 🔴 | **E1 no pasa** (500k, 50 usuarios: p95 21,6 s, 4,6 % de errores). `F-317` explica parte; arreglo probado en estrés, falta la migración `0120` | PO y Agente |
 | 🟡 | **`F-316`**: nueve funciones sin comentarios en producción; la paridad solo compara nombres | Agente |
 | 🟡 | **`F-313`**: el Playwright de la CI falla a ratos; volvió a pasar en `8293b7a` (tres pruebas); a las cuatro de Vitest se les subió el plazo a 20 s | Agente |
 | 🟡 | **`F-312`**: el operador no puede registrar un pago con fecha de hoy entre las 00:00 y la 01:00 de España. Se arregla en la base, con la siguiente migración | Agente |

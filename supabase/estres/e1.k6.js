@@ -30,7 +30,7 @@ function referencia() {
 
 const DUR = __ENV.DURACION || '10m';
 export const options = {
-  setupTimeout: '5m',
+  setupTimeout: '15m',
   summaryTrendStats: ['avg', 'med', 'p(95)', 'p(99)', 'max', 'count'],
   scenarios: {
     calentamiento: { executor: 'constant-vus', vus: 50, duration: '1m', exec: 'buscar', tags: { fase: 'calentamiento' } },
@@ -48,9 +48,15 @@ export const options = {
 export function setup() {
   const sesiones = [];
   for (let i = 1; i <= 50; i++) {
-    const r = http.post(`${URL}/auth/v1/token?grant_type=password`, JSON.stringify({ email: `u${i}@estres.test`, password: PW }), {
-      headers: { apikey: KEY, 'Content-Type': 'application/json' },
-    });
+    // Supabase limita los inicios de sesión por IP (429): se espera y se reintenta.
+    let r;
+    for (let intento = 0; intento < 60; intento++) {
+      r = http.post(`${URL}/auth/v1/token?grant_type=password`, JSON.stringify({ email: `u${i}@estres.test`, password: PW }), {
+        headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      });
+      if (r.status !== 429) break;
+      sleep(10);
+    }
     if (r.status !== 200) fail(`no entra u${i}: ${r.status}`);
     sesiones.push(r.json('access_token'));
     sleep(0.3);
@@ -64,6 +70,8 @@ const rpc = (fn, cuerpo, t) => http.post(`${URL}/rest/v1/rpc/${fn}`, JSON.string
 function bien(r) {
   const ok = check(r, { 'responde 200': (x) => x.status === 200 });
   errores.add(!ok);
+  // Una muestra de los fallos, para saber de qué son.
+  if (!ok && Math.random() < 0.1) console.warn(`fallo ${r.status} ${String(r.body).slice(0, 160)}`);
   return ok;
 }
 

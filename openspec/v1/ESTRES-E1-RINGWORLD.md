@@ -1,8 +1,28 @@
 # Estrés E1 · búsqueda en dos fases · resultados
 
-**Parcial (21-dic).** Medido **dentro de la base** (sin red ni PostgREST), así que **no cuenta contra el umbral**: la que cuenta es la
-de k6, todavía sin correr. Datos: `supabase/estres/sembrar.sql`; medida: `supabase/estres/medir.sql` (3 usuarios, 5 casos, 5
-repeticiones). Talla: la de producción.
+**21-dic: con 500.000 líneas E1 no pasa el umbral**, ni con el código actual ni con el arreglo de `F-317`. Falta 1M.
+Datos: `supabase/estres/sembrar.sql`. Talla: la de producción.
+
+## Carga con k6 contra PostgREST, 500.000 líneas (la medida que cuenta)
+
+50 usuarios, 1 a 3 s entre búsquedas, 1 min de calentamiento y 10 en régimen; después 20 lotes de 50 referencias. Lanzada desde el
+portátil del PO, así que incluye la red.
+
+| Medida | Objetivo | Rechazo | Código actual | Con el arreglo |
+|---|---|---|---|---|
+| p95 de una búsqueda, dos fases | < 500 ms | > 1 s | **21,6 s** | **10,7 s** |
+| mediana (sin umbral) | | | 5,3 s | 1,4 s |
+| p95 del lote de 50 | < 5 s | > 10 s | 3,4 s | 9,8 s |
+| Errores | < 0,5 % | > 1 % | **4,6 %** | 0,17 % |
+| Búsquedas hechas en los 11 min | | | 3.123 | 6.966 |
+
+Los errores de la muestra son `57014` (la base corta la consulta por tiempo), salvo dos sin respuesta HTTP; con el arreglo hubo además
+una petición de 5 min 51 s, sin explicar. La tanda del arreglo fue la segunda (caché más caliente) y el lote salió más lento con él; no
+sé por qué. **Hipótesis sin comprobar:** la máquina de la base se queda sin procesador; no se ha mirado su consumo.
+
+# Medida previa dentro de la base (no cuenta contra el umbral)
+
+`supabase/estres/medir.sql`: 3 usuarios, 5 casos, 5 repeticiones, sin red ni PostgREST.
 
 ## Medianas, fase A + fase B más lenta de los casos
 
@@ -18,5 +38,5 @@ empezó justo tras cargar 400.000 líneas. k6 dirá si se repite.
 
 ## Falta
 
-k6 con 500k y 1M, lote de 50, plan de cada fase y cuántas veces se evalúa `partner_org_ids()`. No hay filas en
+1M líneas, saber qué satura (procesador, conexiones o disco), plan de cada fase y cuántas veces se evalúa `partner_org_ids()`. No hay filas en
 `inventory_exclusions`, así que esa rama no pesa en estas medidas.

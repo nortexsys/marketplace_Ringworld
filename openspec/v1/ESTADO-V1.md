@@ -105,7 +105,7 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 | 🟡 | **Proveedor de correo**, antes de 4B.5; con él, los avisos de caducidad de IA y de círculo (hoy solo en la web) | PO |
 | 🟡 | **Soporte del puente**: pospuesto (PO, 16-dic), antes del primer cliente | PO |
 | 🟡 | **`F-314`**: la clave de la respuesta de un hilo abierto por un agente se reparte a toda la empresa del agente | PO decide, Agente |
-| 🟡 | **Entornos de GitHub sin limitar de rama** (`deployment_branch_policy` nulo, 21-dic) y Dependabot sin comprobar | PO |
+| 🟡 | **Entornos de GitHub** (21-dic, comprobado en la web): `production` limitado a `mvp/bootstrap`; `staging` sin restricción por decisión del PO, porque sus secretos están a nivel de repositorio y el entorno no los protege. Riesgo abierto: una PR de una rama del repo puede ejecutar `e2e` con esos secretos. Dependabot alerts y security updates, activados. Revisar si `e2e` debe correr solo en push | PO |
 | 🟡 | **`F-316`**: nueve funciones sin comentarios en producción; la paridad solo compara nombres | Agente |
 | 🟡 | **`F-313`**: el Playwright de la CI y cuatro ficheros de Vitest fallan a ratos sin tocar código | Agente |
 | 🟡 | **`F-312`**: el operador no puede registrar un pago con fecha de hoy entre las 00:00 y la 01:00 de España | Agente |

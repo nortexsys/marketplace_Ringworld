@@ -62,8 +62,7 @@ revisión de Fable 5.2 (§5) y dos decisiones del PO sobre la spec. Historia: `d
    protocolo (`design.md` §6): `remote-mcp-catalog#3` (herramienta desconocida: -32602 frente a «Method not found») y `#4` (`get_price` con un testigo
    revocado pero bien formado devuelve el texto fijo en vez de 401). Opus propuso una migración opcional, **la siguiente es la `0120`**:
    `api.agent_whoami(p_secret)` (validar el testigo sin gastar cupo ni auditoría), separar las audiencias en la base y limitar `oauth_clients` y `oauth_requests`.
-2. **Aviso externo de la vigilancia del VPS** (§5): crear la comprobación en healthchecks.io y pegar su URL en `/etc/ringworld/vigilancia.env`.
-   Lo demás del endurecimiento ya está hecho (20-dic, §1).
+2. **Aviso externo de la vigilancia del VPS: hecho** (PO, 21-dic: ya se reciben avisos; no comprobado por mí).
 3. **Abrir la API y el MCP a empresas.** Faltan la revisión de Fable 5.2 y la respuesta del agente de PI (§5). Sin probar con datos reales: consulta, inventario
    y entrega por la API (§6).
 4. **En paralelo, sin migraciones nuevas** (P-b a P-d del plan): revisión de permisos contra el catálogo, estrés (E1, E2, E4; **primero los umbrales,
@@ -102,9 +101,8 @@ Todas en `DECISIONES-V1.md`. Las que más muerden al trabajar:
 
 | | Qué | Quién lo quita |
 |---|---|---|
-| 🔴 | **Créditos de uso para Fable 5.2**: sin ellos no hay revisión de ADR-006, de la API ni del MCP (`0116` a `0118`, OAuth, `/mcp`) antes de abrirlos a empresas | PO |
-| 🟡 | **El VPS no avisa de que cae**: la vigilancia cada 5 minutos solo escribe en `journalctl -t ringworld-vigilar`. Falta la URL de healthchecks.io (la cuenta la crea el PO; la URL es un secreto). Si el enviador se para, tampoco hay aviso propio | PO |
-| 🟡 | **Agente de la propiedad industrial**, antes de abrir la API (`ringworld.es` ya está registrado, 17-dic) | PO |
+| 🟡 | **Sin revisiones de seguridad hasta la auditoría del 24-dic** (PO, 21-dic; hay un proyecto complementario en marcha). ADR-006, la API y el MCP (`0116` a `0118`, OAuth, `/mcp`) siguen sin revisar | PO |
+| 🟡 | **Agente de la propiedad industrial**: respuesta en camino. El PO lo ha revisado, no ve problema para software y se sigue sin esperar (21-dic) | PO |
 | 🟡 | **Sociedad nueva, cesión del código y quién responde de los datos compartidos con Bearingworld**, antes del primer cliente | PO con asesor |
 | 🟡 | **Proveedor de correo**, antes de 4B.5; con él, los avisos de caducidad de IA y de círculo (hoy solo en la web) | PO |
 | 🟡 | **Soporte del puente**: pospuesto (PO, 16-dic), antes del primer cliente | PO |

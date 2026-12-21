@@ -52,4 +52,6 @@ La misma orden cancelada y entregada a la vez, 1.000 repeticiones; y 100 pedidos
 ## Pendiente antes de medir (no entra en la aprobación)
 
 1. ~~Crear el proyecto~~ Hecho el 21-dic por el PO: `fcyseofunexfinarvidi` (eu-west-1).
-2. Qué portátiles cuentan como «medio» y «gama baja» para E2.
+2. Equipos de E2, decidido el 21-dic (PO, «Sí, simúlala»): **medio**, ThinkPad L16 Gen 1 (Core Ultra 5 125U, 16 GB); **gama baja**, el
+   mismo con el procesador del navegador frenado 4× (CDP `Emulation.setCPUThrottlingRate`). No reproduce menos memoria ni un disco
+   lento, y el informe lo dice. Antes de medir se cierran los demás programas.

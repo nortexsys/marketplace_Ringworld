@@ -162,6 +162,7 @@ create table if not exists storage.objects (
   bucket_id        text references storage.buckets (id),
   name             text,
   owner            uuid,
+  owner_id         text default (auth.uid())::text,   -- lo pone la API de Storage con quien sube
   metadata         jsonb,
   created_at       timestamptz default now(),
   updated_at       timestamptz default now(),

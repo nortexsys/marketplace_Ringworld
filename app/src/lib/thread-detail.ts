@@ -314,7 +314,7 @@ export interface EncryptedBlob {
  *   2. no hay fila de `thread_item_keys` para mí;
  *   3. la envoltura no abre — es lo que pasa **tras recargar** con claves
  *      aleatorias: la CEK se envolvió para mi clave anterior, que ya no existe;
- *   4. el contenido no cuadra con el tipo del elemento.
+ *   4. el contenido no cuadra con el tipo del elemento, o alguno de sus campos no es lo que tiene que ser.
  *
  * ⚠ **El caso 4 no es paranoia de más.** Los metadatos van en claro y el
  * contenido va cifrado: nada obliga a que un elemento marcado `OFERTA` lleve
@@ -327,6 +327,37 @@ export interface EncryptedBlob {
  * el ciphertext como si fuera texto y no se inventa contenido de relleno para
  * que la pantalla luzca.
  */
+const esNumero = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const esTexto = (v: unknown): v is string => typeof v === 'string';
+const opcional = (v: unknown, es: (x: unknown) => boolean): boolean => v === null || v === undefined || es(v);
+/** Lo que admite `Intl.NumberFormat`. */
+const esDivisa = (v: unknown): boolean => esTexto(v) && /^[A-Z]{3}$/.test(v);
+
+/** Lo descifrado es del tipo del elemento y cada campo es de lo que tiene que ser. Lo escribió la otra parte. */
+function esContenidoDe(tipo: ItemType, v: unknown): v is ItemContent {
+  if (v === null || typeof v !== 'object' || (v as { kind?: unknown }).kind !== tipo) return false;
+  const c = v as Record<string, unknown>;
+  switch (tipo) {
+    case 'MENSAJE':
+      return esTexto(c.text);
+    case 'CONSULTA':
+      return esNumero(c.quantity) && opcional(c.comment, esTexto);
+    case 'OFERTA':
+      return (
+        esNumero(c.unitPrice) &&
+        esDivisa(c.currency) &&
+        esNumero(c.quantity) &&
+        opcional(c.leadTimeDays, esNumero) &&
+        opcional(c.shippingCost, esNumero) &&
+        opcional(c.shippingCostCurrency, esDivisa) &&
+        opcional(c.validUntil, (x) => esTexto(x) && !Number.isNaN(Date.parse(x))) &&
+        opcional(c.notes, esTexto)
+      );
+    default:
+      return false;
+  }
+}
+
 export async function decryptItem(
   blob: EncryptedBlob,
   keyPair: SessionKeyPair | null,
@@ -343,10 +374,7 @@ export async function decryptItem(
       keyPair,
     );
     const contenido = await decryptContent(fromBytea(blob.ciphertext), fromBytea(blob.iv), cek);
-    return contenido !== null && typeof contenido === 'object' &&
-      (contenido as { kind?: unknown }).kind === blob.type
-      ? (contenido as ItemContent)
-      : null;
+    return esContenidoDe(blob.type, contenido) ? contenido : null;
   } catch {
     // Se traga a propósito y sin ruido: en el MVP, "no abre" es el estado normal
     // de todo lo cifrado antes de la recarga, y un `console.error` por elemento

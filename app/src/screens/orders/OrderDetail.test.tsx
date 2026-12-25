@@ -295,6 +295,15 @@ describe('OrderDetail · avisos de la comprobación del proveedor', () => {
     expect(screen.queryAllByRole('note')).toHaveLength(0);
   });
 
+  it('check unreadable: un role=alert con su texto y nada más', () => {
+    montar({ order: prov(), check: { state: 'unreadable' } });
+    const n = screen.getByTestId('order-unreadable');
+    expect(n).toHaveAttribute('role', 'alert');
+    expect(n).toHaveTextContent(T.unreadable);
+    expect(n).toHaveTextContent(T.unreadableBody);
+    for (const id of AVISOS) expect(screen.queryByTestId(id)).toBeNull();
+  });
+
   it('check unavailable: un role=note con checkUnavailable y nada más', () => {
     montar({ check: { state: 'unavailable' } });
     const n = screen.getByTestId('order-check-unavailable');

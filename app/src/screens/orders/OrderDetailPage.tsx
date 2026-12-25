@@ -147,6 +147,7 @@ async function comprobacion(o: Order, profile: MemberProfile): Promise<OrderChec
     const k = await loadCircleKeyring(supabase, { circleId: o.circleId, me: { memberId: profile.id, orgId: profile.orgId, keyPair } });
     const claves = new Map<number, CircleKey>([...k.held].map(([v, h]) => [v, h.key]));
     const r = await checkDirectOrderForSupplier(o, profile.id, (_c, v) => claves.get(v) ?? null);
+    if (r === 'ilegible') return { state: 'unreadable' };
     return r ? { state: 'done', result: r } : { state: 'unavailable' };
   } catch {
     return { state: 'unavailable' };

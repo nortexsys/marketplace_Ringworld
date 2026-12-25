@@ -89,7 +89,7 @@ export function OrdersPage({
   );
 }
 
-/** Los pedidos directos en los que soy proveedor y mi navegador ve un precio que no cuadra o una copia anterior. */
+/** Los pedidos directos en los que soy proveedor y mi navegador ve un precio que no cuadra, una copia anterior o un contenido que no abre. */
 async function marcados(orders: Order[], profile: MemberProfile): Promise<Set<string>> {
   const keyPair = currentKeyPair();
   const directos = orders.filter((o) => o.origin === 'DIRECTO' && o.role === 'PROVEEDOR' && o.circleId);
@@ -108,7 +108,7 @@ async function marcados(orders: Order[], profile: MemberProfile): Promise<Set<st
   for (const o of directos) {
     try {
       const r = await checkDirectOrderForSupplier(o, profile.id, (c, v) => llaveros.get(c)?.get(v) ?? null);
-      if (r && (!r.matches || r.freshness === 'anterior')) salida.add(o.id);
+      if (r === 'ilegible' || (r && (!r.matches || r.freshness === 'anterior'))) salida.add(o.id);
     } catch {
       // Sin poder comprobar no se marca aquí: la ficha dice que no se pudo comprobar.
     }

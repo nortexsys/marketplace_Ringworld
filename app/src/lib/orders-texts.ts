@@ -112,6 +112,9 @@ export const ORDER_DETAIL_TEXTS = {
   freshnessUnknown:
     'No se puede confirmar que este sea tu último precio: este navegador no guarda cuándo lo cargaste (pasa si lo cargaste en otro navegador o en una ventana privada).',
   checkUnavailable: 'El precio de este pedido no se pudo comprobar en esta sesión.',
+  unreadable: 'El contenido de este pedido no se puede abrir con tu clave.',
+  unreadableBody:
+    'Es normal si cambiaste tu clave de seguridad después de recibirlo. Si no la has cambiado, confirma el precio con el cliente antes de servirlo.',
   sectionOrder: 'Pedido',
   reference: 'Referencia',
   quantity: 'Cantidad',

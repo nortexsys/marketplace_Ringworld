@@ -178,6 +178,28 @@ describe('la costura de descifrado · RELLENADA el día 8 (D-07-05 → rebanada 
     expect(await decryptItem(blob, despues)).toBeNull();
   });
 
+  it('un campo que no es lo que tiene que ser devuelve null; los opcionales pueden faltar', async () => {
+    const yo = await generateKeyPair();
+    const abre = async (tipo: 'MENSAJE' | 'CONSULTA' | 'OFERTA', c: unknown) => decryptItem(await blobDe(tipo, c, yo), yo);
+    const oferta = { kind: 'OFERTA', unitPrice: 12.4, currency: 'EUR', quantity: 800 };
+    expect(await abre('OFERTA', oferta)).toEqual(oferta); // ancla
+    expect(await abre('CONSULTA', { kind: 'CONSULTA', quantity: 3, comment: null })).not.toBeNull(); // ancla
+    for (const [tipo, c] of [
+      ['MENSAJE', { kind: 'MENSAJE' }],
+      ['MENSAJE', { kind: 'MENSAJE', text: { a: 1 } }],
+      ['CONSULTA', { kind: 'CONSULTA', quantity: '3', comment: null }],
+      ['CONSULTA', { kind: 'CONSULTA', quantity: 3, comment: ['x'] }],
+      ['OFERTA', { ...oferta, unitPrice: '12.4' }],
+      ['OFERTA', { ...oferta, unitPrice: null }],
+      ['OFERTA', { ...oferta, currency: 'euros' }],
+      ['OFERTA', { ...oferta, shippingCost: 5, shippingCostCurrency: 'x' }],
+      ['OFERTA', { ...oferta, validUntil: 'mañana' }],
+      ['OFERTA', { ...oferta, notes: { a: 1 } }],
+    ] as const) {
+      expect(await abre(tipo, c), JSON.stringify(c)).toBeNull();
+    }
+  });
+
   it('un contenido que no cuadra con el tipo del elemento devuelve null', async () => {
     // Los metadatos van en claro y el contenido cifrado: nada obliga a que una
     // fila marcada OFERTA lleve dentro cifras de oferta. Sin esta comprobación, la

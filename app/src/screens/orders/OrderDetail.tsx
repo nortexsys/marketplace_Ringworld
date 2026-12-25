@@ -42,6 +42,8 @@ import styles from './OrderDetail.module.css';
 export type OrderCheckView =
   | { state: 'none' }
   | { state: 'unavailable' }
+  /** Hay una clave de este pedido para mí y no abre su contenido. */
+  | { state: 'unreadable' }
   | { state: 'done'; result: { matches: boolean; freshness: 'ok' | 'anterior' | 'sin-registro' } };
 
 export interface OrderDetailProps {
@@ -272,6 +274,25 @@ export function OrderDetail(props: OrderDetailProps) {
                 <path d="M12 11v5M12 7.6v.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
               </svg>
               <span>{ORDER_DETAIL_TEXTS.checkUnavailable}</span>
+            </p>
+          ) : null}
+
+          {check.state === 'unreadable' ? (
+            <p role="alert" data-testid="order-unreadable" className={cn(styles.notice, styles.dng)}>
+              <svg
+                className={styles.noticeIcon ?? ''}
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path d="M12 3.5 21 19.5H3z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                <path d="M12 10v4M12 17v.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+              </svg>
+              <span>
+                <strong>{ORDER_DETAIL_TEXTS.unreadable}</strong> {ORDER_DETAIL_TEXTS.unreadableBody}
+              </span>
             </p>
           ) : null}
 

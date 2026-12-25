@@ -148,12 +148,15 @@ const ORDER_COLUMNS =
   'supplier:organizations!orders_supplier_org_id_fkey(id, name, country), ' +
   'order_keys(wrapped_cek, wrap_iv, ephemeral_pubkey), order_attachments(count), circle:circles(name)';
 
-/** La CEK del pedido, o `null` si no hay clave mía o no abre. */
-async function orderCek(row: Pick<OrderRow, 'order_keys'>, keyPair: SessionKeyPair | null): Promise<CryptoKey | null> {
+/** La CEK del pedido; `sin-clave` si esta sesión no tiene con qué abrirlo, `no-abre` si mi copia no abre. */
+async function openOrderCek(
+  row: Pick<OrderRow, 'order_keys'>,
+  keyPair: SessionKeyPair | null,
+): Promise<{ cek: CryptoKey } | 'sin-clave' | 'no-abre'> {
   const k = row.order_keys?.[0];
-  if (!keyPair || !k) return null;
+  if (!keyPair || !k) return 'sin-clave';
   try {
-    return await unwrapCek(
+    const cek = await unwrapCek(
       {
         wrappedCek: fromBytea(k.wrapped_cek),
         wrapIv: fromBytea(k.wrap_iv),
@@ -161,9 +164,16 @@ async function orderCek(row: Pick<OrderRow, 'order_keys'>, keyPair: SessionKeyPa
       },
       keyPair,
     );
+    return { cek };
   } catch {
-    return null;
+    return 'no-abre';
   }
+}
+
+/** La CEK del pedido, o `null` si no hay clave mía o no abre. */
+async function orderCek(row: Pick<OrderRow, 'order_keys'>, keyPair: SessionKeyPair | null): Promise<CryptoKey | null> {
+  const r = await openOrderCek(row, keyPair);
+  return typeof r === 'string' ? null : r.cek;
 }
 
 /** Convierte el contenido descifrado en condiciones. Lo que no tiene la forma esperada da `null`. */
@@ -598,15 +608,15 @@ export async function createDirectOrder(a: {
  * precio del pedido; la frescura sale del registro local de lo que este miembro escribió.
  *
  * Devuelve `null` si no se puede comprobar en esta sesión (sin clave del pedido o sin la CK de esa versión): la
- * ficha lo dice, no lo da por bueno.
+ * ficha lo dice, no lo da por bueno. Un contenido que se abre y no lleva un precio completo no coincide con
+ * ninguna tarifa, y eso no necesita la CK. `ilegible`: hay una clave del pedido para mí y no abre.
  */
 export async function checkDirectOrderForSupplier(
-  order: Pick<Order, 'id' | 'origin' | 'role' | 'circleId' | 'partNumber' | 'brand' | 'supplierOrgId' | 'createdAt' | 'terms'>,
+  order: Pick<Order, 'id' | 'origin' | 'role' | 'circleId' | 'partNumber' | 'brand' | 'supplierOrgId' | 'createdAt'>,
   memberId: string,
   keyFor: (circleId: string, version: number) => CircleKey | null,
-): Promise<SupplierCheck | null> {
+): Promise<SupplierCheck | 'ilegible' | null> {
   if (order.origin !== 'DIRECTO' || order.role !== 'PROVEEDOR' || !order.circleId) return null;
-  if (!order.terms || order.terms.unitPrice === null || !order.terms.currency || !order.terms.unit) return null;
   const { data, error } = await supabase
     .from('orders')
     .select('content_ciphertext, content_iv, price_row_ciphertext, price_row_iv, price_row_key_version, price_row_updated_at, order_keys(wrapped_cek, wrap_iv, ephemeral_pubkey)')
@@ -626,15 +636,27 @@ export async function checkDirectOrderForSupplier(
     return null;
   }
   const ck = keyFor(order.circleId, r.price_row_key_version);
-  const cek = await orderCek(r, currentKeyPair());
-  if (!ck || !cek) return null;
+  const abierta = await openOrderCek(r, currentKeyPair());
+  if (abierta === 'sin-clave') return null;
+  if (abierta === 'no-abre') return 'ilegible';
+
+  // El precio del pedido, tal como lo cifró quien pidió (no el redondeo numérico de `terms`).
+  let contenido: DirectOrderContent;
+  try {
+    contenido = parseDirectOrderContent(
+      await decryptContent(fromBytea(r.content_ciphertext), fromBytea(r.content_iv), abierta.cek),
+    );
+  } catch {
+    return { matches: false, freshness: 'ok' };
+  }
+  const { amount, currency, unit } = contenido.price;
+  if (!amount.trim() || !Number.isFinite(Number(amount)) || !currency.trim() || !unit.trim()) {
+    return { matches: false, freshness: 'ok' };
+  }
+  if (!ck) return null;
 
   const partKey = partKeyOf(order.partNumber);
   const brandKey = brandKeyOf(order.brand);
-  // El precio del pedido, tal como lo cifró quien pidió (no el redondeo numérico de `terms`).
-  const contenido = parseDirectOrderContent(
-    await decryptContent(fromBytea(r.content_ciphertext), fromBytea(r.content_iv), cek),
-  );
   let rowPrice: Price;
   try {
     rowPrice = await decryptCirclePrice(

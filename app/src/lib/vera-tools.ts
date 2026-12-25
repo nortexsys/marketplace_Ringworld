@@ -221,6 +221,36 @@ export function leaksCiphertext(payload: unknown): boolean {
 }
 
 // -----------------------------------------------------------------------------
+// Lo que han escrito otros
+// -----------------------------------------------------------------------------
+
+/**
+ * Los nombres de empresa, de círculo, de autor, los títulos, las referencias y las publicaciones los escriben otras
+ * empresas. Llegan al modelo dentro de `<datos_de_terceros>`, que el prompt declara como datos y nunca como
+ * instrucciones, y sin los signos que usa el propio formato (corchetes, comillas angulares, saltos de línea).
+ */
+export function deTerceros(bloque: string): string {
+  return `<datos_de_terceros>\n${bloque}\n</datos_de_terceros>`;
+}
+
+/** Un dato corto de otra empresa, en una sola línea. */
+export function enLinea(v: string | null | undefined): string {
+  return (v ?? '')
+    .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}<>[\]«»·]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Un texto largo de otra empresa: conserva los saltos de línea. */
+function enBloque(v: string): string {
+  return v
+    .replace(/</g, '‹')
+    .replace(/>/g, '›')
+    .replace(/\[/g, '(')
+    .replace(/\]/g, ')');
+}
+
+// -----------------------------------------------------------------------------
 // Lectura de la entrada del modelo
 // -----------------------------------------------------------------------------
 
@@ -540,26 +570,26 @@ async function buscarEnCatalogo(input: unknown, ctx: ToolContext): Promise<ToolR
               'Si hablas de marcas, empresas o cantidades, di que son solo de la referencia exacta y cuántas ofertas no has visto.',
           ]
         : []),
-      ...vistas.map((r) =>
+      deTerceros(vistas.map((r) =>
         [
-          r.partNumber,
-          r.brand,
+          enLinea(r.partNumber),
+          enLinea(r.brand),
           `${quantityLabel(r.quantity)} u`,
           // «plazo»: sin la palabra, «6 días» junto a «actualizada hace 16 días» se leía como frescura (`F-279`, B7).
           `plazo ${leadTimeLabel(r.leadTimeDays)}`,
           countryName(r.country),
-          r.orgName,
+          enLinea(r.orgName),
           `actualizada ${frescura(r.lastUploadAt)}`,
           ...(r.consulted ? ['YA CONSULTADA por tu organización'] : []),
         ].join(' · '),
-      ),
+      ).join('\n')),
     );
 
     /*
      * «¿Cuál es la más fresca?» (`F-279`, B7 turno 2): con el retorno correcto delante, Sonnet 5 invertía la
      * comparación 3 de 6 veces. Se le da la comparación hecha, sobre las filas que ve.
      */
-    const edades = vistas.map((r) => ({ org: r.orgName, dias: daysSince(r.lastUploadAt) }));
+    const edades = vistas.map((r) => ({ org: enLinea(r.orgName), dias: daysSince(r.lastUploadAt) }));
     if (edades.length >= 2) {
       const masFresca = Math.min(...edades.map((e) => e.dias));
       const masAntigua = Math.max(...edades.map((e) => e.dias));
@@ -691,14 +721,14 @@ async function listarMisHilos(input: unknown, ctx: ToolContext): Promise<ToolRes
    */
   const referenciaDe = (type: ItemType, partNumber: string | null, brand: string | null) => {
     if (!partNumber) return '';
-    const ref = `${partNumber}${brand ? ` (${brand})` : ''}`;
+    const ref = `${enLinea(partNumber)}${brand ? ` (${enLinea(brand)})` : ''}`;
     return type === 'MENSAJE' ? ` etiquetado con ${ref} (${MENSAJE_ETIQUETADO})` : ` sobre ${ref}`;
   };
   const filas = page.threads.slice(0, MAX_FILAS).map((t) => {
     const ultimo = t.lastItem
       ? `último: ${t.lastItem.type}` +
         referenciaDe(t.lastItem.type, t.lastItem.partNumber, null) +
-        `, ${t.lastItem.isOwn ? 'lo enviaste tú' : `lo envió ${t.counterpartyName}`}`
+        `, ${t.lastItem.isOwn ? 'lo enviaste tú' : `lo envió ${enLinea(t.counterpartyName)}`}`
       : 'sin elementos';
     // F-027 a: sin leer para quien pregunta. Si no se pudo saber, no se dice nada (ni «todo leído»).
     const sinLeer = t.unread === undefined ? [] : [t.unread > 0 ? `${t.unread} sin leer` : 'nada sin leer'];
@@ -709,10 +739,10 @@ async function listarMisHilos(input: unknown, ctx: ToolContext): Promise<ToolRes
     const ambito = t.scope
       ? t.scope.circleId === null
         ? 'ámbito: mercado'
-        : `ámbito: círculo «${t.scope.label}»${t.readOnly ? ' (solo lectura)' : ''}`
+        : `ámbito: círculo «${enLinea(t.scope.label)}»${t.readOnly ? ' (solo lectura)' : ''}`
       : null;
     const base = [
-      t.counterpartyName,
+      enLinea(t.counterpartyName),
       countryName(t.counterpartyCountry),
       ...(ambito ? [ambito] : []),
       t.state,
@@ -736,7 +766,7 @@ async function listarMisHilos(input: unknown, ctx: ToolContext): Promise<ToolRes
   return {
     content: [
       recorte(filas.length, page.total, 'negociación', 'negociaciones'),
-      ...filas,
+      ...(filas.length ? [deTerceros(filas.join('\n'))] : []),
       /*
        * El nombre del estado empuja al error por sí mismo, así que se desactiva
        * aquí: `CON CONSULTA PENDIENTE` describe el hilo, no de quién es el turno.
@@ -779,7 +809,7 @@ const SIN_HILO: ToolResult = {
 
 /** «en el hilo con X» con la empresa que está en pantalla (F-285); sin nombre, sin inventarlo. */
 function enHiloCon(ctx: ToolContext): string {
-  const nombre = ctx.threadCounterparty?.trim();
+  const nombre = enLinea(ctx.threadCounterparty);
   return nombre
     ? `en el hilo con ${nombre}, que es el que está abierto en pantalla (si en la conversación se habló de otra empresa, manda este)`
     : 'en el hilo abierto en pantalla';
@@ -832,12 +862,12 @@ async function resumirHiloForo(ctx: ToolContext): Promise<ToolResult> {
     };
   }
   const hilo = await ctx.readForumThread(ctx.forumThreadId);
-  const lineas = hilo.posts.slice(0, FORUM_POSTS_MAX).map((p) => `[${p.author} · ${p.date}] ${p.body}`);
+  const lineas = hilo.posts.slice(0, FORUM_POSTS_MAX).map((p) => `[${enLinea(p.author)} · ${p.date}] ${enBloque(p.body)}`);
   let texto = lineas.join('\n\n');
   if (texto.length > FORUM_TEXT_MAX) texto = texto.slice(0, FORUM_TEXT_MAX) + '\n\n[texto recortado por longitud]';
   const recortadas = hilo.posts.length > FORUM_POSTS_MAX ? ` Solo se incluyen las primeras ${FORUM_POSTS_MAX}.` : '';
   return {
-    content: `Hilo «${hilo.title}», ${hilo.posts.length} publicaciones.${recortadas} Resume solo lo que pidió el usuario:\n\n${texto}`,
+    content: `Hilo «${enLinea(hilo.title)}», ${hilo.posts.length} publicaciones.${recortadas} Resume solo lo que pidió el usuario:\n\n${deTerceros(texto)}`,
     isError: false,
   };
 }
@@ -979,21 +1009,21 @@ async function listarMisPedidos(input: unknown, ctx: ToolContext): Promise<ToolR
 
   const lineas = filas.slice(0, MAX_FILAS).map((o) =>
     [
-      o.role === 'CLIENTE' ? `compra a ${o.counterpartyName}` : `venta a ${o.counterpartyName}`,
-      `${o.partNumber} (${o.brand})`,
+      o.role === 'CLIENTE' ? `compra a ${enLinea(o.counterpartyName)}` : `venta a ${enLinea(o.counterpartyName)}`,
+      `${enLinea(o.partNumber)} (${enLinea(o.brand)})`,
       o.quantity === null ? 'cantidad no indicada' : `${o.quantity} uds`,
       ORDER_STATUS_LABEL[o.status],
       `del ${o.createdAt.slice(0, 10)}`,
-      o.customerOrderNumber ? `Nº de pedido ${o.customerOrderNumber}` : 'sin Nº de pedido',
-      o.shipmentNumber ? `Envío número ${o.shipmentNumber}` : 'sin Envío número',
-      ...(o.returnNumber ? [`devolución ${o.returnNumber}`] : []),
+      o.customerOrderNumber ? `Nº de pedido ${enLinea(o.customerOrderNumber)}` : 'sin Nº de pedido',
+      o.shipmentNumber ? `Envío número ${enLinea(o.shipmentNumber)}` : 'sin Envío número',
+      ...(o.returnNumber ? [`devolución ${enLinea(o.returnNumber)}`] : []),
     ].join(' · '),
   );
 
   return {
     content: [
       recorte(lineas.length, filas.length, 'pedido', 'pedidos', 'Ningún'),
-      ...lineas,
+      ...(lineas.length ? [deTerceros(lineas.join('\n'))] : []),
       'Solo metadatos: el precio, el importe, la divisa, las condiciones y los adjuntos de los pedidos van cifrados y NO los tienes. Si te preguntan por un precio o un importe, di «no tengo ese dato» y que lo vea en la pantalla Pedidos.',
       'Ninguna herramienta cambia un pedido: si el usuario quiere marcarlo, cancelarlo o poner un número, que lo haga él en la ficha.',
     ].join('\n'),
@@ -1062,14 +1092,14 @@ async function estadoPrecioSocio(input: unknown, ctx: ToolContext): Promise<Tool
   const filas = deSocias.slice(0, MAX_FILAS).map((l) => {
     const celdas = precios.get(l.id) ?? [];
     const estados = celdas.length
-      ? celdas.map((c) => `círculo «${c.circleName}»: ${ESTADO_PRECIO[c.state]}`).join('; ')
+      ? celdas.map((c) => `círculo «${enLinea(c.circleName)}»: ${ESTADO_PRECIO[c.state]}`).join('; ')
       : 'no se ha podido comprobar';
-    return `${l.orgName} · ${l.partNumber} (${l.brand}) · ${estados}`;
+    return `${enLinea(l.orgName)} · ${enLinea(l.partNumber)} (${enLinea(l.brand)}) · ${estados}`;
   });
   return {
     content: [
       recorte(filas.length, deSocias.length, 'línea de socia', 'líneas de socias'),
-      ...filas,
+      deTerceros(filas.join('\n')),
       ...(page.total > page.rows.length
         ? [
             `Solo se han comprobado las ${page.rows.length} primeras líneas de «${dicha}» de las ${page.total} que hay: puede haber más de socias. Dilo si importa.`,

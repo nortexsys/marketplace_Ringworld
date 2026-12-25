@@ -18,11 +18,10 @@
  *
  *   `{ action: 'submit', email, full_name, org_name, country, phone, website }`
  *     Repite en servidor la validación de la pantalla (`lib/access-request.ts`).
- *     Dos frenos de abuso, los dos contados en la propia tabla:
+ *     Los límites los lleva la base en `submit_access_request` (0123):
  *       · una solicitud `PENDING_REVIEW` por email (409);
- *       · como mucho `MAX_PER_HOUR` solicitudes nuevas por hora en total (429):
- *         un formulario público sin captcha tiene que tener un techo, y la cola
- *         la revisa una persona.
+ *       · un máximo por hora y origen, y otro más alto en total (429): un formulario público sin captcha
+ *         tiene que tener un techo, y la cola la revisa una persona.
  *     Devuelve `{ id, submitted_at }`. **El `id` es el token de seguimiento**:
  *     un uuid aleatorio que solo tiene quien envió la solicitud.
  *
@@ -35,6 +34,7 @@
  */
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { sourceHash, sourceOf } from './origen.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -46,7 +46,6 @@ const CORS = {
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const COUNTRY = /^[A-Z]{2}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MAX_PER_HOUR = 20;
 const INVITATION_INVALID = 'El enlace de invitación no es válido o ha caducado. Pide otro a la empresa que te invitó.';
 
 function json(status: number, body: Record<string, unknown>): Response {
@@ -141,58 +140,30 @@ Deno.serve(async (req: Request) => {
     return json(400, { error: INVITATION_INVALID });
   }
 
-  // Freno 1 · una solicitud pendiente por email.
-  const { data: pending, error: pendingError } = await db
-    .from('registration_requests')
-    .select('id')
-    .eq('state', 'PENDING_REVIEW')
-    // `eq` y no `ilike`: un `%` o un `_` del email harían de comodín. Se guarda
-    // siempre en minúsculas, así que la comparación exacta basta.
-    .eq('applicant_email', form.email)
-    .limit(1);
-  if (pendingError) return json(500, { error: 'No se pudo comprobar la solicitud.' });
-  if (pending && pending.length > 0) {
+  // Los límites y el alta van en una sola llamada, para que la base cuente e inserte sin que se cuele nadie en medio
+  // (0123). El token de la invitación se canjea ahí mismo (0087, decisión 1): si no vale, no queda solicitud.
+  const source = sourceOf(req.headers);
+  const { data, error } = await db.rpc('submit_access_request', {
+    p_source_hash: source === null ? null : await sourceHash(source, serviceKey),
+    p_email: form.email,
+    p_full_name: form.fullName,
+    p_org_name: form.orgName,
+    p_country: form.country,
+    p_phone: form.phone,
+    p_website: form.website,
+    p_org_kind: orgKind,
+    p_invitation: circleInvitation === '' ? null : circleInvitation,
+  });
+  const outcome = data as { result?: string; id?: string; submitted_at?: string } | null;
+  if (error || !outcome) return json(500, { error: 'No se pudo enviar la solicitud.' });
+  if (outcome.result === 'pending') {
     return json(409, { error: 'Ya hay una solicitud en revisión con este email.' });
   }
-
-  // Freno 2 · un techo por hora para toda la cola.
-  const since = new Date(Date.now() - 3_600_000).toISOString();
-  const { count, error: countError } = await db
-    .from('registration_requests')
-    .select('id', { count: 'exact', head: true })
-    .gte('submitted_at', since);
-  if (countError) return json(500, { error: 'No se pudo comprobar la solicitud.' });
-  if ((count ?? 0) >= MAX_PER_HOUR) {
+  if (outcome.result === 'limited') {
     return json(429, { error: 'Hay demasiadas solicitudes ahora mismo. Inténtalo más tarde.' });
   }
+  if (outcome.result === 'invalid_invitation') return json(400, { error: INVITATION_INVALID });
+  if (outcome.result !== 'ok') return json(500, { error: 'No se pudo enviar la solicitud.' });
 
-  const { data: created, error: insertError } = await db
-    .from('registration_requests')
-    .insert({
-      applicant_email: form.email,
-      applicant_full_name: form.fullName,
-      org_name: form.orgName,
-      country: form.country,
-      applicant_phone: form.phone,
-      website: form.website,
-      org_kind: orgKind,
-    })
-    .select('id, submitted_at')
-    .single();
-  if (insertError || !created) return json(500, { error: 'No se pudo enviar la solicitud.' });
-
-  // El token se canjea al enviar (0087, decisión 1): un enlace usado, caducado o de un círculo que ya no admite se
-  // rechaza antes de que el operador vea nada. Si no vale, la solicitud recién creada se borra: no queda a medias.
-  if (circleInvitation !== '') {
-    const { error: attachError } = await db.rpc('attach_circle_invitation', {
-      p_request_id: created.id,
-      p_token: circleInvitation,
-    });
-    if (attachError) {
-      await db.from('registration_requests').delete().eq('id', created.id);
-      return json(400, { error: INVITATION_INVALID });
-    }
-  }
-
-  return json(200, { id: created.id, submitted_at: created.submitted_at });
+  return json(200, { id: outcome.id, submitted_at: outcome.submitted_at });
 });

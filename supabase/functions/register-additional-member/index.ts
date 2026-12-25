@@ -103,11 +103,22 @@ Deno.serve(async (req: Request) => {
     return json(403, { error: 'Solo el administrador de la organización puede registrar usuarios.' });
   }
 
+  // Su organización está aprobada y no se ha pasado de comprobaciones de email en la última hora (0126).
+  const { data: allowed, error: allowedError } = await admin.rpc('member_registration_check', { p_member: who.user.id });
+  if (allowedError) return json(500, { error: 'No se pudo comprobar el email.' });
+  if (allowed === 'limited') {
+    return json(429, { error: 'Tu organización ha hecho demasiadas comprobaciones de email en la última hora. Inténtalo más tarde.' });
+  }
+  if (allowed !== 'ok') {
+    return json(403, { error: 'Tu organización no está activa, así que no puede registrar usuarios.' });
+  }
+
   // 2 · el email no puede tener ya cuenta en ninguna organización.
   const { data: taken, error: takenError } = await admin
     .from('members')
     .select('id')
-    .ilike('email', email)
+    // `eq` y no `ilike`: un `%` o un `_` del email harían de comodín. `members` guarda el email en minúsculas.
+    .eq('email', email)
     .limit(1);
   if (takenError) return json(500, { error: 'No se pudo comprobar el email.' });
   if (taken && taken.length > 0) {

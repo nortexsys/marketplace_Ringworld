@@ -2194,12 +2194,12 @@ begin;
 
   select public.expect_fail($q$select public.invite_member('nuevo@empresa.test')$q$,
     '0037: invitar dos veces al mismo email falla (ya hay una pendiente)');
-  select public.expect_fail($q$select public.invite_member('d2@delta.test')$q$,
-    '0037: un email que ya es miembro de la organizacion no se invita');
-  select public.expect_fail($q$select public.invite_member('b1@beta.test')$q$,
-    '0037: ni el de un miembro de OTRA organizacion (RN-INV: bajo cualquier organizacion)');
-  select public.expect_fail($q$select public.invite_member('solo-auth@delta.test')$q$,
-    '0037: ni el que solo existe en auth.users');
+  do $$ begin assert public.invite_member('d2@delta.test') is null,
+    '0037: un email que ya es miembro de la organizacion no se invita'; end $$;
+  do $$ begin assert public.invite_member('b1@beta.test') is null,
+    '0037: ni el de un miembro de OTRA organizacion (RN-INV: bajo cualquier organizacion)'; end $$;
+  do $$ begin assert public.invite_member('solo-auth@delta.test') is null,
+    '0037: ni el que solo existe en auth.users'; end $$;
   select public.expect_fail($q$select public.invite_member('esto no es un email')$q$,
     '0037: un email sin forma de email se rechaza');
 

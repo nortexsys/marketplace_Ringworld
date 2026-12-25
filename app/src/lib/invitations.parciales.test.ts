@@ -29,7 +29,7 @@ vi.mock('./supabase', () => ({
   },
 }));
 
-const { removeMember } = await import('./invitations');
+const { inviteMember, removeMember } = await import('./invitations');
 const { REVOKED_MESSAGE, signInErrorMessage } = await import('./session');
 
 const MIEMBRO = '33330000-0000-4000-8000-000000000003';
@@ -68,5 +68,14 @@ describe('user-revocation · el cliente', () => {
   it('user-revocation#1 · una cuenta bloqueada intenta entrar y se le dice acceso revocado, no «contraseña incorrecta»', () => {
     expect(signInErrorMessage('User is banned')).toBe(REVOKED_MESSAGE);
     expect(signInErrorMessage('Invalid login credentials')).toBe('Invalid login credentials');
+  });
+});
+
+describe('inviteMember', () => {
+  it('sin id, la base dice que el email ya tiene cuenta; con id, lo devuelve', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: null });
+    await expect(inviteMember('ya@empresa.test')).rejects.toThrow('Este email ya tiene cuenta en Bearingworld.io.');
+    rpc.mockResolvedValueOnce({ data: 'inv-1', error: null });
+    await expect(inviteMember('nueva@empresa.test')).resolves.toBe('inv-1');
   });
 });

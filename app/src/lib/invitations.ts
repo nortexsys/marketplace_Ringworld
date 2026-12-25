@@ -257,7 +257,9 @@ export async function emailHasAccount(email: string): Promise<boolean> {
 export async function inviteMember(email: string): Promise<string> {
   const { data, error } = await supabase.rpc('invite_member', { p_email: normalizeEmail(email) });
   if (error) throw error;
-  return data as string;
+  // `null`: el email ya tiene cuenta (0126). No llega como error para que la base pueda contar la comprobación.
+  if (typeof data !== 'string') throw new Error('Este email ya tiene cuenta en Bearingworld.io.');
+  return data;
 }
 
 /**

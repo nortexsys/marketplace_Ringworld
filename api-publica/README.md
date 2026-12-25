@@ -166,9 +166,11 @@ la unidad de systemd con `EnvironmentFile=-/etc/ringworld/mcp.env`, y reinicia. 
 | Ruta | Límite | Por qué |
 |---|---|---|
 | `/mcp` | 20/s, ráfaga 60 | claude.ai llega desde pocas IP de Anthropic compartidas por todos sus usuarios |
-| `/register` | 5/min por IP, ráfaga 5, y **30/min en total** | Las filas de clientes no tienen tope en la base (design §2.2) |
-| `/authorize` | 10/min por IP, ráfaga 10 | La abre el navegador de la persona; sus filas tampoco tienen tope en la base |
+| `/register` | 5/min por IP, ráfaga 5, y **60/min en total** | Las filas de clientes no tienen tope en la base (design §2.2) |
+| `/authorize` | 10/min por IP, ráfaga 10, y **120/min en total** | La abre el navegador de la persona |
 | `/token`, `/revoke` | 30/min por IP, ráfaga 30 | Canje y refresco |
+
+«Una IP» es la dirección en IPv4 y la red /64 en IPv6 (el `map` de `nginx-limites.conf`).
 
 Con muchas empresas conectadas, `/register` y `/token` se quedan cortos para las IP de Anthropic (Claude registra un cliente en
 cada conexión nueva): se sube la tasa en `nginx-limites.conf` o se da a esas IP una zona propia con un `map`.

@@ -6,13 +6,32 @@ import { fileURLToPath } from 'node:url'
 import { crearLlamador, leerCa } from './base.mjs'
 import { configuracionMcp, crearServidorPublico } from './servidor.mjs'
 
+// El camino que decide la ruta tiene que ser el que vio nginx. Uno que no empiece por «/», o que el analizador de URL
+// reescribiría («..», barras invertidas, caracteres sin codificar), se rechaza en vez de interpretarlo.
+export function urlDe(cruda) {
+  if (typeof cruda !== 'string' || !cruda.startsWith('/')) return null
+  let url
+  try {
+    url = new URL(cruda, 'http://127.0.0.1')
+  } catch {
+    return null
+  }
+  return url.pathname === cruda.split('?', 1)[0] && url.origin === 'http://127.0.0.1' ? url : null
+}
+
 export function servir(manejar, puerto = 0) {
   const servidor = createServer(async (req, res) => {
     try {
+      const url = urlDe(req.url)
+      if (!url) {
+        res.writeHead(400)
+        res.end()
+        return
+      }
       const conCuerpo = !['GET', 'HEAD'].includes(req.method)
       // La URL se construye sin la cabecera Host: una Host con «/» o «?» cambiaría el camino que se ve aquí respecto
       // del que enrutó nginx. Nada de lo que se sirve depende del Host.
-      const request = new Request(new URL(req.url ?? '/', 'http://127.0.0.1'), {
+      const request = new Request(url, {
         method: req.method,
         headers: req.headers,
         ...(conCuerpo ? { body: Readable.toWeb(req), duplex: 'half' } : {}),

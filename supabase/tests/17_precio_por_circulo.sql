@@ -240,19 +240,32 @@ select public.t17_falla($q$select public.rotate_circle_key(public.t17_c('norte')
 select public.t17_falla($q$select public.rotate_circle_key(public.t17_c('norte'), 1, repeat('c1', 32),
   public.t17_env(array['17b00000-0000-4000-8000-000000000001', '17b00000-0000-4000-8000-000000000008']::uuid[]))$q$,
   'rotar envolviendo para una empresa que no es del círculo (I-K2)');
+select public.t17_falla($q$select public.rotate_circle_key(public.t17_c('norte'), 1, repeat('c1', 32), public.t17_env(array[
+    '17b00000-0000-4000-8000-000000000001', '17b00000-0000-4000-8000-000000000002',
+    '17b00000-0000-4000-8000-000000000003', '17b00000-0000-4000-8000-000000000004',
+    '17b00000-0000-4000-8000-000000000005']::uuid[]))$q$, 'rotar sin envolver a Delta, que tiene derecho (0122)');
 do $$
 declare v int;
 begin
   v := public.rotate_circle_key(public.t17_c('norte'), 1, repeat('c1', 32), public.t17_env(array[
     '17b00000-0000-4000-8000-000000000001', '17b00000-0000-4000-8000-000000000002',
     '17b00000-0000-4000-8000-000000000003', '17b00000-0000-4000-8000-000000000004',
-    '17b00000-0000-4000-8000-000000000005']::uuid[]));
+    '17b00000-0000-4000-8000-000000000005', '17b00000-0000-4000-8000-000000000006']::uuid[]));
   assert v = 1, 'la rotación devuelve la versión 1';
+end
+$$;
+-- Lo que sigue prueba una empresa que aún no ha tenido la clave: la de Delta se quita a mano.
+reset role;
+delete from public.circle_key_wraps where circle_id = public.t17_c('norte')
+   and recipient_member_id = '17b00000-0000-4000-8000-000000000006';
+select public.t17_como('17b00000-0000-4000-8000-000000000001');  -- aA
+do $$
+begin
   assert public.t17_vias(public.t17_c('norte')) = '0/1/1/6/1',
     'aA: sin precios, su envoltura, la versión, seis públicas con derecho y Delta pendiente: ' || public.t17_vias(public.t17_c('norte'));
   assert (select version from public.circle_key_pending(public.t17_c('norte'))) = 1, 'Delta pendiente de la 1';
   assert (select needs_vote from public.circle_key_pending(public.t17_c('norte'))), 'Delta no tenía la clave: necesita voto';
-  raise notice 'OK · D-1: la versión 1 la crea una fundadora, y deja pendiente a quien no envolvió';
+  raise notice 'OK · D-1: la versión 1 la crea una fundadora, y queda pendiente quien no la tiene';
 end
 $$;
 select public.t17_falla($q$select public.rotate_circle_key(public.t17_c('norte'), 1, repeat('c2', 32),

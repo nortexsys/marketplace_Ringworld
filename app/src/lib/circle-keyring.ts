@@ -371,8 +371,8 @@ export async function deliverKeyToAdmittedOrg(
 /**
  * Si la rotación está pendiente, crea la versión siguiente y la envuelve a quienes tienen derecho y ya tenían la
  * clave (o a todas las legítimas si es la versión 1). Las empresas que esperan voto quedan fuera: la RPC rechazaría
- * la llamada entera, y además no deben recibirla así (T-03). `lost-race`: otro navegador rotó antes; hay que
- * recargar el llavero y tomar la que quedó. `not-allowed`: mi empresa no puede rotar (aún no tenía la clave).
+ * la llamada entera, y además no deben recibirla así (T-03). `lost-race`: otro navegador rotó antes, o entró alguien
+ * mientras se envolvía (0122); hay que recargar el llavero y tomar la que quedó. `not-allowed`: mi empresa no puede rotar (aún no tenía la clave).
  */
 export async function rotateIfPending(
   client: SupabaseClient,
@@ -417,13 +417,33 @@ export async function rotateIfPending(
 // -----------------------------------------------------------------------------
 
 /**
+ * Sin envoltura de la vigente (la que había no abría), pide una versión nueva (0122). La base solo lo acepta si
+ * nadie me la ha reenviado en 24 horas. No poder pedirla no impide entrar: queda como estaba.
+ */
+async function pideRotacion(client: SupabaseClient, keyring: CircleKeyring): Promise<boolean> {
+  const v = keyring.currentVersion;
+  if (keyring.rotationPending || v === 0 || keyring.held.has(v) || keyring.stale.includes(v)) return false;
+  try {
+    return (await rpc<boolean | null>(client, 'request_circle_rotation', { p_circle_id: keyring.circleId })) === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Al entrar en un círculo: carga y repara, rota si toca y completa lo pendiente sin voto. Devuelve el llavero
  * final, que es el que usan la tarifa y el recifrado (`reencryptOwnCirclePrices`).
  */
 export async function syncCircleKeys(client: SupabaseClient, a: { circleId: string; me: Me }): Promise<SyncReport> {
   let keyring = await loadCircleKeyring(client, a);
-  const rotation = await rotateIfPending(client, { keyring, me: a.me });
+  if (await pideRotacion(client, keyring)) keyring = await loadCircleKeyring(client, a);
+  let rotation = await rotateIfPending(client, { keyring, me: a.me });
   if (rotation === 'rotated' || rotation === 'lost-race') keyring = await loadCircleKeyring(client, a);
+  if (rotation === 'lost-race' && keyring.rotationPending) {
+    // Nadie rotó: la lista de personas cambió mientras se envolvía. Una vez más, con la lista de ahora.
+    rotation = await rotateIfPending(client, { keyring, me: a.me });
+    if (rotation === 'rotated' || rotation === 'lost-race') keyring = await loadCircleKeyring(client, a);
+  }
 
   const vacio: DeliveryReport = { delivered: [], awaitingVote: [], notHeld: [] };
   if (keyring.rotationPending || keyring.held.size === 0) {

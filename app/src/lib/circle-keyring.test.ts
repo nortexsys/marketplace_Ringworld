@@ -115,6 +115,8 @@ class BaseFalsa {
   /** Quién votó SI a qué empresa (circle_may_deliver). */
   votos = new Map<string, Set<string>>();
   llamadas: { que: string; args: unknown }[] = [];
+  /** Han pasado 24 horas desde la versión vigente (request_circle_rotation). */
+  reenvioVencido = false;
   /** Para simular carreras y fallos: se llama antes de cada RPC. */
   antes: (nombre: string, args: Record<string, unknown>) => void = () => {};
 
@@ -210,6 +212,14 @@ class BaseFalsa {
         const wraps = args.p_wraps as Record<string, string>[];
         this.compruebaEnvolturas(v, wraps, this.circulo.key_version === 0);
         if (!wraps.some((w) => w.member_id === this.yo)) throw new Rechazo('Quien rota se envuelve también', 'P0001');
+        if (
+          this.conDerecho.some(
+            (p) =>
+              (this.circulo.key_version === 0 || this.tuvoClave(p.org)) && !wraps.some((w) => w.member_id === p.id),
+          )
+        ) {
+          throw new Rechazo('Faltan personas por recibir la clave nueva', '40001');
+        }
         this.claves.push({ version: v, key_commitment: fromBytea(args.p_commitment as string) });
         this.inserta(v, wraps);
         this.circulo = { key_version: v, key_rotation_pending: false };
@@ -224,6 +234,14 @@ class BaseFalsa {
         if (wraps.length > 5000) throw new Rechazo('Como mucho 5.000 envolturas por llamada', 'P0001');
         this.compruebaEnvolturas(v, wraps, false);
         return this.inserta(v, wraps);
+      }
+      case 'request_circle_rotation': {
+        const falta = !this.envolturas.some(
+          (w) => w.version === this.circulo.key_version && w.recipient_member_id === this.yo,
+        );
+        if (!this.reenvioVencido || !falta || !this.tuvoClave(this.orgDe(this.yo))) return false;
+        this.circulo.key_rotation_pending = true;
+        return true;
       }
       case 'reject_circle_wrap': {
         const antes = this.envolturas.length;
@@ -696,6 +714,33 @@ describe('syncCircleKeys · al entrar', () => {
     expect(r.rotation).toBe('not-pending');
     expect(r.delivery.delivered).toEqual([{ memberId: nA.id, orgId: ALPHA, version: 1 }]);
     expect(r.delivery.awaitingVote.map((o) => o.orgId)).toEqual([DELTA]);
+  });
+
+  it('si entra alguien mientras se envuelve, vuelve a leer la lista y rota para todos', async () => {
+    await siembraVersion(b, 1, [aA, eA, aB], aA);
+    b.circulo.key_rotation_pending = true;
+    let intentos = 0;
+    b.antes = (nombre) => {
+      if (nombre === 'rotate_circle_key' && ++intentos === 1) b.conDerecho.push(nA);
+    };
+    const r = await syncCircleKeys(b.cliente(), { circleId: CIRCLE, me: me(aA) });
+    expect(intentos).toBe(2);
+    expect(r.rotation).toBe('rotated');
+    await expect(abreComo(b, nA, 2)).resolves.toBeTruthy();
+  });
+
+  it('sin la vigente y sin que nadie la reenvíe, pide una versión nueva y la crea para todos', async () => {
+    await siembraVersion(b, 1, [aA, eA, aB], aA);
+    b.envolturas = b.envolturas.filter((w) => w.recipient_member_id !== eA.id);
+    b.yo = eA.id;
+    const antes = await syncCircleKeys(b.cliente(), { circleId: CIRCLE, me: me(eA) });
+    expect(antes.rotation).toBe('not-pending'); // aún no han pasado 24 horas
+    b.reenvioVencido = true;
+    const r = await syncCircleKeys(b.cliente(), { circleId: CIRCLE, me: me(eA) });
+    expect(r.rotation).toBe('rotated');
+    expect(r.keyring.currentVersion).toBe(2);
+    expect(r.keyring.held.has(2)).toBe(true);
+    await expect(abreComo(b, aB, 2)).resolves.toBeTruthy();
   });
 
   it('una envoltura mala se repara y, al volver a entrar otro navegador, se la reenvía', async () => {

@@ -26,6 +26,7 @@ import type { RegistrationForm, RegistrationPrefill } from '../../lib/register-o
 const validateRegistrationLink = vi.fn<(token: string) => Promise<RegistrationPrefill>>();
 const isAdminEmailAvailable = vi.fn<(token: string, email: string) => Promise<boolean>>();
 const submitRegistration = vi.fn<(token: string, form: RegistrationForm) => Promise<void>>();
+const requestRegistrationChange = vi.fn<(token: string, orgName: string, country: string) => Promise<void>>();
 const isContactEmailAvailable = vi.fn<(token: string, email: string, adminEmail: string) => Promise<boolean>>();
 
 vi.mock('../../lib/register-org', async (importOriginal) => ({
@@ -33,12 +34,14 @@ vi.mock('../../lib/register-org', async (importOriginal) => ({
   validateRegistrationLink: (token: string) => validateRegistrationLink(token),
   isAdminEmailAvailable: (token: string, email: string) => isAdminEmailAvailable(token, email),
   submitRegistration: (token: string, form: RegistrationForm) => submitRegistration(token, form),
+  requestRegistrationChange: (token: string, orgName: string, country: string) =>
+    requestRegistrationChange(token, orgName, country),
   isContactEmailAvailable: (token: string, email: string, adminEmail: string) =>
     isContactEmailAvailable(token, email, adminEmail),
 }));
 
 const { OrgRegistration } = await import('./OrgRegistration');
-const { REGISTRATION_COUNTRIES, DIAL_OPTIONS, FIELD_META, REGISTRATION_TEXTS, INVALID_LINK_TEXTS, VISIBILITY_OPTIONS } =
+const { APPROVED_TEXTS, REGISTRATION_COUNTRIES, DIAL_OPTIONS, FIELD_META, REGISTRATION_TEXTS, INVALID_LINK_TEXTS, VISIBILITY_OPTIONS } =
   await import('../../lib/register-org');
 
 /** Rellenar un formulario entero tecla a tecla es lento con la suite en paralelo (F-225). */
@@ -63,6 +66,7 @@ beforeEach(() => {
   isAdminEmailAvailable.mockReset().mockResolvedValue(true);
   submitRegistration.mockReset().mockResolvedValue(undefined);
   isContactEmailAvailable.mockReset().mockResolvedValue(true);
+  requestRegistrationChange.mockReset().mockResolvedValue(undefined);
   onRegistered.mockReset();
   onBackToLogin.mockReset();
 });
@@ -182,23 +186,22 @@ describe('REG-01 · la página', () => {
     expect(clave()).toHaveAttribute('placeholder', 'Mín. 10 caracteres');
     expect(repetir()).toHaveAttribute('placeholder', 'Repite la contraseña');
     for (const hint of [
-      'Mín 5 / máx 120 caracteres',
       'Dato interno · máx 20 caracteres',
       'Máx 150 caracteres',
       'Máx 10 car.',
-      'Lista ISO 3166-1 · establece prefijo telefónico',
       'Máx 30 caracteres',
       'Solo dígitos, espacios y guiones',
       'Debe comenzar por https:// si se introduce',
       'Mín 1 · país de sede preseleccionado',
       'Máx 20 tags · máx 60 caracteres por tag',
       'Mín 6 / máx 50 caracteres',
-      'Formato email · unicidad en tiempo real',
+      APPROVED_TEXTS.emailHint,
       '1 may · 1 min · 1 número · 1 símbolo',
       'Debe coincidir exactamente',
     ]) {
       expect(screen.getByText(hint)).toBeInTheDocument();
     }
+    expect(screen.getAllByText(APPROVED_TEXTS.hint)).toHaveLength(2); // nombre legal y país de sede
     expect(screen.getByText(REGISTRATION_TEXTS.sensitiveTag)).toBeInTheDocument();
   });
 
@@ -272,13 +275,10 @@ describe('REG-01 · país de sede y prefijo', () => {
     expect(within(prefijo()).getByRole('option', { name: '+351 · PT' })).toHaveValue('PT');
   });
 
-  it('elegir otro país de sede cambia el prefijo, conserva el número y añade el país a los de operación', async () => {
-    const u = await montar();
-    await u.selectOptions(sede(), 'PT');
-    expect(prefijo()).toHaveValue('PT');
-    expect(telefono()).toHaveValue('954 123 456');
-    expect(etiqueta('Portugal (PT)')).toBeInTheDocument();
-    expect(etiqueta('España (ES)')).toBeInTheDocument();
+  it('el país de sede es el aprobado: se ve y no se cambia aquí', async () => {
+    await montar();
+    expect(sede()).toHaveValue('ES');
+    expect(sede()).toBeDisabled();
   });
 
   it('el prefijo se puede cambiar a mano sin tocar el país de sede', async () => {
@@ -449,14 +449,12 @@ describe('REG-01 · errores', () => {
     expect(screen.getAllByText('Mín 6 / máx 50 caracteres')).toHaveLength(1); // la ayuda, ahora en rojo
   });
 
-  it('el email del administrador mal escrito enseña el texto de la spec en lugar de la ayuda', async () => {
+  it('el nombre legal y el email del administrador son los aprobados: escribir en ellos no los cambia', async () => {
     const u = await montar();
-    await u.clear(emailAdmin());
-    await u.type(emailAdmin(), 'sin-arroba');
-    await u.tab();
-    expect(emailAdmin()).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByText('Introduce un email válido')).toBeInTheDocument();
-    expect(screen.queryByText('Formato email · unicidad en tiempo real')).not.toBeInTheDocument();
+    await u.type(legal(), ' y más');
+    await u.type(emailAdmin(), 'otro');
+    expect(legal()).toHaveValue('Rodamientos del Sur SL');
+    expect(emailAdmin()).toHaveValue('juan@sur.es');
   });
 
   it('el email de contacto público puede ser el mismo que el del administrador: no se queja', async () => {
@@ -500,12 +498,11 @@ describe('REG-01 · errores', () => {
 });
 
 describe('REG-01 · email del administrador «en tiempo real»', () => {
-  it('al salir de un email con forma de email pregunta si está libre, con el token', async () => {
+  it('al salir del email aprobado pregunta si está libre, con el token', async () => {
     const u = await montar();
-    await u.clear(emailAdmin());
-    await u.type(emailAdmin(), 'nuevo@sur.es');
+    await u.click(emailAdmin());
     await u.tab();
-    await waitFor(() => expect(isAdminEmailAvailable).toHaveBeenCalledWith(TOKEN, 'nuevo@sur.es'));
+    await waitFor(() => expect(isAdminEmailAvailable).toHaveBeenCalledWith(TOKEN, 'juan@sur.es'));
     expect(emailAdmin()).not.toHaveAttribute('aria-invalid');
   });
 
@@ -518,15 +515,8 @@ describe('REG-01 · email del administrador «en tiempo real»', () => {
     expect(emailAdmin()).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('no pregunta por un email que no tiene forma de email', async () => {
-    const u = await montar();
-    await u.clear(emailAdmin());
-    await u.type(emailAdmin(), 'sin-arroba');
-    await u.tab();
-    expect(isAdminEmailAvailable).not.toHaveBeenCalled();
-  });
 
-  it('un email ya comprobado como ocupado bloquea el envío hasta que se cambie', async () => {
+  it('un email ya comprobado como ocupado bloquea el envío', async () => {
     isAdminEmailAvailable.mockResolvedValue(false);
     const u = await montar();
     await completar(u);
@@ -708,5 +698,57 @@ describe('REG-01 · el envío', () => {
     await completar(u);
     await u.click(crear());
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo crear la cuenta.');
+  });
+});
+
+describe('REG-01 · pedir un cambio en lo aprobado', () => {
+  const abrir = async () => {
+    const u = await montar();
+    await u.type(nif(), 'B-12345678');
+    await u.click(screen.getByRole('button', { name: APPROVED_TEXTS.ask }));
+    return u;
+  };
+  const enviar = () => screen.getByRole('button', { name: APPROVED_TEXTS.submit });
+
+  it('manda el nombre y el país nuevos y dice que la solicitud vuelve a revisión', async () => {
+    const u = await abrir();
+    expect(legal()).toHaveValue('Rodamientos del Sur SL');
+    await u.clear(legal());
+    await u.type(legal(), 'Rodamientos Iberia SL');
+    await u.selectOptions(sede(), 'PT');
+    await u.click(enviar());
+    expect(await screen.findByRole('heading', { name: APPROVED_TEXTS.sentTitle })).toBeInTheDocument();
+    expect(requestRegistrationChange).toHaveBeenCalledWith(TOKEN, 'Rodamientos Iberia SL', 'PT');
+    expect(submitRegistration).not.toHaveBeenCalled();
+    await u.click(screen.getByRole('button', { name: INVALID_LINK_TEXTS.back }));
+    expect(onBackToLogin).toHaveBeenCalledTimes(1);
+  });
+
+  it('sin cambios o con un nombre que no vale no manda nada', async () => {
+    const u = await abrir();
+    await u.click(enviar());
+    expect(screen.getByRole('alert')).toHaveTextContent(APPROVED_TEXTS.same);
+    await u.clear(legal());
+    await u.type(legal(), 'Sur');
+    await u.click(enviar());
+    expect(screen.getByRole('alert')).toHaveTextContent('Mín 5 / máx 120 caracteres');
+    expect(requestRegistrationChange).not.toHaveBeenCalled();
+  });
+
+  it('volver conserva lo escrito y los datos aprobados', async () => {
+    const u = await abrir();
+    await u.type(legal(), ' Iberia');
+    await u.click(screen.getByRole('button', { name: APPROVED_TEXTS.cancel }));
+    expect(nif()).toHaveValue('B-12345678');
+    expect(legal()).toHaveValue('Rodamientos del Sur SL');
+  });
+
+  it('si falla lo dice y deja reintentar', async () => {
+    requestRegistrationChange.mockRejectedValueOnce(new Error('No se pudo enviar el cambio.'));
+    const u = await abrir();
+    await u.type(legal(), ' Iberia');
+    await u.click(enviar());
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo enviar el cambio.');
+    expect(enviar()).toBeEnabled();
   });
 });

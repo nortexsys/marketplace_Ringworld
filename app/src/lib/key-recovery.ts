@@ -23,6 +23,7 @@ import { supabase } from './supabase';
 import { type SessionKeyPair, fromBytea, keyPairFromPrivateBytes, toBytea } from './crypto';
 import { saveDeviceKey } from './device-key';
 import { adoptKeyring, clearKeyring } from './keys';
+import { WrongPasswordError, withPassword } from './integrations';
 import {
   KDF_PARAMS,
   type Argon2Runner,
@@ -170,11 +171,38 @@ export async function recoverKey(
   return { kind: 'recovered' };
 }
 
-/** «Generar nuevas claves»: borra el backup en el servidor y suelta el llavero. */
-export async function discardKeyBackup(): Promise<void> {
-  const { error } = await supabase.rpc('discard_key_backup');
-  if (error) throw new Error('No se pudieron preparar las claves nuevas.');
+/**
+ * «Generar nuevas claves»: borra el backup en el servidor y suelta el llavero. El servidor pide la
+ * contraseña recién escrita (0129). Con la contraseña mal lanza `WrongPasswordError` y no cambia nada.
+ */
+export async function discardKeyBackup(email: string, password: string): Promise<void> {
+  try {
+    await withPassword(email, password, async (client) => {
+      const { error } = await client.rpc('discard_key_backup');
+      if (error) throw error;
+    });
+  } catch (error) {
+    if (error instanceof WrongPasswordError) throw error;
+    throw new Error('No se pudieron preparar las claves nuevas.');
+  }
   clearKeyring();
+}
+
+/** Días que se enseña el aviso de «se generaron claves nuevas» (0129). */
+export const KEY_RESET_NOTICE_DAYS = 30;
+
+/** Cuándo se generaron claves nuevas por última vez en esta cuenta, si hace menos de 30 días. */
+export async function fetchKeyReset(now: Date = new Date()): Promise<Date | null> {
+  const since = new Date(now.getTime() - KEY_RESET_NOTICE_DAYS * 86_400_000).toISOString();
+  const { data, error } = await supabase
+    .from('member_key_resets')
+    .select('reset_at')
+    .gte('reset_at', since)
+    .order('reset_at', { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  const at = (data as { reset_at: string }[] | null)?.[0]?.reset_at;
+  return at ? new Date(at) : null;
 }
 
 // -----------------------------------------------------------------------------
@@ -305,6 +333,9 @@ export const KEY_RECOVERY_TEXTS = {
     'Generaremos un par de claves nuevo. Lo que está cifrado para tu clave actual no se podrá volver a leer, y tendrás que crear una frase nueva y activar de nuevo tu cuenta.',
   modalCheck: 'Entiendo que perderé permanentemente el acceso a mi historial cifrado anterior',
   modalCancel: 'Cancelar',
+  modalPassword: 'Tu contraseña de acceso',
+  modalPasswordHint: 'La que usas para entrar, no la frase de seguridad.',
+  modalWrongPassword: 'La contraseña no es correcta.',
   modalConfirm: 'Generar nuevas claves',
   modalConfirming: 'Preparando…',
   modalError: 'No hemos podido preparar las claves nuevas. Inténtalo de nuevo.',

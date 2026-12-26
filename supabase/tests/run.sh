@@ -193,9 +193,12 @@ echo "· fase 1 · empresa activa y comprobaciones de email (0126)"
 run "$ROOT/supabase/tests/47_empresa_activa_y_emails.sql"
 echo "· fase 1 · peticiones de autorización acotadas (0127)"
 run "$ROOT/supabase/tests/48_peticiones_oauth.sql"
-
 echo "· fase 1 · la búsqueda calcula las empresas visibles una vez (0128, F-317)"
 run "$ROOT/supabase/tests/49_busqueda_empresas_una_vez.sql"
+echo "· fase 1 · generar claves nuevas pide la contraseña (0129)"
+run "$ROOT/supabase/tests/50_claves_nuevas_con_contrasena.sql"
+echo "· fase 1 · el alta usa los datos aprobados (0130)"
+run "$ROOT/supabase/tests/51_alta_con_los_datos_aprobados.sql"
 
 echo
 echo "ESQUEMA VERDE"

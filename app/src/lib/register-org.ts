@@ -521,6 +521,32 @@ export function formFromPrefill(prefill: RegistrationPrefill): RegistrationForm 
   return form;
 }
 
+/** Nombre, país y email son los de la solicitud aprobada (0130; PO, 25-dic): el alta los enseña fijos. */
+export const APPROVED_TEXTS = {
+  hint: 'Dato aprobado en tu solicitud',
+  emailHint: 'Email aprobado · para usar otro, envía una solicitud nueva',
+  ask: '¿El nombre o el país no son correctos? Pide un cambio',
+  title: 'Pedir un cambio en tu solicitud',
+  subtitle:
+    'Corrige el nombre legal o el país de sede. Volveremos a revisar tu solicitud y, si se aprueba, recibirás un enlace nuevo: el que has usado dejará de valer.',
+  submit: 'Enviar a revisión',
+  submitting: 'Enviando…',
+  cancel: 'Volver al formulario',
+  same: 'El nombre y el país son los que ya están aprobados.',
+  sentTitle: 'Tu solicitud vuelve a revisión',
+  sentMessage: 'Hemos recibido el cambio. Si se aprueba, recibirás un enlace nuevo para completar tu registro.',
+} as const;
+
+export const CHANGE_REQUEST_ERROR = 'No se pudo enviar el cambio. Inténtalo de nuevo.';
+
+/** Pide corregir el nombre o el país aprobados: la solicitud vuelve a revisión y este enlace deja de valer. */
+export async function requestRegistrationChange(token: string, orgName: string, country: string): Promise<void> {
+  const { error } = await supabase.functions.invoke('register-organization', {
+    body: { action: 'request_change', token, org_name: orgName.trim(), country },
+  });
+  if (error) throw await functionError(error, CHANGE_REQUEST_ERROR);
+}
+
 export const LINK_ERROR = 'El enlace no es válido o ha caducado.';
 
 /** `null` si la respuesta no trae lo que debe. */

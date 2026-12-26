@@ -13,21 +13,26 @@
  * de administración (service key, que solo vive aquí), y `anon` no ejecuta nada de
  * `public` (F-146). Las funciones de la base que toca son de `service_role`.
  *
- * Tres acciones, por el cuerpo:
+ * Las acciones, por el cuerpo:
  *
  *   `{ action: 'validate', token }`
  *     Devuelve los datos del FSR para pre-rellenar el formulario, o 404 si el
  *     token no vale. **Nunca dice por qué** (no existe, caducado, canjeado,
  *     revocado): quien adivina tokens no aprende nada de la respuesta.
  *
- *   `{ action: 'check_email', token, email }`
+ *   `{ action: 'check_email', token }`
  *     La comprobación «en tiempo real» de la spec: `{ available }`. **Exige un
  *     token válido**: sin él no hay oráculo de «este email tiene cuenta». Solo
- *     mira `members` (la comprobación definitiva es la del alta).
+ *     mira `members` (la comprobación definitiva es la del alta), y solo por el email
+ *     de la solicitud aprobada (0130).
  *
- *   `{ action: 'check_contact_email', token, email, admin_email }`
+ *   `{ action: 'check_contact_email', token, email }`
  *     La misma comprobación para el email de contacto público (`0043`): `{ available }`. No puede ser
  *     el de otra organización; sí el del administrador que se da de alta.
+ *
+ *   `{ action: 'request_change', token, org_name, country }`
+ *     Corrige el nombre o el país aprobados (`0130`): la solicitud vuelve a la cola del
+ *     Operador y el enlace deja de valer.
  *
  *   `{ action: 'register', token, … }`
  *     1. Valida el token (404). 2. Repite lo esencial de la validación (los
@@ -107,17 +112,18 @@ Deno.serve(async (req: Request) => {
   const prefill = (fsr as Record<string, unknown>[] | null)?.[0];
   if (!prefill) return json(404, { error: NO_VALE });
 
+  // El administrador es quien se aprobó (0130): su email sale de la solicitud, no de la petición.
+  const adminEmail = text(prefill.applicant_email).toLowerCase();
+
   if (body.action === 'validate') {
     return json(200, { prefill });
   }
 
   if (body.action === 'check_email') {
-    const email = text(body.email).toLowerCase();
-    if (!EMAIL.test(email)) return json(400, { error: 'El email no es válido.' });
     const { data: taken, error: takenError } = await db
       .from('members')
       .select('id')
-      .eq('email', email)
+      .eq('email', adminEmail)
       .limit(1);
     if (takenError) return json(500, { error: 'No se pudo comprobar el email.' });
     return json(200, { available: !(taken && taken.length > 0) });
@@ -127,7 +133,6 @@ Deno.serve(async (req: Request) => {
     // El email de contacto público no puede ser el de otra organización (`0043`); sí el del propio
     // administrador. Exige token válido, como `check_email`: sin él no hay oráculo.
     const email = text(body.email).toLowerCase();
-    const adminEmail = text(body.admin_email).toLowerCase();
     if (!EMAIL.test(email)) return json(400, { error: 'El email no es válido.' });
     const { data: free, error: freeError } = await db.rpc('contact_email_available', {
       p_email: email,
@@ -137,11 +142,28 @@ Deno.serve(async (req: Request) => {
     return json(200, { available: free === true });
   }
 
+  if (body.action === 'request_change') {
+    // Corregir el nombre o el país aprobados devuelve la solicitud a revisión y gasta el enlace (0130).
+    const { data: changed, error: changeError } = await db.rpc('request_registration_change', {
+      p_token: token,
+      p_org_name: text(body.org_name),
+      p_country: text(body.country),
+    });
+    if (changeError) {
+      const message = changeError.message ?? '';
+      return /^Datos no validos/i.test(message)
+        ? json(400, { error: message.replace(/^Datos no validos:\s*/i, '') })
+        : json(500, { error: 'No se pudo enviar el cambio.' });
+    }
+    return changed === true ? json(200, { requested: true }) : json(404, { error: NO_VALE });
+  }
+
   if (body.action !== 'register') return json(400, { error: 'Acción no válida.' });
 
-  const adminEmail = text(body.admin_email).toLowerCase();
   const password = typeof body.password === 'string' ? body.password : '';
-  if (!EMAIL.test(adminEmail)) return json(400, { error: 'El email del administrador no es válido.' });
+  if (text(body.admin_email).toLowerCase() !== adminEmail) {
+    return json(400, { error: 'El email del administrador es el de la solicitud aprobada.' });
+  }
   if (!passwordOk(password)) {
     return json(400, {
       error: 'La contraseña necesita 10 caracteres, mayúscula, minúscula, número y símbolo.',

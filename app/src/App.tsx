@@ -25,6 +25,7 @@ import { NotAvailable } from './screens/NotAvailable';
 import { Suspended } from './screens/Suspended';
 import { Integrations } from './screens/integrations/Integrations';
 import { ConnectAI } from './screens/integrations/ConnectAI';
+import { KeyResetNotice } from './screens/onboarding/KeyResetNotice';
 import { ExpiryNotice } from './screens/integrations/ExpiryNotice';
 import { consentRequestFrom } from './lib/ai-agents';
 import { Invitations } from './screens/onboarding/Invitations';
@@ -988,6 +989,7 @@ export function App() {
         onNavigate={navigate}
         vera={vera}
         veraSubtitle={ONBOARDING_VERA_SUBTITLE}
+        notice={<KeyResetNotice memberId={profile.id} />}
       >
         {member && !activationStarted ? (
           <ActivateAccount
@@ -1026,8 +1028,8 @@ export function App() {
     (state.profile.state === 'ACTIVE' || state.profile.state === 'KEY_ACTIVE')
   ) {
     const profile = state.profile;
-    const generateNew = async () => {
-      await discardKeyBackup();
+    const generateNew = async (password: string) => {
+      await discardKeyBackup(profile.email, password);
       setKeyStep('intro');
       setActivationStarted(false);
       setRecoveryNeeded(false);
@@ -1133,7 +1135,12 @@ export function App() {
       vera={vera}
       navCounts={{ Pedidos: ordersUnseen }}
       /* AVISO-CAD (4B.3): por encima del contenido, en todas las pantallas del cascarón. */
-      notice={<ExpiryNotice profile={state.profile} />}
+      notice={
+        <>
+          <KeyResetNotice memberId={state.profile.id} />
+          <ExpiryNotice profile={state.profile} />
+        </>
+      }
       {...(state.profile.role === 'ADMIN'
         ? {
             onOpenSettings: () => {

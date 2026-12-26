@@ -142,7 +142,8 @@ test.describe('REG-01 · FRO sin sesión', () => {
 
     ocupado = true;
     const email = page.getByRole('textbox', { name: 'Email del administrador' });
-    await email.fill('ocupado@sur.test');
+    await expect(email).not.toBeEditable(); // es el de la solicitud aprobada (0130)
+    await email.focus();
     await email.blur();
     await expect(page.getByText('Este email ya tiene cuenta en Bearingworld.io')).toBeVisible();
   });
@@ -160,6 +161,17 @@ test.describe('REG-01 · FRO sin sesión', () => {
     await contacto.fill('juan@rodamientosdelsur.test');
     await contacto.blur();
     await expect(page.getByText('Este email ya pertenece a otra organización')).toHaveCount(0);
+  });
+
+  test('el nombre y el país aprobados no se escriben; pedir un cambio devuelve la solicitud a revisión', async ({ page }) => {
+    await interceptar(page, valido);
+    await page.goto(`/#registro?token=${TOKEN}`);
+    await expect(page.getByRole('textbox', { name: 'Nombre legal de la empresa' })).not.toBeEditable();
+    await expect(page.getByRole('combobox', { name: 'País de sede' })).toBeDisabled();
+    await page.getByRole('button', { name: /Pide un cambio/ }).click();
+    await page.getByRole('textbox', { name: 'Nombre legal de la empresa' }).fill('Rodamientos Iberia SL');
+    await page.getByRole('button', { name: 'Enviar a revisión' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Tu solicitud vuelve a revisión' })).toBeVisible();
   });
 
   test('los países se eligen de un desplegable y las marcas se añaden con Intro, sin enviar el formulario', async ({ page }) => {

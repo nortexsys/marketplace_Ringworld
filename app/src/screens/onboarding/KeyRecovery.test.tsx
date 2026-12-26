@@ -3,6 +3,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { MemberProfile } from '../../lib/session';
 import type { RecoverOutcome } from '../../lib/key-recovery';
+import { WrongPasswordError } from '../../lib/integrations';
 
 /**
  * REC-01 · Recuperar acceso a tu historial cifrado. Escrito por Claude Code junto con la
@@ -35,7 +36,7 @@ const FRASE = 'tornillo ámbar cometa jilguero 42';
 const onRecovered = vi.fn();
 const onSkip = vi.fn();
 
-function mount(onGenerateNew?: () => Promise<void>) {
+function mount(onGenerateNew?: (password: string) => Promise<void>) {
   return render(
     <KeyRecovery
       profile={profile}
@@ -195,7 +196,7 @@ describe('REC-01 · «He perdido mi frase de seguridad»', () => {
     expect(screen.queryByText(/He perdido mi frase/)).toBeNull();
   });
 
-  it('abre un aviso y «Generar nuevas claves» espera a la casilla de comprensión', async () => {
+  it('abre un aviso y «Generar nuevas claves» espera a la casilla de comprensión y a la contraseña', async () => {
     const generate = vi.fn().mockResolvedValue(undefined);
     const user = userEvent.setup();
     mount(generate);
@@ -206,9 +207,23 @@ describe('REC-01 · «He perdido mi frase de seguridad»', () => {
     expect(confirm.disabled).toBe(true);
 
     await user.click(screen.getByLabelText('Entiendo que perderé permanentemente el acceso a mi historial cifrado anterior'));
+    expect(confirm.disabled).toBe(true);
+    await user.type(screen.getByLabelText('Tu contraseña de acceso'), 'mi-contraseña');
     expect(confirm.disabled).toBe(false);
     await user.click(confirm);
     expect(generate).toHaveBeenCalledTimes(1);
+    expect(generate).toHaveBeenCalledWith('mi-contraseña');
+  });
+
+  it('con la contraseña mal lo dice y la vuelve a pedir', async () => {
+    const user = userEvent.setup();
+    mount(vi.fn().mockRejectedValue(new WrongPasswordError()));
+    await user.click(screen.getByRole('button', { name: /He perdido mi frase/ }));
+    await user.click(screen.getByLabelText(/Entiendo que perderé/));
+    await user.type(screen.getByLabelText('Tu contraseña de acceso'), 'mi-contraseña');
+    await user.click(screen.getByRole('button', { name: 'Generar nuevas claves' }));
+    expect(await screen.findByText('La contraseña no es correcta.')).toBeTruthy();
+    expect(screen.getByLabelText<HTMLInputElement>('Tu contraseña de acceso').value).toBe('');
   });
 
   it('Cancelar cierra el aviso sin generar nada', async () => {
@@ -227,8 +242,10 @@ describe('REC-01 · «He perdido mi frase de seguridad»', () => {
     mount(generate);
     await user.click(screen.getByRole('button', { name: /He perdido mi frase/ }));
     await user.click(screen.getByLabelText(/Entiendo que perderé/));
+    await user.type(screen.getByLabelText('Tu contraseña de acceso'), 'mi-contraseña');
     await user.click(screen.getByRole('button', { name: 'Generar nuevas claves' }));
     await waitFor(() => expect(screen.getByText(/No hemos podido preparar las claves nuevas/)).toBeTruthy());
+    await user.type(screen.getByLabelText('Tu contraseña de acceso'), 'mi-contraseña');
     expect((screen.getByRole('button', { name: 'Generar nuevas claves' }) as HTMLButtonElement).disabled).toBe(false);
   });
 });

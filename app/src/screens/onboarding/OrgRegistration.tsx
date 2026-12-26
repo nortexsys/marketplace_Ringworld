@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
 import {
+  APPROVED_TEXTS,
+  CHANGE_REQUEST_ERROR,
   DIAL_OPTIONS,
   CONTACT_TAKEN_ERROR,
   EMAIL_TAKEN_ERROR,
@@ -24,13 +26,20 @@ import {
   missingRequiredText,
   passwordStrength,
   removeAt,
+  requestRegistrationChange,
   submitErrors,
   submitRegistration,
   validateRegistrationLink,
-  withHeadquarters,
 } from '../../lib/register-org';
 import type { RegistrationField, RegistrationForm } from '../../lib/register-org';
 import styles from './OrgRegistration.module.css';
+
+/** La ayuda de los tres campos que vienen aprobados y no se escriben aquí. */
+const APPROVED_HINTS: Partial<Record<RegistrationField, string>> = {
+  legalName: APPROVED_TEXTS.hint,
+  country: APPROVED_TEXTS.hint,
+  adminEmail: APPROVED_TEXTS.emailHint,
+};
 
 /**
  * REG-01 — FRO · Formulario de Registro de Organización (Ruta 00.2).
@@ -50,6 +59,10 @@ import styles from './OrgRegistration.module.css';
  * el único sitio que llama a la red, con las tres funciones de `lib/register-org`.
  * Ni una regla de validación, ni un texto, ni la lista de países viven aquí.
  *
+ * El nombre legal, el país y el email del administrador son los de la solicitud aprobada (0130): se enseñan
+ * fijos. El nombre y el país se corrigen en la fase `change`, que devuelve la solicitud a revisión y acaba en
+ * `sent`; volver atrás conserva lo escrito en el formulario.
+ *
  * Fases: `loading` (el cuerpo es un `<div aria-busy>` sin nada más), `invalid`
  * (el enlace no vale: un `<h1>`, un `<p>` y el botón de volver) y `ready` (el
  * formulario). El alta la escribe la Edge Function `register-organization`: si
@@ -65,7 +78,7 @@ export function OrgRegistration({
   onRegistered: () => void;
   onBackToLogin: () => void;
 }) {
-  const [phase, setPhase] = useState<'loading' | 'invalid' | 'ready'>('loading');
+  const [phase, setPhase] = useState<'loading' | 'invalid' | 'ready' | 'change' | 'sent'>('loading');
   const [form, setForm] = useState<RegistrationForm>(EMPTY_REGISTRATION_FORM);
   const [errors, setErrors] = useState<Partial<Record<RegistrationField, string>>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -74,6 +87,9 @@ export function OrgRegistration({
   // Un email de contacto que ya se sabe de otra organización (`0043`): el que se comprobó.
   const [takenContact, setTakenContact] = useState<string | null>(null);
   const [brandDraft, setBrandDraft] = useState('');
+  // El cambio que se pide sobre lo aprobado.
+  const [change, setChange] = useState({ legalName: '', country: '' });
+  const [changeError, setChangeError] = useState<string | null>(null);
 
   // El enlace se comprueba UNA vez al montar. Si el componente se va antes de
   // que conteste, la respuesta no toca el estado.
@@ -111,7 +127,7 @@ export function OrgRegistration({
         id={`${field}-hint`}
         className={error ? `${styles.hint} ${styles.hintError}` : styles.hint}
       >
-        {error ?? FIELD_META[field].hint}
+        {error ?? APPROVED_HINTS[field] ?? FIELD_META[field].hint}
       </span>
     );
   };
@@ -229,6 +245,37 @@ export function OrgRegistration({
     }
   };
 
+  const openChange = () => {
+    setChange({ legalName: form.legalName, country: form.country });
+    setChangeError(null);
+    setPhase('change');
+  };
+
+  const handleChangeSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submitting) return;
+    const wanted = { ...form, ...change };
+    const invalid = (['legalName', 'country'] as const).find((field) => !isFieldValid(field, wanted));
+    if (invalid !== undefined) {
+      setChangeError(`${FIELD_META[invalid].label}: ${FIELD_META[invalid].hint}`);
+      return;
+    }
+    if (change.legalName.trim() === form.legalName.trim() && change.country === form.country) {
+      setChangeError(APPROVED_TEXTS.same);
+      return;
+    }
+    setChangeError(null);
+    setSubmitting(true);
+    try {
+      await requestRegistrationChange(token, change.legalName, change.country);
+      setPhase('sent');
+    } catch (error) {
+      setChangeError(error instanceof Error ? error.message : CHANGE_REQUEST_ERROR);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const strength = passwordStrength(form.password);
   const canSubmit = canSubmitRegistration(form);
   const missingRequired = missingRequiredText(form);
@@ -258,6 +305,76 @@ export function OrgRegistration({
             <button type="button" className={styles.submit} onClick={onBackToLogin}>
               {INVALID_LINK_TEXTS.back}
             </button>
+          </div>
+        )}
+
+        {phase === 'sent' && (
+          <div className={styles.card} role="status">
+            <h1 className={styles.title}>{APPROVED_TEXTS.sentTitle}</h1>
+            <p className={styles.subtitle}>{APPROVED_TEXTS.sentMessage}</p>
+            <button type="button" className={styles.submit} onClick={onBackToLogin}>
+              {INVALID_LINK_TEXTS.back}
+            </button>
+          </div>
+        )}
+
+        {phase === 'change' && (
+          <div className={styles.card}>
+            <form noValidate onSubmit={(event) => void handleChangeSubmit(event)}>
+              <h1 className={styles.title}>{APPROVED_TEXTS.title}</h1>
+              <p className={styles.subtitle}>{APPROVED_TEXTS.subtitle}</p>
+              <div className={`${styles.grid} ${styles.changeGrid}`}>
+                <div className={`${styles.field} ${styles.full}`}>
+                  <label className={styles.label} htmlFor="changeLegalName">
+                    {FIELD_META.legalName.label}
+                  </label>
+                  <input
+                    id="changeLegalName"
+                    className={styles.input}
+                    type="text"
+                    maxLength={FIELD_META.legalName.maxLength}
+                    value={change.legalName}
+                    onChange={(event) => setChange((c) => ({ ...c, legalName: event.target.value }))}
+                  />
+                </div>
+                <div className={`${styles.field} ${styles.full}`}>
+                  <label className={styles.label} htmlFor="changeCountry">
+                    {FIELD_META.country.label}
+                  </label>
+                  <select
+                    id="changeCountry"
+                    className={styles.select}
+                    value={change.country}
+                    onChange={(event) => setChange((c) => ({ ...c, country: event.target.value }))}
+                  >
+                    <option value="" disabled>
+                      {FIELD_META.country.placeholder}
+                    </option>
+                    {REGISTRATION_COUNTRIES.map(({ code, label }) => (
+                      <option key={code} value={code}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              {changeError !== null && (
+                <p className={styles.alert} role="alert">
+                  {changeError}
+                </p>
+              )}
+              <button type="submit" className={styles.submit} disabled={submitting}>
+                {submitting ? APPROVED_TEXTS.submitting : APPROVED_TEXTS.submit}
+              </button>
+              <button
+                type="button"
+                className={styles.changeLink}
+                disabled={submitting}
+                onClick={() => setPhase('ready')}
+              >
+                {APPROVED_TEXTS.cancel}
+              </button>
+            </form>
           </div>
         )}
 
@@ -292,12 +409,12 @@ export function OrgRegistration({
                     id="legalName"
                     className={inputClass('legalName')}
                     type="text"
+                    readOnly
                     placeholder={FIELD_META.legalName.placeholder}
                     maxLength={FIELD_META.legalName.maxLength}
                     value={form.legalName}
                     aria-invalid={errors.legalName ? true : undefined}
                     aria-describedby="legalName-hint"
-                    onChange={(event) => setValue({ legalName: event.target.value })}
                     onBlur={() => handleBlur('legalName')}
                   />
                   {hintFor('legalName')}
@@ -402,10 +519,7 @@ export function OrgRegistration({
                     value={form.country}
                     aria-invalid={errors.country ? true : undefined}
                     aria-describedby="country-hint"
-                    onChange={(event) =>
-                      setForm((current) => withHeadquarters(current, event.target.value))
-                    }
-                    onBlur={() => handleBlur('country')}
+                    disabled
                   >
                     <option value="" disabled>
                       {FIELD_META.country.placeholder}
@@ -417,6 +531,9 @@ export function OrgRegistration({
                     ))}
                   </select>
                   {hintFor('country')}
+                  <button type="button" className={styles.changeLink} onClick={openChange}>
+                    {APPROVED_TEXTS.ask}
+                  </button>
                 </div>
 
                 <div className={`${styles.field} ${styles.full}`}>
@@ -736,7 +853,7 @@ export function OrgRegistration({
                     value={form.adminEmail}
                     aria-invalid={errors.adminEmail ? true : undefined}
                     aria-describedby="adminEmail-hint"
-                    onChange={(event) => setValue({ adminEmail: event.target.value })}
+                    readOnly
                     onBlur={() => handleBlur('adminEmail')}
                   />
                   {hintFor('adminEmail')}

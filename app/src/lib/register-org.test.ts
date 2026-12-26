@@ -31,6 +31,7 @@ const {
   formFromPrefill,
   isAdminEmailAvailable,
   isContactEmailAvailable,
+  requestRegistrationChange,
   isFieldValid,
   missingRequiredText,
   passwordStrength,
@@ -424,6 +425,21 @@ describe('isAdminEmailAvailable', () => {
     expect(await isAdminEmailAvailable(TOKEN, 'ana@sur.es')).toBe(true);
     invoke.mockReset().mockRejectedValue(new Error('sin red'));
     expect(await isAdminEmailAvailable(TOKEN, 'ana@sur.es')).toBe(true);
+  });
+});
+
+describe('requestRegistrationChange', () => {
+  it('manda el nombre recortado y el país con el token', async () => {
+    invoke.mockReset().mockResolvedValue({ data: { requested: true }, error: null });
+    await requestRegistrationChange(TOKEN, ' Rodamientos Iberia SL ', 'PT');
+    expect(invoke).toHaveBeenCalledWith('register-organization', {
+      body: { action: 'request_change', token: TOKEN, org_name: 'Rodamientos Iberia SL', country: 'PT' },
+    });
+  });
+
+  it('si la función lo rechaza, lanza con su mensaje', async () => {
+    invoke.mockReset().mockResolvedValue({ data: null, error: respuestaDeError(404, 'El enlace no es válido o ha caducado.') });
+    await expect(requestRegistrationChange(TOKEN, 'Rodamientos Iberia SL', 'PT')).rejects.toThrow('El enlace no es válido');
   });
 });
 

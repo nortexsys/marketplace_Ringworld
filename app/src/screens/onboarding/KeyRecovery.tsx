@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 
 import type { MemberProfile } from '../../lib/session';
+import { WrongPasswordError } from '../../lib/integrations';
 import { KEY_RECOVERY_TEXTS as T, MAX_RECOVERY_ATTEMPTS, recoverKey } from '../../lib/key-recovery';
 
 import styles from './KeyRecovery.module.css';
@@ -14,10 +15,11 @@ interface Props {
   /** «Ahora no» y, con el bloqueo puesto, «Volver al panel»: seguir sin la clave. */
   onSkip: () => void;
   /**
-   * «He perdido mi frase»: borra el backup y manda a generar claves nuevas. Solo lo
+   * «He perdido mi frase»: borra el backup y manda a generar claves nuevas, con la
+   * contraseña de acceso recién escrita (0129). Solo lo
    * pasa quien tiene camino de vuelta (el ADMIN, F-217); sin esto no hay enlace.
    */
-  onGenerateNew?: () => Promise<void>;
+  onGenerateNew?: (password: string) => Promise<void>;
 }
 
 type Phase = 'form' | 'working' | 'locked' | 'done';
@@ -82,6 +84,7 @@ export function KeyRecovery({ profile, onRecovered, onSkip, onGenerateNew }: Pro
 
   const [lostOpen, setLostOpen] = useState(false);
   const [understood, setUnderstood] = useState(false);
+  const [password, setPassword] = useState('');
   const [discarding, setDiscarding] = useState(false);
   const [lostError, setLostError] = useState<string | null>(null);
 
@@ -136,14 +139,23 @@ export function KeyRecovery({ profile, onRecovered, onSkip, onGenerateNew }: Pro
     }
   }
 
-  async function handleGenerate() {
-    if (!onGenerateNew) return;
+  function closeLost() {
+    setLostOpen(false);
+    setUnderstood(false);
+    setPassword('');
+    setLostError(null);
+  }
+
+  async function handleGenerate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!onGenerateNew || !understood || password === '' || discarding) return;
     setDiscarding(true);
     setLostError(null);
     try {
-      await onGenerateNew();
-    } catch {
-      setLostError(T.modalError);
+      await onGenerateNew(password);
+    } catch (e) {
+      setLostError(e instanceof WrongPasswordError ? T.modalWrongPassword : T.modalError);
+      setPassword('');
       setDiscarding(false);
     }
   }
@@ -271,7 +283,14 @@ export function KeyRecovery({ profile, onRecovered, onSkip, onGenerateNew }: Pro
 
       {lostOpen && onGenerateNew && (
         <div className={styles.backdrop}>
-          <div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="lost-title">
+          <form
+            noValidate
+            className={styles.modal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="lost-title"
+            onSubmit={(e) => void handleGenerate(e)}
+          >
             <h2 id="lost-title" className={styles.modalTitle}>
               {T.modalTitle}
             </h2>
@@ -280,6 +299,27 @@ export function KeyRecovery({ profile, onRecovered, onSkip, onGenerateNew }: Pro
               <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
               {T.modalCheck}
             </label>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="lost-password">
+                {T.modalPassword}
+              </label>
+              <input
+                id="lost-password"
+                className={styles.input}
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                disabled={discarding}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (lostError) setLostError(null);
+                }}
+                aria-describedby="lost-password-hint"
+              />
+              <span id="lost-password-hint" className={styles.attemptLabel}>
+                {T.modalPasswordHint}
+              </span>
+            </div>
             {lostError && (
               <p className={styles.error} role="alert">
                 {lostError}
@@ -290,19 +330,15 @@ export function KeyRecovery({ profile, onRecovered, onSkip, onGenerateNew }: Pro
                 type="button"
                 className={styles.secondary}
                 disabled={discarding}
-                onClick={() => {
-                  setLostOpen(false);
-                  setUnderstood(false);
-                  setLostError(null);
-                }}
+                onClick={closeLost}
               >
                 {T.modalCancel}
               </button>
-              <button type="button" className={styles.primary} disabled={!understood || discarding} onClick={() => void handleGenerate()}>
+              <button type="submit" className={styles.primary} disabled={!understood || password === '' || discarding}>
                 {discarding ? T.modalConfirming : T.modalConfirm}
               </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
     </div>

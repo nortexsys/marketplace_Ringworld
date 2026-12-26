@@ -29,6 +29,8 @@ import {
 import { changeBackupPassphrase, discardKeyBackup, recoverKey } from './key-recovery';
 import { clearKeyring, currentKeyPair } from './keys';
 import { saveDeviceKey } from './device-key';
+import type { Rpc } from './integrations';
+import { supabase } from './supabase';
 
 /**
  * Cierre de los PARCIAL de `e2ee-key-management` (corriente C). Cada `it` empieza por el id del
@@ -73,6 +75,13 @@ vi.mock('./supabase', () => ({
     },
   },
 }));
+
+/** La sesión de paso con la contraseña recién escrita: aquí, el mismo cliente falso (0129). */
+vi.mock('./integrations', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./integrations')>()),
+  withPassword: (_e: string, _p: string, fn: (c: Rpc) => Promise<unknown>) => fn(supabase),
+}));
+
 
 beforeEach(() => {
   rpcCalls.length = 0;
@@ -372,7 +381,7 @@ describe('e2ee-key-management/key-recovery', () => {
       text: 'historial anterior',
     });
 
-    await discardKeyBackup();
+    await discardKeyBackup('ana@alpha.test', 'su-contraseña');
     expect(rpcCalls.at(-1)?.fn).toBe('discard_key_backup');
     expect(currentKeyPair()).toBeNull(); // se suelta el llavero viejo
 

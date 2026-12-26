@@ -5237,6 +5237,8 @@ begin
          kdf_params = '{"algo":"argon2id","m":65536,"t":3,"p":4,"v":19}'::jsonb
    where id = '1e000001-0000-0000-0000-000000000001';
   perform public.begin_key_recovery();
+  -- 0129: con la contraseña recién escrita (lo que pasa sin ella, en 50).
+  perform set_config('request.jwt.claims', json_build_object('sub', '1e000001-0000-0000-0000-000000000001', 'amr', json_build_array(json_build_object('method', 'password', 'timestamp', extract(epoch from now()))))::text, true);
   perform public.discard_key_backup();
   assert (select state from public.members where id = '1e000001-0000-0000-0000-000000000001') = 'REGISTERED'
      and (select public_key from public.members where id = '1e000001-0000-0000-0000-000000000001') is null
@@ -5444,6 +5446,7 @@ begin
   begin perform public.activate_own_membership(); raise exception 'DEBIA FALLAR';
   exception when others then assert sqlerrm like 'Tu cuenta no est%', '0050: y solo una vez'; end;
 
+  perform set_config('request.jwt.claims', json_build_object('sub', '5e000003-0000-0000-0000-000000000003', 'amr', json_build_array(json_build_object('method', 'password', 'timestamp', extract(epoch from now()))))::text, true);
   perform public.discard_key_backup();
   assert (select state || '/' || coalesce(public_key::text, 'null') || '/' || coalesce(encrypted_key_blob::text, 'null')
             from public.members where id = '5e000003-0000-0000-0000-000000000003') = 'REGISTERED/null/null',
@@ -5795,6 +5798,7 @@ $$;
 do $$
 begin
   perform set_config('request.jwt.claim.sub', 'a1000001-0000-0000-0000-000000000001', true);
+  perform set_config('request.jwt.claims', json_build_object('sub', 'a1000001-0000-0000-0000-000000000001', 'amr', json_build_array(json_build_object('method', 'password', 'timestamp', extract(epoch from now()))))::text, true);
   perform public.discard_key_backup();
   assert (select key_verifier from public.members where id = 'a1000001-0000-0000-0000-000000000001') is null
      and (select encrypted_key_blob from public.members where id = 'a1000001-0000-0000-0000-000000000001') is null,

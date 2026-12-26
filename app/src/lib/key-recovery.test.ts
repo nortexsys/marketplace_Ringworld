@@ -13,6 +13,8 @@ import {
 } from './key-backup';
 import { changeBackupPassphrase, discardKeyBackup, openOwnBackup, recoverKey } from './key-recovery';
 import { clearKeyring, currentKeyPair, keyringHasBackup } from './keys';
+import { WrongPasswordError, type Rpc } from './integrations';
+import { supabase } from './supabase';
 
 /**
  * REC-01 y SET-SEC-01 · la capa de datos (ADR-001 §7.2 y §8). Se comprueba lo que
@@ -45,6 +47,13 @@ vi.mock('./supabase', () => ({
       return Promise.resolve({ data: null, error: otherError });
     },
   },
+}));
+
+/** La sesión de paso con la contraseña recién escrita: aquí, el mismo cliente falso (0129). */
+const withPassword = vi.fn((_email: string, _password: string, fn: (c: Rpc) => Promise<unknown>) => fn(supabase));
+vi.mock('./integrations', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./integrations')>()),
+  withPassword: (e: string, p: string, fn: (c: Rpc) => Promise<unknown>) => withPassword(e, p, fn),
 }));
 
 vi.mock('./device-key', () => ({
@@ -283,14 +292,27 @@ describe('discardKeyBackup', () => {
     beginResponse = { data: [await backupRow()], error: null };
     await recoverKey(PASSPHRASE, MEMBER, fast);
     expect(currentKeyPair()).not.toBeNull();
-    await discardKeyBackup();
+    await discardKeyBackup('ana@alpha.test', 'su-contraseña');
+    expect(withPassword).toHaveBeenCalledWith('ana@alpha.test', 'su-contraseña', expect.any(Function));
     expect(rpcCalls.at(-1)?.fn).toBe('discard_key_backup');
     expect(currentKeyPair()).toBeNull();
   });
 
   it('si falla, lanza y no suelta nada', async () => {
+    beginResponse = { data: [await backupRow()], error: null };
+    await recoverKey(PASSPHRASE, MEMBER, fast);
     otherError = { message: 'no' };
-    await expect(discardKeyBackup()).rejects.toThrow();
+    await expect(discardKeyBackup('ana@alpha.test', 'su-contraseña')).rejects.toThrow('No se pudieron preparar');
+    expect(currentKeyPair()).not.toBeNull();
+  });
+
+  it('con la contraseña mal no llama a la base, lo dice y no suelta nada', async () => {
+    beginResponse = { data: [await backupRow()], error: null };
+    await recoverKey(PASSPHRASE, MEMBER, fast);
+    withPassword.mockRejectedValueOnce(new WrongPasswordError());
+    await expect(discardKeyBackup('ana@alpha.test', 'otra')).rejects.toBeInstanceOf(WrongPasswordError);
+    expect(rpcCalls.map((c) => c.fn)).not.toContain('discard_key_backup');
+    expect(currentKeyPair()).not.toBeNull();
   });
 });
 

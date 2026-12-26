@@ -253,6 +253,33 @@
   border-color: var(--bw-error-text);
 }
 
+/* Datos que vienen aprobados (0130): se leen, no se escriben. */
+.input:read-only,
+.select:disabled {
+  background: transparent;
+  color: var(--bw-ink-steel);
+  opacity: 1;
+  cursor: default;
+}
+
+.changeGrid {
+  margin-top: 24px;
+}
+
+.changeLink {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--bw-calibration-blue);
+  font-family: var(--bw-font-body);
+  font-size: var(--bw-size-label);
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* ---- Teléfono: prefijo + número ---- */
 .telRow {
   display: grid;

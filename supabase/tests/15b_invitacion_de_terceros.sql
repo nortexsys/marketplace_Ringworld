@@ -156,8 +156,8 @@ reset role;
 -- -----------------------------------------------------------------------------
 -- 3 · El enlace es de un solo uso (third-party-invitation#3)
 -- -----------------------------------------------------------------------------
-select public.t15b_solicitud('15bd0000-0000-4000-8000-000000000001', 'Epsilon Invitada', 'ana@epsilon.test', 'OTRA');
-select public.t15b_solicitud('15bd0000-0000-4000-8000-000000000002', 'Zeta Invitada', 'zoe@zeta.test', 'DISTRIBUIDOR');
+select public.t15b_solicitud('15bd0000-0000-4000-8000-000000000001', 'Epsilon Invitada SL', 'ana@epsilon.test', 'OTRA');
+select public.t15b_solicitud('15bd0000-0000-4000-8000-000000000002', 'Zeta Invitada SL', 'zoe@zeta.test', 'DISTRIBUIDOR');
 select public.t15b_solicitud('15bd0000-0000-4000-8000-000000000003', 'Eta Tardia', 'eva@eta.test', 'DISTRIBUIDOR');
 
 set local role service_role;

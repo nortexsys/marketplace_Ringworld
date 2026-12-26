@@ -327,3 +327,12 @@ El PO: «Apruebo los umbrales». Son los de E1, E2 y E4 de `UMBRAL-ESTRES-RINGWO
 
 A «¿Apruebas aplicar el arreglo de la búsqueda (migración `0128`) en la base de pruebas y en producción cuando termine la salida de seguridad?», el PO:
 «Sí, aplícala».
+
+## 25-dic-2026 · La frase perdida y los datos del alta
+
+El PO aprobó las dos recomendaciones: «apruebo el plan de salida y sus recomendaciones».
+
+- **Generar claves nuevas («He perdido mi frase») pide otra vez la contraseña y deja un aviso** (`0129`). No hay proveedor de correo (`F-212`), así que el aviso es una banda dentro de la web durante 30 días; «Entendido» la oculta solo en ese navegador. Completa «He perdido mi frase» del 7-oct.
+- **En el alta, el email del administrador es el de la solicitud aprobada, y un cambio de nombre legal o de país vuelve al Operador** (`0130`). El formulario enseña los tres datos fijos y ofrece «Pide un cambio»: la solicitud vuelve a la cola con los datos nuevos, el historial guarda los anteriores y el enlace deja de valer. **Enmienda** `openspec/specs/organization-onboarding/spec.md`, que dejaba editar todo lo pre-rellenado; la spec aprobada no se edita (`CLAUDE.md` §1.3).
+
+Orden de salida: migraciones, función `register-organization` y web. Entre la primera y la última, «Generar nuevas claves» de la web anterior da error sin cambiar nada.

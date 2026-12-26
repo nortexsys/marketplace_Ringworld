@@ -61,7 +61,7 @@ pendiente del sí del PO. Historia: `diario/rw-dia-32.md`.
 1. **Segunda salida de la auditoría** (sesión «Corregir los fallos de seguridad de RingWorld»): contraseña para generar claves nuevas y datos aprobados
    en el alta. Espera el sí del PO. Numera desde la `0129` y las pruebas SQL desde la 50. Falta que el PO haga una pregunta real a VERA.
 2. **Estrés** (umbrales aprobados), en `fcyseofunexfinarvidi` (`app/.env.stress`, hasta la `0119`): E1 no pasa. Con `F-317` arreglado, el p95 con
-   500k fue 10,7 s (21-dic, rechazo > 1 s). Siguiente: rehacer cómo agrupa la fase A (tarea 3.7) y mirar el consumo de la base. E2, E4 y P-d sin empezar.
+   500k fue 10,7 s (21-dic, rechazo > 1 s). 26-dic: un índice de cobertura no basta y las tandas varían mucho; propuesto repetir con una máquina mayor. E2, E4 y P-d sin empezar.
 3. **Proteger los entornos de GitHub y activar Dependabot**: el PO lo hace con un agente en otra sesión, con el texto que se le dio el 21-dic.
 4. **Abrir la API y el MCP a empresas:** después de la auditoría. Sin probar con datos reales: consulta, inventario y entrega por la API (§6).
 5. Después, 4B.4, 4B.5, y al final las fases 5, 6 y 7. `iss` (RFC 9207) y un e2e de Playwright para «Integraciones» y el consentimiento, pendientes.

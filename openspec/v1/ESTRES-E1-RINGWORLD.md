@@ -60,3 +60,26 @@ empezó justo tras cargar 400.000 líneas. k6 dirá si se repite.
 - La siguiente migración libre ya no es la `0120`: la salida de la auditoría usa de la `0120` a la `0127`. El arreglo de
   `F-317` sería la `0128`.
 - **26-dic:** la `0128` está aplicada en e2e y producción (no en el proyecto de estrés).
+
+# 26-dic · índice de cobertura en la fase A: probado y descartado por ahora
+
+500.000 líneas, proyecto de estrés con la forma de la `0128`. Índice probado:
+`inventory_lines (org_id, part_key text_pattern_ops) include (partners_only, brand, status) where status='PUBLISHED'`.
+
+**Sin carga** (una consulta de agrupación, usuario 1): `62` de 369 a 60 ms y «contiene 2RS» de 430 a 188 ms. Ocupa 27 MB y una carga de
+20.000 líneas pasó de 9,6 a 12,9 s. La política de filas no cambia.
+
+**Con k6, 50 usuarios.** Tandas de 4 min de régimen salvo la primera. Rechazo: p95 > 1 s, lote > 10 s, errores > 1 %.
+
+| Tanda, en orden | p50 | p95 | p99 | Lote p95 | Errores |
+|---|---|---|---|---|---|
+| Con índice, 10 min | 17,4 s | 59,5 s | 72 s | 11,0 s | 5,44 % |
+| Con índice, justo después | 0,96 s | 27,1 s | 41,9 s | 7,7 s | 0,99 % |
+| Sin índice, tras 2 min | 1,02 s | 5,3 s | 6,9 s | 10,9 s | 0,02 % |
+| Con índice, tras 8 min | 0,64 s | 7,0 s | 27,7 s | 31,1 s | 0,21 % |
+
+- **E1 no pasa en ninguna**, con índice ni sin él.
+- **Las tandas no son comparables entre sí con precisión:** la misma configuración dio p95 de 59, 27 y 7 s. La base no leyó de disco;
+  **hipótesis sin comprobar:** la máquina se queda sin margen de procesador y el resultado depende de lo que se haya hecho antes.
+- Con índice, la fase B (`search_offers`) leyó más búfers por llamada (2.223 frente a 1.678) y tardó más de media (254 frente a 204 ms).
+- El índice se quitó de estrés al acabar. **Siguiente paso propuesto:** repetir sin índice y con él en una máquina mayor, solo en estrés.

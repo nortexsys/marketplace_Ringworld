@@ -62,7 +62,9 @@ chmod 0640 "$ENTORNO"
 echo "== Servicio"
 install -m 0644 "$AQUI/ringworld-api.service" "$UNIDAD"
 systemctl daemon-reload
-systemctl reload nginx
+# Reinicio, no recarga: si cambia la clave de una zona de límites, nginx rechaza la recarga, sigue con la configuración
+# anterior y ni `nginx -t` ni `systemctl reload` lo dicen.
+systemctl restart nginx
 systemctl restart ringworld-api
 sleep 3
 systemctl is-active --quiet ringworld-api || { echo "ringworld-api no arranca: journalctl -u ringworld-api -n 50" >&2; exit 1; }

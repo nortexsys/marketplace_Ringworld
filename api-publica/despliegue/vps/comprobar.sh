@@ -47,6 +47,7 @@ if [ -f /etc/ringworld/mcp.env ]; then
   prueba "/v1 con un testigo de agente contesta 401 invalid_token" bash -c "curl -s --max-time 10 -H 'Authorization: Bearer rwat_0000000000000000000000000000000000000000000000000000000000000000' $U/v1/me | grep -q invalid_token"
   prueba "/authorize con un cliente desconocido no redirige" bash -c "h=\$(curl -s -o /dev/null -D - --max-time 10 '$U/authorize?client_id=00000000-0000-4000-8000-000000000000&redirect_uri=https%3A%2F%2Fevil.example%2Fcb&response_type=code') && echo \"\$h\" | head -1 | grep -q ' 400' && ! echo \"\$h\" | grep -qi '^location:'"
   prueba "/register rechaza una dirección de vuelta ajena" bash -c "curl -s --max-time 10 -X POST -H 'Content-Type: application/json' -d '{\"redirect_uris\":[\"https://evil.example/cb\"]}' $U/register | grep -q invalid_redirect_uri"
+  prueba "nginx tiene cargada su configuración (una barra invertida en la dirección contesta 400)" bash -c "[ \"\$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 $U/otra%5C)\" = 400 ]"
   prueba "GET /token contesta 405" bash -c "[ \"\$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 $U/token)\" = 405 ]"
 else
   echo "  --   apagado: no hay /etc/ringworld/mcp.env"

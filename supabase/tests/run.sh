@@ -194,6 +194,9 @@ run "$ROOT/supabase/tests/47_empresa_activa_y_emails.sql"
 echo "· fase 1 · peticiones de autorización acotadas (0127)"
 run "$ROOT/supabase/tests/48_peticiones_oauth.sql"
 
+echo "· fase 1 · la búsqueda calcula las empresas visibles una vez (0128, F-317)"
+run "$ROOT/supabase/tests/49_busqueda_empresas_una_vez.sql"
+
 echo
 echo "ESQUEMA VERDE"
 

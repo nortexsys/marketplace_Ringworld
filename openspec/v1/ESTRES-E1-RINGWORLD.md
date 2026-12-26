@@ -40,3 +40,23 @@ empezó justo tras cargar 400.000 líneas. k6 dirá si se repite.
 
 1M líneas, saber qué satura (procesador, conexiones o disco), plan de cada fase y cuántas veces se evalúa `partner_org_ids()`. No hay filas en
 `inventory_exclusions`, así que esa rama no pesa en estas medidas.
+
+# 25-dic · dónde se va el tiempo (500.000 líneas, dentro de la base, sin carga)
+
+`medir.sql` sin y con `probar_f317.sql` en estrés; el arreglo se quitó al acabar. Medianas en ms, usuario 1.
+
+| Caso | Fase A sin | Fase A con | Fase B sin | Fase B con |
+|---|---|---|---|---|
+| contiene `2RS` | 433 | 448 | 49 | 50 |
+| prefijo corto `62` | 556 | 373 | 91 | 95 |
+| prefijo popular `6000` | 57 | 35 | 48 | 48 |
+| exacta `6205-2RS` | 26 | 25 | 14 | 14 |
+
+- **`F-317`, confirmado en el plan sin el arreglo:** `visible_inventory_owner_ids()` se ejecutó 404 veces en una consulta
+  (una por línea candidata) y se llevó 67.910 de las 70.166 lecturas de búfer.
+- **El arreglo no basta:** en las búsquedas amplias la fase A sigue en 370 a 450 ms sin nadie más, porque recorre y agrupa
+  todas las líneas que casan. En la mezcla de k6, el 15 % de las búsquedas son así.
+- **Hipótesis, sin comprobar:** con 2 procesadores y 50 usuarios esas búsquedas saturan la base. No se ha mirado su consumo.
+- La siguiente migración libre ya no es la `0120`: la salida de la auditoría usa de la `0120` a la `0127`. El arreglo de
+  `F-317` sería la `0128`.
+- **26-dic:** la `0128` está aplicada en e2e y producción (no en el proyecto de estrés).

@@ -322,3 +322,8 @@ El PO: «Apruebo los umbrales». Son los de E1, E2 y E4 de `UMBRAL-ESTRES-RINGWO
 **Proyecto de estrés (21-dic):** el PO creó `fcyseofunexfinarvidi` y pegó su dirección para las pruebas de carga. Es un destino válido solo para E1 a E11, desechable; su conexión está en `app/.env.stress` (`STRESS_DB_URL`, ignorado por git).
 
 **Gama baja de E2 (21-dic):** PO, «Sí, simúlala», a la propuesta de frenar 4× el procesador del navegador en el portátil medio en lugar de usar otro equipo.
+
+## 25-dic-2026 · Arreglo de la búsqueda (`F-317`)
+
+A «¿Apruebas aplicar el arreglo de la búsqueda (migración `0128`) en la base de pruebas y en producción cuando termine la salida de seguridad?», el PO:
+«Sí, aplícala».
